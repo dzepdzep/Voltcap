@@ -18,10 +18,9 @@ class DiscTracks673Test {
         assertEquals("DISC 1 · TRACK 01", discTrackLabel(WinPage.MAIN, all))
         assertEquals("DISC 1 · TRACK 02", discTrackLabel(WinPage.DETAILS, all))
         assertEquals("DISC 1 · TRACK 04", discTrackLabel(WinPage.OPTIONS, all))
-        // No achievements: Options is the third track; a page outside the walk (Performance) counts after them.
+        // No achievements: Options is the third track.
         val noTrophies = DISC_TRACKS.filter { it != WinPage.TROPHIES }
         assertEquals("DISC 1 · TRACK 03", discTrackLabel(WinPage.OPTIONS, noTrophies))
-        assertEquals("DISC 1 · TRACK 04", discTrackLabel(WinPage.PERF, noTrophies))
     }
 
     @Test fun shouldersSkipTracksAndWrap() {

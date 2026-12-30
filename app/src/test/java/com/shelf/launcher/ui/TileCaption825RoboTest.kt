@@ -27,8 +27,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
-import com.shelf.launcher.device.tune.AutoTdpMode
-import com.shelf.launcher.device.tune.Tuner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -117,13 +115,5 @@ class TileCaption825RoboTest(private val scale: Float) {
         for (own in listOf("Quiet", "Device · Stock", "Focus 2", "PS2 3D", "1 h 20 min", "3/24")) assertEquals(listOf(own), tileLineForms(own))
         assertEquals(7.5f, tileCaptionSize(7f) { it <= 7.6f })
         assertNull(tileCaptionSize(7f) { false })
-    }
-
-    /** Android cuts a toast after two lines: every one is two short lines at most, whatever the game is called. */
-    @Test fun theToastFitsItsTwoLines() {
-        for (scope in Tuner.PerfScope.values()) for (name in listOf("the device-wide profile", "The Legend of Zelda: Ocarina of Time (Master Quest)'s profile")) {
-            val t = Tuner.PerfChange(scope, name, Tuner.PerfControl.AUTO_TDP, "AutoTDP Efficient", true, AutoTdpMode.SMOOTH).toast
-            assertTrue(t, t.split('\n').let { l -> l.size <= 2 && l.all { it.length <= 40 } })
-        }
     }
 }

@@ -18,7 +18,7 @@ import com.google.gson.reflect.TypeToken
  *  - with Usage access (optional; Android's own switch, never turned on by Voltcap): when the app was really in front,
  *    also outside Voltcap, and for how long ([scan]). Only the time one of its activities was resumed counts — not
  *    the app running in the background, the screen off / locked, or another app in front.
- * Nothing else happens for these apps: no game session, play time, save sync, AutoTDP / tuning, Discord or unlock
+ * Nothing else happens for these apps: no game session, play time, save sync, Discord or unlock
  * watch. Voltcap never claims to know what is being streamed in them.
  */
 object ContinueApps {

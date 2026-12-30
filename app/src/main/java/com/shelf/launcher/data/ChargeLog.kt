@@ -91,7 +91,7 @@ object ChargeLog {
         // µA on most devices (some firmwares give mA): shown in mA, + = into the battery.
         val cur = runCatching { bm?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) }.getOrNull()
             ?.takeIf { it != Long.MIN_VALUE }?.let { if (kotlin.math.abs(it) > 20_000) it / 1000 else it }
-        val soc = runCatching { com.shelf.launcher.device.tune.TuneHardware.socTempC() }.getOrNull()
+        val soc = runCatching { com.shelf.launcher.device.SocTemp.read() }.getOrNull()
         val screen = (c.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val row = listOf(

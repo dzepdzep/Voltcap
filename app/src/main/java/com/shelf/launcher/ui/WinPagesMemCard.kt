@@ -65,7 +65,6 @@ internal fun mcPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "INFORMATION"
     WinPage.TROPHIES -> "MEMORY BLOCKS"
     WinPage.OPTIONS -> "COMMANDS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** An achievement entry's line: "Saved <date>" / "Saved" when yours, "Empty block" when still to get. Pure. */

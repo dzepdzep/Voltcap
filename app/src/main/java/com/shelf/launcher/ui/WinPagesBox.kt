@@ -64,7 +64,6 @@ internal fun boxPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "CONTENTS"
     WinPage.TROPHIES -> "CHECKLIST"
     WinPage.OPTIONS -> "SERVICE"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** "SHEET n OF m" for [shown] among [tabs]; nothing for a page that is not a sheet of the insert. Pure. */

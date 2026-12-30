@@ -28,6 +28,9 @@ internal object EasySee {
 
     /** The smallest text size while it is on (percent; your own if that is bigger). */
     const val TEXT = 115
+
+    /** Your own text size ([own], percent), at least Large - counting what Android's own text size ([system]) already adds. */
+    fun textScale(own: Int, system: Float): Int = maxOf(own, (TEXT / system.coerceAtLeast(1f)).toInt())
     val FRAME = 3.5.dp
 
     /** Main writing on [background]. Pure. */

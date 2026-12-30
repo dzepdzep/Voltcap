@@ -68,7 +68,6 @@ internal fun filePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "DETAILS"
     WinPage.TROPHIES -> "STARS"
     WinPage.OPTIONS -> "OPTIONS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** The stars line on the STARS page: "N / M STARS" ("1 / 1 STAR"). Pure. */

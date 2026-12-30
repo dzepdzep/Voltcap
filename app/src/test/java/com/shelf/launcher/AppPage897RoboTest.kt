@@ -130,10 +130,12 @@ class AppPage897RoboTest {
         val g = Game("Chrono Trigger", "SNES", 0, SourceType.ROM, romPath = "/r/ct.sfc")
         @Suppress("UNCHECKED_CAST")
         val flow = LauncherViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>
-        for (page in listOf(com.shelf.launcher.data.SecondPage.ART, com.shelf.launcher.data.SecondPage.ART, com.shelf.launcher.data.SecondPage.DETAILS, com.shelf.launcher.data.SecondPage.MUSIC, com.shelf.launcher.data.SecondPage.WIDGETS))
+        for (page in listOf(com.shelf.launcher.data.SecondPage.ART, com.shelf.launcher.data.SecondPage.ART, com.shelf.launcher.data.SecondPage.DETAILS, com.shelf.launcher.data.SecondPage.MUSIC, com.shelf.launcher.data.SecondPage.WIDGETS,
+            com.shelf.launcher.data.SecondPage.LIBRARY, com.shelf.launcher.data.SecondPage.WALL))
         for (look in Features.SecondLook.values()) for (key in listOf(g.stableKey, "")) {
             Features.secondLook.value = look
-            flow.value = flow.value.copy(games = listOf(g), appearance = flow.value.appearance.copy(secondPage = page),
+            val more = listOf("GBA", "PS1", "N64", "PSP").map { Game("A $it game", it, 0, SourceType.ROM, romPath = "/r/$it.rom") } // (906: the Games and Wall pages)
+            flow.value = flow.value.copy(games = listOf(g) + more, appearance = flow.value.appearance.copy(secondPage = page),
                 artOverrides = mapOf(g.stableKey to com.shelf.launcher.data.ArtOverride(cover = java.io.File(art, "box_Chrono_Trigger.png").absolutePath, hero = java.io.File(art, "sna_Chrono_Trigger.png").absolutePath)))
             val i = android.content.Intent(app, CompanionActivity::class.java).putExtra("mode", "info").putExtra("title", "Video app").putExtra("game_key", key).putExtra("beside_app", true)
             val a = Robolectric.buildActivity(CompanionActivity::class.java, i).setup()
@@ -156,12 +158,12 @@ class AppPage897RoboTest {
         @Suppress("UNCHECKED_CAST")
         val flow = LauncherViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>
         for ((name, theme, font) in listOf(Triple("dark", com.shelf.launcher.ui.theme.AppTheme.EMBER, 1f), Triple("light", com.shelf.launcher.ui.theme.AppTheme.LOBBY, 1f), Triple("large", com.shelf.launcher.ui.theme.AppTheme.EMBER, 1.6f)))
-        for (what in listOf("start", "startnologo", "page", "unlock", "perf", "card")) {
+        for (what in listOf("start", "startnologo", "page", "unlock", "card")) {
             RuntimeEnvironment.setFontScale(font)
             com.shelf.launcher.data.ThemeStore(app).save(theme)
             flow.value = flow.value.copy(games = listOf(g), appTheme = theme, raProgress = mapOf(g.stableKey to com.shelf.launcher.data.RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 9)),
                 artOverrides = mapOf(g.stableKey to com.shelf.launcher.data.ArtOverride(cover = box, hero = shot, logo = if (what == "start") java.io.File(part, "logo_Chrono_Trigger.png").absolutePath else null)))
-            val i = android.content.Intent(app, CompanionActivity::class.java).putExtra("mode", if (what == "perf") "performance" else "info").putExtra("title", g.name).putExtra("platform", "PS1")
+            val i = android.content.Intent(app, CompanionActivity::class.java).putExtra("mode", "info").putExtra("title", g.name).putExtra("platform", "PS1")
                 .putExtra("cover", box).putExtra("hero", shot).putExtra("playtime", 9_900_000L).putExtra("ra_earned", 9).putExtra("ra_possible", 24).putExtra("game_screen", "main screen")
                 .putExtra("started", System.currentTimeMillis() - 754_000L).putExtra("game_key", if (what == "card") "" else g.stableKey)
             val a = Robolectric.buildActivity(CompanionActivity::class.java, i).setup()

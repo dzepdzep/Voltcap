@@ -42,9 +42,9 @@ object SettingsScopes {
         "art_storage", "hero_upscale", "first_run", "device_profile", "steam_import", "perf_settings",
         // Update 450: where Continue playing last read this handheld's usage record (ContinueApps).
         "continue_apps_scan",
-        // Gesture hints already shown on this screen; CPU/GPU clocks, charge limit and hidden accessories
+        // Gesture hints already shown on this screen; what a game sets here (buttons, screen rate), charge limit and hidden accessories
         // of this handheld; where this device keeps its files; this device's web remote (and its PIN).
-        "gesture_hint", "tuner", "charge_limit", "accessories", "app_storage", "web_remote", "bios_check",
+        "gesture_hint", "game_switches", "charge_limit", "accessories", "app_storage", "web_remote", "bios_check",
         // The face-button layout learned from this handheld's own controller.
         "system_button_layout",
         // Volume per app (the apps installed here), per game, and the mixer's method / pinned apps.
@@ -63,8 +63,8 @@ object SettingsScopes {
         "battery_watch",
         // Which RetroAchievements account is the one playing on this device.
         "ra_account_slot",
-        // Update 144: sleep mode for the radios (it needs this handheld's system rights).
-        "sleep_radios",
+        // (905: the power control and sleep mode are gone; their old files stay as they are, and the stick lights' choice is in "tuner".)
+        "tuner", "sleep_radios",
         // Update 319: when each game's still cover was last looked for (this device's own look-ups).
         "still_cover_backfill"
     )
@@ -100,9 +100,8 @@ object SettingsScopes {
         "other_devices", "romm_downloads", "sleep_radios_state",
         // Batch 517: this installation's random ID for Voltcap's service (VoltcapService) — never travels.
         "voltcap_service",
-        // 682bd: the tuner's record of THIS handheld's own clocks (to put back after a reboot) - another device's would be
-        // wrong here (it was GLOBAL by default and travelled with backups) - and the QA simulator's (TuneSim).
-        "tuner_stock", "tuner_stock_sim"
+        // 682bd: the old tuner's record of THIS handheld's own clocks, and whether they were put back (PowerRestore, 905).
+        "power_restore", "tuner_stock", "tuner_stock_sim"
     )
 
     private val AUTH_PATTERN = Regex("(_encrypted$|credential|secret|token|password|oauth|api_?key|_auth$)", RegexOption.IGNORE_CASE)

@@ -295,20 +295,6 @@ fun QuickSettingsCard(
     var showBattery by remember { mutableStateOf(false) }
     var showBatteryWatch by remember { mutableStateOf(false) }
     var showSaver by remember { mutableStateOf(false) } // (Update 187)
-    var showHeat by remember { mutableStateOf(false) } // (682bd: the heat guard tile's hold)
-    // (781 / 782: holding a performance tile - Power, Underclock, AutoTDP - shows which profile it changes, Undo and Save.)
-    var showPerf by remember { mutableStateOf<com.shelf.launcher.device.tune.Tuner.PerfControl?>(null) }
-    var showProfile by remember { mutableStateOf(false) }
-    // The game's power profile, short ("Own · Balanced"): a prefs read, off the main thread.
-    val profileLabel by produceState<String?>(null, home?.gameKey, refresh, sync, showProfile) {
-        val key = home?.gameKey
-        value = if (key == null) null
-        else withContext(Dispatchers.IO) {
-            // (Update 373: the supported probe is a root query: off the main thread.)
-            if (!com.shelf.launcher.device.tune.Tuner.supported) null
-            else runCatching { r1ProfileLabel(context, key, home.gamePlatform) }.getOrNull()
-        }
-    }
     // Media volume, shown at once when you change it.
     var volume by remember(refresh, sync) { mutableStateOf(mediaVolumePercent(context)) }
     var brightnessNow by remember(brightness) { mutableStateOf(brightness) }
@@ -1077,9 +1063,6 @@ fun QuickSettingsCard(
             add(R1Tile("scrape", Icons.Filled.Image, if (scraping) "Art\n${home.scrapeDone}/${home.scrapeTotal}" else "Missing\nart", scraping) {
                 if (!scraping) home.onScrapeMissing()
             })
-            // The game you're on: its power profile, changed right here.
-            val pl = profileLabel
-            if (home.gameKey != null && pl != null) add(R1Tile("profile", Icons.Filled.Speed, "Power\n$pl", !pl.startsWith("Device")) { showProfile = true })
         }
         // Battery: percent and time left; hold for the charge settings.
         run {
@@ -1108,8 +1091,7 @@ fun QuickSettingsCard(
             // 0.6.18: hold Controller style: the handheld's own settings (Input › Controller style), else Voltcap's Controls.
             val hold: (() -> Unit)? = if (control == com.shelf.launcher.device.DeviceControl.CONTROLLER_STYLE || control == com.shelf.launcher.device.DeviceControl.TRIGGER_MODE) {
                 com.shelf.launcher.device.DeviceControls.handheldSettingsIntent(context)?.let { i -> { runCatching { context.startActivity(i) }; Unit } }
-            } else if (control == com.shelf.launcher.device.DeviceControl.HEAT_GUARD) { { showHeat = true } }
-            else perfControlOf(control)?.let { pc -> { showPerf = pc } }
+            } else null
             add(R1Tile("dev_" + control.name, deviceIcon(control), deviceLabel(control, st.value), st.on, longAction = hold) {
                 scope.launch {
                     if (!st.supported) {
@@ -1117,9 +1099,6 @@ fun QuickSettingsCard(
                         return@launch
                     }
                     val done = withContext(Dispatchers.IO) { runCatching { com.shelf.launcher.device.DeviceControls.next(context, control) }.getOrDefault(false) }
-                    // (781: what the AutoTDP press changed, and where - saved in the game's profile, this session only, device-wide.)
-                    if (done && perfControlOf(control) != null)
-                        com.shelf.launcher.device.tune.Tuner.lastPerfChange?.let { android.widget.Toast.makeText(context, it.toast, android.widget.Toast.LENGTH_LONG).show() }
                     if (!done) {
                         val fallback = com.shelf.launcher.device.DeviceControls.fallbackIntent(control)
                         if (fallback != null) runCatching { context.startActivity(fallback) }
@@ -1175,12 +1154,12 @@ fun QuickSettingsCard(
             R1Shortcut.pending = null
             countUse(id)
             tile.action()
-        } else if (id != "lights" && id != "profile" && !id.startsWith("dev_") && r1TileFit(id, r1Ctx) == R1Fit.Hide) {
+        } else if (id != "lights" && !id.startsWith("dev_") && r1TileFit(id, r1Ctx) == R1Fit.Hide) {
             // Update 202: a tile that does nothing in this layout / look / on this device (r1TileFit): said at once.
             R1Shortcut.pending = null
             android.widget.Toast.makeText(context, "That R1 tile does nothing here (this layout, game look or device)", android.widget.Toast.LENGTH_SHORT).show()
         } else {
-            // Tiles that fill in later (a lights probe, the game's profile) get a few seconds before it is "not available".
+            // Tiles that fill in later (a lights probe) get a few seconds before it is "not available".
             kotlinx.coroutines.delay(3000)
             if (R1Shortcut.pending == id) {
                 R1Shortcut.pending = null
@@ -1494,10 +1473,7 @@ fun QuickSettingsCard(
     if (showSpacing && home != null) GameSpacingPopup(home, onDismiss = { showSpacing = false })
     if (showBatteryWatch) BatteryWatchPopup(onDismiss = { showBatteryWatch = false })
     if (showSaver) BatterySaverPopup(onDismiss = { showSaver = false })
-    if (showHeat) HeatGuardPopup(onDismiss = { showHeat = false; deviceRefresh++ })
-    showPerf?.let { pc -> PerfScopePopup(pc, onDismiss = { showPerf = null; deviceRefresh++ }) }
     if (showBattery) BatteryChargePopup(onDismiss = { showBattery = false; refresh++ })
-    if (showProfile && home != null) GameProfilePopup(home, onDismiss = { showProfile = false })
     if (showLights) {
         LightsPopup(
             enabled = lightsEnabled,
@@ -1717,18 +1693,11 @@ private fun deviceLabel(c: com.shelf.launcher.device.DeviceControl, value: Strin
         com.shelf.launcher.device.DeviceControl.CHARGE_LIMIT -> "Charge 80%"
         com.shelf.launcher.device.DeviceControl.BYPASS_CHARGING -> "Bypass\ncharging"
         com.shelf.launcher.device.DeviceControl.AIRPLANE -> "Airplane"
-        com.shelf.launcher.device.DeviceControl.PERFORMANCE -> "Mode"
         com.shelf.launcher.device.DeviceControl.FAN -> "Fan"
         com.shelf.launcher.device.DeviceControl.REFRESH_RATE -> "Screen"
         com.shelf.launcher.device.DeviceControl.CONTROLLER_STYLE -> "Controller"
         com.shelf.launcher.device.DeviceControl.TRIGGER_MODE -> "L2 / R2"
         com.shelf.launcher.device.DeviceControl.FLOATING_BUTTON -> "Floating\nbutton"
-        // The tuner app's own name (ClusterTune / PULSE) on the first line.
-        com.shelf.launcher.device.DeviceControl.TUNER_APP -> return (value ?: "CPU tuner") + "\nOpen"
-        com.shelf.launcher.device.DeviceControl.CPU_CAP -> "Power"
-        com.shelf.launcher.device.DeviceControl.AUTO_TDP -> "AutoTDP"
-        com.shelf.launcher.device.DeviceControl.UNDERCLOCK -> "Underclock"
-        com.shelf.launcher.device.DeviceControl.HEAT_GUARD -> "Heat guard"
     }
     // Controller layout names follow the legend's wording (Xbox / Retro).
     val v = value?.replace("Nintendo", "Retro")
@@ -1741,17 +1710,11 @@ private fun deviceIcon(c: com.shelf.launcher.device.DeviceControl): ImageVector 
     com.shelf.launcher.device.DeviceControl.CHARGE_LIMIT -> Icons.Filled.BatteryChargingFull
     com.shelf.launcher.device.DeviceControl.BYPASS_CHARGING -> Icons.Filled.Power
     com.shelf.launcher.device.DeviceControl.AIRPLANE -> Icons.Filled.AirplanemodeActive
-    com.shelf.launcher.device.DeviceControl.PERFORMANCE -> Icons.Filled.Speed
     com.shelf.launcher.device.DeviceControl.FAN -> Icons.Filled.Air
     com.shelf.launcher.device.DeviceControl.REFRESH_RATE -> Icons.Filled.Refresh
     com.shelf.launcher.device.DeviceControl.CONTROLLER_STYLE -> Icons.Filled.Gamepad
     com.shelf.launcher.device.DeviceControl.TRIGGER_MODE -> Icons.Filled.VideogameAsset
     com.shelf.launcher.device.DeviceControl.FLOATING_BUTTON -> Icons.Filled.TouchApp
-    com.shelf.launcher.device.DeviceControl.TUNER_APP -> Icons.Filled.Tune
-    com.shelf.launcher.device.DeviceControl.CPU_CAP -> Icons.Filled.Memory
-    com.shelf.launcher.device.DeviceControl.AUTO_TDP -> Icons.Filled.Speed
-    com.shelf.launcher.device.DeviceControl.UNDERCLOCK -> Icons.Filled.DeveloperBoard
-    com.shelf.launcher.device.DeviceControl.HEAT_GUARD -> Icons.Filled.Thermostat
 }
 
 @Composable

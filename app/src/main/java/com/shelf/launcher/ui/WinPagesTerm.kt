@@ -47,7 +47,6 @@ internal fun termCommand(p: WinPage, alias: String, order: String = "SET"): Stri
     WinPage.DETAILS -> "TYPE $alias.TXT"
     WinPage.TROPHIES -> "DIR ACHIEVE\\ /O:" + order.uppercase().replace(' ', '_')
     WinPage.OPTIONS -> "SETUP"
-    WinPage.PERF -> "MEM /C"
 }
 
 /** 682ag (pure): a typed line kept whole at its path / switch marks - a word joiner (U+2060, drawn as nothing) after "/", "\\"

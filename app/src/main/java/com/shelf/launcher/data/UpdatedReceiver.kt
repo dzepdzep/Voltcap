@@ -14,6 +14,8 @@ import android.content.Intent
 class UpdatedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        // (905: what the old version's power control still holds goes back at once.)
+        com.shelf.launcher.device.PowerRestore.start(context)
         runCatching {
             val pm = context.packageManager
             val home = pm.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)

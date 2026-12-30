@@ -66,7 +66,6 @@ internal fun corePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Spec"
     WinPage.TROPHIES -> "Unlocks"
     WinPage.OPTIONS -> "Control"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count beside the cup: "N / M" (earned never above the total). Pure. */

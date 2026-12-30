@@ -134,7 +134,7 @@ internal fun QsTilesCard(compact: Boolean = false) {
         val steps = listOf(
             "Swipe down from the top of the screen twice, so the whole Quick Settings menu shows.",
             "Tap the pencil (Edit). On AYN and Retroid it's at the bottom of the menu; on some phones it's under the ⋮ menu.",
-            "Scroll down to the tiles you can add. Voltcap's have a lightning icon: Volume mixer, Voltcap overlay, Voltcap power / TDP, Voltcap underclock.",
+            "Scroll down to the tiles you can add. Voltcap's have a lightning icon: Volume mixer and Voltcap overlay.",
             "Hold one and drag it up among your tiles, then tap Done (or Back). The first few spots also show in the small menu."
         )
         steps.forEachIndexed { i, s ->

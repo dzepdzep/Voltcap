@@ -22,36 +22,29 @@ import androidx.compose.ui.unit.dp
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.device.audio.MixerNotification
 import com.shelf.launcher.device.tune.GameNotification
-import com.shelf.launcher.device.tune.Tuner
 
 /*
- * Settings › Device › Notifications (and one row each on the Overlay and Performance pages): switch off the
- * notifications of the power tuner (TDP), the overlays and the volume mixer.
+ * Settings › Device › Notifications (and a row on the Overlay page): switch off the notifications of the overlays and
+ * the volume mixer.
  *
- * The mixer's is Voltcap's own choice, so its switch just works. The tuner and the overlays run as foreground services,
- * and Android requires them to have a notification (it turns a channel Voltcap itself lowers back on), so only the
- * person can hide those: their switch opens that channel in Android's settings, and reads back what was picked there.
- * Hidden, the tuner and the overlays keep working; on Android 13+ they're still listed in the pull-down's
- * "active apps" list.
+ * The mixer's is Voltcap's own choice, so its switch just works. The overlays run as a foreground service, and Android
+ * requires it to have a notification (it turns a channel Voltcap itself lowers back on), so only the person can hide
+ * it: its switch opens that channel in Android's settings, and reads back what was picked there. Hidden, the overlays
+ * keep working; on Android 13+ they're still listed in the pull-down's "active apps" list.
  */
 
 /** Which notification a row is about. */
-internal enum class VoltNote { POWER, OVERLAY, MIXER }
+internal enum class VoltNote { OVERLAY, MIXER }
 
-/** All three switches (Device › Notifications). */
+/** Both switches (Device › Notifications). */
 @Composable
 internal fun NotificationSettings() {
     Column {
         MutedNote(
             "Hide the notifications Voltcap shows while you play. Hidden, everything keeps working; " +
-                "the power and overlay ones open Android's switch for them (Android requires them while those run, so only you can hide them)."
+                "the overlay one opens Android's switch for it (Android requires it while the overlays run, so only you can hide it)."
         )
         Spacer(Modifier.height(8.dp))
-        // The first check asks the root service several times: off the main thread (update 91).
-        val tunerSupported by androidx.compose.runtime.produceState(false) {
-            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { Tuner.supported }.getOrDefault(false) }
-        }
-        if (tunerSupported) NotificationSwitch(VoltNote.POWER)
         NotificationSwitch(VoltNote.OVERLAY)
         if (com.shelf.launcher.device.audio.AppMixer.available(LocalContext.current)) NotificationSwitch(VoltNote.MIXER)
     }
@@ -68,7 +61,7 @@ internal fun NotificationSwitch(which: VoltNote) {
         val o = androidx.lifecycle.LifecycleEventObserver { _, e ->
             if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 rev++
-                // The shared notification moves to a channel that's still on (or out of sight).
+                // The notification follows what was picked there.
                 if (which != VoltNote.MIXER) runCatching { GameNotification.refresh(context) }
             }
         }
@@ -86,16 +79,13 @@ internal fun NotificationSwitch(which: VoltNote) {
                 MixerNotification.refreshAsync(context)
             }
         )
-        VoltNote.POWER, VoltNote.OVERLAY -> {
-            val power = which == VoltNote.POWER
-            val channel = if (power) GameNotification.CHANNEL_POWER else GameNotification.CHANNEL_OVERLAY
+        VoltNote.OVERLAY -> {
+            val channel = GameNotification.CHANNEL_OVERLAY
             remember(Unit) { GameNotification.ensureChannels(context); 0 }
             val on = GameNotification.shown(context, channel)
             SwitchRow(
-                if (power) Icons.Filled.Speed else Icons.Filled.Layers,
-                if (power) "Power tuner (TDP) notification" else "Overlay notification",
-                (if (power) "Power tier / AutoTDP with live watts, °C, fan and a Power button while you play."
-                else "Size and opacity buttons for the overlays while you play.") +
+                Icons.Filled.Layers, "Overlay notification",
+                "Size and opacity buttons for the overlays while you play." +
                     " Opens Android's switch for it" + (if (on) " — turn it off there to hide it." else " — it's hidden now; turn it on there to bring it back."),
                 on,
                 { openChannelSettings(context, channel) }

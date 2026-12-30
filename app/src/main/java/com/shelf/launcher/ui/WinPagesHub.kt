@@ -80,7 +80,6 @@ internal fun hubPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "ENGRAVED"
     WinPage.TROPHIES -> "SERVICE MEDALS"
     WinPage.OPTIONS -> "SWITCH PANEL"
-    WinPage.PERF -> "PERFORMANCE"
     else -> p.name
 }
 

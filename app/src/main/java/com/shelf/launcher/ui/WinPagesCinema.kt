@@ -59,7 +59,6 @@ internal fun cinemaPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "MORE INFO"
     WinPage.TROPHIES -> "EPISODES"
     WinPage.OPTIONS -> "MY LIST & MORE"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** An episode's number as the service prints it: "1", "2" ... for the list in the chosen order. Pure. */

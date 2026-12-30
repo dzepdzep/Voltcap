@@ -96,8 +96,6 @@ enum class DetailsAction(val glyph: String, val label: String) {
     PLAY("▶", "Play"),
     FAVORITE("X", "Favorite"),
     // (Update 231, #81: the classic details window opens this game's own quick performance settings from here.)
-    /** This game's quick performance settings (only on a handheld that can be tuned: Tuner.supported). */
-    PERFORMANCE("⚡", "Performance"),
     /** Update 285 (Toni): the game's case / cartridge / disc out in the game window, to turn round (InspectIcon). */
     INSPECT("◧", "Inspect"),
     ADD_MISSING("＋", "Add missing"),
@@ -167,8 +165,6 @@ private fun detailsActionsAll(game: Game, hasMissing: Boolean, hasTips: Boolean,
             DetailsAction.SUMMARY -> hasMore
             DetailsAction.FIX_RA_LINK -> hasFixRaLink
             DetailsAction.STATS -> hasStats
-            // (Update 231, #81: only where the tuner works — elsewhere there's nothing to set.)
-            DetailsAction.PERFORMANCE -> com.shelf.launcher.device.tune.Tuner.supportedState.value == true // (update 373: cached, never a root query here; Tuner.start probes at launch)
             DetailsAction.INSPECT -> game.sourceType != com.shelf.launcher.data.SourceType.APP
             DetailsAction.CLOSE, DetailsAction.MORE -> false
             else -> true
@@ -519,15 +515,6 @@ fun GameDetailsOverlay(
                             tint = if (isFavorite) com.shelf.launcher.ui.theme.Ds.gold else null,
                             size = buttonSize
                         ) { onAction(DetailsAction.FAVORITE) }
-                        // (Update 231, #81: this game's quick performance settings, right beside Favorite.)
-                        if (DetailsAction.PERFORMANCE in actions) {
-                            SquareButton(
-                                icon = androidx.compose.material.icons.Icons.Filled.Speed,
-                                label = "Performance",
-                                selected = selectedAction == DetailsAction.PERFORMANCE,
-                                size = buttonSize
-                            ) { onAction(DetailsAction.PERFORMANCE) }
-                        }
                         // (Update 285: Inspect — the game's piece out in the game window.)
                         if (DetailsAction.INSPECT in actions) {
                             SquareButton(
@@ -892,10 +879,6 @@ private fun DetailsShowcaseRow(
             DetailsAction.FAVORITE, if (isFavorite) icons.Star else icons.StarBorder,
             if (isFavorite) "Favorited" else "Favorite", if (isFavorite) com.shelf.launcher.ui.theme.Ds.gold else null
         ) { onAction(DetailsAction.FAVORITE) },
-        // (Update 231, #81: this game's quick performance settings, right beside Favorite.)
-        if (DetailsAction.PERFORMANCE in actions) HeaderButton(
-            DetailsAction.PERFORMANCE, icons.Speed, "Performance"
-        ) { onAction(DetailsAction.PERFORMANCE) } else null,
         // (Update 285: Inspect — half a case, half a cartridge.)
         if (DetailsAction.INSPECT in actions) HeaderButton(
             DetailsAction.INSPECT, InspectIcon.vector, "Inspect"
@@ -1091,11 +1074,10 @@ val DetailsRows: List<List<DetailsAction>> get() =
     if (com.shelf.launcher.data.Features.headerStyle.value == com.shelf.launcher.data.Features.HeaderStyle.SHOWCASE) listOf(
         // Showcase: the PLAYED box sits above Play; Play and its round buttons share one row.
         listOf(DetailsAction.STATS),
-        // (Update 231, #81: Performance sits right after Favorite.)
-        // (Update 291, Toni: "on the popup the icon isn't reachable": Inspect sits between Performance and Sync, as drawn.)
-        listOf(DetailsAction.PLAY, DetailsAction.FAVORITE, DetailsAction.PERFORMANCE, DetailsAction.INSPECT, DetailsAction.SYNC, DetailsAction.MORE, DetailsAction.OPTIONS)
+        // (Update 291, Toni: "on the popup the icon isn't reachable": Inspect sits between Favorite and Sync, as drawn.)
+        listOf(DetailsAction.PLAY, DetailsAction.FAVORITE, DetailsAction.INSPECT, DetailsAction.SYNC, DetailsAction.MORE, DetailsAction.OPTIONS)
     ) + DetailsRowsBelow
-    else listOf(listOf(DetailsAction.PLAY, DetailsAction.STATS, DetailsAction.FAVORITE, DetailsAction.PERFORMANCE, DetailsAction.INSPECT, DetailsAction.SYNC, DetailsAction.MORE, DetailsAction.OPTIONS)) +
+    else listOf(listOf(DetailsAction.PLAY, DetailsAction.STATS, DetailsAction.FAVORITE, DetailsAction.INSPECT, DetailsAction.SYNC, DetailsAction.MORE, DetailsAction.OPTIONS)) +
         DetailsRowsBelow
 
 /** Everything under the Play row, the same in both layouts. */

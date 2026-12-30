@@ -21,12 +21,6 @@ class GameWindowFullText710aTest {
         assertEquals("unjustified ellipses: $bad", 0, bad.size)
     }
 
-    @Test fun perfRowsUseFullText() {
-        val s = source()
-        assertTrue("perf row name", Regex("""FullText\(\s*if \(look\.caps\) row\.label\.uppercase\(\) else row\.label""").containsMatchIn(s))
-        assertTrue("perf row value", Regex("""FullText\(\s*row\.value,[\s\S]{0,120}?maxLines = 2""").containsMatchIn(s))
-    }
-
     @Test fun fullStoryStaysOnDetails() {
         val s = source()
         val details = s.substringAfter("private fun WindowDetails(").substringBefore("\n}\n")

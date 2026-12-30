@@ -37,12 +37,6 @@ run)
   # 4. Edit Home opened and discarded (nothing saved)
   A --es voltcap_test_edithome open; sleep 2; A --es voltcap_test_edithome discard; sleep 2
   snap 4_edithome
-  # 5. tuner on simulated hardware: a game's profile, the heat guard hot then cool, Recents back to a library game, end
-  A --es voltcap_test_tunesim on; sleep 2
-  A --es voltcap_test_tunesim "launch:com.qa.fixture.game|QA game|com.qa.fixture.game"; sleep 2
-  A --es voltcap_test_tunesim temp:96; sleep 20; A --es voltcap_test_tunesim temp:60; sleep 3
-  A --es voltcap_test_tunesim end; sleep 2; A --es voltcap_test_tunesim off; sleep 2
-  snap 5_tuner
   # 6. a second restart
   am force-stop $P; sleep 2; A --ez voltcap_test_fixture_roms true --ez voltcap_test_nolaunch true; sleep 9
   front || stop "QA app not back in front after the second restart"

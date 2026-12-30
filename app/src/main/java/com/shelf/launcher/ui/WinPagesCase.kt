@@ -63,7 +63,6 @@ internal fun casePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Details"
     WinPage.TROPHIES -> "Extras"
     WinPage.OPTIONS -> "Setup"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count over the EXTRAS bar: "N of M unlocked". Pure. */

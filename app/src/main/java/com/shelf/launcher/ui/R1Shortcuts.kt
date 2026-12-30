@@ -90,7 +90,6 @@ internal object R1Shortcut {
         "colors" -> Icons.Filled.ColorLens
         "rescan" -> Icons.Filled.Refresh
         "scrape" -> Icons.Filled.Image
-        "profile" -> Icons.Filled.Speed
         "batterywatch", "battery" -> Icons.Filled.BatteryAlert
         "mixer" -> Icons.Filled.VolumeUp
         "settings" -> Icons.Filled.Settings

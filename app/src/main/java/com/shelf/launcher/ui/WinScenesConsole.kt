@@ -102,7 +102,7 @@ internal fun rentalKeyLabel(label: String, primary: Boolean): String = label.upp
 private fun fadeScroll(): Modifier { val s = rememberScrollState(); return Modifier.sceneFadeEdges(s).verticalScroll(s) }
 
 private fun winPageName(p: WinPage) = when (p) {
-    WinPage.MAIN -> "Info"; WinPage.DETAILS -> "Details"; WinPage.OPTIONS -> "Options"; WinPage.TROPHIES -> "Achievements"; WinPage.PERF -> "Performance"
+    WinPage.MAIN -> "Info"; WinPage.DETAILS -> "Details"; WinPage.OPTIONS -> "Options"; WinPage.TROPHIES -> "Achievements"
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

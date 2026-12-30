@@ -160,34 +160,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Battery care: pauses charging at the user-chosen 80 % limit while the charger is plugged in." />
         </service>
+        <!-- The stick lights as a battery / temperature light: only runs while that is chosen (Settings › Device). -->
         <service
-            android:name=".device.tune.TuneService"
+            android:name=".device.StatusLightService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Performance tuner: holds the user-chosen CPU/GPU clock limits, frame-rate target and fan curve while a game runs." />
-        </service>
-        <service
-            android:name=".device.tune.TunerTileService"
-            android:exported="true"
-            android:icon="@drawable/ic_tile_power"
-            android:label="Voltcap power / TDP"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-        <!-- Quick Settings: underclock (Off / Light / Medium / Heavy / Custom ceilings per CPU cluster and GPU). -->
-        <service
-            android:name=".device.tune.UnderclockTileService"
-            android:exported="true"
-            android:icon="@drawable/ic_tile_underclock"
-            android:label="Voltcap underclock"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
+                android:value="Keeps the handheld's stick lights showing the battery or temperature the user chose, also while a game runs." />
         </service>
         <!-- Quick Settings: the overlays over games (Off / Stats / Music / Trophies / All), also mid-game. -->
         <service
@@ -200,7 +180,7 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
-        <!-- The in-game panel (overlays: which show, size, opacity, moving; power): a long press on the
+        <!-- The in-game panel (overlays: which show, size, opacity, moving): a long press on the
              Voltcap Quick Settings tiles opens it (Android's tile settings), and a tap on the in-game
              notification. A small card over the game, in its own task so the game stays behind it. -->
         <activity

@@ -24,10 +24,10 @@ class Batch490Test {
 
     @Test fun s1GroupsKeepTheOrderAndAreContiguous() {
         val o = order()
-        assertEquals(21, o.size)
+        assertEquals(20, o.size)
         // nothing moved: the order the sidebar had before update 490
         assertEquals(listOf("Home", "Game look", "Theme", "Screensaver", "Categories", "Achievements", "Music & sound", "Controls",
-            "Library", "Accounts", "Emulators", "Screens", "Metadata", "Performance", "Overlay", "Sync", "Permissions", "Device",
+            "Library", "Accounts", "Emulators", "Screens", "Metadata", "Overlay", "Sync", "Permissions", "Device",
             "Diagnostics", "Backup", "Updates & downloads"), o)
         val starts = SETTINGS_GROUPS.map { o.indexOf(it.second) }
         assertTrue("every group starts at a real category", starts.all { it >= 0 })

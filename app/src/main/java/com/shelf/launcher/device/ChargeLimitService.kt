@@ -135,7 +135,7 @@ class ChargeLimitBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != "android.intent.action.QUICKBOOT_POWERON") return
         ChargeLimiter.start(context.applicationContext)
-        // The performance tuner's device-wide profile, if it's set to come back after a restart.
-        if (com.shelf.launcher.device.tune.TuneStore(context).applyOnBoot) com.shelf.launcher.device.tune.Tuner.start(context.applicationContext)
+        PowerRestore.start(context)
+        StatusLight.start(context)
     }
 }

@@ -53,7 +53,6 @@ internal fun sidePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "ABOUT"
     WinPage.TROPHIES -> "ACHIEVEMENTS"
     WinPage.OPTIONS -> "OPTIONS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 internal fun sideMove(dir: Int): ContentTransform {

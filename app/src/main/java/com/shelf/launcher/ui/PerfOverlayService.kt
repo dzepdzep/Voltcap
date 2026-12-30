@@ -77,9 +77,6 @@ class PerfOverlayService : Service() {
                     else -> c
                 }
             }
-            if (what == "power" && com.shelf.launcher.device.tune.Tuner.supported) {
-                Thread { com.shelf.launcher.device.tune.perfPress(applicationContext, com.shelf.launcher.device.tune.Tuner.PerfControl.POWER_CYCLE); postNotification() }.start()
-            }
             postNotification()
             // Started only for the button (no overlay showing): don't linger as an idle service, which
             // also made a later "overlays on" think the overlay was already running.
@@ -720,15 +717,13 @@ class PerfOverlayService : Service() {
         alive = false
         showing = false // (Update 241, #82)
         com.shelf.launcher.device.tune.OverlayTileService.refresh(applicationContext)
-        // The shared in-game notification stays if the tuner still runs, without the overlay part.
         com.shelf.launcher.device.tune.GameNotification.overlayOn = false
         com.shelf.launcher.device.tune.GameNotification.refresh(this)
         super.onDestroy()
     }
 
     /**
-     * Foreground with the ONE in-game notification shared with the performance tuner
-     * (device/tune/GameNotification): overlays and power together, Size / Opacity / Power buttons.
+     * Foreground with the in-game notification (device/tune/GameNotification): Size / Opacity buttons.
      */
     private fun goForeground(): Boolean {
         com.shelf.launcher.device.tune.GameNotification.overlayOn = true

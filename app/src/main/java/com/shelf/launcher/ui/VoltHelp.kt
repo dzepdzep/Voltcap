@@ -55,12 +55,6 @@ enum class VoltTopic(val title: String, val text: String) {
             "test-builds it on this device and draws it smaller and slower than the built-in ones, so it can't overload the app. " +
             "If it ever makes the home screen slow it is switched off by itself. Import files adds them; \"How to make one\" shows " +
             "the whole recipe with examples you can copy."
-    ),
-    TDP(
-        "Power & TDP",
-        "TDP is how much power the chip may use. Lower = cooler, quieter and longer battery; higher = more speed. AutoTDP adjusts it " +
-            "while you play to hold your frame-rate target. Profiles can be set for the whole device or for one game. The Voltcap Quick " +
-            "Settings tile switches profiles without leaving the game."
     )
 }
 

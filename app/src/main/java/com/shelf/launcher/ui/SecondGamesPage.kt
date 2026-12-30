@@ -452,3 +452,55 @@ private fun FolderPopup(
         }
     }
 }
+
+/**
+ * The Games page over the library: every console as a folder. A tap on a game in one takes the main screen to it - its console, the game
+ * selected -, then [onPick] (found: it stands in that console's row) opens it. 906: the same page beside a running app or game.
+ */
+@Composable
+internal fun LibraryGamesPage(
+    vm: com.shelf.launcher.LauncherViewModel, state: com.shelf.launcher.LauncherUiState,
+    onPick: (game: Game, found: Boolean) -> Unit,
+    /** The main screen follows what is lit or opened here. */
+    follow: Boolean = false,
+    onHover: (GamesFolder?) -> Unit = {}
+) {
+    val titles = LocalTitleOptions.current
+    fun rowOf(p: String) = state.copy(platformFilter = p, specialFilter = null, searchQuery = "").visibleGames
+    fun focus(g: Game): Boolean {
+        val index = vm.uiState.value.visibleGames.indexOfFirst { it.stableKey == g.stableKey }
+        if (index >= 0) vm.setFocus(index)
+        return index >= 0
+    }
+    val folders = remember(state.games, state.availablePlatforms, state.libraryApps, state.appearance.hideDuplicates, com.shelf.launcher.data.PlatformOrder.version.value) {
+        com.shelf.launcher.data.PlatformOrder.sort(state.availablePlatforms).mapNotNull { p ->
+            val n = rowOf(p).size
+            if (n == 0) null else GamesFolder(
+                p,
+                when (p) {
+                    com.shelf.launcher.ANDROID_GAMES_PLATFORM -> "Android games"
+                    "App" -> "Other apps"
+                    else -> titles.console(p)
+                },
+                n
+            )
+        }
+    }
+    SecondGamesPage(
+        folders = folders,
+        gamesOf = { p -> rowOf(p) },
+        coverOf = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
+        wideOf = { g -> state.artOverrides[g.stableKey]?.wide ?: state.art[g.stableKey]?.wideGridUrl ?: state.artOverrides[g.stableKey]?.hero ?: state.art[g.stableKey]?.heroUrl },
+        onPickGame = { p, g ->
+            vm.setPlatformFilter(p)
+            onPick(g, focus(g))
+        },
+        onHighlight = { p, g ->
+            if (follow) {
+                if (vm.uiState.value.platformFilter != p) vm.setPlatformFilter(p)
+                if (g != null) focus(g)
+            }
+        },
+        onHover = onHover
+    )
+}

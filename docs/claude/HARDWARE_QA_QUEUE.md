@@ -308,7 +308,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
-### HW-40 Tuner crash recovery on real clocks (782, PR #25) - BLOCKED: NEEDS THE OWNER'S SEPARATE GO - RELEASE-BLOCKING
+### HW-40 Tuner crash recovery on real clocks (782, PR #25) - OBSOLETE (905: the power tuner is removed)
 - **3 Dec 2026 23:05, combined session (RP Classic, test build 5a7eda41, helper v2, after an owner-approved reboot): D512 T2 rerun PASS (the reopened app restored stock itself); D511 Stock -> Eco -> Stock PASS (msm back to no cap, no cpu:0 write). With T1 PASS (fourth attempt) HW-40 is PASS on the RP Classic. New D513 (pre-existing floor capture). docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt.
 - **3 Dec 2026, fourth attempt (RP Classic only, Eco, no fan; after the owner-approved reboot; d781a911 + PC helper): T1 independent helper restore from real Eco values PASS; T2 force-stop recovery by the QA app FAIL** - the reopened app wrote the leftover Eco caps back as "stock" (D512: the dirty marker is saved only when every write batch succeeds). Production's home resume restores its own snapshot (not counted); isolated with Android Settings in front. Production "Measure each game" off for the test, restored on. HW-39 NOT TESTED (device-time limit). docs/qa-evidence/hw-20261203-hw40/fourth-attempt-t1-t2.txt.
 - **3 Dec 2026, third attempt (RP Classic only, Eco, no fan; test build d781a911 + PC helper): crash recovery PASS** (the restarted QA process restored stock itself ~2 s after `am crash`). Force-stop: restored by something outside the QA app (production VoltCap in front) - not counted. Helper restore from CHANGED values NOT demonstrated (all its runs found stock). Finding: production and QA tuners fought (oscillation) once production's TuneService ran. Thor / KONKR NOT TESTED (not approved / no root path). docs/qa-evidence/hw-20261203-hw40/README.md.
@@ -323,7 +323,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   restores the device-wide profile) recorded, or a mitigation the owner accepts. Until then: release-blocking
   (tools/release/PRE_RELEASE_CHECKLIST.md).
 
-### HW-39 Performance controls on the active game - R1 Power / AutoTDP / Underclock, Quick Settings tiles, notification, overlay (781 / 782, PR #25) - OPEN
+### HW-39 Performance controls on the active game - R1 Power / AutoTDP / Underclock, Quick Settings tiles, notification, overlay (781 / 782, PR #25) - OBSOLETE (905: the power tuner is removed)
 - **3 Dec 2026 23:03 (RP Classic, test build 5a7eda41, simulator): core PASS** - own profile saved / inherited session-only toasts and tiles, hold sheet (Next / Undo / Save, first row focused), D-pad Undo, end clears the session. D514 cosmetic (tile values clip, toast cut). NOT TESTED: Android QS tiles, notification button, overlay chips, popclip on the sheet.
 - **3 Dec 2026 ~22:50 (RP Classic, autotdp-99ffbdd, LEVEL 1, simulator): UI part BLOCKED on the isolated QA app** - the R1 Power tier / AutoTDP / Underclock tiles exist only when RootShell.available (DeviceControls), which the isolated QA app never is; the simulated own-profile game ran (status "Own Game" / Efficient) but those tiles cannot appear. Runs on the RP-Classic root test build (claude/autotdp-hwtest 5a7eda41) with the simulator on, in the combined D511 / D512 session.
 - **3 Dec 2026, rerun (QA build autotdp-99ffbdd vc82, RP Classic + Odin 2 b92036fb, LEVEL 1, HOOKS, simulated tuner): profile scope PASS** - own profile: source="Own Game" kind=GAME auto=EFFICIENT; inherited: source=Device kind=DEVICE auto=BALANCED; end: back to Device; fatal=0. The R1 / Quick Settings tiles, toasts, notification button, overlay chips and the hold-sheet popclip: NOT TESTED (no script; manual). docs/qa-evidence/hw-20261203-tdp816/.
@@ -356,7 +356,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Then (cloud): give TuneSim each handheld's real table and rerun AutoTdpPractical780Test (matrix, closed loop, the 781
   verification) - the remaining hardware-only questions are in docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (781).
 
-### HW-36 779 AutoTDP / Heat Guard fail-safes (branch claude/autotdp-audit) - OPEN, NEEDS THE OWNER'S APPROVAL FOR REAL CLOCKS / FAN
+### HW-36 779 AutoTDP / Heat Guard fail-safes (branch claude/autotdp-audit) - OBSOLETE (905: the power tuner is removed)
 - **3 Dec 2026 ~22:55: approval packet prepared, nothing run:** docs/qa-evidence/hw-20261203-hw40/HW36-approval-packet.md (needs one more test build + PRestore v3 for fan_mode / duty, the helper rules and the owner's written approval of real fan changes on the RP Classic).
 - **3 Dec 2026, rerun (autotdp-99ffbdd, RP Classic with table:RPC + Odin 2 with table:KONKR, LEVEL 1, HOOKS, simulated tuner only): simulated fail-safes PASS** - Curve: duty 25 -> 50 at 60 C; reading lost (temp:none): duty 50 at ~3 s / ~8 s, duty=80 at ~14 s (safe speed after the 6 s grace); blind=true reported, blind=false once readings return; profile back to System: fanMode=4 (fan handed back); fatal=0 both. Real clocks / fan before and after read unchanged (read-only). The real-fan part: NOT TESTED (no approval for fan changes). docs/qa-evidence/hw-20261203-tdp816/.
 - **3 Dec 2026: NOT TESTED.** Simulated part: same build blocker as HW-39, and TuneSim has no hook for a missing temperature reading or its fan (addFan) - the blind sheet / fan-safe-speed / fan-release steps can't be driven on a device. Real fan / clocks: waits for the owner's approval.
@@ -365,6 +365,17 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-107 Updates 900 to 906 (for the version after v0.7.2) - OPEN: Thor first (points 1 to 4), the rest on Thor or Flip 2 (needs a build with 906)
+Level 1, QA app only. Put theme, layout, text size and the second screen's settings back afterwards.
+1. Thor, second screen, page Performance; open an ordinary app, then a game: Performance shows with all the other pages, not a screen of its own. Step through all of them, open the dock's shortcuts (D943).
+2. There: Games, a console, a game: Voltcap comes back with that game's window open. The cog: Voltcap comes back with Settings, Screens. A switch (Endless row) works without leaving the app.
+3. Wall there: a console tapped comes up in Voltcap.
+4. Two players set up, "Who's playing?" at the start: the second screen stays quiet (background, "Voltcap") until one is chosen, then its pages come (D944). Also with a first setup, if the QA app's data allows it without clearing anything.
+5. Settings: no Performance page, no Sleep mode; Device, Overlay, Theme (Controller lights: battery / temperature light) complete. The R1 panel has no gap where Power, AutoTDP, Underclock and Heat guard were (905).
+6. A game's settings, "Buttons and screen while playing": the choices are kept. (Their effect needs the real Voltcap: the QA app never reaches the handheld's own service.)
+7. Settings, simple list: every page names what it leaves out, "Show all settings" at the end brings all (900).
+8. "Easy to see" (Theme, Size & text) on, five homes and a game window: the thick frame is on the lit game, moves with it, nothing is cut; off: as before (901).
+
 ### HW-106 Update 899 (for the version after v0.7.2) - OPEN: Thor or Flip 2, point 5 on the Flip 2, points 6 to 12 first (needs a build with 899)
 Level 1, QA app only. Put theme, layout and text size back afterwards.
 1. Themes Ember and Lobby, a game's window, its pages (R1) in Blades, Cardboard box, Panels, Airy, Artwork library, Storage boxes, Pocket ribbon and Rental shop: "Hide from library", locked achievements and the small labels are easy to read (D928).

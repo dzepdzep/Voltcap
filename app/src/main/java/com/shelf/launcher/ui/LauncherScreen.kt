@@ -769,8 +769,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // the first-start setup they return to the setup instead.
     LaunchedEffect(showFirstRun, showMenu) { if (showFirstRun && showMenu) showMenu = false }
 
-    // (Update 231, #81: the classic details window's Performance button: this game's quick power settings.)
-    var perfForGame by remember { mutableStateOf<com.shelf.launcher.data.Game?>(null) }
     // ONE list of every overlay that takes the controller from the root, so
     // "is a dialog open?" and "B closes them all" can never drift apart.
     // (The details window is deliberately absent: it lives inside the root.)
@@ -785,7 +783,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     collectionsForGame != null || categoriesForGame != null || statusForGame != null || playStatsForGame != null || tipsForGame != null || guideForGame != null || viewingShots != null || artViewer != null ||
                     screensForGame != null || profileForGame != null || showControlsHelp || showSortDialog || showWhatToPlay || manualFor != null || steamAchFor != null || leaderboardsFor != null || uiState.syncOfflinePrompt != null ||
                     saveSyncForGame != null || runningAsk != null || yearRecap != null || manualMissing != null || hubScreen != null ||
-                    perfForGame != null ||
                     // (QA C10: the cartridge shell and DS case pickers take the controller too.)
                     cartShellForGame != null || dsCaseForGame != null
     // Google Drive sync conflicts: always shown while a game waits on them,
@@ -854,6 +851,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     var whoAtStart by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Update 387 (D84): the start-up selector is decided but waiting for the intro: the idle timer must not run in that gap either.
     var whoPending by remember { mutableStateOf(false) }
+    // (906: not decided yet, the first moment of a start.)
+    var whoDeciding by remember { mutableStateOf(!WhoPlaying.asked) }
     val profileCtx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         com.shelf.launcher.data.Profiles.ensure(profileCtx)
@@ -864,11 +863,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         if (!WhoPlaying.asked && asks && !showFirstRun && viewModel.takeStartupSlot()) {
             WhoPlaying.asked = true
             whoPending = true
+            whoDeciding = false
             try { StartupGate.awaitIntro() } finally { whoPending = false }
             whoAtStart = true
             whoAsk = true
             lastInputAt = System.currentTimeMillis()
         }
+        whoDeciding = false
     }
     LaunchedEffect(ProfilePicker.request) { if (ProfilePicker.request) { ProfilePicker.request = false; whoAtStart = false; whoAsk = true; lastInputAt = System.currentTimeMillis() } }
     // v0.6.67 (QA): sample profiles on "Who's playing?" — a preview only: nothing is switched or saved (TestHooks.profilesDemo).
@@ -990,7 +991,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         viewingShots = null
         artViewer = null
         saveSyncForGame = null
-        perfForGame = null
     }
     // (Update 261: the game a test walk starts from — its console's category, focused on it.)
     // Update 460b (testing, D173): what a game's case is drawn from — saved scans, your picks, what reaches the renderer.
@@ -1532,7 +1532,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             DetailsAction.MORE -> DetailsMore.open.value = !DetailsMore.open.value
             DetailsAction.STATS -> playStatsForGame = game
             // (Update 231, #81: this game's own quick performance settings, over the window.)
-            DetailsAction.PERFORMANCE -> perfForGame = game
             // (Update 285, Toni: "every popup an option to inspect the media": the game window with its piece out, whatever
             // the look draws — as the menu's Inspect….)
             DetailsAction.INSPECT -> if (game.sourceType != com.shelf.launcher.data.SourceType.APP) {
@@ -1659,13 +1658,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     val catReq = TestHooks.catScreen.value
     LaunchedEffect(catReq) { if (catReq.first > 0) { if (catReq.second) openCategoryScreen() else categoryScreenOpen = false } }
     // Shows a category (from the category screen, or the second screen's Wall).
-    fun applyCategory(tile: CategoryTile) {
-        when {
-            tile.key == "ALL" -> { viewModel.setSpecialFilter(null); viewModel.setPlatformFilter(null) }
-            tile.key.startsWith("p:") -> viewModel.setPlatformFilter(tile.key.removePrefix("p:"))
-            else -> runCatching { SpecialFilter.valueOf(tile.key) }.getOrNull()?.let { viewModel.setSpecialFilter(it) }
-        }
-    }
+    fun applyCategory(tile: CategoryTile) = viewModel.pickCategoryKey(tile.key)
     fun pickCategory(index: Int) {
         val tile = categoryTiles.getOrNull(index) ?: return
         applyCategory(tile)
@@ -2307,11 +2300,47 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     var secondHoverCategory by remember { mutableStateOf<GamesFolder?>(null) }
     // Update 200: "Change icon…" on a Games page folder opens Android's picture picker from here (the main screen's activity).
     FolderIconPickerHost()
+    // What the second screen opens up here: its dock's screens (update 207), its cog and gear, a game picked on its Games page. 906: asked for
+    // there while an app or a game had this screen too (CompanionHub comes back to Voltcap first).
+    fun openPicked(g: com.shelf.launcher.data.Game) {
+        if (!com.shelf.launcher.data.Features.gameWindow.value) return
+        if (PopupStyle.opensClassic(state.appearance.homeLayout.name)) openDetails() else GamePopup.game = g
+    }
+    fun openFromSecond(what: String): String? {
+        when (what) {
+            "voltcap:saves" -> { showSaveExplorer = true; return "Save Vault: on the main screen" }
+            "voltcap:whattoplay" -> { showWhatToPlay = true; return "What to play: on the main screen" }
+            "voltcap:stats" -> { hubScreen = HubScreen.STATS; return "Stats: on the main screen" }
+            "voltcap:search" -> { showSearchBar = true; return "Search: on the main screen" }
+            "voltcap:vsettings" -> { showSettings = true; return "Settings: on the main screen" }
+            "voltcap:screensaver" -> screensaverOn = true
+            "voltcap:r1:whoplays" -> ProfilePicker.request = true
+            CompanionBridge.SCREENS -> { menuStartCategory = "Screens"; showMenu = true }
+            CompanionBridge.MUSIC_SETTINGS -> {
+                val e = SettingsIndex.all.firstOrNull { it.label == "Music page layout" }
+                if (e != null) prepareSettingsJump(e.section, e.subpage, e.foldKey, e.label)
+                menuStartCategory = e?.section ?: "Screens"; showMenu = true
+            }
+            CompanionBridge.SPOTIFY -> showSpotify = true
+            CompanionBridge.GAME -> focusedGame?.let { openPicked(it) }
+        }
+        return null
+    }
+    val askedBelow = CompanionBridge.asked
+    LaunchedEffect(askedBelow) {
+        if (askedBelow == null) return@LaunchedEffect
+        CompanionBridge.asked = null
+        openFromSecond(askedBelow)
+    }
+    SideEffect { CompanionBridge.platformTiles = categoryTiles }
+    // 906 (owner: "the second screen opens before I have chosen the player"): it waits for the choice.
+    val secondWaits = whoDeciding || whoPending || showFirstRun || (whoAsk && whoAtStart)
     // What the second screen shows.
     @Composable
     fun SecondScreenContent() {
         val game = focusedGame
-        if (screensaverOn && secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.BLACK) {
+        if (secondWaits) SecondWaiting()
+        else if (screensaverOn && secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.BLACK) {
             androidx.compose.foundation.layout.Box(
                 Modifier
                     .fillMaxSize()
@@ -2369,131 +2398,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Update 193: a Voltcap shortcut tapped in the second screen's dock (not a page there): done right away, or
             // Android's own panel opened on the second screen — nothing pops up on the main screen. Returns its note.
             val dockCtx = androidx.compose.ui.platform.LocalContext.current
-            val dockShortcut: (String) -> String? = { id ->
-                val f = com.shelf.launcher.data.Features
-                fun onSecond(intent: android.content.Intent): Boolean {
-                    val d = com.shelf.launcher.data.ScreenPlacement.secondScreen(dockCtx)?.displayId
-                    return runCatching {
-                        dockCtx.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK), com.shelf.launcher.data.ScreenPlacement.optionsFor(d))
-                        true
-                    }.getOrDefault(false)
-                }
-                when (id) {
-                    "voltcap:spotify" -> { MusicApps.playPause(dockCtx, state.nowPlaying?.isPlaying == true); null }
-                    "voltcap:explore" -> {
-                        f.exploreMode.value = !f.exploreMode.value
-                        if (f.exploreMode.value) "Explore on: the whole collection, shown equally" else "Explore off: Living Library highlights are back"
-                    }
-                    "voltcap:rediscover" -> { viewModel.setSpecialFilter(com.shelf.launcher.SpecialFilter.REDISCOVER); "Rediscover: games you haven't played in a while" }
-                    "voltcap:r1:lights" -> {
-                        if (!state.appearance.lightsEnabled) {
-                            f.lightsHeldOff.value = false
-                            viewModel.setAppearance(state.appearance.copy(lightsEnabled = true))
-                            "Lights: Voltcap's colour"
-                        } else {
-                            f.lightsHeldOff.value = !f.lightsHeldOff.value
-                            if (f.lightsHeldOff.value) "Lights off" else "Lights on"
-                        }
-                    }
-                    "voltcap:r1:fps" -> {
-                        var label = "Off"
-                        com.shelf.launcher.data.perf.PerfSettings.update(dockCtx) { c ->
-                            val now = when {
-                                c.showDuringGames && c.musicDuringGames && c.raDuringGames -> "All"
-                                !c.showDuringGames && !c.musicDuringGames && !c.raDuringGames -> "Off"
-                                c.showDuringGames && !c.musicDuringGames && !c.raDuringGames -> "Stats"
-                                !c.showDuringGames && c.musicDuringGames && !c.raDuringGames -> "Music"
-                                !c.showDuringGames && !c.musicDuringGames && c.raDuringGames -> "Trophies"
-                                else -> "Mixed"
-                            }
-                            val next = when (now) {
-                                "Off" -> Triple(true, false, false)
-                                "Stats" -> Triple(false, true, false)
-                                "Music" -> Triple(false, false, true)
-                                "Trophies" -> Triple(true, true, true)
-                                else -> Triple(false, false, false)
-                            }
-                            label = when (next) {
-                                Triple(true, false, false) -> "Stats"
-                                Triple(false, true, false) -> "Music"
-                                Triple(false, false, true) -> "Trophies"
-                                Triple(true, true, true) -> "All"
-                                else -> "Off"
-                            }
-                            c.copy(showDuringGames = next.first, musicDuringGames = next.second, raDuringGames = next.third)
-                        }
-                        PerfOverlayService.reconfigure(dockCtx)
-                        if (label == "Stats" && com.shelf.launcher.data.perf.PerfAutoSetup.possible) {
-                            Thread { runCatching { com.shelf.launcher.data.perf.PerfAutoSetup.run(dockCtx.applicationContext) } }.start()
-                        }
-                        "Overlay over games: $label"
-                    }
-                    "voltcap:r1:endless" -> if (!endlessApplies(state.appearance.homeLayout)) "${state.appearance.homeLayout.label} has no Endless row" else {
-                        viewModel.setAppearance(state.appearance.copy(loopRow = !state.appearance.loopRow))
-                        if (!state.appearance.loopRow) "Endless row on" else "Endless row off"
-                    }
-                    "voltcap:r1:navbar" -> {
-                        val on = !com.shelf.launcher.data.GestureHint.immersiveState.value
-                        com.shelf.launcher.data.GestureHint.setImmersive(dockCtx, on)
-                        if (on) "Navigation bar hidden" else "Navigation bar shown"
-                    }
-                    "voltcap:r1:whoplays" -> { ProfilePicker.request = true; null }
-                    // (Update 325: "Drawn only" is gone — the old dock shortcut just says so.)
-                    "voltcap:r1:drawnmedia" -> "Own photos are always used"
-                    "voltcap:r1:theme" -> {
-                        val favs = f.favoriteThemes.state.value
-                        val favThemes = com.shelf.launcher.ui.theme.AppTheme.values().filter { it.name in favs }
-                        if (favThemes.isEmpty()) "Star some themes first (Settings › Theme), then this steps through them"
-                        else {
-                            val next = favThemes[(favThemes.indexOf(state.appTheme) + 1).mod(favThemes.size)]
-                            viewModel.setTheme(next)
-                            "Theme: ${next.label}"
-                        }
-                    }
-                    "voltcap:r1:saver" -> {
-                        val modes = com.shelf.launcher.data.BatterySaver.Mode.values()
-                        val next = modes[(f.saverMode.value.ordinal + 1) % modes.size]
-                        f.saverMode.value = next
-                        when (next) {
-                            com.shelf.launcher.data.BatterySaver.Mode.AUTO -> "Battery saver: when the battery is low"
-                            com.shelf.launcher.data.BatterySaver.Mode.ALWAYS -> "Battery saver: always"
-                            com.shelf.launcher.data.BatterySaver.Mode.OFF -> "Battery saver: off"
-                        }
-                    }
-                    "voltcap:r1:rescan" -> if (state.isScanning) "Already scanning" else { viewModel.rescanEverything(); "Rescanning your library" }
-                    "voltcap:r1:scrape" -> if (state.scrapeTotal > 0) "Getting art: ${state.scrapeDone} of ${state.scrapeTotal}" else { viewModel.scrapeMissingArt(manual = true); "Getting the missing art" }
-                    "voltcap:r1:dnd" -> {
-                        val nm = dockCtx.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                        if (!nm.isNotificationPolicyAccessGranted) {
-                            onSecond(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-                            "Allow Voltcap to change Do not disturb, then tap it again"
-                        } else {
-                            val wasOn = QuickControls.isDndOn(dockCtx)
-                            QuickControls.toggleDnd(dockCtx)
-                            if (wasOn) "Do not disturb off" else "Do not disturb on"
-                        }
-                    }
-                    "voltcap:r1:wifi" -> {
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                            if (!onSecond(android.content.Intent(android.provider.Settings.Panel.ACTION_WIFI))) onSecond(android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS))
-                            null
-                        } else { QuickControls.toggleWifi(dockCtx); "Wi-Fi switched" }
-                    }
-                    "voltcap:r1:bt" -> {
-                        if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.R) { QuickControls.toggleBluetooth(dockCtx); "Bluetooth switched" }
-                        else { onSecond(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)); null }
-                    }
-                    "voltcap:r1:settings" -> { onSecond(android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); null }
-                    // Update 207: Voltcap's own screens, opened on the main screen from the second screen's dock.
-                    "voltcap:saves" -> { showSaveExplorer = true; "Save Vault: on the main screen" }
-                    "voltcap:whattoplay" -> { showWhatToPlay = true; "What to play: on the main screen" }
-                    "voltcap:stats" -> { hubScreen = HubScreen.STATS; "Stats: on the main screen" }
-                    "voltcap:search" -> { showSearchBar = true; "Search: on the main screen" }
-                    "voltcap:vsettings" -> { showSettings = true; "Settings: on the main screen" }
-                    "voltcap:screensaver" -> { screensaverOn = true; null }
-                    else -> "That shortcut only works on the main screen"
-                }
-            }
+            val dockShortcut: (String) -> String? = { id -> SecondDockActions.run(dockCtx, viewModel, state, id, onMain = ::openFromSecond) }
             val secondMotif = SecondScene.motif
             val secondColors = SecondScene.colors
             // Its own wallpaper (Settings › Screens › Second screen tools), else the theme's scene.
@@ -2576,44 +2481,14 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 // Update 122: the Games page — every console as a folder; a tap on a game in one takes the main screen
                 // to it (its console, the game selected, its game window open, as A would).
                 gamesPage = {
-                    val titles = LocalTitleOptions.current
-                    val folders = remember(state.games, state.availablePlatforms, state.libraryApps, state.appearance.hideDuplicates, com.shelf.launcher.data.PlatformOrder.version.value) {
-                        com.shelf.launcher.data.PlatformOrder.sort(state.availablePlatforms).mapNotNull { p ->
-                            val n = state.copy(platformFilter = p, specialFilter = null, searchQuery = "").visibleGames.size
-                            if (n == 0) null else GamesFolder(
-                                p,
-                                when (p) {
-                                    com.shelf.launcher.ANDROID_GAMES_PLATFORM -> "Android games"
-                                    "App" -> "Other apps"
-                                    else -> titles.console(p)
-                                },
-                                n
-                            )
-                        }
-                    }
-                    SecondGamesPage(
-                        folders = folders,
-                        gamesOf = { p -> state.copy(platformFilter = p, specialFilter = null, searchQuery = "").visibleGames },
-                        coverOf = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
-                        wideOf = { g -> state.artOverrides[g.stableKey]?.wide ?: state.art[g.stableKey]?.wideGridUrl ?: state.artOverrides[g.stableKey]?.hero ?: state.art[g.stableKey]?.heroUrl },
-                        onPickGame = { p, g ->
-                            viewModel.setPlatformFilter(p)
-                            val index = viewModel.uiState.value.visibleGames.indexOfFirst { it.stableKey == g.stableKey }
-                            if (index >= 0) viewModel.setFocus(index)
+                    LibraryGamesPage(
+                        viewModel, state,
+                        onPick = { g, found ->
                             sounds?.play(UiSound.SELECT)
-                            if (index >= 0 && com.shelf.launcher.data.Features.gameWindow.value) {
-                                if (PopupStyle.opensClassic(state.appearance.homeLayout.name)) openDetails()
-                                else GamePopup.game = g
-                            }
+                            if (found) openPicked(g)
                         },
                         // Update 195: the main screen follows what's lit or opened on the Games page (no window opens).
-                        onHighlight = { p, g ->
-                            if (viewModel.uiState.value.platformFilter != p) viewModel.setPlatformFilter(p)
-                            if (g != null) {
-                                val index = viewModel.uiState.value.visibleGames.indexOfFirst { it.stableKey == g.stableKey }
-                                if (index >= 0) viewModel.setFocus(index)
-                            }
-                        },
+                        follow = true,
                         // Update 200: a folder lit / touched there shows that console big up here (the overlay over the home).
                         onHover = { secondHoverCategory = it }
                     )
@@ -2637,13 +2512,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 allApps = state.installedApps,
                 onLaunchApp = { viewModel.launchDockApp(it) },
                 onDockChange = { list -> viewModel.setAppearance(state.appearance.copy(secondDockApps = list)) },
-                onOpenSettings = { menuStartCategory = "Screens"; showMenu = true },
+                onOpenSettings = { openFromSecond(CompanionBridge.SCREENS) },
                 // Update 201: the Lyrics stage's gear: straight to Music page layout and its options.
-                onOpenMusicSettings = {
-                    val e = SettingsIndex.all.firstOrNull { it.label == "Music page layout" }
-                    if (e != null) prepareSettingsJump(e.section, e.subpage, e.foldKey, e.label)
-                    menuStartCategory = e?.section ?: "Screens"; showMenu = true
-                },
+                onOpenMusicSettings = { openFromSecond(CompanionBridge.MUSIC_SETTINGS) },
                 onShortcut = dockShortcut,
                 // v0.6.67: the way back to a two-screen layout sits in the header row (it used to be a wide pill over the dock).
                 headerEnd = if (state.appearance.homeLayout.isTwin && TwinScreens.dashboard) {
@@ -6026,17 +5897,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         )
     }
 
-    // (Update 231, #81: the classic details window's quick performance settings for this game — the same rows as the
-    // game popup's Performance page; Advanced… opens the game's settings on top, closing them comes back here.)
-    perfForGame?.let { g ->
-        GamePerfQuickDialog(
-            game = g,
-            perfPackage = remember(g.stableKey) { if (g.sourceType == com.shelf.launcher.data.SourceType.APP) g.packageName else viewModel.emulatorFor(g) },
-            onAdvanced = { profileForGame = g },
-            onDismiss = { perfForGame = null }
-        )
-    }
-
     // Update 413 (D108): an A pressed while the window flew back opens the same game again, one frame after it is gone.
     GamePopup.reopenGame?.let { again ->
         LaunchedEffect(again) {
@@ -6091,11 +5951,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             onSync = { saveSyncForGame = g },
             // Update 132: the comments under an achievement opened on the window's achievements page.
             onLoadComments = { id -> viewModel.loadAchievementComments(id) },
-            // Update 213: Performance — the emulator's / app's own profile counts too (as the tuner resolves it), the
-            // whole tuner in the game's settings over the window, Settings › Sync when save sync isn't set up, and the
-            // game's own "Sync saves".
-            perfPackage = remember(g.stableKey) { if (g.sourceType == com.shelf.launcher.data.SourceType.APP) g.packageName else viewModel.emulatorFor(g) },
-            onPerfAdvanced = { profileForGame = g },
+            // Update 213: Settings › Sync when save sync isn't set up, and the game's own "Sync saves".
             onSyncSetUp = { GamePopup.game = null; menuStartCategory = "Sync"; showMenu = true },
             syncOn = remember(g.stableKey, profileForGame) {
                 viewModel.effectiveProfile(g).syncSaves.let { if (it.source == com.shelf.launcher.data.ProfileSource.GLOBAL) null else it.value }

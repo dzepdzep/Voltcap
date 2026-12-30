@@ -53,7 +53,6 @@ internal fun libraryTab(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "ABOUT THIS GAME"
     WinPage.TROPHIES -> "ACHIEVEMENTS"
     WinPage.OPTIONS -> "MANAGE"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** The unlock-rate bar's fill, 0..1, from a percentage that may be missing. Pure. */

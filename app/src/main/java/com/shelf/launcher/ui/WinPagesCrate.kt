@@ -73,7 +73,6 @@ internal fun cratePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "LINER NOTES"
     WinPage.TROPHIES -> "TRACKLIST"
     WinPage.OPTIONS -> "PRESSING NOTES"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /**

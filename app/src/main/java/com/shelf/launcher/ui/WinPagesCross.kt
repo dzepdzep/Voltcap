@@ -68,7 +68,6 @@ internal fun crossPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Information"
     WinPage.TROPHIES -> "Trophies"
     WinPage.OPTIONS -> "Options"
-    WinPage.PERF -> "Performance"
 }
 
 private fun crossPageIcon(p: WinPage): ImageVector = when (p) {
@@ -76,7 +75,6 @@ private fun crossPageIcon(p: WinPage): ImageVector = when (p) {
     WinPage.DETAILS -> Icons.Filled.Description
     WinPage.TROPHIES -> Icons.Filled.EmojiEvents
     WinPage.OPTIONS -> Icons.Filled.Tune
-    WinPage.PERF -> Icons.Filled.Speed
 }
 
 /** The count beside the cup: "N / M" (earned never above the total). Pure. */

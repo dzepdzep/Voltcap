@@ -86,7 +86,7 @@ fun PerfSettingsCard() {
     ShelfCard {
         PercentSlider("Size (100 = normal)", cfg.overlayScale, { v -> PerfSettings.update(context) { it.copy(overlayScale = v) } }, min = 50, max = 200)
         PercentSlider("Opacity (lower = more see-through)", cfg.overlayOpacity, { v -> PerfSettings.update(context) { it.copy(overlayOpacity = v) } }, min = 20, max = 100)
-        MutedNote("Applies to the performance readout, the music player and the achievements overlay, live while a game runs. While playing, one quiet notification covers the overlays and the power tuner together, with Size, Opacity and Power buttons; the Quick Settings tiles (Overlay, Power tier) do the same from Android's shade.")
+        MutedNote("Applies to the performance readout, the music player and the achievements overlay, live while a game runs. While playing, one quiet notification covers the overlays, with Size and Opacity buttons; the Quick Settings tile (Overlay) does the same from Android's shade.")
     }
     Spacer(Modifier.height(12.dp))
     // Update 224 (#107 / #108): the overlays' own controls (fold arrows, the achievements list ▲ ▼) quiet down when untouched.

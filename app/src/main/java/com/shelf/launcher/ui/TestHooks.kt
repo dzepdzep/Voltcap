@@ -317,24 +317,6 @@ internal object TestHooks {
      */
     val statusFake = mutableStateOf<Map<String, Int>?>(null)
 
-    /** Update 431: the test tuner profile for [spec] (Result.success(null) = "off"), or null when it doesn't parse. */
-    internal fun tuneProfile(spec: String): Result<com.shelf.launcher.device.tune.TuneProfile?>? {
-        val T = com.shelf.launcher.device.tune.TuneProfile()
-        val parts = spec.split(":")
-        return when (parts[0]) {
-            "off" -> Result.success(null)
-            "stock" -> Result.success(T.copy(underclock = com.shelf.launcher.device.tune.Underclock.OFF))
-            "uc" -> Result.success(T.copy(underclock = com.shelf.launcher.device.tune.Underclock.valueOf(parts[1])))
-            "tier" -> com.shelf.launcher.device.tune.PowerTier.valueOf(parts[1]).let { Result.success(T.copy(tier = it, governor = it.governor)) }
-            "auto" -> Result.success(T.copy(autoTdp = true, autoMode = com.shelf.launcher.device.tune.AutoTdpMode.valueOf(parts[1]),
-                targetFps = parts.getOrNull(2)?.toIntOrNull() ?: 0))
-            else -> null
-        }
-    }
-
-    private fun com.shelf.launcher.device.tune.TuneProfile.summaryForQa() =
-        "tier=$tier uc=$underclock auto=$autoTdp ${if (autoTdp) "$autoMode target=$targetFps" else ""}"
-
     /**
      * Update 450: what Voltcap's own state says about an app (set by the view model): game or app, in the library,
      * hidden, in Continue playing… For `voltcap_test_appinfo`.
@@ -518,97 +500,10 @@ internal object TestHooks {
             if (com.shelf.launcher.data.QaVariant.isolated(context)) video.value = v.takeIf { it != "off" }
             android.util.Log.e("VoltcapQA", "test video $v")
         }
-        // Update 431: `--es voltcap_test_tune stock|uc:MEDIUM|auto:EFFICIENT[:60]|tier:SAVER|off` — a tuner profile for this
-        // process only, instead of every saved one (nothing saved, nothing learned; `off` puts yours back). Hardware comparisons.
-        intent?.getStringExtra("voltcap_test_tune")?.let { t ->
-            if (enabled(context)) runCatching { tuneProfile(t) }.getOrNull().let { r ->
-                if (r != null || t == "off") com.shelf.launcher.device.tune.Tuner.setTestProfile(context.applicationContext, r?.getOrNull())
-                android.util.Log.i("VoltcapTdp", "test profile $t -> ${r?.getOrNull()?.summaryForQa() ?: "saved profiles"}")
-            }
-        }
         // 682bd: `--es voltcap_test_prefsdump <tag>` - every settings file, to <external files>/prefsdump/<tag>.json (QaPrefsDump).
         intent?.getStringExtra("voltcap_test_prefsdump")?.let { t ->
             val app = context.applicationContext
             if (com.shelf.launcher.data.QaVariant.isolated(context)) Thread { runCatching { QaPrefsDump.dump(app, t) } }.start()
-        }
-        // 682bd: `--es voltcap_test_tunesim on|off|temp:<C>|launch:<key>|<name>|<package>[|<platform>|<console>]|end|fg:<package>`
-        // - the tuner on SIMULATED hardware (TuneSim: in memory, isolated QA app only - no clock, fan or thermal file is
-        // touched), a temperature for the heat guard, and the tuner's game start / end / foreground calls WITHOUT starting
-        // anything (no game is launched). For the notification, the heat guard, the R1 tile and the resume rule on handhelds.
-        intent?.getStringExtra("voltcap_test_tunesim")?.let { t ->
-            val iso = com.shelf.launcher.data.QaVariant.isolated(context)
-            if (enabled(context) && iso) {
-                val app = context.applicationContext
-                val T = com.shelf.launcher.device.tune.Tuner
-                Thread {
-                    runCatching {
-                        when {
-                            t == "on" || t == "off" -> {
-                                com.shelf.launcher.device.tune.TuneSim.set(t == "on", iso)
-                                T.resetSupported(); T.start(app); if (t == "on") T.applyGlobal(app)
-                            }
-                            // (816: temp:none = no reading (HW-36 blind); table:RPC|KONKR = the handhelds' real tables (HW-38); fan = a PWM fan)
-                            t.startsWith("temp:") -> com.shelf.launcher.device.tune.TuneSim.tempC = t.removePrefix("temp:").toFloatOrNull()
-                            t.startsWith("table:") -> com.shelf.launcher.device.tune.TuneSim.realTables(t.removePrefix("table:"))
-                            t == "fan" -> com.shelf.launcher.device.tune.TuneSim.addFan()
-                            t.startsWith("launch:") && com.shelf.launcher.device.tune.TuneSim.on -> {
-                                val a = t.removePrefix("launch:").split('|')
-                                T.onGameLaunch(app, a[0], a.getOrElse(1) { a[0] }, a.getOrNull(2)?.ifBlank { null }, a.getOrNull(3)?.ifBlank { null }, a.getOrNull(4)?.ifBlank { null })
-                            }
-                            t == "end" && com.shelf.launcher.device.tune.TuneSim.on -> T.onGameEnded(app)
-                            t.startsWith("fg:") && com.shelf.launcher.device.tune.TuneSim.on -> T.onForeground(app, t.removePrefix("fg:"))
-                            // own:<key>|<UNDERCLOCK>|<AutoTDP mode or none> - a game's own profile in the QA app's tuner store;
-                            // clear:<key> takes it away; heat:<on|off>|<PRESET>|<C>; lib:<pkg>|<name>[,<pkg>|<name>] - the
-                            // library games the resume rule may recognise (synthetic).
-                            t.startsWith("own:") -> t.removePrefix("own:").split('|').let { a ->
-                                val auto = a.getOrNull(2)?.takeIf { it != "none" }?.let { com.shelf.launcher.device.tune.AutoTdpMode.valueOf(it) }
-                                com.shelf.launcher.device.tune.TuneStore(app).setForKey(a[0], com.shelf.launcher.device.tune.TuneProfile(
-                                    underclock = com.shelf.launcher.device.tune.Underclock.valueOf(a[1]), autoTdp = auto != null,
-                                    autoMode = auto ?: com.shelf.launcher.device.tune.AutoTdpMode.BALANCED))
-                                T.profileChanged(app, a[0])
-                            }
-                            t.startsWith("clear:") -> { com.shelf.launcher.device.tune.TuneStore(app).setForKey(t.removePrefix("clear:"), null); T.profileChanged(app, t.removePrefix("clear:")) }
-                            t.startsWith("global:") -> t.removePrefix("global:").split('|').let { a ->
-                                val auto = a.getOrNull(1)?.takeIf { it != "none" }?.let { com.shelf.launcher.device.tune.AutoTdpMode.valueOf(it) }
-                                // (816, HW-36: global:<UNDERCLOCK>|<AutoTDP mode or none>[|<FanMode>] - CURVE drives the SIMULATED fan only)
-                                com.shelf.launcher.device.tune.TuneStore(app).setGlobal(com.shelf.launcher.device.tune.TuneProfile(
-                                    underclock = com.shelf.launcher.device.tune.Underclock.valueOf(a[0]), autoTdp = auto != null,
-                                    autoMode = auto ?: com.shelf.launcher.device.tune.AutoTdpMode.BALANCED,
-                                    fan = a.getOrNull(2)?.let { com.shelf.launcher.device.tune.FanMode.valueOf(it) } ?: com.shelf.launcher.device.tune.FanMode.SYSTEM))
-                                T.profileChanged(app, null)
-                            }
-                            t.startsWith("heat:") -> t.removePrefix("heat:").split('|').let { a ->
-                                val st = com.shelf.launcher.device.tune.TuneStore(app)
-                                st.heatGuard = a[0] == "on"
-                                a.getOrNull(1)?.let { st.heatGuardPreset = com.shelf.launcher.device.tune.HeatGuardPreset.of(it) }
-                                a.getOrNull(2)?.toIntOrNull()?.let { st.heatGuardC = it }
-                                T.profileChanged(app, null)
-                            }
-                            // reset: the QA app's tuner settings that these steps wrote go away again (its own store only).
-                            t == "reset" -> {
-                                app.getSharedPreferences("tuner", android.content.Context.MODE_PRIVATE).edit()
-                                    .remove("global").remove("per_game").remove("heat_guard").remove("heat_guard_preset").remove("heat_guard_c")
-                                    .remove("measured").remove("learned").commit()
-                                T.libraryApps = emptyMap()
-                            }
-                            t.startsWith("lib:") -> T.libraryApps = t.removePrefix("lib:").split(',').mapNotNull { e ->
-                                e.split('|').takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
-                        }
-                        Thread.sleep(400)
-                        val st = T.status.value
-                        val line = "tunesim $t -> on=${com.shelf.launcher.device.tune.TuneSim.on} supported=${st.supported} source=${st.source} kind=${st.sourceKind} " +
-                            "uc=${st.profile.underclock} auto=${st.profile.autoTdp}:${st.profile.autoMode} heatStep=${st.heatStep} heatCut=${st.heatCut} heatC=${st.heatC} " +
-                            "line='" + com.shelf.launcher.device.tune.powerLine(st.profile, st.autoUnderclock, st.heatCut, st.sourceKind, st.source, st.vendorThrottle) + "' writes=${com.shelf.launcher.device.tune.TuneSim.writes.size}" +
-                            // (816, HW-36 on a device: the blind state and the simulated fan - mode and PWM duty - in the same line)
-                            " blind=${st.heatBlind} temp=${com.shelf.launcher.device.tune.TuneSim.tempC} fanMode=${com.shelf.launcher.device.tune.TuneSim.fanMode}" +
-                            " duty=${com.shelf.launcher.device.tune.TuneSim.read("/sys/class/gpio5_pwm2/duty")} gpu=${com.shelf.launcher.device.tune.TuneHardware.gpu()?.levelMhz?.size}" +
-                            " badGpu=${com.shelf.launcher.device.tune.TuneHardware.unsupportedGpu()} clusters=${com.shelf.launcher.device.tune.TuneHardware.clusters().size}"
-                        // (Error level: some handhelds keep only errors in the log - and a file the script copies.)
-                        android.util.Log.e("VoltcapTdp", line)
-                        runCatching { java.io.File(app.getExternalFilesDir(null), "qa_tunesim.log").appendText(java.time.LocalTime.now().toString().take(8) + " " + line + "\n") }
-                    }.onFailure { android.util.Log.e("VoltcapTdp", "tunesim $t failed: $it") }
-                }.start()
-            } else android.util.Log.e("VoltcapTdp", "tunesim $t refused (not the isolated QA app or hooks off)")
         }
         // Update 280: `--es voltcap_test_snapshot save|restore` — every Features setting kept in <external files>/
         // voltcap_test_snapshot.json and put back afterwards, so a test walk leaves the settings as they were.

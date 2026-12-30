@@ -86,4 +86,11 @@ class EasySee901RoboTest {
         StyleNav.zone = StyleNav.Zone.SIDE
         assertEquals(red, at(3))
     }
+
+    /** Android's text already at its largest: nothing on top of it (Hero's "Not played yet" slid under the category name). */
+    @Test fun largeTextIsNotMadeLargerTwice() {
+        org.junit.Assert.assertEquals(115, EasySee.textScale(100, 1f))
+        org.junit.Assert.assertEquals(100, EasySee.textScale(100, 1.6f))
+        org.junit.Assert.assertEquals(130, EasySee.textScale(130, 1.6f))
+    }
 }

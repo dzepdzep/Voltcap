@@ -62,7 +62,6 @@ internal fun livePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "about"
     WinPage.TROPHIES -> "achievements"
     WinPage.OPTIONS -> "options"
-    WinPage.PERF -> "performance"
 }
 
 /** The pivot's order: the shown page first, then the pages after it in turn, wrapping round ([shown] not in [tabs]: as given). Pure. */

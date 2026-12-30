@@ -84,7 +84,7 @@ object ControllerLights {
      * turns them off. [enabled] = false hands them back to the system.
      */
     // (update 91) apply / pulse / endPulse / release run on IO, Default and the main thread at once (resend loop,
-    // unlock flash, music pulse, TuneService): one at a time, so the session lists are never changed concurrently.
+    // unlock flash, music pulse, the battery / temperature light): one at a time, so the session lists are never changed concurrently.
     @Synchronized
     fun apply(context: Context, enabled: Boolean, on: Boolean, color: Int, brightness: Int) {
         if (enabled) {

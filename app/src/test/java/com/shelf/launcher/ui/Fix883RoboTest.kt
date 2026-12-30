@@ -78,16 +78,6 @@ internal class Fix883RoboTest {
         assertEquals(Color.White, ink("Controls")); assertEquals(Color.White, ink("Not synced yet"))
     }
 
-    /** D861: the way back stays on the screen, whatever stands above it. */
-    @Test fun backStaysOnTheReadingsScreen() {
-        // (A screen too short for title, tiles and Back together, so it doesn't hang on whether the note is there yet.)
-        show(AppTheme.EMBER) { Box(Modifier.requiredHeight(300.dp).align(androidx.compose.ui.Alignment.TopStart)) {
-            CompanionPerfScreen(CompanionInfo("Star Harbour", "GBA", null, null, 0L, 0, 0, 0L, "main screen")) {}
-        } }
-        val back = compose.onAllNodesWithText("Back to Voltcap", useUnmergedTree = true).onFirst().fetchSemanticsNode().boundsInRoot
-        assertTrue("$back", back.height > 8f && back.bottom <= 300f)
-    }
-
     /** Every interface style's panel keeps the light theme's writing readable; a dark theme's panels are shaded as before. */
     @Test fun lightPanelsStayLight() {
         val light = AppTheme.LOBBY.colors; val dark = AppTheme.EMBER.colors

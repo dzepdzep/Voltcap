@@ -35,7 +35,7 @@ class NativePagesGallery741aTest {
         assertEquals(listOf("The work", "Catalogue", "Collection", "Curator"), NATIVE_TAB_ORDER.map(::galleryPageName))
         assertEquals("Room 3 of 4", galleryRoom(NATIVE_TAB_ORDER, WinPage.TROPHIES))
         assertEquals("Room 2 of 2", galleryRoom(listOf(WinPage.MAIN, WinPage.OPTIONS), WinPage.OPTIONS))
-        assertEquals("", galleryRoom(NATIVE_TAB_ORDER, WinPage.PERF)); assertEquals("", galleryRoom(emptyList(), WinPage.MAIN))
+        assertEquals("", galleryRoom(NATIVE_TAB_ORDER - WinPage.TROPHIES, WinPage.TROPHIES)); assertEquals("", galleryRoom(emptyList(), WinPage.MAIN))
         assertEquals("3 of 12 acquired", galleryAwardCount(3, 12)); assertEquals("12 of 12 acquired", galleryAwardCount(15, 12))
         assertEquals("0 of 0 acquired", galleryAwardCount(2, 0)); assertEquals("0 of 0 acquired", galleryAwardCount(-1, -3))
         assertEquals("Acquired 2026-11-01", galleryAwardLine(true, " 2026-11-01 "))

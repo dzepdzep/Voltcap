@@ -86,15 +86,13 @@ internal enum class PocketFace { CLASSIC, RIBBON, QUEST }
 /** The face's name for a page (its own words). Pure. */
 internal fun pocketPageName(face: PocketFace, p: WinPage): String = when (face) {
     PocketFace.CLASSIC -> when (p) {
-        WinPage.MAIN -> "GAME"; WinPage.DETAILS -> "DATA"; WinPage.TROPHIES -> "MEDALS"; WinPage.OPTIONS -> "MENU"; WinPage.PERF -> "SPEED"
+        WinPage.MAIN -> "GAME"; WinPage.DETAILS -> "DATA"; WinPage.TROPHIES -> "MEDALS"; WinPage.OPTIONS -> "MENU"
     }
     PocketFace.RIBBON -> when (p) {
         WinPage.MAIN -> "Overview"; WinPage.DETAILS -> "Details"; WinPage.TROPHIES -> "Records"; WinPage.OPTIONS -> "Settings"
-        WinPage.PERF -> "Performance"
     }
     PocketFace.QUEST -> when (p) {
         WinPage.MAIN -> "Overview"; WinPage.DETAILS -> "Status"; WinPage.TROPHIES -> "Quest log"; WinPage.OPTIONS -> "Commands"
-        WinPage.PERF -> "Performance"
     }
 }
 

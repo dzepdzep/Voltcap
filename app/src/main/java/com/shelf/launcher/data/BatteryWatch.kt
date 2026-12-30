@@ -215,14 +215,14 @@ object BatteryWatch {
             findings += "With the screen off Voltcap uses about %.2f %% of a core.".format(off.cpuPercent)
             if (off.cpuPercent >= 0.8) {
                 level = maxOf(level, 2)
-                tips += "Voltcap is busy while the screen is off. Turn off background music and screensaver tricks, and use Sleep mode (Settings › Device)."
+                tips += "Voltcap is busy while the screen is off. Turn off background music and screensaver tricks."
             }
         }
         if (standby != null) {
             findings += "The battery falls about %.1f %% per hour with the screen off (over %.1f h).".format(standby, sh)
             if (standby >= 3.0) {
                 level = maxOf(level, 1)
-                tips += "That is a high standby loss. Check Settings › Device › Sleep mode (Wi-Fi / Bluetooth off while the screen is off) and what else is running in Android's battery screen."
+                tips += "That is a high standby loss. Look in Android's battery screen for what else is running, and switch Wi-Fi / Bluetooth off before you put the handheld away for long."
             }
         }
         val onMa = listOfNotNull(front.avgMa, other.avgMa)

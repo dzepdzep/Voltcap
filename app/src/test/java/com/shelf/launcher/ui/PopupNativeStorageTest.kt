@@ -14,14 +14,12 @@ class PopupNativeStorageTest {
     ).first { it.exists() }.readText()
 
     @Test fun backOnTheFirstPageGoesToTheOpenerNeverPlay() {
-        assertEquals(PageFocus.OPENER, pageFocusTarget(WinPage.MAIN, fromPerf = false, hasOpener = true))
-        // Performance keeps its own way back
-        assertEquals(PageFocus.PERF, pageFocusTarget(WinPage.MAIN, fromPerf = true, hasOpener = true))
+        assertEquals(PageFocus.OPENER, pageFocusTarget(WinPage.MAIN, hasOpener = true))
         // opened with no opener (the window's first open): Play
-        assertEquals(PageFocus.PLAY, pageFocusTarget(WinPage.MAIN, fromPerf = false, hasOpener = false))
-        assertEquals(PageFocus.LIST, pageFocusTarget(WinPage.TROPHIES, fromPerf = false, hasOpener = true))
-        assertEquals(PageFocus.LIST, pageFocusTarget(WinPage.OPTIONS, fromPerf = false, hasOpener = false))
-        assertEquals(PageFocus.PLAY, pageFocusTarget(WinPage.DETAILS, fromPerf = false, hasOpener = true))
+        assertEquals(PageFocus.PLAY, pageFocusTarget(WinPage.MAIN, hasOpener = false))
+        assertEquals(PageFocus.LIST, pageFocusTarget(WinPage.TROPHIES, hasOpener = true))
+        assertEquals(PageFocus.LIST, pageFocusTarget(WinPage.OPTIONS, hasOpener = false))
+        assertEquals(PageFocus.PLAY, pageFocusTarget(WinPage.DETAILS, hasOpener = true))
     }
 
     @Test fun theOpenerIsNotPrecededByPlay() {
@@ -59,8 +57,6 @@ class PopupNativeStorageTest {
         assertEquals(WinPage.OPTIONS, pageStep(t, WinPage.MAIN, -1))
         assertEquals(WinPage.MAIN, pageStep(t, WinPage.OPTIONS, 1))
         assertEquals(WinPage.TROPHIES, pageStep(t, WinPage.OPTIONS, -1))
-        // a page that isn't a tab (Performance) steps from the first tab
-        assertEquals(WinPage.DETAILS, pageStep(t, WinPage.PERF, 1))
         assertEquals(1, pageDirection(t, WinPage.MAIN, WinPage.TROPHIES))
         assertEquals(-1, pageDirection(t, WinPage.OPTIONS, WinPage.DETAILS))
         assertEquals(-1, pageDirection(t, WinPage.DETAILS, WinPage.MAIN))
@@ -246,7 +242,7 @@ class InertControlsTest {
 class NativePageFocusTimingTest {
     @Test fun focusIsNotHeldBackForTheMotion() {
         val gw = listOf(java.io.File("src/main/java/com/shelf/launcher/ui/GameWindow.kt"), java.io.File("app/src/main/java/com/shelf/launcher/ui/GameWindow.kt")).first { it.exists() }.readText()
-        val effect = gw.substringAfter("when (pageFocusTarget(page, fromPerf, opener != null)) {").substringBefore("var target by remember")
+        val effect = gw.substringAfter("when (pageFocusTarget(page, opener != null, ").substringBefore("var target by remember")
         assertFalse(effect.contains("NATIVE_PAGE_MS"))
     }
 }

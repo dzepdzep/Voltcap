@@ -74,7 +74,6 @@ internal fun discoverPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "ABOUT THIS GAME"
     WinPage.TROPHIES -> "PROGRESS"
     WinPage.OPTIONS -> "SETTINGS"
-    WinPage.PERF -> "PERFORMANCE"
     else -> p.name
 }
 

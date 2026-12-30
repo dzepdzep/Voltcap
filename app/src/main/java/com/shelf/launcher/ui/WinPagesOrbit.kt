@@ -64,7 +64,6 @@ internal fun orbitPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "DATA"
     WinPage.TROPHIES -> "TRACKS"
     WinPage.OPTIONS -> "COMMANDS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** A track's number in its cell: "01".."99", then the plain number. Pure. */

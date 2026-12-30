@@ -63,7 +63,6 @@ internal fun heroPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "THE FEATURE"
     WinPage.TROPHIES -> "HALL OF FAME"
     WinPage.OPTIONS -> "QUICK ACTIONS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** An achievement's line under its title: "Unlocked <date>" / "Unlocked" when yours, "Locked" when still to get. Pure. */

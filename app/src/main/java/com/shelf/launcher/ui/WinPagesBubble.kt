@@ -64,7 +64,6 @@ internal fun bubblePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Info"
     WinPage.TROPHIES -> "Awards"
     WinPage.OPTIONS -> "Settings"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count beside the cup: "N / M" (earned never above the total). Pure. */

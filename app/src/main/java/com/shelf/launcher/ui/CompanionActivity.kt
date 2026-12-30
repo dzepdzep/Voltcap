@@ -77,7 +77,6 @@ class CompanionActivity : ComponentActivity() {
         hideSystemBars()
         val extras = intent.extras ?: Bundle()
         val black = extras.getString(EXTRA_MODE) == MODE_BLACK
-        val performance = extras.getString(EXTRA_MODE) == MODE_PERFORMANCE
         val info = CompanionInfo(
             title = extras.getString(EXTRA_TITLE).orEmpty(),
             platform = extras.getString(EXTRA_PLATFORM).orEmpty(),
@@ -102,14 +101,12 @@ class CompanionActivity : ComponentActivity() {
             } else if (theme != null && appearance != null) {
                 ShelfLauncherTheme(appTheme = theme, appearance = appearance, dynamicArtUrl = info.coverUrl) {
                     val vm = CompanionBridge.vm?.get()
-                    if (performance) CompanionPerfScreen(info, onBack = ::backToVoltcap)
-                    else if (vm != null && (info.besideApp || info.gameKey.isNotEmpty())) CompanionHub(vm, info, onBack = ::backToVoltcap)
+                    if (vm != null && (info.besideApp || info.gameKey.isNotEmpty())) CompanionHub(vm, info, onBack = ::backToVoltcap)
                     else CompanionScreen(info, onBack = ::backToVoltcap)
                 }
             } else {
                 ShelfLauncherTheme {
-                    if (performance) CompanionPerfScreen(info, onBack = ::backToVoltcap)
-                    else CompanionScreen(info, onBack = ::backToVoltcap)
+                    CompanionScreen(info, onBack = ::backToVoltcap)
                 }
             }
         }
@@ -167,7 +164,6 @@ class CompanionActivity : ComponentActivity() {
         const val MODE_INFO = "info"
         const val MODE_BLACK = "black"
         /** Live performance readouts (the game's second-screen page is Performance). */
-        const val MODE_PERFORMANCE = "performance"
         private const val EXTRA_MODE = "mode"
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_PLATFORM = "platform"
@@ -343,26 +339,6 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                Chip("Back to Voltcap", accent = false, onClick = onBack)
-            }
-        }
-    }
-}
-
-/** The same live readouts as the second-screen Performance page; the sampler runs only while this activity is resumed. */
-@Composable
-internal fun CompanionPerfScreen(info: CompanionInfo, onBack: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
-        Column(Modifier.fillMaxSize().padding(8.dp)) {
-            FullText(
-                gameDisplayName(info.title), color = ShelfTheme.colors.textPrimary, fontSize = 18.sp,
-                fontWeight = FontWeight.Bold, maxLines = 2, reserve = false,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-            // (883: the readings scroll in the room above the Back row - with "Why n/a?" under them they pushed Back off a short screen.)
-            Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())) { PerfPage() }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.weight(1f))
                 Chip("Back to Voltcap", accent = false, onClick = onBack)
             }
         }

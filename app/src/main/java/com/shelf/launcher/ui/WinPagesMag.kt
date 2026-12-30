@@ -68,7 +68,6 @@ internal fun magPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "THE REVIEW"
     WinPage.TROPHIES -> "CHECKLIST"
     WinPage.OPTIONS -> "READER SERVICES"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** The checklist's score box: "earned / all" and the points earned of all. Pure. */

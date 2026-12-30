@@ -1330,3 +1330,15 @@ internal fun secondVisualizerMotif(theme: com.shelf.launcher.ui.theme.AppTheme, 
     val picked = sceneTheme?.let { n -> com.shelf.launcher.ui.theme.AppTheme.values().firstOrNull { it.name == n } }
     return listOfNotNull(picked?.motif, theme.motif).firstOrNull { it.reactive } ?: com.shelf.launcher.ui.theme.ThemeMotif.BLOOM
 }
+
+/** 906: the second screen while the main one asks who plays: the theme's ground and the name, nothing of a player's yet. */
+@Composable
+internal fun SecondWaiting() {
+    val own = com.shelf.launcher.data.Features.secondScreenWallpaper.state.value
+    val motif = SecondScene.motif
+    val colors = SecondScene.colors
+    Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
+        if (own.isEmpty() && motif != null && colors != null) ThemeScene(motif, colors, Modifier.fillMaxSize())
+        NoGame()
+    }
+}

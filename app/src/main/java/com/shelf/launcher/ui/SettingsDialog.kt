@@ -168,11 +168,10 @@ private val CATEGORIES = listOf(
     SettingsCategory("Emulators", "Which app runs each console.", Icons.Filled.VideogameAsset),
     SettingsCategory("Screens", "Second screen and TV: what goes on each screen when a game starts.", Icons.AutoMirrored.Filled.ScreenShare),
     SettingsCategory("Metadata", "Artwork source, scraping and saved data.", Icons.Filled.Refresh),
-    SettingsCategory("Performance", "Power tiers, CPU and GPU limits, AutoTDP, fan control — for the whole device or one game.", Icons.Filled.Speed),
     SettingsCategory("Overlay", "On top of your games: performance readout (FPS, CPU, GPU, RAM, temperature), achievements and the music player with lyrics.", Icons.Filled.Layers),
     SettingsCategory("Sync", "Google Drive: game saves, favourites and playtime across your devices.", Icons.Filled.CloudSync),
     SettingsCategory("Permissions", "Everything Voltcap asks Android for, in one list — allow them all in one go.", Icons.Filled.Security),
-    SettingsCategory("Device", "Hardware, battery, screen rate, sleep mode, vendor profile and notifications.", Icons.Filled.Memory),
+    SettingsCategory("Device", "Hardware, battery, screen rate, vendor profile and notifications.", Icons.Filled.Memory),
     SettingsCategory("Diagnostics", "Checks everything Voltcap depends on, crash reports, a report to share and Restart Voltcap.", Icons.Filled.BugReport),
     SettingsCategory("Backup", "Move settings, accounts and saved details to another device; first-start setup.", Icons.Filled.Backup),
     // Update 141: the version, the update checker and the extra art packs in one place.
@@ -188,7 +187,7 @@ internal val SETTINGS_GROUPS: List<Pair<String, String>> = listOf(
     "Look" to "Home",                     // Home, Game look, Theme, Screensaver, Categories
     "Play & sound" to "Achievements",     // Achievements, Music & sound, Controls
     "Library & launching" to "Library",   // Library, Accounts, Emulators, Screens, Metadata
-    "While you play" to "Performance",    // Performance, Overlay
+    "While you play" to "Overlay",        // Overlay
     "System & data" to "Sync"             // Sync, Permissions, Device, Diagnostics, Backup, Updates & downloads
 )
 
@@ -791,7 +790,6 @@ fun SettingsDialog(
                                         com.shelf.launcher.data.Features.quickMenuInGame.state.value, { com.shelf.launcher.data.Features.quickMenuInGame.value = it }
                                     )
                                 }
-                                "Performance" -> TunerSettingsContent()
                                 "Device" -> Column {
                                     // (827: from Screens)
                                     FoldGroup("Home app", summary = "Voltcap as Android's home screen", key = "home_screens") { HomeLauncherCard() }
@@ -800,12 +798,11 @@ fun SettingsDialog(
                                     FoldGroup("Battery saver", summary = "Voltcap rests at low battery and while you play", key = "dev_saver") { ShelfCard { BatterySaverSettings() } }
                                     FoldGroup("Battery watcher", summary = "How much battery Voltcap uses, and what to change", key = "dev_battery") { BatteryWatchCard() }
                                     FoldGroup("Works on this device", summary = "Which effects and features this handheld can run", key = "dev_compat") { DeviceCompatCard() }
-                                    FoldGroup("Sleep mode", summary = "Wi-Fi / Bluetooth off while the screen is off", key = "dev_sleep") { SleepModeCard() }
                                     FoldGroup("Gesture hint", summary = "The white navigation pill", key = "dev_gesture") { GestureHintCard() }
                                     // 0.6.15.
                                     FoldGroup("Screen rate", summary = "Voltcap at the screen's fastest refresh rate", key = "dev_rate") { ScreenRateCard() }
                                     FoldGroup("Quick Settings tiles", summary = "Voltcap's tiles in Android's pull-down menu", key = "dev_tiles") { QsTilesCard() }
-                                    FoldGroup("Notifications", summary = "Power tuner (TDP), overlays, volume mixer", key = "dev_notes") { NotificationSettings() }
+                                    FoldGroup("Notifications", summary = "Overlays, volume mixer", key = "dev_notes") { NotificationSettings() }
                                     // (0.6.15: "Pause music when closed / when locking" moved to Audio › Background music.)
                                     // (0.6.17: "Restart Voltcap" moved to Diagnostics.)
                                 }
@@ -1846,6 +1843,8 @@ private fun ThemeContent(
                     modifier = m
                 )
             }
+            // (905: from the old Performance page.)
+            item { m -> StatusLightCard(m) }
         }
     }
 }

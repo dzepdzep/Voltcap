@@ -169,48 +169,6 @@ class OverlayControlActivity : ComponentActivity() {
                 MutedNote("Drag an overlay with a finger, anywhere on the screen: it stays where you let go, or snaps into a corner when you let go near one. " +
                     "The small arrow in its outer corner folds it away to a tab in that corner; tap the tab to bring it back. " +
                     "Drag one of its corners, or pinch it with two fingers, to make that overlay bigger or smaller. Back to the corners also undoes those sizes.")
-                // The first check asks the root service several times: off the main thread (update 91).
-                val tunerSupported by androidx.compose.runtime.produceState(false) {
-                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        runCatching { com.shelf.launcher.device.tune.Tuner.supported }.getOrDefault(false)
-                    }
-                }
-                if (tunerSupported) {
-                    Spacer(Modifier.height(10.dp))
-                    Text("Power", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                    Spacer(Modifier.height(4.dp))
-                    var tick by remember { mutableIntStateOf(0) }
-                    // Also re-read when a Quick Settings tile changed it while this panel is open.
-                    val sync by com.shelf.launcher.device.SystemSync.version.collectAsState()
-                    // (782: the profile a press changes - the active game's / this session's / the device-wide one - and the scope.)
-                    val g = remember(tick, sync) { com.shelf.launcher.device.tune.perfShown(ctx) }
-                    val label = if (g.autoTdp) "AutoTDP ${g.autoMode.label}" else g.tier.label
-                    val scope = remember(tick, sync) { com.shelf.launcher.device.tune.perfScopeShort() }
-                    Text("Changes: $scope", color = ShelfTheme.textMuted, fontSize = 11.sp)
-                    ChipFlow {
-                        Chip("Power: $label  ›", accent = true) {
-                            Thread {
-                                com.shelf.launcher.device.tune.perfPress(ctx, com.shelf.launcher.device.tune.Tuner.PerfControl.POWER_CYCLE)
-                                com.shelf.launcher.device.tune.GameNotification.refresh(ctx)
-                                runOnUiThread { tick++ }
-                            }.start()
-                        }
-                        Chip("Underclock: ${g.effectiveUnderclock.label}  ›", accent = g.underclocked) {
-                            Thread {
-                                com.shelf.launcher.device.tune.perfPress(ctx, com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK)
-                                com.shelf.launcher.device.tune.GameNotification.refresh(ctx)
-                                runOnUiThread { tick++ }
-                            }.start()
-                        }
-                        // (782: Undo / Save for this game, as in the quick panel - only in the session the change was made in.)
-                        if (com.shelf.launcher.device.tune.Tuner.canUndoPerf) Chip("Undo") {
-                            Thread { runCatching { com.shelf.launcher.device.tune.Tuner.undoPerf(ctx) }; com.shelf.launcher.device.tune.GameNotification.refresh(ctx); runOnUiThread { tick++ } }.start()
-                        }
-                        if (com.shelf.launcher.device.tune.Tuner.canSaveSessionPerf) Chip("Save for this game") {
-                            Thread { runCatching { com.shelf.launcher.device.tune.Tuner.saveSessionPerfForGame(ctx) }; com.shelf.launcher.device.tune.GameNotification.refresh(ctx); runOnUiThread { tick++ } }.start()
-                        }
-                    }
-                }
                 Spacer(Modifier.height(10.dp))
                 ChoiceLabel("Sound", bottom = 6.dp)
                 ChipFlow {

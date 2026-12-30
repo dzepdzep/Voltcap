@@ -122,7 +122,7 @@ import kotlinx.coroutines.launch
 
 /** Update 146: the banner page's tabs, left to right. OPTIONS only when the game's options come as a list. */
 private enum class BannerTab(val label: String) {
-    ACTIVITY("ACTIVITY"), ACHIEVEMENTS("ACHIEVEMENTS"), MEDIA("MEDIA"), INFO("GAME INFO"), PERFORMANCE("PERFORMANCE"), OPTIONS("OPTIONS")
+    ACTIVITY("ACTIVITY"), ACHIEVEMENTS("ACHIEVEMENTS"), MEDIA("MEDIA"), INFO("GAME INFO"), OPTIONS("OPTIONS")
 }
 
 /** Update 146: the banner page's colours, worked out once from the game's colour (or the theme's). */
@@ -194,11 +194,8 @@ internal fun BannerGameWindow(
     onSync: () -> Unit,
     options: List<WinOption>,
     onLoadComments: (Int) -> Unit,
-    /** Update 213: the game's performance (null: no tuner here) and save sync (GamePopupStatus.kt). */
-    perf: GamePerfState? = null,
+    /** Update 213: the game's save sync (GamePopupStatus.kt). */
     sync: GameSyncView? = null,
-    hasFan: Boolean? = null,
-    onPerfAdvanced: () -> Unit = {},
     onSyncSetUp: () -> Unit = {},
     /** Update 285: the game window with the game's piece out (null: an app — no Inspect button). */
     onInspect: (() -> Unit)? = null
@@ -291,10 +288,8 @@ internal fun BannerGameWindow(
         }
         LaunchedEffect(k) { onNeedMedia(g) }
 
-        // (Update 213: the Performance tab where the handheld can be tuned.)
-        val perfOn = perf != null
-        val tabs = remember(options.isNotEmpty(), perfOn) {
-            BannerTab.values().filter { (it != BannerTab.OPTIONS || options.isNotEmpty()) && (it != BannerTab.PERFORMANCE || perfOn) }
+        val tabs = remember(options.isNotEmpty()) {
+            BannerTab.values().filter { it != BannerTab.OPTIONS || options.isNotEmpty() }
         }
         var tab by remember(k) { mutableStateOf(BannerTab.ACTIVITY) }
         // (The options list can go away while the page is open: then back to the first tab.)
@@ -432,10 +427,6 @@ internal fun BannerGameWindow(
                             BannerRound(look, Icons.Filled.CloudSync, "Save sync", round, roundMod, onSync)
                             // (Update 285: Inspect — half a case, half a cartridge.)
                             if (onInspect != null) BannerRound(look, InspectIcon.vector, "Inspect", round, roundMod, onInspect)
-                            // Update 213: Performance — its tab, one press away.
-                            if (perfOn) BannerRound(look, Icons.Filled.Speed, "Performance", round, roundMod) {
-                                setTab(BannerTab.PERFORMANCE); focusContent()
-                            }
                         }
                     }
                     // ---- a thin line and the short status ----
@@ -715,26 +706,6 @@ internal fun BannerGameWindow(
                                                 Text("Full details", color = look.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                                 WinFullText("Everything about this game", color = look.muted, fontSize = 12.sp, maxLines = 1)
                                             }
-                                        }
-                                    }
-                                }
-                                BannerTab.PERFORMANCE -> if (perf != null) {
-                                    item(key = "perfHead") {
-                                        BannerCard(look, firstMod) {
-                                            Text("FOR THIS GAME", color = look.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp)
-                                            WinFullText(perf.perf.summary, color = look.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                                            Spacer(Modifier.height(4.dp))
-                                            Text(perfNote(perf), color = look.muted, fontSize = 12.sp)
-                                        }
-                                    }
-                                    val rows = perfRows(perf, hasFan, onPerfAdvanced)
-                                    itemsIndexed(rows, key = { i, r -> "p$i${r.label}" }) { _, r ->
-                                        BannerCard(look, onClick = r.onClick) {
-                                            WinFullText(
-                                                r.label, color = if (r.destructive) com.shelf.launcher.ui.theme.dangerOn(look.ink) else look.ink, fontSize = 14.sp,
-                                                fontWeight = FontWeight.SemiBold, maxLines = 1
-                                            )
-                                            WinFullText(r.value, color = look.muted, fontSize = 12.sp, maxLines = 2)
                                         }
                                     }
                                 }

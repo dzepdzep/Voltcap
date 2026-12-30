@@ -104,7 +104,6 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                 Spacer(Modifier.height(if (compact) 5.dp else 7.dp)) // (819: 3 dp still touched under two lines; 682ag: the title's pixel glyphs touched the line under it)
                 // (682ag, owner review 23 Nov: the cabinet's own screens carry their name as the panel's head - INSTRUCTIONS, HIGH
                 // SCORES, SERVICE MODE - so the line here only names the shared Performance page; its glyphs touched the title.)
-                if (ctx.page == WinPage.PERF) Text(arcadeNativePageName(ctx.page), color = ArcPink, fontSize = small, style = glow, maxLines = 1, lineHeight = small * ARCADE_LINE)
                 Text(listOfNotNull(ctx.headConsole, ctx.headYear, ctx.headDeveloper).joinToString("  ·  ").uppercase(), color = ArcCyan, fontSize = small, maxLines = 2,
                     lineHeight = small * ARCADE_LINE, style = glow)
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))

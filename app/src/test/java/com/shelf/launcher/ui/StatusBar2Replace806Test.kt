@@ -71,7 +71,7 @@ class StatusBar2Replace806Test {
         assertFalse("nothing reads a preview switch", Regex("Features\\.statusV2\\b(?!Over|Reveal)").containsMatchIn(all))
         val settings = src("ui/SettingsDialog.kt")
         assertFalse("no 'Status bar 2.0 (preview)' switch", settings.contains("\"Status bar 2.0 (preview)\""))
-        assertTrue("the placement / reveal card is always there", settings.contains("item { m -> StatusBar2Settings(appearance.homeLayout, m) }"))
+        assertTrue("the placement / reveal card is always there", settings.contains("{ m -> StatusBar2Settings(appearance.homeLayout, m) }"))
         assertTrue("migration runs at start", src("data/Features.kt").contains("migrateStatusBar2(p)"))
         // the options the owner asked to keep
         val f = src("data/Features.kt")

@@ -2026,9 +2026,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             com.shelf.launcher.data.RaOverlayData.clear()
             val app = getApplication<Application>()
             Thread {
-                // (682bd QA: with the QA app's simulated tuner on, Voltcap coming to the front is the test's own hook intent, not a
-                // return from a game - TuneSim; never on in the real app.)
-                if (!com.shelf.launcher.device.tune.TuneSim.on) runCatching { com.shelf.launcher.device.tune.Tuner.onGameEnded(app) }
+                runCatching { com.shelf.launcher.device.GameSwitches.onGameEnded(app) }
                 // A game's own volume for its emulator ends with it.
                 runCatching { com.shelf.launcher.device.audio.AppMixer.onGameEnded(app) }
             }.start()
@@ -2317,6 +2315,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     /** Update 258: the category a confirmed search left for All games (platform filter, special filter). */
     private var searchFrom: Pair<String?, SpecialFilter?>? = null
+
+    /** A category by its tile's key ("ALL", "p:<platform>", a [SpecialFilter]'s name). */
+    fun pickCategoryKey(key: String) {
+        when {
+            key == "ALL" -> { setSpecialFilter(null); setPlatformFilter(null) }
+            key.startsWith("p:") -> setPlatformFilter(key.removePrefix("p:"))
+            else -> runCatching { SpecialFilter.valueOf(key) }.getOrNull()?.let { setSpecialFilter(it) }
+        }
+    }
 
     /**
      * Update 258 (#120, RP Classic): a confirmed search that finds nothing in the category you're in but something in
@@ -6206,12 +6213,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val otherMode = if (com.shelf.launcher.CrashGuard.safeMode && layout.other == com.shelf.launcher.data.OtherScreen.INFO)
             com.shelf.launcher.data.OtherScreen.KEEP else layout.other
         val placed = when (otherMode) {
+            // (906: Performance chosen as its page opens there as one page among the others - it was a screen of its own with nothing but the way back.)
             com.shelf.launcher.data.OtherScreen.INFO -> com.shelf.launcher.ui.CompanionActivity.start(
-                app, otherDisplay,
-                // The game's second-screen page is Performance: show the live readouts there instead.
-                if (effectiveProfile(game).secondScreenPage.value == com.shelf.launcher.data.SecondPage.PERFORMANCE)
-                    com.shelf.launcher.ui.CompanionActivity.MODE_PERFORMANCE
-                else com.shelf.launcher.ui.CompanionActivity.MODE_INFO,
+                app, otherDisplay, com.shelf.launcher.ui.CompanionActivity.MODE_INFO,
                 companionInfoFor(game, plan.setup.sideName(gameSide))
             )
             com.shelf.launcher.data.OtherScreen.BLACK -> com.shelf.launcher.ui.CompanionActivity.start(
@@ -6278,20 +6282,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         com.shelf.launcher.data.GameMode.enter(getApplication())
         // (Update 185: Continue playing starts again at its newest game next time.)
         categoryFocus.remove("S:" + SpecialFilter.RECENT.name)
-        // Performance tuner: the game's own profile (or the device-wide one) before the game starts.
+        // What the game sets on the handheld (buttons, screen rate, charge limit) before it starts.
         val preparing = run {
-            val tunePkg = com.shelf.launcher.data.perf.PerfSampler.gamePackage
+            val gamePkg = com.shelf.launcher.data.perf.PerfSampler.gamePackage
             val app = getApplication<Application>()
-            // ROM games: their console's profile applies when they have none of their own.
-            val tunePlatform = game.platform.takeIf { game.sourceType == SourceType.ROM }
-            val tuneConsole = tunePlatform?.let { com.shelf.launcher.data.ConsoleNames.display(it) }
+            // ROM games: their console's choice applies when they have none of their own.
+            val gamePlatform = game.platform.takeIf { game.sourceType == SourceType.ROM }
             Thread {
-                // 0.6.15: first the screen rate Voltcap raised for itself goes back, so the game (and its profile's
+                // 0.6.15: first the screen rate Voltcap raised for itself goes back, so the game (and its own choice's
                 // "put back afterwards") start from your own rate.
                 runCatching { com.shelf.launcher.device.VoltcapRate.leave(app) }
-                runCatching { com.shelf.launcher.device.tune.Tuner.onGameLaunch(app, game.stableKey, game.name, tunePkg, tunePlatform, tuneConsole) }
+                runCatching { com.shelf.launcher.device.GameSwitches.onGameLaunch(app, game.stableKey, gamePkg, gamePlatform) }
                 // Volume per app: the saved volumes again, and this game's own one for its emulator / app.
-                runCatching { com.shelf.launcher.device.audio.AppMixer.onGameLaunch(app, game.stableKey, game.name, tunePkg) }
+                runCatching { com.shelf.launcher.device.audio.AppMixer.onGameLaunch(app, game.stableKey, game.name, gamePkg) }
             }.also { it.start() }
         }
         // The resolver already falls back to the global "show during games" default, so a per-game/console Off wins.
@@ -6368,7 +6371,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             Thread {
                 // (837, D642: after the preparing is through - it could finish second, and the game's own speed and volume stayed on.)
                 runCatching { preparing.join(15_000) }
-                runCatching { com.shelf.launcher.device.tune.Tuner.onGameEnded(failedApp) }
+                runCatching { com.shelf.launcher.device.GameSwitches.onGameEnded(failedApp) }
                 runCatching { com.shelf.launcher.device.audio.AppMixer.onGameEnded(failedApp) }
             }.start()
         }
@@ -7262,15 +7265,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     init {
-        // 682bd: the Android games the tuner may recognise in front (their stableKey is their package) - Tuner.libraryApps.
-        viewModelScope.launch {
-            // (Only when the games list itself changes - not on every focus move.)
-            uiState.map { it.games }.distinctUntilChanged { a, b -> a === b }.collect { games ->
-                val m = games.asSequence().filter { it.sourceType == SourceType.APP && it.packageName != null && it.stableKey == it.packageName }
-                    .associate { it.packageName!! to it.name }
-                if (m != com.shelf.launcher.device.tune.Tuner.libraryApps) com.shelf.launcher.device.tune.Tuner.libraryApps = m
-            }
-        }
         // Update 450: read-only QA probe (voltcap_test_appinfo).
         com.shelf.launcher.ui.TestHooks.appProbe = { pkg -> runCatching { appProbe(pkg) }.getOrElse { "voltcap_state=error ${it.message}" } }
         // Update 451: QA snapshots keep / put back / check the selected category, focused game and profile.
@@ -7462,7 +7456,10 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
         // Keeps the 80 % charge limit honest (AYN): pauses charging at 80 %, resumes below 77 %.
         com.shelf.launcher.device.ChargeLimiter.start(getApplication())
-        com.shelf.launcher.device.tune.Tuner.start(getApplication())
+        // 905: what the old power control still holds goes back, once. Then: a game's own buttons / screen rate left on when Voltcap was closed
+        // behind it, and the stick lights as a status light.
+        com.shelf.launcher.device.PowerRestore.start(getApplication())
+        com.shelf.launcher.device.StatusLight.start(getApplication())
         com.shelf.launcher.device.LidPause.install(getApplication())
         // Voltcap's screens follow changes made in Android's shade and in Voltcap's own tiles.
         com.shelf.launcher.device.SystemSync.start(getApplication())

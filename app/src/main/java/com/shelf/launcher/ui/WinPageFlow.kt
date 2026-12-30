@@ -10,7 +10,7 @@ import androidx.compose.ui.focus.FocusRequester
  */
 
 /** Where the D-pad goes after a page change. */
-internal enum class PageFocus { LIST, PERF, OPENER, PLAY }
+internal enum class PageFocus { LIST, OPENER, PLAY }
 
 /**
  * The page's focus target. Back on the first page the D-pad returns to the control that opened the page (B never lands on
@@ -22,11 +22,10 @@ internal enum class PageFocus { LIST, PERF, OPENER, PLAY }
  * the native pages, the TV set's teletext). Details on Play was the shared page's rule (an information page with nothing of its
  * own to stand on); on a native page it made a quick L1 / R1 then A start the game.
  */
-internal fun pageFocusTarget(page: WinPage, fromPerf: Boolean, hasOpener: Boolean, ownDetails: Boolean = false): PageFocus = when (page) {
-    WinPage.OPTIONS, WinPage.TROPHIES, WinPage.PERF -> PageFocus.LIST
+internal fun pageFocusTarget(page: WinPage, hasOpener: Boolean, ownDetails: Boolean = false): PageFocus = when (page) {
+    WinPage.OPTIONS, WinPage.TROPHIES -> PageFocus.LIST
     WinPage.DETAILS -> if (ownDetails) PageFocus.LIST else PageFocus.PLAY
     WinPage.MAIN -> when {
-        fromPerf -> PageFocus.PERF
         hasOpener -> PageFocus.OPENER
         else -> PageFocus.PLAY
     }

@@ -60,12 +60,11 @@ internal fun chipPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "CHARACTERISTICS"
     WinPage.TROPHIES -> "PIN STATES"
     WinPage.OPTIONS -> "JUMPERS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** The section's number on the sheet (1 = Info). Pure. */
 internal fun chipSectionNo(p: WinPage): Int = when (p) {
-    WinPage.MAIN -> 1; WinPage.DETAILS -> 2; WinPage.TROPHIES -> 3; WinPage.OPTIONS -> 4; WinPage.PERF -> 5
+    WinPage.MAIN -> 1; WinPage.DETAILS -> 2; WinPage.TROPHIES -> 3; WinPage.OPTIONS -> 4
 }
 
 /** A pin's number for the [i]-th achievement (0-based): P01 .. P99, then P100 .... Pure. */

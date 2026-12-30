@@ -70,7 +70,6 @@ internal fun voltPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "CHARGE READOUT"
     WinPage.TROPHIES -> "CELLS"
     WinPage.OPTIONS -> "SWITCHES"
-    WinPage.PERF -> "PERFORMANCE"
     else -> p.name
 }
 

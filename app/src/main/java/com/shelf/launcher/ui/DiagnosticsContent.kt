@@ -27,7 +27,7 @@ private data class Check(val group: String, val name: String, val ok: Boolean?, 
 
 /**
  * Settings › Diagnostics: everything Voltcap depends on, checked in one go — root service, FPS
- * sources, permissions, storage, emulators, accounts, lights, tuner, charge limit — with a report
+ * sources, permissions, storage, emulators, accounts, lights, charge limit — with a report
  * to copy or share when something's wrong.
  */
 @Composable
@@ -109,12 +109,7 @@ private fun collect(context: android.content.Context, games: List<Game>, emulato
     val root = com.shelf.launcher.device.RootShell.available
     // (0.6.18: Retroid's firmware has the same service — it said "AYN" on the Flip 2.)
     val vendor = if (android.os.Build.MODEL.contains("Retroid", ignoreCase = true)) "Retroid" else if (android.os.Build.MANUFACTURER.equals("AYN", true) || android.os.Build.BRAND.equals("AYN", true)) "AYN" else "vendor firmware"
-    out += Check("Device", "Vendor root service", null, if (root) "Available ($vendor) — clocks, controller style, L2 / R2 mode and the handheld's own switches" else "Not on this firmware — those features are limited")
-    val clusters = runCatching { com.shelf.launcher.device.tune.TuneHardware.clusters() }.getOrDefault(emptyList())
-    out += Check("Device", "Performance tuner", if (root) clusters.isNotEmpty() else null,
-        if (clusters.isEmpty()) "No CPU control" else clusters.joinToString { "${it.name} ${it.maxKhz / 1000} MHz" } +
-            (com.shelf.launcher.device.tune.TuneHardware.gpu()?.let { g -> " · GPU ${g.levelMhz.firstOrNull()} MHz (${g.levelMhz.size} levels)" } ?: "") +
-            (if (com.shelf.launcher.device.tune.TuneHardware.hasCustomFan()) " · fan control" else ""))
+    out += Check("Device", "Vendor root service", null, if (root) "Available ($vendor) — controller style, L2 / R2 mode and the handheld's own switches" else "Not on this firmware — those features are limited")
     out += Check("Device", "Charge limit", null, com.shelf.launcher.device.ChargeLimiter.currentStatus(context).label)
     // 0.6.18: the charging log (read-only; Android/data/com.shelf.launcher/files/charge_log.csv).
     out += Check("Device", "Charging log", null, com.shelf.launcher.data.ChargeLog.summary(context) ?: "Nothing logged yet — it notes temperatures once a minute while the handheld charges.")

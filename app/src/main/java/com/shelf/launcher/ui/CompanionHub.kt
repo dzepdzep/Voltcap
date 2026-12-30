@@ -69,6 +69,15 @@ object CompanionBridge {
     @Volatile var open = false
 
     fun unlocked(a: RaRecentAchievement) { _unlocks.tryEmit(a) }
+
+    /** 906: a Voltcap screen asked for on the second screen while an app or a game runs: Voltcap opens it once it is back in front. */
+    var asked by androidx.compose.runtime.mutableStateOf<String?>(null)
+    const val SCREENS = "settings:screens"
+    const val MUSIC_SETTINGS = "settings:music"
+    const val SPOTIFY = "spotify"
+    const val GAME = "game"
+    /** The home's categories with their art, for the Wall page. */
+    var platformTiles: List<CategoryTile> by androidx.compose.runtime.mutableStateOf(emptyList())
 }
 
 /**
@@ -116,9 +125,14 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
         SecondScreenReal.active = true
         onDispose { ScreenMirror.onRequest = before; SecondScreenReal.active = wasReal }
     }
+    // 906 (owner: "in an app I can only press Back to Voltcap"): everything the second screen has in Voltcap - the Games and Wall pages, the
+    // dock's Voltcap shortcuts, its settings. What opens on the main screen brings Voltcap back first.
+    fun ask(what: String): String? { CompanionBridge.asked = what; onBack(); return null }
+    var libraryPicked by remember { mutableStateOf(false) }
     var pillWidthPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
-        if (game != null || info.besideApp) {
+        // (906: whatever runs - something that isn't in the library had its name here and nothing to press.)
+        run {
             val override = if (game == null) null else remember(profileVersion, key) {
                 vm.effectiveProfile(game).takeIf { it.secondScreenPage.source != com.shelf.launcher.data.ProfileSource.GLOBAL }?.secondScreenPage?.value
             }
@@ -150,8 +164,12 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                     shots = state.screenshots[key].orEmpty(),
                     logoUrl = if (info.besideApp) state.artOverrides[key]?.logo ?: state.art[key]?.logoUrl else null
                 ),
-                page = override ?: state.appearance.secondPage,
+                // (A game starts on its own picture when the Games page was the last one; the page is a tap away.)
+                page = (override ?: state.appearance.secondPage).let {
+                    if (it == com.shelf.launcher.data.SecondPage.LIBRARY && !info.besideApp && !libraryPicked) com.shelf.launcher.data.SecondPage.ART else it
+                },
                 onPage = { p ->
+                    libraryPicked = p == com.shelf.launcher.data.SecondPage.LIBRARY
                     if (game != null && override != null) vm.updateGameProfile(game) { it.copy(secondScreenPage = p) }
                     else vm.setAppearance(state.appearance.copy(secondPage = p))
                 },
@@ -164,11 +182,21 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                 onNeedMetadata = { vm.loadMetadata(it) },
                 onNeedVideo = { vm.loadVideoUrl(it, force = true) },
                 showDock = state.appearance.secondDock,
-                dockApps = state.appearance.secondDockApps.mapNotNull { p -> state.installedApps.firstOrNull { it.packageName == p } },
+                dockApps = state.appearance.secondDockApps.filter { it.isNotBlank() }.distinct().mapNotNull { p ->
+                    state.installedApps.firstOrNull { it.packageName == p } ?: SecondDockShortcuts.game(p)
+                },
                 allApps = state.installedApps,
                 onLaunchApp = { vm.launchDockApp(it) },
                 onDockChange = { list -> vm.setAppearance(state.appearance.copy(secondDockApps = list)) },
-                onOpenSettings = onBack,
+                onOpenSettings = { ask(CompanionBridge.SCREENS) },
+                onOpenMusicSettings = { ask(CompanionBridge.MUSIC_SETTINGS) },
+                onBrowseSpotify = { ask(CompanionBridge.SPOTIFY) },
+                onShortcut = { id ->
+                    val said = SecondDockActions.run(mirrorContext, vm, state, id, ::ask)
+                    // (It shows a category of the home: that is behind the app.)
+                    if (id == "voltcap:rediscover") { onBack(); null } else said
+                },
+                gamesPage = { LibraryGamesPage(vm, state, onPick = { _, found -> if (found) ask(CompanionBridge.GAME) else onBack() }) },
                 options = SecondScreenOptions(
                     artType = state.appearance.secondArtType,
                     artBlur = state.appearance.secondArtBlur,
@@ -198,16 +226,29 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                             onPrevious = { vm.mediaPrevious() }
                         )
                         com.shelf.launcher.data.SecondPage.MAGNIFIER -> MagnifierPage(Modifier.fillMaxSize())
-                        else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("The Wall shows while you're in Voltcap.", color = ShelfTheme.textMuted)
+                        com.shelf.launcher.data.SecondPage.WALL -> {
+                            val games = state.visibleGames
+                            val wallGames = remember(games, state.art, state.artOverrides) {
+                                wallGameTiles(
+                                    games,
+                                    cover = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
+                                    wide = { g -> state.artOverrides[g.stableKey]?.wide ?: state.art[g.stableKey]?.wideGridUrl }
+                                )
+                            }
+                            SecondWallPage(
+                                platformTiles = CompanionBridge.platformTiles,
+                                currentCategoryKey = state.specialFilter?.name ?: state.platformFilter?.let { "p:$it" } ?: "ALL",
+                                gameTiles = wallGames, focusedGame = state.focusedIndex,
+                                onPickCategory = { t -> vm.pickCategoryKey(t.key); onBack() },
+                                onFocusGame = { vm.setFocus(it) }
+                            )
                         }
+                        else -> Unit
                     }
                 },
                 // The timer pill sits top right: the page tabs / clock keep clear of it.
                 headerEndInset = with(androidx.compose.ui.platform.LocalDensity.current) { pillWidthPx.toDp() }
             )
-        } else {
-            Text("Playing ${gameDisplayName(info.title)}", color = ShelfTheme.colors.textPrimary, modifier = Modifier.align(Alignment.Center))
         }
 
         // Session timer + back, small, top right (out of the way of the page tabs).

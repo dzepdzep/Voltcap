@@ -65,7 +65,6 @@ internal fun arcadeNativePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "INSTRUCTIONS"
     WinPage.TROPHIES -> "HIGH SCORES"
     WinPage.OPTIONS -> "SERVICE MODE"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** The high-score table's rank column: "1ST", "2ND", "3RD", "4TH" ... "11TH", "12TH", "13TH", "21ST". Pure. */

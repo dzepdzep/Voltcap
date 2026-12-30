@@ -36,7 +36,6 @@ class NativePagesStudio744aTest {
 
     @Test fun pageNamesAreTheEditorsWords() {
         assertEquals(listOf("Canvas", "Properties", "Milestones", "Actions"), NATIVE_TAB_ORDER.map(::studioPageName))
-        assertEquals("Performance", studioPageName(WinPage.PERF))
         assertEquals(WinPage.values().size, WinPage.values().map(::studioPageName).toSet().size)
     }
 

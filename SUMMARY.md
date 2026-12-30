@@ -1,3 +1,20 @@
+# Update 906 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second screen: everything beside an app, nothing before the player is chosen (owner's two wishes); for the version after v0.7.2
+- **Beside an app or a game the second screen has all it has in Voltcap (D943):** the Games and Wall pages, the dock's Voltcap shortcuts, the cog and the player's settings. A switch works where it is; a game, a Voltcap screen or Settings brings Voltcap back and opens there. With Performance as the page there was only "Back to Voltcap": it is a page like the others now, also for something that isn't in the library.
+- A game still starts on its own picture when the Games page was the last one.
+- **"Who's playing?" at the start (D944):** the second screen shows a quiet page until the player is chosen; the same during the first setup.
+- Files: ui: CompanionHub, CompanionActivity (Performance screen gone), LauncherScreen, SecondDockShortcuts (`SecondDockActions`), SecondGamesPage (`LibraryGamesPage`), SecondScreenHome (`SecondWaiting`); LauncherViewModel (`pickCategoryKey`). Tests: SecondScreen906RoboTest (new).
+- Checked in the cloud: the real page and the real home with two players on two screens (Robolectric), pictures at the Thor's lower size. Not tested on a device (HW-107).
+
+# Update 905 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the power control is gone (owner: "fully remove it"); for the version after v0.7.2
+- **Removed:** power tiers, AutoTDP, underclocking, Heat guard, fan curves, power profiles per game and console, Sleep mode ("Sleep better"), with their Settings pages, R1 tiles, Quick Settings tiles, shortcuts, game window page and notification buttons.
+- **The handheld gets its own values back, once,** on the first start after the update: clocks and GPU limits the old version still held (not after a restart, they are gone then), a fan it was driving, Wi-Fi / Bluetooth its Sleep mode had switched off. Then nothing writes there again.
+- **Stays:** charge limit, battery information, the overlay's readings, the handheld's own Fan tile. Moved: button layout, refresh rate and charge limit per game or console (a game's settings, "Buttons and screen while playing"; what was set is taken over), the stick lights as battery / temperature light (Theme, Controller lights).
+- Old settings files are kept as they are, nothing is deleted.
+- Files: device: PowerRestore, GameSwitches, SocTemp, StatusLight (new), device/tune (all but the overlay's notification and tiles gone), CpuTuning gone; ui: GameSwitchCard (new), TunerContent and SleepModeCard gone, SettingsDialog, GameWindow, WinPages / WinScenes, QuickSettings, R1 files, NotificationSettings; data: SleepRadios gone, SettingsScopes; manifest. Five tuner QA scripts gone, `persist682.sh` without its tuner step.
+- Tests: PowerRestore905RoboTest (new, INJECTED: a stand-in for the handheld); the tuner's own tests went with it.
+- 901 follow-up: "Easy to see" no longer makes text large twice when it already is.
+- Checked in the cloud: compile, about 90 test classes, static checks and QA self-tests PASS. Not tested on a device (HW-107); the give-back needs a handheld where the old version held a limit.
+
 # Update 901 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Easy to see: one switch (owner: "Do all five in order", 2 of 5); for the version after v0.7.2
 - **Settings, Theme, Size & text, "Easy to see"**, also a tile in the R1 panel and an L1 shortcut. Off by default; it lies over your settings and changes none of them.
 - **What it does:** a thick white frame with a dark edge round the game you are on, in every home; black or white writing, whichever is stronger; letters at least Large and a step heavier; solid panels; the darker shade and edge under names; a thick ring in Settings and windows. The frame goes away while you are on a menu or a bar: one mark at a time.

@@ -68,7 +68,6 @@ internal fun shopPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Catalogue card" // (the tag's own CATALOGUE CARD key opens it)
     WinPage.TROPHIES -> "Rewards card"
     WinPage.OPTIONS -> "Counter"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count beside the cup: "N / M" (earned never above the total). Pure. */

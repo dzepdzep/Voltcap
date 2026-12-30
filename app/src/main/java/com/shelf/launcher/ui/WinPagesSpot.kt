@@ -60,7 +60,6 @@ internal fun spotPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "THE PLOT"
     WinPage.TROPHIES -> "THE CREDITS"
     WinPage.OPTIONS -> "BACKSTAGE"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** A credit's billing: "★ 10" for its points, "★" without. Pure. */

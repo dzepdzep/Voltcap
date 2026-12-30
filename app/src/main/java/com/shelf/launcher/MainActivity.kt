@@ -158,8 +158,6 @@ class MainActivity : ComponentActivity() {
         com.shelf.launcher.ui.TestHooks.markScreen(this, "HOME")
         com.shelf.launcher.ui.TestHooks.fromIntent(this, intent)
         com.shelf.launcher.data.QrTransfer.fromIntent(intent)
-        // Sleep mode for Wi-Fi / Bluetooth (Settings › Device): listens for screen off only when on.
-        runCatching { com.shelf.launcher.data.SleepRadios.init(this) }
         // Discord status ("Playing …"): only loaded when switched on.
         // Not in safe mode: the native Discord bridge is a prime suspect for startup crashes.
         if (!CrashGuard.safeMode && com.shelf.launcher.data.AppearanceStore(this).load().discordPresence) {
@@ -357,8 +355,6 @@ class MainActivity : ComponentActivity() {
         com.shelf.launcher.ui.MotionLevel.refresh(this) // (Update 480, B4: Android's animation scale may have changed)
         // Update 188: back in Voltcap (a game ended): its second screen lights up again.
         com.shelf.launcher.ui.SecondDim.poke()
-        // Update 125: Sleep mode starts listening as soon as the system rights are there (they can come a moment after start-up).
-        runCatching { com.shelf.launcher.data.SleepRadios.init(this) }
         // Adaptive quality: frames after coming back (a game ended, screen on) are always slow; skip them.
         com.shelf.launcher.device.FrameWatch.pause()
         // Notification access on but Android didn't bind the listener after a reboot/update: ask it to.
@@ -408,8 +404,6 @@ class MainActivity : ComponentActivity() {
         com.shelf.launcher.data.ChargeLog.inFront = false
         // Update 274: when Voltcap left the front — a game picked from Recents afterwards still gets its play time.
         runCatching { com.shelf.launcher.data.PlaytimeStore(app).markAway(System.currentTimeMillis()) }
-        // 682bd (owner 25 Nov 21:24): a library game picked from Recents afterwards gets its own performance profile.
-        runCatching { com.shelf.launcher.device.tune.Tuner.onVoltcapLeft(app) }
     }
 
     // A game started (Voltcap hidden) or Android needs memory: give the decoded art back, all of it

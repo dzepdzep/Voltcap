@@ -70,7 +70,6 @@ internal fun studioPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Properties"
     WinPage.TROPHIES -> "Milestones"
     WinPage.OPTIONS -> "Actions"
-    WinPage.PERF -> "Performance"
 }
 
 /** "N / M" (earned never above the total, nothing below 0). Pure. */

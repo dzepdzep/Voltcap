@@ -70,7 +70,6 @@ internal fun cubePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "FACE 2 · SPECS"
     WinPage.TROPHIES -> "FACE 3 · CUBES"
     WinPage.OPTIONS -> "FACE 4 · CONTROLS"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** How many little cubes the wall shows per row for [n] achievements in [widthDp] (each cube 14 dp + 3 dp gap), at least 1. Pure. */

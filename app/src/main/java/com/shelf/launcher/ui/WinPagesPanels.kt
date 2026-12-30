@@ -64,7 +64,6 @@ internal fun panelPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Overview"
     WinPage.TROPHIES -> "Achievements"
     WinPage.OPTIONS -> "Manage"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count beside the cup: "N / M" (earned never above the total). Pure. */

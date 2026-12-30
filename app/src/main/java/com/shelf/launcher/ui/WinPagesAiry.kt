@@ -66,7 +66,6 @@ internal fun airyPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "About"
     WinPage.TROPHIES -> "Stars"
     WinPage.OPTIONS -> "Settings"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count over the stars: "★ N of M" (earned never above the total). Pure. */

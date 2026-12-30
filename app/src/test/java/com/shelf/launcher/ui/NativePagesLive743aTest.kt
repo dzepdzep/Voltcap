@@ -41,7 +41,7 @@ class NativePagesLive743aTest {
         assertEquals(t, livePivot(t, WinPage.MAIN))
         assertEquals(listOf(WinPage.TROPHIES, WinPage.OPTIONS, WinPage.MAIN, WinPage.DETAILS), livePivot(t, WinPage.TROPHIES))
         assertEquals(listOf(WinPage.OPTIONS, WinPage.MAIN, WinPage.DETAILS, WinPage.TROPHIES), livePivot(t, WinPage.OPTIONS))
-        assertEquals(t, livePivot(t, WinPage.PERF)) // not a tab: as given
+        (t - WinPage.TROPHIES).let { assertEquals(it, livePivot(it, WinPage.TROPHIES)) } // not a tab: as given
         assertEquals(emptyList<WinPage>(), livePivot(emptyList(), WinPage.DETAILS))
         for (p in t) assertEquals(t.toSet(), livePivot(t, p).toSet())
     }

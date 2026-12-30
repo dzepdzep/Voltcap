@@ -66,7 +66,6 @@ internal fun galleryPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Catalogue"
     WinPage.TROPHIES -> "Collection"
     WinPage.OPTIONS -> "Curator"
-    WinPage.PERF -> "Performance"
 }
 
 /** "Room N of M": where [shown] hangs among the window's [tabs] (1-based); "" when it is not one of them. Pure. */

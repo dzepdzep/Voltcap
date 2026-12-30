@@ -62,7 +62,6 @@ internal fun timePageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "CHRONICLE"
     WinPage.TROPHIES -> "MILESTONES"
     WinPage.OPTIONS -> "BRANCHES"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** A milestone's line under its title: "Reached <date>" / "Reached" when yours, "Ahead" when still to get. Pure. */

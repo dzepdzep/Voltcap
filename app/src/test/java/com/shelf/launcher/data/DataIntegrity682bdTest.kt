@@ -2,9 +2,6 @@ package com.shelf.launcher.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.shelf.launcher.device.tune.TuneProfile
-import com.shelf.launcher.device.tune.TuneStore
-import com.shelf.launcher.device.tune.Underclock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -48,8 +45,8 @@ class DataIntegrity682bdTest {
                 .putString("qa_json", """{"k":"v$i","n":[1,2,3],"off":"OFF"}""")
                 .commit()
         }
-        // The real tuner format: a game's explicit Underclock Off and the migration flag.
-        TuneStore(ctx).setForKey("com.example.wwe13", TuneProfile(autoTdp = true, underclock = Underclock.OFF))
+        // The real format of a game's own switches: an explicit "charge limit off".
+        com.shelf.launcher.device.GameSwitchStore(ctx).put("com.example.wwe13", com.shelf.launcher.device.GameSwitch(chargeLimit = false))
     }
 
     private fun state(names: List<String>): Map<String, Map<String, Any?>> = names.associateWith { prefs(it).all.toSortedMap() }
@@ -73,9 +70,8 @@ class DataIntegrity682bdTest {
         // A second restore of the same backup changes nothing.
         Backup.applyDocument(ctx, Backup.parseDocument(file.readText()), importDeviceSetup = true, reason = "qa", importAccounts = false)
         assertEquals(before, state(names))
-        // The explicit Off is still Off when the tuner reads it again (its migration check runs on every start).
-        assertEquals(Underclock.OFF, TuneStore(ctx).forKey("com.example.wwe13")!!.underclock)
-        assertEquals(Underclock.OFF, TuneStore(ctx).forKey("com.example.wwe13")!!.underclock)
+        // The explicit Off is still Off when it is read again.
+        assertEquals(false, com.shelf.launcher.device.GameSwitchStore(ctx).get("com.example.wwe13")!!.chargeLimit)
         assertNotNull(r1.snapshotId)
     }
 
@@ -128,10 +124,10 @@ class DataIntegrity682bdTest {
         val names = allNames()
         seed(names)
         SsMedia.migrateOnce(ctx)
-        TuneStore(ctx)
+        com.shelf.launcher.device.GameSwitchStore(ctx)
         val once = state(names)
         SsMedia.migrateOnce(ctx)
-        TuneStore(ctx); TuneStore(ctx)
+        repeat(2) { com.shelf.launcher.device.GameSwitchStore(ctx) }
         assertEquals(once, state(names))
         // and none of the synthetic (address-free) values was touched by the address clean-up at all
         names.forEach { n -> assertEquals(n, 1000 + names.indexOf(n), prefs(n).getInt("qa_i", -1)) }

@@ -32,7 +32,7 @@ import com.shelf.launcher.ui.theme.ShelfTheme
  */
 internal object SettingsLevel {
     /** Whole sections. One you use ([inUse]) stays. */
-    val moreSections = setOf("Performance", "Overlay", "Permissions", "Device", "Diagnostics")
+    val moreSections = setOf("Overlay", "Permissions", "Device", "Diagnostics")
 
     /** Sub-pages: "section/page". */
     val morePages = setOf(
@@ -72,7 +72,6 @@ internal object SettingsLevel {
 
     /** A hidden section whose feature is switched on stays in the list. */
     fun inUse(context: android.content.Context, label: String): Boolean = when (label) {
-        "Performance" -> com.shelf.launcher.device.tune.GameNotification.tunerOn
         "Overlay" -> com.shelf.launcher.data.perf.PerfSettings.config(context).let { it.showDuringGames || it.musicDuringGames || it.raDuringGames }
         else -> false
     }

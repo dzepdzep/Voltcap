@@ -53,7 +53,7 @@ import coil.compose.AsyncImage
  */
 
 private fun homeWinPageName(p: WinPage) = when (p) {
-    WinPage.MAIN -> "Overview"; WinPage.DETAILS -> "Details"; WinPage.OPTIONS -> "Options"; WinPage.TROPHIES -> "Achievements"; WinPage.PERF -> "Performance"
+    WinPage.MAIN -> "Overview"; WinPage.DETAILS -> "Details"; WinPage.OPTIONS -> "Options"; WinPage.TROPHIES -> "Achievements"
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

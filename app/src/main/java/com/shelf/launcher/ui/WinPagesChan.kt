@@ -60,7 +60,6 @@ internal fun chanPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Channel Info"
     WinPage.TROPHIES -> "Stamps"
     WinPage.OPTIONS -> "Settings"
-    WinPage.PERF -> "Performance"
 }
 
 /** "N of M stamps" (one stamp: "1 of 1 stamp"). Pure. */

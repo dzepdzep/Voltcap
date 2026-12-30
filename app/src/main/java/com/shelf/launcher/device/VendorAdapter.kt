@@ -8,7 +8,6 @@ import android.util.Log
 enum class VendorCapability(val label: String) {
     RGB_STICKS("RGB stick lights"),
     DUAL_SCREEN("Dual screen"),
-    PERFORMANCE_MODES("Performance modes"),
     FAN_CONTROL("Fan control"),
     VENDOR_BATTERY("Vendor battery")
 }

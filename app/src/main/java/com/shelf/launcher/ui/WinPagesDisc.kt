@@ -56,7 +56,6 @@ internal fun discPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Disc info"
     WinPage.TROPHIES -> "Program"
     WinPage.OPTIONS -> "Setup"
-    WinPage.PERF -> "Performance"
 }
 
 /** The count beside PROG: "N / M" (earned never above the total). Pure. */

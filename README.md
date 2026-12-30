@@ -46,7 +46,7 @@ Voltcap tells you when a new version is out and can update itself (Settings › 
   and visualizers, your games as folders, and a dock with your own shortcuts.
 
 ### Your handheld
-- Performance tiers, AutoTDP, underclocking per CPU cluster and GPU, fan curves and per-game profiles.
+- Buttons, screen refresh rate and charge limit per game or per console.
 - Controller lights, a real charge limit, a volume mixer, an in-game overlay and Quick Settings tiles.
 
 ## Privacy

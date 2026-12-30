@@ -88,7 +88,6 @@ internal fun ttxPageNo(p: WinPage): Int = when (p) {
     WinPage.DETAILS -> 100
     WinPage.TROPHIES -> 200
     WinPage.OPTIONS -> 300
-    WinPage.PERF -> 400
     else -> 888
 }
 
@@ -97,7 +96,6 @@ internal fun ttxPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "GAME INFO"
     WinPage.TROPHIES -> "ACHIEVEMENTS"
     WinPage.OPTIONS -> "GAME OPTIONS"
-    WinPage.PERF -> "PERFORMANCE"
     else -> "INDEX"
 }
 

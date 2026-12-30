@@ -237,8 +237,8 @@ fun ShelfLauncherTheme(
     // off or wrap onto two lines).
     val pixelAll = com.shelf.launcher.data.Features.uiFont.value == com.shelf.launcher.data.Features.UiFont.PIXEL
     // (870: handed on as [LocalAppScale] too - a popup is a window of its own and starts at the system's size again, see ScaledDialog.)
-    val appScale = remember(appearance.density, appearance.textScale, pixelAll, easy) {
-        com.shelf.launcher.ui.AppScale(appearance.density.scale, (if (easy) maxOf(appearance.textScale, com.shelf.launcher.ui.EasySee.TEXT) else appearance.textScale) / 100f * (if (pixelAll) 0.84f else 1f))
+    val appScale = remember(appearance.density, appearance.textScale, pixelAll, easy, density.fontScale) {
+        com.shelf.launcher.ui.AppScale(appearance.density.scale, (if (easy) com.shelf.launcher.ui.EasySee.textScale(appearance.textScale, density.fontScale) else appearance.textScale) / 100f * (if (pixelAll) 0.84f else 1f))
     }
     val scaled = com.shelf.launcher.ui.withRoom(remember(density, appScale) { appScale.on(density) })
 

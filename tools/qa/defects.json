@@ -12105,6 +12105,43 @@
     "ui/WinAch.kt"
    ],
    "fix": "899: full ink for the lit one, room to the faded edges, opened: how many players have it and when you got it"
+  },
+  {
+   "id": "D943",
+   "title": "Second screen while an app or a game runs: with Performance as its page, or something that isn't in the library running, only 'Back to Voltcap' could be pressed; Games, Wall, the dock's Voltcap shortcuts and settings were missing on the other pages too",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 906, awaiting hardware (HW-107)",
+   "found": "owner, 30 Dec 2026",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen906RoboTest.kt"
+   ],
+   "files": [
+    "ui/CompanionHub.kt",
+    "ui/CompanionActivity.kt",
+    "ui/SecondDockShortcuts.kt",
+    "ui/SecondGamesPage.kt",
+    "LauncherViewModel.kt"
+   ],
+   "fix": "906: Performance is a page among the others; every page, shortcut and the settings work there, what belongs on the main screen brings Voltcap back and opens"
+  },
+  {
+   "id": "D944",
+   "title": "Start with 'Who's playing?': the second screen showed its pages before the player was chosen",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 906, awaiting hardware (HW-107)",
+   "found": "owner, 30 Dec 2026",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen906RoboTest.kt"
+   ],
+   "files": [
+    "ui/LauncherScreen.kt",
+    "ui/SecondScreenHome.kt"
+   ],
+   "fix": "906: a quiet page (background and name) until the player is chosen or the first setup is done"
   }
  ]
 }

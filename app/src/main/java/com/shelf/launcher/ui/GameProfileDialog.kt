@@ -175,16 +175,8 @@ fun GameProfileDialog(
             note = "Used by the performance overlay."
         )
 
-        // ---- Performance tuner ----
-        GamePerformanceProfile(
-            game.stableKey, gameDisplayName(game.name),
-            platform = game.platform.takeIf { isRom }, consoleName = consoleName.takeIf { isRom },
-            siblings = {
-                viewModel.uiState.value.games
-                    .filter { it.sourceType == SourceType.ROM && it.platform == game.platform && it.stableKey != game.stableKey }
-                    .map { it.stableKey }.distinct()
-            }
-        )
+        // ---- The handheld while it runs: buttons, screen rate, charge limit ----
+        GameSwitchCard(game.stableKey, platform = game.platform.takeIf { isRom }, consoleName = consoleName.takeIf { isRom })
 
         // ---- Launch parameters ----
         if (isRom) LaunchParams(own.launchExtras) { list -> viewModel.updateGameProfile(game) { it.copy(launchExtras = list) } }

@@ -67,7 +67,6 @@ internal fun cameraPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "DATA"
     WinPage.TROPHIES -> "ALBUM"
     WinPage.OPTIONS -> "SETUP"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** The count beside the cup, two digits each as on the camera's counters: "03/12" (earned never above the total). Pure. */

@@ -40,7 +40,7 @@ class NativePagesBox731aTest {
     @Test fun sheetLine() {
         assertEquals("SHEET 2 OF 4", boxSheetLine(NATIVE_TAB_ORDER, WinPage.DETAILS))
         assertEquals("SHEET 1 OF 2", boxSheetLine(listOf(WinPage.MAIN, WinPage.OPTIONS), WinPage.MAIN))
-        assertNull(boxSheetLine(NATIVE_TAB_ORDER, WinPage.PERF))
+        assertNull(boxSheetLine(NATIVE_TAB_ORDER - WinPage.TROPHIES, WinPage.TROPHIES))
     }
 
     @Test fun typedWords() {

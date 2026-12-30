@@ -25,11 +25,7 @@ object QsTiles {
         Tile("mixer", "com.shelf.launcher.device.audio.MixerTileService", "Volume mixer",
             "Each app's own volume, in a small card over the game.", com.shelf.launcher.R.drawable.ic_tile_mixer),
         Tile("overlay", "com.shelf.launcher.device.tune.OverlayTileService", "Voltcap overlay",
-            "Tap: off → stats → music → trophies → all. Hold: the in-game panel.", com.shelf.launcher.R.drawable.ic_tile_overlay),
-        Tile("power", "com.shelf.launcher.device.tune.TunerTileService", "Voltcap power / TDP",
-            "Tap steps the power tier or AutoTDP, mid-game too.", com.shelf.launcher.R.drawable.ic_tile_power),
-        Tile("underclock", "com.shelf.launcher.device.tune.UnderclockTileService", "Voltcap underclock",
-            "Off → light → medium → heavy: cooler, longer battery.", com.shelf.launcher.R.drawable.ic_tile_underclock)
+            "Tap: off → stats → music → trophies → all. Hold: the in-game panel.", com.shelf.launcher.R.drawable.ic_tile_overlay)
     )
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

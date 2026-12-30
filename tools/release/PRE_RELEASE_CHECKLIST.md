@@ -33,12 +33,7 @@ Work top to bottom. Tick each box only after checking it on a real device.
 - [ ] First run, including the permissions step and "Allow everything".
 - [ ] Home button, Back and recents behave as a home app.
 
-- [ ] **RELEASE-BLOCKING (782, owner 30 Nov 2026) - tuner crash recovery on real clocks.** If Android kills the whole Voltcap
-  process while a game runs and the tuner service does not restart, Voltcap restores nothing: the kernel keeps the last caps
-  written (a game's, a session's or the device-wide profile's) until the player goes Home, the service starts, the handheld reboots
-  or the handheld's own software resets them (docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md, 782). No release with the PR #25 tuner
-  changes until EITHER device-specific evidence per handheld (HW-40, owner's separate GO - real clocks, process kill) shows the caps
-  are acceptable / recover, OR the owner accepts a documented mitigation. No untested watchdog.
+(The power tuner is gone since update 905: its crash-recovery gate, HW-40, no longer applies.)
 
 ## 4. Features from this round
 - [ ] Charge limit: pauses at 80 %, resumes below 77 %, survives a restart. The notification only shows while charging.
@@ -47,7 +42,7 @@ Work top to bottom. Tick each box only after checking it on a real device.
 - [ ] Album-art blur slider affects every player.
 - [ ] Music overlay over games: a tap opens the controls, and they close on their own.
 - [ ] No session popup after a game. "Last session" shows in details.
-- [ ] R1 tiles: Power tier, AutoTDP, CPU tuner (when ClusterTune or PULSE is installed).
+- [ ] R1 tile: CPU tuner (when ClusterTune or PULSE is installed).
 - [ ] Inline achievements: ▲▼ scroll, A expands, RA display order.
 - [ ] App drawer: hold or Start opens App info, Mark as game, Hide, Uninstall.
 - [ ] FPS: "Why n/a?" lists each source. The RP Classic shows a number or a clear reason.
@@ -57,14 +52,9 @@ Work top to bottom. Tick each box only after checking it on a real device.
 - [ ] Stats don't count Voltcap, other launchers or system apps.
 - [ ] Themes: every theme, every animated scene. Lite effects shows a still frame. Check the battery drain of animated scenes over 30 minutes.
 
-## 5. Performance tuner (root devices)
-- [ ] Each tier applies. Read back `scaling_max_freq` and `max_pwrlevel`.
-- [ ] Caps come back after the vendor daemon resets them mid-game (watch for about 1 minute).
-- [ ] AutoTDP: level drops on a 30 fps game and rises on a demanding one. The learned level is saved.
-- [ ] Fan curve and hold-temp: the fan reacts, and the "System" setting gives control back.
-- [ ] Screen-off profile, apply after restart, Restore stock.
-- [ ] Per-game profile: refresh rate, button layout and charge limit switch at launch and are put back after.
-- [ ] The Quick Settings "Power tier" tile cycles the tiers.
+## 5. What replaced the performance tuner (905)
+- [ ] First start after the update on a handheld where the old tuner held a limit: `scaling_max_freq` / `max_pwrlevel` are the handheld's own again, once.
+- [ ] Game settings, Buttons and screen while playing: refresh rate, button layout and charge limit switch at launch and are put back after.
 
 ## 6. Ideas list
 - [ ] Thor RGB: Settings › Device lists the light driver, and colours change.

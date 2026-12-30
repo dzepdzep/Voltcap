@@ -15,42 +15,18 @@ enum class DeviceControl(val label: String) {
     CHARGE_LIMIT("80% charge limit"),
     BYPASS_CHARGING("Charge bypass"),
     AIRPLANE("Airplane mode"),
-    PERFORMANCE("Performance"),
     FAN("Fan"),
     REFRESH_RATE("Refresh rate"),
     CONTROLLER_STYLE("Controller style"),
     /** 0.6.18: the handheld's L2 / R2 mode — Analog, Digital or Both (AYN / Retroid firmware). */
     TRIGGER_MODE("L2 / R2 mode"),
-    FLOATING_BUTTON("Floating button"),
-    /** ClusterTune / PULSE, when installed: opens its quick controls. */
-    TUNER_APP("CPU tuner"),
-    /** Voltcap's own power tier (Stock / Max / Balanced / Power saving) — the R1 underclock tile. */
-    CPU_CAP("Power tier"),
-    /** AutoTDP on / off for the device-wide tuner profile. */
-    AUTO_TDP("AutoTDP"),
-    /** Underclock, ClusterTune / PULSE style: Off → Light → Medium → Heavy (→ Custom) ceilings per cluster. */
-    UNDERCLOCK("Underclock"),
-    /** 682bd: the tuner's heat guard - on / off, its behaviour and limit (hold: the choices and what it is doing). */
-    HEAT_GUARD("Heat guard")
+    FLOATING_BUTTON("Floating button")
 }
 
 /** What a tile shows: on/off look plus a short value ("Smart", "120 Hz"); null value = plain toggle. */
 data class ControlState(val on: Boolean, val value: String? = null, val supported: Boolean = true)
 
 object DeviceControls {
-    /**
-     * (782) The profile every performance control shows: the one Tuner applied (the active game's own, its inherited one with this
-     * session's changes, or the device-wide one) - so what a tile shows is what its press starts from. Before Tuner has applied
-     * anything: the stored device-wide profile.
-     */
-    internal fun perfProfile(context: Context): com.shelf.launcher.device.tune.TuneProfile {
-        val live = com.shelf.launcher.device.tune.Tuner.status.value
-        return if (live.supported) live.profile else com.shelf.launcher.device.tune.TuneStore(context).global()
-    }
-    /** (782) " · session" while this session's changes are in force. */
-    internal fun perfScopeSuffix(): String = if (com.shelf.launcher.device.tune.Tuner.status.value.sessionOnly) " · session" else ""
-
-    private const val PERF = "performance_mode"            // 0 standard, 1 performance, 2 high performance
     private const val FAN = "fan_mode"                     // 0 off, 1 quiet, 4 smart, 5 sport (6 custom)
     private const val SEPARATION = "is_charging_separation"
     private const val RESTRICT_CHG = "/sys/class/qcom-battery/restrict_chg"
@@ -65,14 +41,13 @@ object DeviceControls {
     private const val TRIGGER_MODE = "trigger_input_mode"
     private val triggerModes = listOf(2 to "Both", 0 to "Analog", 1 to "Digital")
 
-    private val perfModes = listOf(0 to "Standard", 1 to "Performance", 2 to "High")
     private val fanModes = listOf(1 to "Quiet", 4 to "Smart", 5 to "Sport", 0 to "Off")
 
     /** The floating-button setting's name differs between firmwares: found once by looking at the settings list. */
     @Volatile private var floatingKey: String? = null
     @Volatile private var floatingSearched = false
 
-    /** 0.6.18: Retroid's firmware (same settings app family as AYN's: performance_mode, fan_mode, controller style). */
+    /** 0.6.18: Retroid's firmware (same settings app family as AYN's: fan_mode, controller style). */
     private fun isRetroid(): Boolean = android.os.Build.MODEL.contains("Retroid", ignoreCase = true) ||
         android.os.Build.BRAND.contains("Retroid", ignoreCase = true)
 
@@ -83,7 +58,7 @@ object DeviceControls {
     /** Which controls this device can really do (blocking: may probe the root service once). */
     fun available(context: Context): List<DeviceControl> {
         val root = RootShell.available && isAyn()
-        // 0.6.18: on Retroid the performance mode and fan work through the same settings (seen on the Flip 2 by
+        // 0.6.18: on Retroid the fan works through the same setting (seen on the Flip 2 by
         // switching Android's own tiles); the AYN-only switches (charge bypass, floating button) stay AYN-only.
         val retroid = RootShell.available && isRetroid()
         return DeviceControl.values().filter { c ->
@@ -96,16 +71,10 @@ object DeviceControls {
                 // (Same firmware family: where the controller style is, the L2 / R2 mode is too — its setting only
                 // appears once it was first changed, so it's found through the controller's.)
                 DeviceControl.TRIGGER_MODE -> hasControllerStyle()
-                DeviceControl.PERFORMANCE, DeviceControl.FAN -> root || retroid
+                DeviceControl.FAN -> root || retroid
                 // Any device: Voltcap probes the battery driver's switches itself. Shown even when none
                 // works, saying so, rather than as a toggle that does nothing.
                 DeviceControl.CHARGE_LIMIT -> true
-                DeviceControl.TUNER_APP -> CpuTuning.tunerApp(context) != null
-                DeviceControl.CPU_CAP -> RootShell.available && (com.shelf.launcher.device.tune.Tuner.supported || CpuTuning.capSupported())
-                DeviceControl.AUTO_TDP -> RootShell.available && com.shelf.launcher.device.tune.Tuner.supported
-                DeviceControl.UNDERCLOCK -> RootShell.available && com.shelf.launcher.device.tune.Tuner.supported
-                // (Wherever the tuner works - also on the QA app's simulated hardware; it never needs Android's quick settings.)
-                DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.Tuner.supported
                 else -> root
             }
         }
@@ -128,10 +97,6 @@ object DeviceControls {
             }
             DeviceControl.BYPASS_CHARGING -> ControlState(getSystem(SEPARATION) == "1")
             DeviceControl.AIRPLANE -> ControlState(Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1)
-            DeviceControl.PERFORMANCE -> {
-                val v = getSystem(PERF)?.toIntOrNull() ?: 0
-                ControlState(v > 0, perfModes.firstOrNull { it.first == v }?.second ?: "Standard")
-            }
             DeviceControl.FAN -> {
                 val v = getSystem(FAN)?.toIntOrNull() ?: 1
                 ControlState(v != 0, fanModes.firstOrNull { it.first == v }?.second ?: "Custom")
@@ -153,36 +118,6 @@ object DeviceControls {
                 ControlState(v != 2, triggerModes.firstOrNull { it.first == v }?.second ?: "Both")
             }
             DeviceControl.FLOATING_BUTTON -> ControlState(floatingSettingKey()?.let { getSystem(it) } == "1")
-            DeviceControl.TUNER_APP -> ControlState(false, CpuTuning.tunerApp(context)?.label ?: "Tuner")
-            // (782, owner: every performance control shows the profile its press changes - the one Tuner applied.)
-            DeviceControl.CPU_CAP -> if (com.shelf.launcher.device.tune.Tuner.supported) {
-                val g = perfProfile(context)
-                ControlState(g.tier != com.shelf.launcher.device.tune.PowerTier.OFF, g.tier.label + perfScopeSuffix())
-            } else CpuTuning.currentCap().let { ControlState(it < 98, if (it >= 98) "Off" else "$it%") }
-            // (780, AutoTDP practical audit: the tile showed the device-wide profile even while a game's own was in charge, and never
-            // what AutoTDP was taking off right now - the Heat guard tile already did. Now the profile in charge, and its live cut.)
-            DeviceControl.AUTO_TDP -> {
-                val live = com.shelf.launcher.device.tune.Tuner.status.value
-                // (781: the profile Tuner applied - a game on the device-wide profile reads "Device" as its source too, so the source
-                // can't tell; the store's device-wide profile only before Tuner has applied anything.)
-                val p = perfProfile(context)
-                val scope = perfScopeSuffix()
-                ControlState(p.autoTdp, when {
-                    !p.autoTdp -> "Off$scope"
-                    live.level < 0.995f -> "${p.autoMode.label} −${((1f - live.level) * 100f).toInt()} % now$scope"
-                    else -> p.autoMode.label + scope
-                })
-            }
-            DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.TuneStore(context).let { st ->
-                val live = com.shelf.launcher.device.tune.Tuner.status.value
-                ControlState(st.heatGuard, if (!st.heatGuard) "Off" else if (live.heatCut > 0) "−${live.heatCut} % now"
-                    else "${st.heatGuardPreset.label} ${st.heatGuardC} °C")
-            }
-            DeviceControl.UNDERCLOCK -> perfProfile(context).let {
-                // While it is on, the top speed it holds right now follows the level ("Light 2.4 GHz").
-                val ghz = runCatching { com.shelf.launcher.device.tune.Tuner.underclockTopGhz(it) }.getOrNull()
-                ControlState(it.underclocked, it.effectiveUnderclock.label + (ghz?.let { g -> " $g" } ?: "") + perfScopeSuffix())
-            }
         }
     }.getOrDefault(ControlState(false))
 
@@ -207,22 +142,6 @@ object DeviceControls {
             }
             DeviceControl.AIRPLANE ->
                 RootShell.available && RootShell.exec("cmd connectivity airplane-mode ${if (cur.on) "disable" else "enable"}") != null
-            DeviceControl.PERFORMANCE -> {
-                val v = getSystem(PERF)?.toIntOrNull() ?: 0
-                val i = perfModes.indexOfFirst { it.first == v }
-                val nextMode = perfModes[(i + 1).mod(perfModes.size)].first
-                // (0.6.18: Retroid's own Performance tile also sets this property to the same number — done the same way.
-                // Its firmware also turns the fan Off on Standard (Android's own tile does it too, seen on the Flip 2):
-                // the fan you had is put back.)
-                val fanBefore = if (isRetroid()) getSystem(FAN) else null
-                val ok = putSystem(PERF, nextMode.toString()) &&
-                    (!isRetroid() || RootShell.exec("setprop persist.vendor.debug.mode $nextMode") != null)
-                if (ok && fanBefore != null) {
-                    Thread.sleep(700)
-                    if (getSystem(FAN) != fanBefore) putSystem(FAN, fanBefore)
-                }
-                ok
-            }
             DeviceControl.FAN -> {
                 val v = getSystem(FAN)?.toIntOrNull() ?: 1
                 // (0.6.18: Retroid's own settings offer Off / Quiet / Smart — no Sport.)
@@ -248,18 +167,6 @@ object DeviceControls {
                 putSystem(TRIGGER_MODE, triggerModes[(i + 1) % triggerModes.size].first.toString())
             }
             DeviceControl.FLOATING_BUTTON -> floatingSettingKey()?.let { putSystem(it, if (cur.on) "0" else "1") } ?: false
-            DeviceControl.TUNER_APP -> CpuTuning.tunerApp(context)?.let { CpuTuning.openTuner(context, it) } ?: false
-            // (782: through the one action system - the active game's profile, a session-only change, or device-wide.)
-            DeviceControl.CPU_CAP -> if (com.shelf.launcher.device.tune.Tuner.supported) { com.shelf.launcher.device.tune.Tuner.perfAction(context, com.shelf.launcher.device.tune.Tuner.PerfControl.TIER); true }
-                else CpuTuning.cycleCap() != null
-            // (781, owner: the active game's profile - its own saved one, else a session-only change - never a shared one silently.)
-            DeviceControl.AUTO_TDP -> { com.shelf.launcher.device.tune.Tuner.perfAction(context, com.shelf.launcher.device.tune.Tuner.PerfControl.AUTO_TDP); true }
-            DeviceControl.UNDERCLOCK -> { com.shelf.launcher.device.tune.Tuner.perfAction(context, com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK); true }
-            DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.TuneStore(context).let { st ->
-                st.heatGuard = !st.heatGuard
-                com.shelf.launcher.device.tune.Tuner.profileChanged(context, null)
-                true
-            }
         }
     }
 

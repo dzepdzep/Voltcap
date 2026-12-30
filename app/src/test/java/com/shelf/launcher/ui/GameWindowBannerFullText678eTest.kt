@@ -24,7 +24,7 @@ class GameWindowBannerFullText678eTest {
         assertEquals("only the closed story may still be cut", 1, cuts.size)
         assertTrue("the story cut is marked with where the rest is", cuts.single().contains("qa-ok: TRUNCATE"))
         assertTrue("the More pill follows the story's real overflow", s.contains("storyCut = it.hasVisualOverflow") && s.contains("|| storyCut"))
-        assertEquals("WinFullText uses (2 before + 12)", 14, Regex("""WinFullText\(""").findAll(s).count())
+        assertEquals("WinFullText uses (905: the performance page's three are gone)", 11, Regex("""WinFullText\(""").findAll(s).count())
         assertTrue("no StepBased autoSize left (FullText fits the name)", !s.contains("TextAutoSize.StepBased"))
         assertTrue("comments are not held to 6 lines", !s.contains("maxLines = 6"))
     }

@@ -73,12 +73,9 @@ internal fun r1TileFit(id: String, x: R1Ctx): R1Fit {
         // Who plays (ask at start-up): only with two RetroAchievements accounts saved — with one there's no one to ask.
         // (Update 332: the profile selector — always there.)
         "whoplays" -> return on(true)
-        // The game's power profile: devices with the performance tuner, with a game you're on (both already decide
-        // whether the tile can be built at all: its label is read only then — QuickSettingsCard's profileLabel).
-        "profile" -> return R1Fit.Show
     }
     // The handheld's own switches (DeviceControls.available already lists only the hardware this device has: fan,
-    // performance, TDP, buttons…). The 80 % charge limit is listed on every device, so here it hides where the
+    // buttons…). The 80 % charge limit is listed on every device, so here it hides where the
     // battery driver has no limit (it used to show "Not supported").
     if (id.startsWith("dev_")) return if (id == "dev_CHARGE_LIMIT") on(x.chargeLimitWorks) else R1Fit.Show
 
@@ -304,7 +301,7 @@ internal fun r1TileFit(id: String, x: R1Ctx): R1Fit {
  */
 internal val R1_RULED_TILES: Set<String> = setOf(
     "wifi", "dnd", "music", "saves", "navbar", "fps", "battery", "batterywatch", "saver", "mixer", "settings",
-    "bt", "lights", "dual", "rescan", "scrape", "theme", "easysee", "colors", "romm", "whoplays", "profile",
+    "bt", "lights", "dual", "rescan", "scrape", "theme", "easysee", "colors", "romm", "whoplays",
     "layout", "layoutopts", "spacing", "sort", "edithome", "homeparts", "popupstyle", "musicspot", "roundshort", "corners",
     "gamelook", "cartlook", "discstyle", "casestyle", "spinestyle", "artdrop",
     "badges", "outline", "progressbar", "gamesize", "endless", "carousel", "rowpos", "focuspos", "categories", "headertight", "twingap",

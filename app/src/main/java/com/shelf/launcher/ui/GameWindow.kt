@@ -272,26 +272,18 @@ internal enum class WinPart(val label: String) {
 internal enum class WinSlot(val label: String) { PICTURE("On the picture"), INFO("By the name"), BOTTOM("Under the buttons"), OFF("Off") }
 
 /** Update 125: the window's pages — the picture, the details, the game's options and its achievements, all in its style. */
-internal enum class WinPage { MAIN, DETAILS, OPTIONS, TROPHIES, PERF }
+internal enum class WinPage { MAIN, DETAILS, OPTIONS, TROPHIES }
 
 /**
- * Update 213: the picked game's performance and save sync for the window's parts (GamePopupStatus.kt): the Performance
- * page and button, and the small status line under the buttons on every page.
+ * Update 213: the picked game's save sync for the window's parts (GamePopupStatus.kt): the small status line under the
+ * buttons on every page.
  */
 internal class WinStatus(
-    val perf: GamePerfState?,
     val sync: GameSyncView,
-    val hasFan: Boolean?,
     val onSync: () -> Unit,
-    val onSyncSetUp: () -> Unit,
-    val onPerf: () -> Unit,
-    val onPerfAdvanced: () -> Unit,
-    val perfFocus: FocusRequester
+    val onSyncSetUp: () -> Unit
 )
 internal val LocalWinStatus = androidx.compose.runtime.staticCompositionLocalOf<WinStatus?> { null }
-
-/** The label of the window's Performance button (update 213). */
-private const val PERF_LABEL = "Performance"
 
 /** Update 125: one of the game's options, shown on the window's own options page. */
 internal class WinOption(val label: String, val sub: String? = null, val destructive: Boolean = false, val onClick: () -> Unit)
@@ -1010,10 +1002,6 @@ internal fun GameWindow(
     options: List<WinOption> = emptyList(),
     /** Update 132: loads an achievement's comments (the achievements page shows them under the one you open). */
     onLoadComments: (Int) -> Unit = {},
-    /** Update 213: the emulator's (or app's) package, for its performance profile ("pkg:"); null: none. */
-    perfPackage: String? = null,
-    /** Update 213: the game's settings with the whole tuner (Performance › Advanced…), over the window. */
-    onPerfAdvanced: () -> Unit = {},
     /** Update 213: Settings › Sync (save sync not set up, or no folder for the game). */
     onSyncSetUp: () -> Unit = {},
     /** Update 213: the game's own "Sync saves" (Game settings), null = as Settings › Sync. */
@@ -1040,10 +1028,8 @@ internal fun GameWindow(
         if (orphan) Unit
         else if (closingFlag[0]) GamePopup.askAgain(winToken, g) else if (playAllowed(android.os.SystemClock.uptimeMillis() - openedAt[0])) playNow()
     }
-    // Update 213: its performance profile and save sync (GamePopupStatus.kt), for every style of the window.
-    val perfState = rememberGamePerf(g, perfPackage)
+    // Update 213: its save sync (GamePopupStatus.kt), for every style of the window.
     val syncView = rememberGameSyncView(g, syncOn)
-    val hasFan = if (perfState != null) rememberHasFan() else null
     // Update 249 (#119): the game window as a move of the home screen itself (Game window › Its motion, R1 › Popup) —
     // where the game you're on has a place on this screen; else the usual window below.
     val rowMotion = PopupStyle.motion(layout.name)
@@ -1077,7 +1063,7 @@ internal fun GameWindow(
     if (presentation == WinPresentation.BANNER || (presentation == WinPresentation.ROW_MOTION && PopupStyle.banner(layout.name))) {
         BannerGameWindow(
             layout, g, state, art, onClose, onPlay, onFullDetails, onNeedMedia, onOptions, onAchievements, onSync, options, onLoadComments,
-            perf = perfState, sync = syncView.takeUnless { it.quiet }, hasFan = hasFan, onPerfAdvanced = onPerfAdvanced, onSyncSetUp = onSyncSetUp,
+            sync = syncView.takeUnless { it.quiet }, onSyncSetUp = onSyncSetUp,
             onInspect = inspectOther
         )
         return
@@ -1409,9 +1395,6 @@ internal fun GameWindow(
         val details = page != WinPage.MAIN
         val listFocus = remember { FocusRequester() }
         androidx.activity.compose.BackHandler(enabled = details) { page = WinPage.MAIN }
-        // Update 213: back from the Performance page, the D-pad goes back onto its button.
-        val perfFocus = remember { FocusRequester() }
-        var fromPerf by remember { mutableStateOf(false) }
         // (529o, #15 queue 1 - KONKR tf529a with the QA trace: after a tap on an Achievements row nothing in the window had the
         // focus - Compose drops it on a touch - so R1 / L1 / A went nowhere ("winkey" 0) until a D-pad press, which Android eats
         // to leave touch mode. A controller button that finds nothing lit now leaves touch mode, puts the focus where a page
@@ -1443,10 +1426,7 @@ internal fun GameWindow(
             androidx.core.view.ViewCompat.addOnUnhandledKeyEventListener(keyView, rehome)
             onDispose { androidx.core.view.ViewCompat.removeOnUnhandledKeyEventListener(keyView, rehome) }
         }
-        val winStatus = WinStatus(
-            perfState, syncView, hasFan, onSync, onSyncSetUp,
-            onPerf = { fromPerf = true; page = WinPage.PERF }, onPerfAdvanced = onPerfAdvanced, perfFocus = perfFocus
-        )
+        val winStatus = WinStatus(syncView, onSync, onSyncSetUp)
         val hasTrophies = state.raAchievementDetails[g.stableKey].orEmpty().isNotEmpty()
         // Update 202: a Manual button beside the window's small icons, only for a game that has a manual.
         val hasManual = rememberHasManual(g)
@@ -1533,18 +1513,13 @@ internal fun GameWindow(
             val opener = pageOpener[0]
             // (682ar: whether the focus ends on Play - then the confirm presses kept while the page changed are not handed to it)
             var onPlay = false
-            when (pageFocusTarget(page, fromPerf, opener != null, ownDetails = nativePages(scene) || tvRect != null)) {
+            when (pageFocusTarget(page, opener != null, ownDetails = nativePages(scene) || tvRect != null)) {
                 PageFocus.LIST -> {
                     // (A native page's leaving copy holds no requester and is inert: no wait for it - Phase 2, WinFocusRoboTest: the
                     // 60 ms left nothing lit for 4 frames and an L1 / R1 in them was lost. The shared page still waits for its own.)
                     if (!nativePages(scene)) kotlinx.coroutines.delay(60)
                     // (899: the achievements page opens on its first achievement - its order key is one Up away.)
                     if (!(if (page == WinPage.TROPHIES) lightFirstAch(listFocus, winFocusManager) else focusWhenAttached(listFocus))) { onPlay = true; runCatching { playFocus.requestFocus() } }
-                }
-                PageFocus.PERF -> {
-                    fromPerf = false
-                    kotlinx.coroutines.delay(60)
-                    if (runCatching { perfFocus.requestFocus() }.isFailure) { onPlay = true; runCatching { playFocus.requestFocus() } }
                 }
                 PageFocus.OPENER -> {
                     pageOpener[0] = null
@@ -1958,16 +1933,14 @@ private class WinExtras(
 private fun winButtonItems(
     look: WinLook, page: WinPage, setPage: (WinPage) -> Unit, onClose: () -> Unit, onPlay: () -> Unit,
     onFullDetails: () -> Unit, extras: WinExtras,
-    /** Update 213: the Performance button after Play (null: none here — no tuner, or a narrow row that has its icon). */
-    onPerf: (() -> Unit)? = null,
     /** Phase 2: Details registers as the page's opener (B comes back onto it). */
     openers: PageOpeners? = null
 ): List<Triple<String, () -> Unit, Boolean>> {
     val rest: List<Pair<String, () -> Unit>> = when (page) {
-        WinPage.MAIN -> listOfNotNull(onPerf?.let { PERF_LABEL to it }, look.details to { openers?.opened(OPENER_DETAILS); setPage(WinPage.DETAILS) }, look.back to onClose)
+        WinPage.MAIN -> listOf(look.details to { openers?.opened(OPENER_DETAILS); setPage(WinPage.DETAILS) }, look.back to onClose)
         WinPage.DETAILS -> listOf("Full details" to onFullDetails, "Back" to { setPage(WinPage.MAIN) })
         WinPage.TROPHIES -> listOf("Full list" to extras.onFullAchievements, "Back" to { setPage(WinPage.MAIN) })
-        WinPage.OPTIONS, WinPage.PERF -> listOf("Back" to { setPage(WinPage.MAIN) })
+        WinPage.OPTIONS -> listOf("Back" to { setPage(WinPage.MAIN) })
     }
     return listOf(Triple(look.play, onPlay, true)) + rest.map { (l, f) -> Triple(l, f, false) }
 }
@@ -2217,7 +2190,6 @@ private fun tvSceneCtx(
                 WinPage.DETAILS -> WindowDetails(look, g, state, cover, m, focus = lf)
                 WinPage.OPTIONS -> WindowOptions(look, options, lf, m)
                 WinPage.TROPHIES -> WindowTrophies(look, g, state, lf, m, extras.onLoadComments)
-                WinPage.PERF -> WindowPerformance(look, lf, m)
             }
         },
         // (A page opened from the picture registers its opener as the set's keys do, so B comes back onto it.)
@@ -2238,7 +2210,6 @@ private fun tvSceneCtx(
             add(WinPage.MAIN); add(WinPage.DETAILS)
             if (list.isNotEmpty()) add(WinPage.TROPHIES)
             if (options.isNotEmpty()) add(WinPage.OPTIONS)
-            if (status?.perf != null) add(WinPage.PERF)
         },
         options = options
     )
@@ -2328,10 +2299,6 @@ private fun TvControls(
                 }
                 }
             }
-            // (Update 213: Performance as a round button in the TV's small strip.)
-            if (page == WinPage.MAIN && status?.perf != null) Box(Modifier.focusRequester(status.perfFocus)) {
-                WinIconButton(look, androidx.compose.material.icons.Icons.Filled.Speed, PERF_LABEL, 32.dp, status.onPerf)
-            }
             // (The small buttons only when there's room for them.)
             if (roomy && page == WinPage.MAIN) {
                 WinIcons(look, extras, 32.dp)
@@ -2413,13 +2380,10 @@ private fun WindowBody(
     val status = LocalWinStatus.current
     @Composable
     fun Buttons(vertical: Boolean, fill: Boolean = false) {
-        // Update 213: Performance as a button after Play — or, where the buttons share a narrow row, as a round icon
-        // at the row's end (the window's own action strip).
-        val perfHere = status?.perf != null
         val openers = LocalPageOpeners.current
-        val all = winButtonItems(look, page, setPage, onClose, onPlay, onFullDetails, extras, if (perfHere && !fill) status!!.onPerf else null, openers)
+        val all = winButtonItems(look, page, setPage, onClose, onPlay, onFullDetails, extras, openers)
         fun btnMod(l: String, isPlay: Boolean): Modifier =
-            if (isPlay) Modifier.focusRequester(playFocus) else if (l == PERF_LABEL && status != null) Modifier.focusRequester(status.perfFocus)
+            if (isPlay) Modifier.focusRequester(playFocus)
             else if (openers != null && page == WinPage.MAIN && l == look.details) Modifier.focusRequester(openers.requester(OPENER_DETAILS)) else Modifier
         if (vertical) Column(verticalArrangement = Arrangement.spacedBy(if (look.btn == Btn.TEXT) 4.dp else 10.dp)) {
             // (673g, owner brief 15 Nov: a vertical menu's keys all the same width and height, edges in line.)
@@ -2435,18 +2399,17 @@ private fun WindowBody(
         } else BoxWithConstraints(if (fill) Modifier.fillMaxWidth() else Modifier) {
           // (Update 261, #120: a row wider than the window ran off its right edge — Twin desk / Twin icons' icons, the
           // Disc station window's Details and Back on the RP Classic. Estimated from the words: when the buttons alone
-          // don't fit they share the width (Performance becomes its round icon); when the icons don't fit beside them
+          // don't fit they share the width; when the icons don't fit beside them
           // they go to a row under them.)
           fun est(items: List<Triple<String, () -> Unit, Boolean>>) = items.sumOf { (l, _, _) -> l.length * 9 + 60 } + (items.size - 1) * 12
           val share = fill || maxWidth.value < est(all)
-          val items = if (share && !fill) winButtonItems(look, page, setPage, onClose, onPlay, onFullDetails, extras, null, openers) else all
           val iconsBelow = !share && !details && maxWidth.value < est(all) + (3 + (if (extras.onManual != null) 1 else 0) + (if (extras.onInspect != null) 1 else 0)) * 52
           Column(if (share) Modifier.fillMaxWidth() else Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
             if (share) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 // [share]: the buttons share the width (a narrow column).
                 // (673g: one row of identical keys - UniformKeyRow - scrolling where it doesn't fit.)
-                ButtonRow(items.map { it.first }) {
-                    UniformKeyRow(items.map { (l, f, isPlay) -> WinAction(l, androidx.compose.material.icons.Icons.Filled.PlayArrow, f, primary = isPlay) }, 8.dp) { a ->
+                ButtonRow(all.map { it.first }) {
+                    UniformKeyRow(all.map { (l, f, isPlay) -> WinAction(l, androidx.compose.material.icons.Icons.Filled.PlayArrow, f, primary = isPlay) }, 8.dp) { a ->
                         WinButton(look, if (look.caps) a.label.uppercase() else a.label, btnMod(a.label, a.primary), wideButton = false, stretch = true, onClick = a.onClick)
                     }
                 }
@@ -2459,9 +2422,9 @@ private fun WindowBody(
                     itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     // (673g: the window's keys one uniform group; its round icons stay their own group beside / under them.)
-                    ButtonRow(items.map { it.first }) {
+                    ButtonRow(all.map { it.first }) {
                         Box {
-                            UniformKeyRow(items.map { (l, f, isPlay) -> WinAction(l, androidx.compose.material.icons.Icons.Filled.PlayArrow, f, primary = isPlay) }, 12.dp) { a ->
+                            UniformKeyRow(all.map { (l, f, isPlay) -> WinAction(l, androidx.compose.material.icons.Icons.Filled.PlayArrow, f, primary = isPlay) }, 12.dp) { a ->
                                 WinButton(look, if (look.caps) a.label.uppercase() else a.label, btnMod(a.label, a.primary), wideButton = false, stretch = false, onClick = a.onClick)
                             }
                         }
@@ -2473,9 +2436,6 @@ private fun WindowBody(
             // (Update 261, #120 Thor: in a narrow window — the Grid's and the Dashboard's — the round icons shared the row
             // with the three buttons and squeezed their words to "Conti", "Detail"; they get a row of their own under them.)
             if (share && !details) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (perfHere) Box(Modifier.focusRequester(status!!.perfFocus)) {
-                    WinIconButton(look, androidx.compose.material.icons.Icons.Filled.Speed, PERF_LABEL, 38.dp, status.onPerf)
-                }
                 WinIcons(look, extras, 38.dp)
             }
             WinStatusLine(look)
@@ -2532,7 +2492,6 @@ private fun WindowBody(
                     WinPage.DETAILS -> WindowDetails(look, g, state, cover, Modifier.fillMaxSize())
                     WinPage.OPTIONS -> WindowOptions(look, options, listFocus, Modifier.fillMaxSize())
                     WinPage.TROPHIES -> WindowTrophies(look, g, state, listFocus, Modifier.fillMaxSize(), extras.onLoadComments)
-                    WinPage.PERF -> WindowPerformance(look, listFocus, Modifier.fillMaxSize())
                 }
             }
         }
@@ -2545,7 +2504,6 @@ private fun WindowBody(
             WinPage.DETAILS -> WindowDetails(look, g, state, cover, m)
             WinPage.OPTIONS -> WindowOptions(look, options, listFocus, m)
             WinPage.TROPHIES -> WindowTrophies(look, g, state, listFocus, m, extras.onLoadComments)
-            WinPage.PERF -> WindowPerformance(look, listFocus, m)
         }
     }) { _ -> Buttons(vertical = false) }
     else when (look.arrange) {
@@ -2690,8 +2648,8 @@ private fun WindowBody(
 /**
  * Update 330: the window drawn by the layout itself (WinScenes.kt) — the same game, buttons, pages and focus as
  * [WindowBody], handed over as a [WinSceneCtx]: Play / Continue first (the D-pad starts on it), the page's own buttons,
- * the small tools (options, achievements, save sync, manual, inspect), the save / performance chips, and the details /
- * options / achievements / performance pages drawn in the layout's colours for the scene to frame. [reveal]: how far
+ * the small tools (options, achievements, save sync, manual, inspect), the save chip, and the details /
+ * options / achievements pages drawn in the layout's colours for the scene to frame. [reveal]: how far
  * the window is open (0…1), for the scene's own entrance.
  */
 @Composable
@@ -2707,10 +2665,9 @@ private fun SceneBody(
     val status = LocalWinStatus.current
     val meta = state.metadata[g.stableKey]
     val I = androidx.compose.material.icons.Icons.Filled
-    val perf = status?.perf != null
     val toMain = { setPage(WinPage.MAIN) }
     // Update 347: back from Details / Options / Achievements, the D-pad lands on the button that opened the page (it
-    // went to Play). Performance has its own (WinStatus.perfFocus, see GameWindow's page effect).
+    // went to Play).
     val detailsF = remember { FocusRequester() }
     pageOpener[1] = detailsF // (682j: the return's second choice - GameWindow's page effect)
     val optionsF = remember { FocusRequester() }
@@ -2719,7 +2676,7 @@ private fun SceneBody(
     // in between. A page turned to from another page (L1 / R1) keeps the first page's opener.)
     fun opener(f: FocusRequester, act: () -> Unit): () -> Unit = { if (page == WinPage.MAIN) pageOpener[0] = f; act() }
     // v0.6.67 (update 451): the windows that showed every action as a wall of chips keep Play, Details, Achievements (819) and Back in
-    // view and put the rest (Performance, Options, Save sync, Manual, Inspect, the save / performance lines) behind
+    // view and put the rest (Options, Save sync, Manual, Inspect, the save line) behind
     // More, opened in place. B closes More first; focus goes to the first revealed action, and back to More when it closes.
     val compactMore = scene in MORE_SCENES && page == WinPage.MAIN
     var moreOpen by remember(g.stableKey) { mutableStateOf(false) }
@@ -2744,7 +2701,6 @@ private fun SceneBody(
         add(WinAction(look.play.lowercase().replaceFirstChar { it.uppercase() }, I.PlayArrow, onPlay, focus = playFocus, primary = true))
         when (page) {
             WinPage.MAIN -> {
-                if (perf && showAll && !labActions) add(WinAction(PERF_LABEL, I.Speed, status!!.onPerf, focus = status.perfFocus))
                 add(WinAction(look.details.lowercase().replaceFirstChar { it.uppercase() }, I.Info, opener(detailsF) { setPage(WinPage.DETAILS) }, focus = detailsF))
                 // (Owner, 13 Nov: "on every pop-up, the last thing that's shown from the options should be the 3 dots, not anything
                 // else beside it" - so More / Less is no longer in this row beside Details: it closes the tools below, after Inspect.)
@@ -2756,7 +2712,7 @@ private fun SceneBody(
             // which have no hint, keep their Back key.)
             WinPage.DETAILS -> { add(WinAction("Full details", I.Description, onFullDetails)); if (!pageBackIsHint) add(WinAction("Back", I.Close, toMain, back = true)) }
             WinPage.TROPHIES -> { add(WinAction("Full list", I.FormatListBulleted, extras.onFullAchievements)); if (!pageBackIsHint) add(WinAction("Back", I.Close, toMain, back = true)) }
-            WinPage.OPTIONS, WinPage.PERF -> if (!pageBackIsHint) add(WinAction("Back", I.Close, toMain, back = true))
+            WinPage.OPTIONS -> if (!pageBackIsHint) add(WinAction("Back", I.Close, toMain, back = true))
         }
     }
     val allTools = buildList {
@@ -2773,14 +2729,12 @@ private fun SceneBody(
             val sv = st.sync
             // (673g: status lines, not keys - KeyRow puts them under the window's keys.)
             if (!sv.quiet) add(WinAction(savesLabel(sv.text), sv.icon, if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync, urgent = sv.urgent, status = true))
-            st.perf?.let { p -> add(WinAction(p.perf.summary, I.Speed, st.onPerf, status = true)) }
         }
     }
     val pinned = allTools.filter { PopupLab.isPinned(it) && PopupLab.pinsAchievements(g) }
     val tools = when {
-        !compactMore -> allTools + (if (labActions && perf && status != null) listOf(WinAction(PERF_LABEL, I.Speed, status.onPerf, focus = status.perfFocus)) else emptyList())
-        labActions -> (if (moreOpen) allTools + (if (perf && status != null) listOf(WinAction(PERF_LABEL, I.Speed, status.onPerf, focus = status.perfFocus)) else emptyList())
-            else pinned) + moreKey!!
+        !compactMore -> allTools
+        labActions -> (if (moreOpen) allTools else pinned) + moreKey!!
         moreOpen -> allTools + moreKey!!
         else -> pinned + moreKey!!
     }
@@ -2814,7 +2768,6 @@ private fun SceneBody(
                 WinPage.DETAILS -> WindowDetails(look, g, state, cover, m)
                 WinPage.OPTIONS -> WindowOptions(look, options, listFocus, m)
                 WinPage.TROPHIES -> WindowTrophies(look, g, state, listFocus, m, extras.onLoadComments)
-                WinPage.PERF -> WindowPerformance(look, listFocus, m)
             }
         },
         // (Popup motion work: a native scene draws a page that is leaving with its own, unattached list focus.)
@@ -2825,7 +2778,6 @@ private fun SceneBody(
                 WinPage.DETAILS -> WindowDetails(look, g, state, cover, m, focus = lf)
                 WinPage.OPTIONS -> WindowOptions(look, options, lf, m)
                 WinPage.TROPHIES -> WindowTrophies(look, g, state, lf, m, extras.onLoadComments)
-                WinPage.PERF -> WindowPerformance(look, lf, m)
             }
         },
         // (P2 / 681a: a layout drawing its own pages lays the game's options out in its own way - NativePageKit.)
@@ -2834,7 +2786,6 @@ private fun SceneBody(
             add(WinPage.MAIN); add(WinPage.DETAILS)
             if (list.isNotEmpty() && LocalSceneLayout.current?.let { crossTrophiesOn(it) } != true) add(WinPage.TROPHIES)
             if (options.isNotEmpty()) add(WinPage.OPTIONS)
-            if (perf) add(WinPage.PERF)
         },
         open = { p ->
             when (p) {
@@ -2908,7 +2859,6 @@ internal fun winPageTitle(page: WinPage): String = when (page) {
     WinPage.DETAILS -> "Details"
     WinPage.OPTIONS -> "Options"
     WinPage.TROPHIES -> "Achievements"
-    WinPage.PERF -> PERF_LABEL
 }
 
 /** Update 426: a layout window's page, as big as the window's room allows (max 1100 × the height), in [look]'s colours. */
@@ -2978,23 +2928,20 @@ private fun ExpandedWinPage(
 
 /**
  * Update 213: the small line under the window's buttons, on every page: the game's save sync (a tap / A opens its
- * sync, or Settings › Sync when it isn't set up) and its performance (a tap / A opens the Performance page). An icon
+ * sync, or Settings › Sync when it isn't set up). An icon
  * with short words; stronger only when something needs you.
  */
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun WinStatusLine(look: WinLook) {
     val st = LocalWinStatus.current ?: return
-    if (st.sync.quiet && st.perf == null) return // (853)
+    if (st.sync.quiet) return // (853)
     Spacer(Modifier.height(6.dp))
     // (Update 285, Toni: "make sure everything is to be seen": the chips go onto a second line when they don't fit beside
     // each other, each in full — they were cut with "…" and, on the Thor's top screen, cut off by the window's edge.)
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val sv = st.sync
-        if (!sv.quiet) WinStatusChip(look, sv.icon, savesLabel(sv.text), urgent = sv.urgent, onClick = if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync)
-        st.perf?.let { p ->
-            WinStatusChip(look, androidx.compose.material.icons.Icons.Filled.Speed, p.perf.summary, urgent = false, onClick = st.onPerf)
-        }
+        WinStatusChip(look, sv.icon, savesLabel(sv.text), urgent = sv.urgent, onClick = if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync)
     }
 }
 
@@ -3024,52 +2971,6 @@ private fun WinStatusChip(look: WinLook, icon: androidx.compose.ui.graphics.vect
             text, color = ink, fontSize = 11.sp, fontWeight = if (urgent) FontWeight.Bold else FontWeight.Medium, maxLines = 2,
             fontFamily = if (look.mono) FontFamily.Monospace else null
         )
-    }
-}
-
-/**
- * Update 213: the window's Performance page, in its style: For this game — power mode, AutoTDP (and its target),
- * underclock, fan, Advanced… (the whole tuner in the game's settings) and "Use … again" (its own settings removed).
- * Each row says what it is now and, until the game has its own, where that comes from. A / a tap steps a row on.
- */
-@Composable
-private fun WindowPerformance(look: WinLook, listFocus: FocusRequester, modifier: Modifier) {
-    val st = LocalWinStatus.current
-    val s = st?.perf
-    val paper = LocalNativePageHost.current?.paper ?: look.paper ?: Color(0xFF15181E) // (529k: a native page draws on its card)
-    val light = LocalNativePageHost.current?.let { !it.dark } ?: ((paper.red * 0.3f + paper.green * 0.59f + paper.blue * 0.11f) > 0.6f)
-    val ink = if (light) Color(0xFF2E3640) else Color.White
-    Column(
-        modifier.background(paper).pageScroll().padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        // (If / else, never an early return out of the Column — see update 144.)
-        if (s == null || st == null) {
-            androidx.compose.material3.Text("Performance settings aren't available on this handheld.", color = ink, fontSize = 13.sp)
-        } else {
-        androidx.compose.material3.Text(
-            if (look.caps) "PERFORMANCE · FOR THIS GAME" else "Performance · For this game", color = ink, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-            fontFamily = if (look.mono) FontFamily.Monospace else null
-        )
-        androidx.compose.material3.Text("Now: " + s.perf.summary, color = ink.copy(alpha = 0.78f), fontSize = 12.sp, maxLines = 2)
-        perfRows(s, st.hasFan, st.onPerfAdvanced).forEachIndexed { i, row ->
-            WinRow(look, if (i == 0) Modifier.focusRequester(listFocus) else Modifier, onClick = { row.onClick?.invoke() }) { on ->
-                Column(Modifier.weight(1f)) {
-                    val c = when { on -> look.btnOnInk; row.destructive -> com.shelf.launcher.ui.theme.dangerOn(look.btnInk); else -> look.btnInk }
-                    // (Update 710a, rule 11: a performance row's name and value show whole - wrap, a readable size, then a slide.)
-                    FullText(
-                        if (look.caps) row.label.uppercase() else row.label, color = c, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, fontFamily = if (look.mono) FontFamily.Monospace else null, reserve = false
-                    )
-                    FullText(
-                        row.value, color = c.copy(alpha = 0.72f), fontSize = 11.sp, maxLines = 2,
-                        fontFamily = if (look.mono) FontFamily.Monospace else null, reserve = false
-                    )
-                }
-            }
-        }
-        androidx.compose.material3.Text(perfNote(s), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, lineHeight = 15.sp)
-        }
     }
 }
 

@@ -33,7 +33,6 @@ class PopupMore451Test {
         assertTrue(b.contains("add(WinAction(\"Inspect\", InspectIcon.vector, it))"))
         assertTrue(b.contains("WinAction(\"Less\", I.ExpandLess"))
         assertTrue(b.contains("val chips = if (showAll) allChips else allChips.filter { it.urgent }"))
-        assertTrue(b.contains("if (perf && showAll && !labActions) add(WinAction(PERF_LABEL"))
         // B closes More before the window; focus goes to the first revealed action and back to More.
         assertTrue(b.contains("BackHandler(enabled = compactMore && moreOpen) { moreOpen = false; moreRefocus(moreF) }"))
         assertTrue(b.contains("{ moreOpen = true; moreRefocus(optionsF) }"))

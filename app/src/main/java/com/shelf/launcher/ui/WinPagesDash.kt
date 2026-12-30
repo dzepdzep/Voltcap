@@ -54,7 +54,6 @@ internal fun dashPageName(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "Overview"
     WinPage.TROPHIES -> "Progress"
     WinPage.OPTIONS -> "Settings"
-    WinPage.PERF -> "Performance"
 }
 
 /** The completion widget's percentage, whole: 0 with no set. Pure. */

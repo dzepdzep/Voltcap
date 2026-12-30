@@ -126,13 +126,11 @@ internal fun DeviceCompatCard() {
             val smallRam = runCatching { com.shelf.launcher.device.MemoryBudget.small(context) }.getOrDefault(false)
             val screens = runCatching { (context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager).displays.size }.getOrDefault(1)
             val lights = runCatching { com.shelf.launcher.data.ControllerLights.describe(context).isNotEmpty() }.getOrDefault(false)
-            val tune = runCatching { com.shelf.launcher.device.tune.Tuner.supported }.getOrDefault(false)
             val mixer = runCatching { com.shelf.launcher.device.audio.AppMixer.available(context) }.getOrDefault(false)
             listOf(
                 "Animated themes, glows and scenes (full effects)" to !(lite || smallRam),
                 "Second screen / dual-screen layouts" to (screens > 1),
                 "Controller lights" to lights,
-                "Power tuning (TDP, CPU / GPU limits)" to tune,
                 "Volume mixer per app" to mixer
             )
         }

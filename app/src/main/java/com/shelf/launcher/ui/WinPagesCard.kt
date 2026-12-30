@@ -51,7 +51,6 @@ internal fun cardSection(p: WinPage): String = when (p) {
     WinPage.DETAILS -> "CARD TEXT"
     WinPage.TROPHIES -> "MOVES"
     WinPage.OPTIONS -> "RULES"
-    WinPage.PERF -> "PERFORMANCE"
 }
 
 /** A move's number on the right: its points, or "—". Pure. */
