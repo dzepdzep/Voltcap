@@ -496,7 +496,8 @@ private fun MagVerdict(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean) {
             }
             val played = c.playtime(g)?.takeIf { it > 0 }
             Text(score?.toString() ?: (played?.let { ms -> if (ms >= 3_600_000L) "${ms / 3_600_000L}h" else "${(ms / 60_000L).coerceAtLeast(1)}m" } ?: "NEW"), color = Color.White, fontFamily = st.head, fontWeight = FontWeight.Black,
-                fontSize = if (compact) 11.sp else 12.sp, maxLines = 1, softWrap = false)
+                // (896: "NEW" stood out of its star at the largest text)
+                fontSize = with(LocalDensity.current) { (if (compact) minOf(11.sp.toPx(), 12.dp.toPx()) else minOf(12.sp.toPx(), 15.dp.toPx())).toSp() }, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
@@ -533,7 +534,8 @@ private fun MagAchievements(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean
     val (e, t) = pr ?: (0 to 1)
     val list = c.state.raAchievementDetails[g.stableKey].orEmpty()
     Column(Modifier.fillMaxWidth().background(lerp(st.paper, st.accent2, 0.18f)).padding(6.dp)) {
-        FitText("ACHIEVEMENTS", st.ink, maxSize = 10.sp, minSize = 7.sp, maxLines = 1, fontWeight = FontWeight.Black,
+        // (896, the largest text: "ACHIEVEMENT / S" - it steps down as far as it reads, then slides)
+        FitText("ACHIEVEMENTS", st.ink, maxSize = 10.sp, minSize = with(LocalDensity.current) { minOf(7.sp.toPx(), 8.dp.toPx()).toSp() }, maxLines = 1, extraLine = false, slideWhenCut = true, fontWeight = FontWeight.Black,
             style = androidx.compose.ui.text.TextStyle(fontFamily = st.head, letterSpacing = 0.5.sp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (pr != null) "$e/$t" else "None", color = st.ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 14.sp)

@@ -268,7 +268,7 @@ private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Col
         if (catOn) {
             CategoryTitle.Native()
             CategoryNamePart(CategoryTitle.text(c.state.sortCategoryKey, c.state.searchQuery), c.state.appearance.nameBackdrop,
-                modifier = Modifier.clearOfStatusWhereItMeets(COVER_HEAD_MIN))
+                modifier = Modifier.clearOfStatusWhereItMeets(COVER_HEAD_MIN).padding(end = 12.dp)) // (896: a long name ran into "Achievements" beside it)
             Spacer(Modifier.height(4.dp))
         }
         CoverWithFlight(g, Modifier) { gm, m -> CoverHeadText(c, gm, compact, accent, m) }

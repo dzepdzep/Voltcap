@@ -543,7 +543,10 @@ private fun TermPreview(c: StyleCtx, tc: TermColors, style: TextStyle, compact: 
                 SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {
                     val (e, t) = c.progress(g) ?: (0 to 1)
                     val filled = ((e.toFloat() / t) * 10).toInt().coerceIn(0, 10)
-                    Text("[" + "#".repeat(filled) + ".".repeat(10 - filled) + "] $e/$t", style = small, maxLines = 1, overflow = TextOverflow.Clip, softWrap = false)
+                    // (896, the largest text: "24/12" of 120 at the window's frame - half as many cells there)
+                    val half = (filled + 1) / 2
+                    FullTextOrShort("[" + "#".repeat(filled) + ".".repeat(10 - filled) + "] $e/$t", "[" + "#".repeat(half) + ".".repeat(5 - half) + "] $e/$t",
+                        color = small.color, fontSize = small.fontSize, style = small, reserve = false)
                 }
             }
             TermNav.Dir.ROOT -> TermNav.root.getOrNull(TermNav.rootSel)?.let { e ->

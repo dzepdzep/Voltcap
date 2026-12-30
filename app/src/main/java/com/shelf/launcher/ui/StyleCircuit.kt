@@ -123,7 +123,9 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
                 CircuitBoard(c, ink, Modifier.weight(1f).fillMaxWidth())
                 // Update 112: a fixed height, so a game with an achievement bar (or a long name) never moves the board or the
                 // buttons; the buttons are pinned bottom right (moved only in Edit Home), whatever the readout does.
-                Box(Modifier.fillMaxWidth().height(if (compact) 78.dp else 96.dp).padding(bottom = if (compact) 2.dp else 6.dp)) {
+                // (896, the largest text: the charge bar was cut across at the readout's foot - its three lines grow with the text)
+                val lines = with(androidx.compose.ui.platform.LocalDensity.current) { (19.sp.toPx() + 15.sp.toPx() * 2).toDp() } + if (compact) 21.dp else 33.dp
+                Box(Modifier.fillMaxWidth().height(maxOf(if (compact) 78.dp else 96.dp, lines)).padding(bottom = if (compact) 2.dp else 6.dp)) {
                     GameContent(
                         targetState = g, label = "circuitReadout", transitionSpec = { gameSwap() },
                         contentAlignment = Alignment.BottomStart,

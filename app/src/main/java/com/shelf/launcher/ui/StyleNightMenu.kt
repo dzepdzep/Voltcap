@@ -359,16 +359,21 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             // into anything closer (the gallery's 10 dp try clipped 'SNES' to 'SNE'); when the two tags don't fit their room at 13 sp,
             // both step down together, to 10 sp at least (nightTagSize).)
             val label = titles.console(g.platform)
-            val timeText = listOfNotNull(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), c.progress(g)?.let { (e, t) -> "★ $e/$t" }).joinToString("   ")
+            val timeOnly = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null); val trophies = c.progress(g)?.let { (e, t) -> "★ $e/$t" }
+            val timeFull = listOfNotNull(timeOnly, trophies).joinToString("   ")
             val tagMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
             val tagDens = androidx.compose.ui.platform.LocalDensity.current
             val tagBase = androidx.compose.material3.LocalTextStyle.current
-            val tagSp = remember(label, timeText, tagRoom, tagDens, tagBase) {
+            // (896, the largest text: "Never played ★ 24/12" of 120, and no console at all: where the time and the trophies don't fit whole
+            // beside each other at the smallest size, the trophies alone - the time is in the game's window.)
+            val (tagSp, timeText) = remember(label, timeFull, tagRoom, tagDens, tagBase) {
                 // (measured in the style the tags draw with - the theme's text style - plus 8 dp for rounding: the gallery's first try
                 // measured a bare style, narrower than the theme's, and 'SNES' still lost its last letter to the slant)
                 val st = tagBase.merge(androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic))
                 fun w(t: String) = with(tagDens) { tagMeasurer.measure(t, st, softWrap = false, maxLines = 1).size.width.toDp() }
-                nightTagSize(w(nightShortConsole(g.platform, label).uppercase()) + w(timeText) + 8.dp, tagRoom)
+                val short = w(nightShortConsole(g.platform, label).uppercase()) + 8.dp
+                val shown = if (trophies == null || nightTagsFit(short + w(timeFull), tagRoom)) timeFull else trophies
+                nightTagSize(short + w(shown), tagRoom) to shown
             }
             val tagPad = 18.dp
             Box(Modifier.weight(1f, fill = false).clip(slantShape(0.4f)).background(hi).padding(horizontal = tagPad, vertical = 4.dp)) {
@@ -541,6 +546,9 @@ internal fun NightMenuSettings() {
 
 /** 810 (D470): the Night preview frame's slant - [slantShape] of 12 % of its height. */
 internal const val NIGHT_FRAME_SKEW = 0.12f
+
+/** 896 (pure): both tags' texts (measured at 13 sp) fit [room] at the smallest size, 10 sp. */
+internal fun nightTagsFit(texts: androidx.compose.ui.unit.Dp, room: androidx.compose.ui.unit.Dp): Boolean = texts * (10f / 13f) <= room - 4.dp - 18.dp * 4
 
 /** 810 (D470, pure): the two tags' text size (sp) - 13 when both texts ([texts], measured at 13 sp) fit [room] with their 18 dp
  *  sides, else as much smaller as they need, never under 10. */

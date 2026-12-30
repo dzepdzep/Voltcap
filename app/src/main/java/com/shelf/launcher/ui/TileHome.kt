@@ -962,7 +962,9 @@ internal fun HomeTile(
                 // (753a, rule 11: the whole count - readable size, then slides inside the pill.)
                 FullText(
                     "$earned/$possible",
-                    color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false,
+                    color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false,
+                    // (896, D917: at the largest text the letters were taller than the pill and lost their foot - never taller than it)
+                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { if ((chipH * 0.8f).toSp() < 10.sp) (chipH * 0.8f).toSp() else 10.sp },
                     // (Update 317an, Toni: the count sat low in its bubble — the font's own top / bottom room. Trimmed, centred.)
                     style = androidx.compose.ui.text.TextStyle(
                         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false),

@@ -151,6 +151,7 @@ internal fun VoltAchievementBoard(
                 FullText(com.shelf.launcher.data.ConsoleNames.display(game.platform), color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 1, reserve = false)
             }
             if (possible > 0) {
+                Spacer(Modifier.width(12.dp)) // (896, D914: a long name ran right up to the count)
                 Text("$earned", color = ShelfTheme.accent, fontSize = 28.sp, fontWeight = FontWeight.Black)
                 Text(" / $possible", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, modifier = Modifier.padding(bottom = 5.dp))
             }
@@ -201,7 +202,10 @@ internal fun VoltAchievementBoard(
                     val boardFilters = BoardFilter.values()
                     WholeChipRow(boardFilters.size, boardFilters.indexOf(filter), Modifier.fillMaxWidth(), spacing = 6.dp, hintColor = ShelfTheme.textMuted) { bi ->
                         val f = boardFilters[bi]
-                        Chip("${f.label} ${f.pick(list).size}", accent = f == filter) { filter = f; pickedId = null }
+                        // (896, D918: by pad the list could not be filtered here - the chips were no stops; ◀ ▶ go along them, those out of view too)
+                        Box(Modifier.padTarget("board-" + f.name, onMove = padNeighbours(boardFilters.map { "board-" + it.name }, bi)) { filter = f; pickedId = null }) {
+                            Chip("${f.label} ${f.pick(list).size}", accent = f == filter) { filter = f; pickedId = null }
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     // Narrow screens: the whole height is the list; tap one to open its details right under it
@@ -264,7 +268,7 @@ private fun BoardList(shown: List<RaAchievementDetail>, pickedId: Int?, onPick: 
                     FullText(a.description.orEmpty(), color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
                 }
                 if (a.isMissable) Icon(Icons.Filled.Warning, "Missable", tint = com.shelf.launcher.ui.theme.Ds.warning, modifier = Modifier.padding(horizontal = 4.dp).size(14.dp))
-                a.points?.let { Text("$it", color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                a.points?.let { Text("$it", Modifier.padding(start = 10.dp), color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             }
             if (inlineDetail && on) {
                 Spacer(Modifier.height(4.dp))
@@ -325,7 +329,8 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
     } else {
         val sc = rememberScrollState()
         Column(modifier.padReads("ach-detail", sc).verticalScroll(sc).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            badge(96.dp)
+            // (896: with large text the last line, how many players have it, stood under the edge)
+            badge(if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 64.dp else 96.dp)
             Spacer(Modifier.height(10.dp))
             Column(Modifier.fillMaxWidth()) { facts() }
         }
@@ -369,7 +374,8 @@ internal fun ShowcaseArt(info: SecondHomeGame, modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f).fillMaxHeight().padReads("art-text", sc).verticalScroll(sc), verticalArrangement = Arrangement.Center) {
                     FullText(
                         com.shelf.launcher.data.ConsoleNames.label(game.platform).uppercase(),
-                        color = accentOnDark(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 1, reserve = false
+                        color = accentOnPicture(accentOnDark(), light = true), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density))), // (896, D904: 3 : 1 over a light picture)
+                        fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 1, reserve = false
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(gameDisplayName(game.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)

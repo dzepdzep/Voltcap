@@ -143,8 +143,10 @@ internal fun partHasSomething(
 @Composable
 internal fun CategoryNamePart(label: String, backdrop: NameBackdrop, maxWidth: androidx.compose.ui.unit.Dp = 420.dp, modifier: Modifier = Modifier,
     /** 841 (D705, Flip 2 x1.3): its band is only as tall as the name at the normal text size (Twin icons: the panels start right under it). */
-    lowBand: Boolean = false) {
-    val size = if (lowBand) 18.sp / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f) else 18.sp
+    lowBand: Boolean = false,
+    /** 896 (D917): beside Spotlight's keys on a low screen: smaller, so the name stands whole there. */
+    small: Boolean = false) {
+    val size = if (small) 14.sp else if (lowBand) 18.sp / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f) else 18.sp
     // (Update 212: a long name ends in "…" instead of running over the screen.)
     // (523z2, KONKR text x1.3: [maxWidth] stops it short of the status bar's clock - see categoryNameRoomPx.)
     FullText(
@@ -238,7 +240,8 @@ internal fun categoryPartSpot(layout: HomeLayout, low: Boolean = false): Pair<Fl
     // Hero carousel: along the top, right of the covers down the left and clear of the status bar at the right.
     // (Update 247, #94, RP Classic: a little lower — on the narrower screen the status bar's date reaches past the
     // middle of the top row, and the name sat on it.)
-    HomeLayout.HERO -> 0.35f to 0.07f
+    // (896, the largest text: it lay over the covers down the left - at the other side, under the clock.)
+    HomeLayout.HERO -> (if (!low) 0.35f else if (com.shelf.launcher.data.Features.heroCoversRight.state.value) 0f else 1f) to 0.07f
     // Update 220 (#94): Spotlight — its own profile, icons and clock fill the top row, so the top-left corner put the
     // name over the profile picture. Left, in the free band: under the tiles' names (tiles on top) or above the tiles
     // (tiles at the bottom).

@@ -186,7 +186,8 @@ fun CategoryScreen(
         val info = gridState.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.index == target }
         if (item == null) {
-            if (tiles.isNotEmpty()) gridState.animateScrollToItem(if (selectedIndex < columns) 0 else target)
+            val to = if (selectedIndex < columns) 0 else target
+            if (tiles.isNotEmpty()) { if (StepPace.held()) gridState.scrollToItem(to) else gridState.animateScrollToItem(to) } // (896, D915)
         } else {
             val top = item.offset.y
             val bottom = top + item.size.height

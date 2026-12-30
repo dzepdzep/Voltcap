@@ -486,7 +486,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
         val captionY = centreY - bigH / 2 - 26.dp
         // (Update 315: off for this layout — Categories tile / Settings — no caption.)
         if (captionY >= 0.dp && CategoryTitle.captionOn(c.state.appearance)) Row(
-            Modifier.offset(x = 8.dp, y = captionY).graphicsLayer { alpha = out.value }
+            Modifier.offset(y = captionY).padding(start = 8.dp, end = 4.dp) /* (896: it was as wide as the page and moved right: "25 game") */.graphicsLayer { alpha = out.value }
                 // (888, D870: a light theme's ground is pale just here - white on it was 1.6 : 1; a dark plate under the line.)
                 .then(if (lightPage()) Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp) else Modifier),
             verticalAlignment = Alignment.CenterVertically

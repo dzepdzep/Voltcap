@@ -11519,14 +11519,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "better, still weak on lighter pictures (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondScreenDetails.kt",
     "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: that line takes the accent made for dark ground (accentOnDark)",
+   "fix": "894: that line takes the accent made for dark ground (accentOnDark); 896: over the picture the name takes a pale form of the accent with a dark edge (accentOnPicture)",
    "hardware_894": "Measured 3.1 : 1 (Okami) and 2.7 : 1 (Super Metroid), was 1.8 : 1. It can be read; 4.5 : 1 would be good for writing this small."
   },
   {
@@ -11573,7 +11573,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "verified but for Rental shop's Achievements page (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
@@ -11583,7 +11583,7 @@
     "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt",
     "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: large parts never leave a window less than 320 dp of height (LEAST_ROOM_DP); the pages of Discs, Crate, Memory card, Cube and Storage boxes leave decoration out when the text is large, so facts and list have the room; long names keep to one line",
+   "fix": "894: large parts never leave a window less than 320 dp of height (LEAST_ROOM_DP); the pages of Discs, Crate, Memory card, Cube and Storage boxes leave decoration out when the text is large, so facts and list have the room; long names keep to one line; 896: Rental shop's Achievements page on a very low window: a small tear-off without the barcode, the name on one line, no console line, lower keys - at least one whole line of the list",
    "hardware_894": "Hero, Night, Timeline, Airy, Discs, Record crate, Memory card, Storage boxes fine; Rental shop's key says 'Rent & play', its Rewards card still shows no line of the list. Cube menu's window not tested."
   },
   {
@@ -11668,13 +11668,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-894/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt"
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Wall896RoboTest.kt"
    ],
-   "fix": "none yet. The name's box is a fixed share of the wall (boxH * r.h) less 14 dp above and below; the count's box got 'at least a line' in 893, this one didn't."
+   "fix": "896: without a logo the name's box is high enough for its lines, with less margin"
   },
   {
    "id": "D914",
@@ -11682,13 +11683,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-894/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt"
    ],
-   "fix": "none yet."
+   "fix": "896: a gap of 12 dp before the count and 10 dp before the points"
   },
   {
    "id": "D915",
@@ -11696,13 +11697,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-894/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt"
+    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/HeldGrids896RoboTest.kt"
    ],
-   "fix": "none yet. Every repeat starts a new animateScrollToItem that the next one cuts off; the endless grid jumps only from 8 rows on."
+   "fix": "896: while Up or Down is held each step is placed at once (rememberHeldStep in GlidePos.kt) instead of starting an animation the next one cuts off; also in Library, TV room, Pocket Quest, the category lists and Timeline"
   },
   {
    "id": "D916",
@@ -11710,13 +11712,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-894/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt",
+    "app/src/test/java/com/shelf/launcher/ui/HeldGrids896RoboTest.kt"
    ],
-   "fix": "none yet. It keeps the row above in view (row - 1), GridHome's gridRowCut isn't used here."
+   "fix": "896: Library keeps your row whole as Grid does, a far jump too; in the panel the console's line keeps its place and the name takes the rest"
   },
   {
    "id": "D917",
@@ -11724,14 +11727,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-894/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleSpotlight.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleIconBar.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleIconBar.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WholeHome894RoboTest.kt"
    ],
-   "fix": "none yet."
+   "fix": "896: Spotlight's console name takes the room beside the keys, Cube's row keeps clear of the clock, Icon bar's name box and Tiles' and Voltcap row's counts fit their letters (24/120, else 20%)"
   },
   {
    "id": "D918",
@@ -11739,13 +11743,29 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 896, awaiting hardware (HW-103)",
    "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-894/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondPadList894RoboTest.kt"
    ],
-   "fix": "none yet. The chips (SecondScreenVolt.kt 204) have no padTarget."
+   "fix": "896: the filters can be reached and picked by pad (padTarget, left / right between them)"
+  },
+  {
+   "id": "D919",
+   "title": "Largest text (font 1.6, parts 1.5) on a low screen, homes with a count such as 24/120: Pocket camera, Night and Terminal cut its last digit; Circuit board's charge bar is cut in half; Magazine breaks \"ACHIEVEMENT / S\" and \"NEW\" stands out of its star; Console stack loses the s of \"25 games\"; Grid shows a scrap of the row above; Cover details' console name touches \"Achievements\"",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 896, awaiting hardware (HW-103)",
+   "found": "30 Dec 2026, cloud pictures of all homes at the Thor's size (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WholeHome894RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NightTag896Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Grid894RoboTest.kt"
+   ],
+   "fix": "896: each fits its text to its room; Night shows the trophies alone and Terminal a shorter bar where both don't fit whole"
   }
  ]
 }

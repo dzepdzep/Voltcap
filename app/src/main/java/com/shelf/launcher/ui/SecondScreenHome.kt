@@ -983,7 +983,7 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
                 val selected = f == filter
                 Box(
                     Modifier
-                        .padTarget("achfilter-" + f.name) { filter = f }
+                        .padTarget("achfilter-" + f.name, onMove = padNeighbours(filters.map { "achfilter-" + it.name }, fi)) { filter = f } // (896, D918)
                         .clip(RoundedCornerShape(50))
                         .background(if (selected) ShelfTheme.accent else Color.White.copy(alpha = 0.08f))
                         .clickable { filter = f }

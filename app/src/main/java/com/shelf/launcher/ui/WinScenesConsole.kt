@@ -1059,7 +1059,10 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
     val short = h < 380.dp || (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f && h < 480.dp)
     // (Update 469, owner review: the tag was always as tall as the screen allows — the keys sat at the top and a large yellow
     // field stayed empty under them. The tag is now as tall as its content (up to the screen), the tear-off a fixed strip.)
-    val tearDp = if (short) 44.dp else 64.dp
+    // (896, D907 - Thor, the largest text: on the tag's own pages its name, console, heading, keys and tear-off left the list no whole row.
+    // There the name keeps one line, the console steps back - it stands on the tag's first page - and the tear-off is a plain strip.)
+    val crowded = short && ctx.page != WinPage.MAIN && h / androidx.compose.ui.platform.LocalDensity.current.fontScale < 240.dp
+    val tearDp = if (crowded) 18.dp else if (short) 44.dp else 64.dp
     Box(
         // (Update 467, QA only: the tag hangs tilted — its rows' boxes cross a little — marked so the geometry gate allows it.)
         Modifier.width(w).heightIn(max = h).then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer {
@@ -1085,13 +1088,13 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
             while (x < size.width - 10f) { drawCircle(ink.copy(alpha = 0.6f), 2.5f, Offset(x, perf)); x += 12f }
             // The barcode.
             var bx = 18f; var i = 0
-            while (bx < size.width * 0.6f) { val bw = if (i % 3 == 0) 6f else 3f; drawRect(ink, Offset(bx, perf + 0.17f * t), Size(bw, 0.55f * t)); bx += bw + 3f + (i % 2) * 2f; i++ }
+            if (!crowded) while (bx < size.width * 0.6f) { val bw = if (i % 3 == 0) 6f else 3f; drawRect(ink, Offset(bx, perf + 0.17f * t), Size(bw, 0.55f * t)); bx += bw + 3f + (i % 2) * 2f; i++ }
         }
         Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = if (short) 26.dp else 34.dp, bottom = tearDp)) {
             if (!short) Text("GAME RENTALS", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
             WinFullText(ctx.name.uppercase(), color = ink, fontSize = if (short) 18.sp else 22.sp, lineHeight = if (short) 20.sp else 24.sp, fontWeight = FontWeight.Black,
-                maxLines = ctx.nameLines(if (short) 2 else 3))
-            Text(ctx.headConsole.uppercase() + (ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                maxLines = if (crowded) 1 else ctx.nameLines(if (short) 2 else 3))
+            if (!crowded) Text(ctx.headConsole.uppercase() + (ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(3.dp).background(ink))
             if (ctx.page == WinPage.MAIN) {
                 // (Update 346: the facts two by two, label over value, so the keys below fit on the tag.)
@@ -1168,7 +1171,7 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
                 ShopPageArea(ctx, k, Modifier.weight(1f).fillMaxWidth(), short)
                 Spacer(Modifier.height(4.dp))
                 val btns = ctx.buttons.filter { it.primary } + ctx.buttons.filter { !it.primary && !it.back } + ctx.buttons.filter { it.back }
-                UniformKeyRow(btns, 4.dp, slots = PAGE_SLOTS) { a -> ShopPageKey(a, k, if (h < 440.dp) 30.dp else 36.dp) }
+                UniformKeyRow(btns, 4.dp, slots = PAGE_SLOTS) { a -> ShopPageKey(a, k, if (crowded) 24.dp else if (h < 440.dp) 30.dp else 36.dp) }
             }
         }
     }

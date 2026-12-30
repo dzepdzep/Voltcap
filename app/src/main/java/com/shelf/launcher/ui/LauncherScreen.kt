@@ -5228,8 +5228,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     PartBackingBox(state.appearance.homeLayout) {
                                         CategoryNamePart(
                                             CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop,
-                                            maxWidth = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW) partScreen.width * 0.64f else 420.dp,
-                                            lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS,
+                                            maxWidth = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW) (SpotKeys.end?.let { e -> partScreen.width - with(nameDensity) { e.toDp() } - 36.dp }?.coerceAtLeast(90.dp) ?: (partScreen.width * 0.64f)) else if (overlayLayout == com.shelf.launcher.data.HomeLayout.HERO && partScreen.height < LOW_HOME) partScreen.width * 0.56f else 420.dp,
+                                            lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS, small = overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW,
                                             modifier = Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (textRect.value != r) textRect.value = r }
                                         )
                                     }

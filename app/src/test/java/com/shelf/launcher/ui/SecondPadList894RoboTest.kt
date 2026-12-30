@@ -89,6 +89,22 @@ internal class SecondPadList894RoboTest {
         assertEquals("one after the other", (1..120).toList(), seen)
     }
 
+    /** 896 (D918): the filters over the list are stops too, ◀ ▶ go along all of them - also those out of view - and A picks one. */
+    @Test fun theFiltersAreReachedAndPicked() {
+        show { VoltAchievementBoard(Game("ActRaiser", "SNES", 1, SourceType.ROM, romPath = "/r/a.sfc"), 3, 120, null, list.map { if (it.id <= 3) it.copy(dateEarned = "2026-12-01 10:00:00") else it }) }
+        repeat(3) { if (SecondPad.focused?.startsWith("board-") != true) press(AKey.KEYCODE_DPAD_UP, 40) }
+        val all = listOf("ALL", "UNLOCKED", "LOCKED", "MISSABLE", "RARE").map { "board-$it" }
+        assertTrue("on a filter: ${SecondPad.focused}", SecondPad.focused in all)
+        repeat(all.size) { if (SecondPad.focused != all.first()) press(AKey.KEYCODE_DPAD_LEFT, 40) }
+        val seen = ArrayList<String>()
+        for (n in all.indices) { seen += SecondPad.focused.orEmpty(); press(AKey.KEYCODE_DPAD_RIGHT, 40) }
+        assertEquals(all, seen)
+        repeat(all.size) { if (SecondPad.focused != "board-UNLOCKED") press(AKey.KEYCODE_DPAD_LEFT, 40) }
+        press(AKey.KEYCODE_BUTTON_A, 40); press(AKey.KEYCODE_DPAD_DOWN, 40)
+        val got = LinkedHashSet<String>(); for (n in 0 until 12) { SecondPad.focused?.let { got += it }; if (SecondPad.focused == "bar") break; press(AKey.KEYCODE_DPAD_DOWN, 40) }
+        assertEquals("only what is unlocked", listOf("ach-1", "ach-2", "ach-3", "bar"), got.toList())
+    }
+
     /** From the bar ▼ moves nothing: the list above stays where it is (the folders scrolled while the ring stayed on the bar). */
     @Test fun longTextScrollsAndThenGoesOn() {
         var at = -1; var max = -1

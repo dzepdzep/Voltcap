@@ -70,6 +70,8 @@ class Grid894RoboTest {
     }
 
     @Test fun theSums() {
+        // (896: where only a scrap of the upper row's name would stay, the whole row goes out)
+        assertEquals(112.dp, gridRowCut(100.dp, 12.dp, 105.dp, 15.dp)); assertEquals(60.dp, gridRowCut(100.dp, 12.dp, 152.dp, 15.dp)); assertEquals(0.dp, gridRowCut(100.dp, 12.dp, 212.dp, 15.dp))
         assertEquals(0.dp, gridRowCut(100.dp, 12.dp, 212.dp)); assertEquals(60.dp, gridRowCut(100.dp, 12.dp, 152.dp)); assertEquals(112.dp, gridRowCut(100.dp, 12.dp, 90.dp))
         assertEquals(2, gridNameLines(100.dp, 13.dp, 131.dp)); assertEquals(1, gridNameLines(100.dp, 13.dp, 125.dp)); assertEquals(2, gridNameLines(100.dp, 13.dp, 90.dp))
     }

@@ -367,14 +367,18 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
         c.progress(g)?.let { (e, t) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PixelIcon(PX_TROPHY, u * 0.9f, c0); Spacer(Modifier.width(u * 2))
-                Text("$e/$t", color = c0, fontFamily = font, fontSize = fs(5f), maxLines = 1)
+                // (896, the largest text: "24/12" of 120 - the count steps down before it slides)
+                FitText("$e/$t", c0, maxSize = fs(5f), minSize = 6.sp, maxLines = 1, slideWhenCut = true, extraLine = false, modifier = Modifier.weight(1f, fill = false),
+                    style = androidx.compose.ui.text.TextStyle(fontFamily = font))
             }
             Spacer(Modifier.height(u * 2))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             PixelIcon(PX_CLOCK, u * 0.9f, c0); Spacer(Modifier.width(u * 2))
             // (875: no room kept for a second line - "5 H 15 MIN" stood above its clock)
-            FullText(time, color = c0, fontFamily = font, fontSize = fs(5f), lineHeight = fs(6.5f), maxLines = 2, reserve = false)
+            // (896: "NEVER" steps down with the count above it before it slides)
+            FitText(time, c0, maxSize = fs(5f), minSize = 6.sp, maxLines = 2, lineHeightRatio = 1.3f, wholeWords = true, extraLine = false, slideWhenCut = true, modifier = Modifier.weight(1f, fill = false),
+                style = androidx.compose.ui.text.TextStyle(fontFamily = font))
         }
         if (fav) {
             Spacer(Modifier.height(u * 2))

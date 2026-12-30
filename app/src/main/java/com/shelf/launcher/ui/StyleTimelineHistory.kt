@@ -204,7 +204,7 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
         shownRows[0] = rows
         shownRows[1] = loop
         if (focusRow !in 0 until total) return@LaunchedEffect
-        if (fresh || abs(focusRow - list.firstVisibleItemIndex) > 3) list.scrollToItem(focusRow)
+        if (fresh || StepPace.held() || abs(focusRow - list.firstVisibleItemIndex) > 3) list.scrollToItem(focusRow) // (896, D915: held)
         else if (list.firstVisibleItemIndex != focusRow || list.firstVisibleItemScrollOffset != 0) list.animateScrollToItem(focusRow)
     }
     // (Update 329, seen on the AYN Thor: the period above the one you're on runs up under the header and was cut off hard —

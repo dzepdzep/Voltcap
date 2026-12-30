@@ -155,3 +155,19 @@ internal suspend fun androidx.compose.foundation.lazy.LazyListState.glideToItem(
     }
     animateScrollToItem(target)
 }
+
+/**
+ * 896 (D915): a list that follows the game picked, with a button held: every step started its glide afresh from a standstill, so the picture stood
+ * still and the game picked ran out of view. A held step stands at its new place in the frame that shows it ([place]); [HeldStep.took] says so
+ * to the glide of that step, which then leaves it alone. Let go, nothing moves: the list is there already.
+ */
+@androidx.compose.runtime.Composable
+internal fun rememberHeldStep(step: Int, place: () -> Unit): HeldStep {
+    val h = androidx.compose.runtime.remember { HeldStep(step) }
+    if (h.step != step) androidx.compose.runtime.SideEffect {
+        h.step = step; h.held = StepPace.held()
+        if (h.held) place()
+    }
+    return h
+}
+internal class HeldStep(var step: Int) { var held = false; fun took(s: Int): Boolean = held && step == s }

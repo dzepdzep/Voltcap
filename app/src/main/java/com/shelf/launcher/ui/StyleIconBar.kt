@@ -225,7 +225,9 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
     val aspect = if (squares) 1f else styleAspect(c.type).coerceAtMost(1.8f)
     // With the tiles all one size (grow 100) there is no room beside the big one: the name gets its own line under the row.
     val nameRoom = if (big - small < 16.dp) 18.dp else 0.dp
-    Box(Modifier.fillMaxWidth().height(big + 6.dp + nameRoom)) {
+    // (896, D917 - Thor, the largest text: the name's line was taller than the room under the small tiles and lost its lower edge.)
+    val nameH = with(androidx.compose.ui.platform.LocalDensity.current) { 17.sp.toDp() } + 4.dp
+    Box(Modifier.fillMaxWidth().height(maxOf(big + 6.dp + nameRoom, (if (nameRoom > 0.dp) big else small) + 6.dp + nameH))) {
         AnchoredStrip(
             count = c.games.size, focus = rememberLoopFocus(c), keyOf = { keys[it] }, small = small, big = big,
             widthFor = { it * aspect }, gap = gap, startPad = BAR_EDGE, loop = loopRowOn(c),
@@ -270,7 +272,7 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                 // (809, D445 - owner: a selected tile's faded name is fine only where its whole name stands in a dedicated title area beside
                 // it. This line is that area - marked for the QA gate (QaClip.Title, QA runs only); the gate checks it is shown whole.)
                 Text(
-                    LocalTitleOptions.current.display(name), color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false,
+                    LocalTitleOptions.current.display(name), color = Color.White, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 1, softWrap = false,
                     style = nameTextStyle(NameBackdrop.SHADOW),
                     modifier = (if (pill) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.58f)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier)
                         .then(if (QaClip.litMarks) Modifier.semantics { this[QaClip.Title] = true } else Modifier)

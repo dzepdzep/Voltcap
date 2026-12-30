@@ -1226,7 +1226,8 @@ private fun PqSystems(c: StyleCtx, pal: PqPalette, compact: Boolean) {
                     val info = grid.layoutInfo
                     val seen = info.visibleItemsInfo.firstOrNull { it.index == cursor }
                     val whole = seen != null && seen.offset.y >= 0 && seen.offset.y + seen.size.height <= info.viewportEndOffset
-                    if (!whole) runCatching { grid.animateScrollToItem((cursor / cols * cols - cols).coerceAtLeast(0)) }
+                    val to = (cursor / cols * cols - cols).coerceAtLeast(0)
+                    if (!whole) runCatching { if (StepPace.held()) grid.scrollToItem(to) else grid.animateScrollToItem(to) } // (896, D915)
                 }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(cols), state = grid, modifier = Modifier.fillMaxSize(),

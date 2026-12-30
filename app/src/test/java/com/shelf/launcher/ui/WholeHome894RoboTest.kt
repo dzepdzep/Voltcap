@@ -60,9 +60,12 @@ internal class WholeHome894RoboTest {
         val vm = LauncherViewModel(ctx)
         WhoPlaying.asked = true; com.shelf.launcher.data.BatterySaver.introSeen(ctx)
         val s = LauncherViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>
-        val games = names.mapIndexed { i, n -> Game(n, "SNES", 1, SourceType.ROM, romPath = "/r/$i.rom") } + listOf("GBA", "PS1", "N64").map { Game("One on $it", it, 1, SourceType.ROM, romPath = "/r/$it.rom") }
+        // (895, Thor: with counts on the covers and more than a screenful - without them the cut counts and the Library's second row were never seen)
+        val games = (names + (1..20).map { "Row Game $it" }).mapIndexed { i, n -> Game(n, "SNES", 1, SourceType.ROM, romPath = "/r/$i.rom", raGameId = 100 + i) } + listOf("GBA", "PS1", "N64").map { Game("One on $it", it, 1, SourceType.ROM, romPath = "/r/$it.rom") }
         HomeScans.map = games.associate { it.stableKey to emptyList() }
-        fun put(l: HomeLayout) { s.value = s.value.copy(games = games, libraryLoaded = true, focusedIndex = 0, specialFilter = null, platformFilter = "SNES",
+        val at = System.getenv("VOLTCAP_WHOLEAT")?.toInt() ?: 0 // (the game you are on)
+        fun put(l: HomeLayout) { s.value = s.value.copy(games = games, libraryLoaded = true, focusedIndex = at, specialFilter = null, platformFilter = "SNES",
+            raProgress = games.filter { it.raGameId != null }.associate { it.stableKey to com.shelf.launcher.data.RaGameProgress(NumPossibleAchievements = 120, NumAchieved = 24) },
             appearance = AppearanceSettings(homeLayout = l, loopRow = false, introStyle = com.shelf.launcher.data.IntroStyle.OFF)) }
         compose.mainClock.autoAdvance = false
         put(HomeLayout.CLASSIC)
@@ -71,6 +74,7 @@ internal class WholeHome894RoboTest {
             WithTestScale { ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = s.value.appearance) { LauncherScreen(vm) } }
         }
         frames(60)
+        if (System.getenv("VOLTCAP_CUBEGAMES") != null) { Features.cubeHome.value = false; frames(2) } // (Cube menu's games in place of its big cube)
         val only = System.getenv("VOLTCAP_WHOLE")?.split(",")
         val dir = File("build/whole894").apply { mkdirs() }
         val bad = ArrayList<String>()
@@ -119,6 +123,8 @@ internal class WholeHome894RoboTest {
                 if (l == HomeLayout.NIGHT && (shown[i].first.startsWith("SUPER NINT") || shown[j].first.startsWith("SUPER NINT"))) continue
                 // (the cards of a hand lie behind one another: only the category's name counts there)
                 if (l == HomeLayout.CARDS && shown[i].second.top > 60f && shown[j].second.top > 60f) continue
+                // (the covers behind one another in the crate and on the console's row, each with its name)
+                if ((l == HomeLayout.CRATE || l == HomeLayout.CONSOLES || l == HomeLayout.CUBE) && shown[i].first.startsWith("Row Game") && shown[j].first.startsWith("Row Game")) continue
                 if (shown[i].first != shown[j].first && !(shown[i].first in names && shown[j].first in names) && x.width > 6f && x.height > 6f)
                     bad += "$l: '${shown[i].first.take(30)}' on '${shown[j].first.take(30)}' ${x.width.toInt()} x ${x.height.toInt()} at ${x.left.toInt()},${x.top.toInt()}"
             }

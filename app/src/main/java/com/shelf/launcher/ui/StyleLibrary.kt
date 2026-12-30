@@ -85,7 +85,7 @@ import kotlin.math.roundToInt
  */
 
 /** What the key handler needs from the last drawing (it runs outside Compose). */
-private object LibraryNav {
+internal object LibraryNav {
     /** Games per row as the grid was last laid out: the step for ▲ ▼. */
     @Volatile var cols = 5
 }
@@ -341,10 +341,11 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                     StyleArt(c, g, Modifier.size(w, w / aspect), corner = 10.dp, nameBeside = true, alone = true) // (809, D445: the panel's title beside it)
                 }
             }
-            @Composable fun Names() {
+            // (896, D916: beside the picture the name takes what the console's line leaves - three lines of it pushed that line half out)
+            @Composable fun Names(name: Modifier) {
                 FitText(
                     titles.display(g.name), color = Color.White, maxSize = if (compact || low) 15.sp else 19.sp, minSize = if (low) 10.sp else 11.sp,
-                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true, reserve = !low
+                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true, reserve = !low, modifier = name
                 )
                 // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
                 FullTextOrShort(
@@ -355,12 +356,12 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             if (low) Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Picture(Modifier.weight(0.42f).fillMaxHeight())
                 Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(0.58f)) { Names() }
+                Column(Modifier.weight(0.58f)) { Names(Modifier.weight(1f, fill = false)) }
             } else {
                 // The picture, as big as the room left over allows (a tap opens the game's window).
                 Picture(Modifier.weight(1f).fillMaxWidth())
                 Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
-                Names()
+                Names(Modifier)
             }
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             LibraryStats(c, g, compact, few = this@BoxWithConstraints.maxHeight < 100.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale) // (894: the largest text left the name half a line)
@@ -526,48 +527,71 @@ private fun LibraryGrid(c: StyleCtx, modifier: Modifier) {
         val half = LOOP_COPIES / 2
         val focusCell = if (loop) ((half + Math.floorDiv(v, n)) * stride + v.mod(n)).coerceIn(0, total - 1) else c.focus
         val state = rememberLazyGridState(initialFirstVisibleItemIndex = ((focusCell / cols) - 1).coerceAtLeast(0) * cols)
-        StandAtOnce({ (focusCell / cols - 1).coerceAtLeast(0) * cols to 0 }, state::requestScrollToItem) // (871, D823)
+        // (896, D916: on a low screen the row above and yours don't both fit - the grid then stands with yours whole at its foot, as the Grid does.)
+        fun standAt(row: Int): Pair<Int, Int> {
+            val info = state.layoutInfo
+            val h = info.visibleItemsInfo.firstOrNull()?.size?.height ?: 0
+            val room = info.viewportEndOffset - with(density) { pad.toPx() }
+            return (row - 1).coerceAtLeast(0) * cols to if (h == 0 || row <= 0) 0 else (h * 2 + gapPx - room).coerceIn(0f, h + gapPx).roundToInt()
+        }
+        StandAtOnce({ standAt(focusCell / cols) }, state::requestScrollToItem) // (871, D823)
         // The games and the games per row the grid was last moved for: when either changes (a new category, Small /
         // Large) the positions the grid last laid out belong to the old ones, so they can't be glided from.
         val shownFor = remember { arrayOfNulls<Any>(1) }
-        LaunchedEffect(focusCell, cols, keys, loop) {
-            // (Update 156: the cell you're on, which with Endless is in one of the rounds.)
-            val f = focusCell
-            if (f < 0 || f >= total) return@LaunchedEffect
+        /** How far the grid has to move for cell [f] (null: far away, straight there). */
+        fun deltaTo(f: Int): Float? {
             val row = f / cols
             val lastRow = (total - 1) / cols
-            val sig = Triple(keys, cols, loop)
-            val fresh = shownFor[0] != sig
-            shownFor[0] = sig
             val info = state.layoutInfo
             val item = info.visibleItemsInfo.firstOrNull { it.index == f }
-            val near = info.visibleItemsInfo.firstOrNull()
-            val nearRow = (near?.index ?: 0) / cols
-            if (fresh || near == null || (item == null && kotlin.math.abs(row - nearRow) > 3)) {
-                // Far away (a new category, a jump): straight there, a row of context above it.
-                state.scrollToItem((row - 1).coerceAtLeast(0) * cols)
-                return@LaunchedEffect
-            }
-            val spec = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = if (StepPace.held()) maxOf(glide.stiffness, HELD_PULL) else glide.stiffness)
+            val near = info.visibleItemsInfo.firstOrNull() ?: return null
+            val nearRow = near.index / cols
+            if (item == null && kotlin.math.abs(row - nearRow) > 3) return null
             val h = (item ?: near).size.height
             val step = h + gapPx
             // A game just off the screen (a held ▲ ▼ outrunning the glide): where it is worked out from the first game
             // on screen (every row is as tall), so it still glides there instead of jumping.
             val top = item?.offset?.y?.toFloat() ?: (near.offset.y + (row - nearRow) * step)
-            val delta = if (row == 0) {
-                // Back on the top row: all the way up (the top row sits at 0 then).
-                top
-            } else {
-                val bottom = top + h
-                val topLimit = step * 0.45f
-                val bottomLimit = info.viewportEndOffset - with(density) { pad.toPx() } - (if (row < lastRow) step * 0.45f else 0f)
-                when {
-                    top < topLimit -> top - topLimit
-                    // (Never so far that the game's top goes above the limit, on a screen too short for both.)
-                    bottom > bottomLimit -> minOf(bottom - bottomLimit, top - topLimit).coerceAtLeast(0f)
-                    else -> 0f
-                }
+            // Back on the top row: all the way up (the top row sits at 0 then).
+            if (row == 0) return top
+            val bottom = top + h
+            val end = info.viewportEndOffset - with(density) { pad.toPx() }
+            val topLimit = (end - h).coerceIn(0f, step * 0.45f) // (896, D916: never so much of the row above that yours isn't whole)
+            val bottomLimit = end - (if (row < lastRow) step * 0.45f else 0f)
+            return when {
+                top < topLimit -> top - topLimit
+                // (Never so far that the game's top goes above the limit, on a screen too short for both.)
+                bottom > bottomLimit -> minOf(bottom - bottomLimit, top - topLimit).coerceAtLeast(0f)
+                else -> 0f
             }
+        }
+        // (896, D915: a held step stands there at once - the same place its glide would have reached.)
+        val held = rememberHeldStep(focusCell) {
+            val by = deltaTo(focusCell)
+            val near = state.layoutInfo.visibleItemsInfo.firstOrNull()
+            if (by == null || near == null) standAt(focusCell / cols).let { (i, off) -> state.requestScrollToItem(i, off) }
+            else if (kotlin.math.abs(by) > 0.5f) {
+                val step = near.size.height + gapPx
+                val at = ((near.index / cols) * step - near.offset.y + by).coerceAtLeast(0f)
+                val r = (at / step).toInt()
+                state.requestScrollToItem((r * cols).coerceAtMost(total - 1), (at - r * step).roundToInt())
+            }
+        }
+        LaunchedEffect(focusCell, cols, keys, loop) {
+            // (Update 156: the cell you're on, which with Endless is in one of the rounds.)
+            val f = focusCell
+            if (f < 0 || f >= total) return@LaunchedEffect
+            val sig = Triple(keys, cols, loop)
+            val fresh = shownFor[0] != sig
+            shownFor[0] = sig
+            if (!fresh && held.took(f)) return@LaunchedEffect
+            val delta = if (fresh) null else deltaTo(f)
+            if (delta == null) {
+                // Far away (a new category, a jump): straight there, a row of context above it.
+                standAt(f / cols).let { (i, off) -> state.scrollToItem(i, off) }
+                return@LaunchedEffect
+            }
+            val spec = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = if (StepPace.held()) maxOf(glide.stiffness, HELD_PULL) else glide.stiffness)
             if (kotlin.math.abs(delta) > 0.5f) state.animateScrollBy(delta, spec)
         }
         LazyVerticalGrid(

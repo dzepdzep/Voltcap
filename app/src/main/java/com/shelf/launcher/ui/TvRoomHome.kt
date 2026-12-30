@@ -542,7 +542,9 @@ private fun CaseGrid(
     StandAtOnce({ (focusItem / cols) * cols to 0 }, state::requestScrollToItem) // (871, D823)
     // The row you're on always sits in the middle: the grid scrolls up / down around it (the padding above and
     // below lets the first and last rows reach the middle too).
+    val held = rememberHeldStep(focusItem) { state.requestScrollToItem((focusItem / cols) * cols) } // (896, D915)
     LaunchedEffect(focusItem) {
+        if (held.took(focusItem)) return@LaunchedEffect
         val target = (focusItem / cols) * cols
         // Update 156: going round, a long way (a new category) jumps instead of racing over the copies.
         runCatching {
@@ -655,7 +657,9 @@ private fun SpineShelf(
     }
     val state = loopState ?: plainState
     StandAtOnce(state) { (focusItem - 3).coerceAtLeast(0) to 0 } // (871, D823)
+    val held = rememberHeldStep(focusItem) { state.requestScrollToItem((focusItem - 3).coerceAtLeast(0)) } // (896, D915)
     LaunchedEffect(focusItem) {
+        if (held.took(focusItem)) return@LaunchedEffect
         val target = (focusItem - 3).coerceAtLeast(0)
         // Update 156: going round, a long way (a new category) jumps instead of racing over the copies.
         runCatching {

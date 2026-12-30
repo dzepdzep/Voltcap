@@ -717,8 +717,12 @@ fun GameCard(
                         .background(Color.Black.copy(alpha = 0.65f))
                         .padding(horizontal = 5.dp, vertical = 2.dp)
                 ) {
+                    // (896, D917 - Thor, the largest text: the letters grew, the sums did not - '4/120' slid cut inside its pill. Counted at
+                    // the size they are drawn; with no room even for the share beside the trophy, the share alone.)
+                    val letters = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val bare = letters > 1f && rememberBySize(letters) { widthNow.value < 12.dp + 10.dp + 14.dp + 17.dp * letters }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (awardInPill && cornerAward != null) {
+                        if (bare) Unit else if (awardInPill && cornerAward != null) {
                             Icon(
                                 awardIcon(cornerAward), cornerAward.label,
                                 tint = awardTint(cornerAward), modifier = Modifier.size(9.dp)
@@ -727,7 +731,7 @@ fun GameCard(
                             AccentIcon(Icons.Filled.EmojiEvents, null, Modifier.size(9.dp))
                         }
                         // Update 151: a small upright tick between the trophy and "0/69", so they read as two parts.
-                        ProgressTick(height = 7.dp, gap = 2.dp)
+                        if (!bare) ProgressTick(height = 7.dp, gap = 2.dp)
                         val earned = progress.NumAchieved ?: 0
                         FullText(
                             // Always the count, the same on every card ("0/53", "12/120"); with room
@@ -738,7 +742,7 @@ fun GameCard(
                             // was cut to "107/1": there the percentage instead, which always fits.)
                             // (Update 317ar, Toni: "I don't want the trophy count to get bigger when I'm on that game": the same
                             // count, size and padding on every card — no percentage joining it on the one you're on.)
-                            if (rememberBySize("$earned/$possible".length) { "$earned/$possible".length * 4.6f > (widthNow.value - 40.dp).value })
+                            if (rememberBySize("$earned/$possible".length * letters) { "$earned/$possible".length * 4.6f * letters > (widthNow.value - 40.dp).value })
                                 "${(earned * 100 / possible).coerceIn(0, 100)}%"
                             else "$earned/$possible",
                             color = Color.White,
@@ -872,7 +876,8 @@ fun GameCard(
                     // (774c, D405: the global Pixel UI style broke "Banjo-Kaz / ooie", "Ape Escap / e" - words whole now)
                     wholeWords = true,
                     // (775a, D405: an unfocused card's caption never slides - its name is whole on the focused line / in the window)
-                    still = true
+                    still = true,
+                    modifier = Modifier.laneContentAt(lane, Alignment.BottomStart, 6.dp, 5.dp) // (896, D917: the count keeps off the name)
                 )
             }
         }
@@ -1038,7 +1043,9 @@ fun GameCard(
                     }
                     if (progressInButtons) {
                         Box(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
+                            val buttons = (if (onToggleFavorite != null) 1 else 0) + (if (onOpenOptions != null) 1 else 0)
                             AchievementBadge(
+                                room = { widthNow.value - 86.dp - (26.dp + 8.dp) * buttons },
                                 progress = raProgress,
                                 mode = badgeMode,
                                 recentUnlockTitle = recentUnlockTitle,
@@ -1321,13 +1328,23 @@ private fun MiniIcon(
  * bar and the most recent unlock — they occupy the same spot because a
  * handheld card has no room for both.
  */
+/** 896 (D917, pure): the big card's achievement line in [room] dp, letters [scale] times their size: [whole] where it fits (a little smaller, down to 10 sp), else the count alone, else the share alone. */
+internal fun progressLine(room: Float, scale: Float, earned: Int, possible: Int, whole: String): String {
+    val count = "$earned/$possible"
+    val both = com.shelf.launcher.data.achievementProgress(earned, possible)
+    return if (whole.length * 5f * scale + 17f <= room) whole else if (both.length * 5f * scale + 17f <= room) both
+        else if (count.length * 5.8f * scale + 17f <= room) count else "${(earned * 100 / possible.coerceAtLeast(1)).coerceIn(0, 100)}%"
+}
+
 @Composable
 private fun AchievementBadge(
     progress: RaGameProgress?,
     mode: com.shelf.launcher.AchievementBadgeMode,
     recentUnlockTitle: String?,
     onCycleMode: (() -> Unit)?,
-    onOpen: (() -> Unit)?
+    onOpen: (() -> Unit)?,
+    /** 896 (D917): the width it has beside the big card's buttons, where it is short: the count alone, or the share, instead of a line that slides cut. */
+    room: (() -> androidx.compose.ui.unit.Dp)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AchievementBadge")
     val possible = progress?.NumPossibleAchievements ?: 0
@@ -1373,16 +1390,18 @@ private fun AchievementBadge(
             }
 
             com.shelf.launcher.AchievementBadgeMode.PROGRESS -> {
+                val whole = com.shelf.launcher.data.achievementProgress(earned, possible) +
+                    (com.shelf.launcher.data.remainingNote(earned, possible)?.let { "  ·  $it" } ?: "")
+                val letters = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val line = if (room == null) whole else rememberBySize(whole + letters) { progressLine(room().value, letters, earned, possible, whole) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
+                    if (line.endsWith("%") && !line.contains('/')) Unit else Icon(
                         Icons.Filled.EmojiEvents, null,
-                        tint = ShelfTheme.accent, modifier = Modifier.size(12.dp)
+                        tint = ShelfTheme.accent, modifier = Modifier.padding(end = 5.dp).size(12.dp)
                     )
-                    Spacer(Modifier.width(5.dp))
                     // (676r, D340 - RP Nova x1.3 Classic: "6/10 · 60% · 4 re…": shrink, then slide - rule 11, no "…".)
                     FullText(
-                        com.shelf.launcher.data.achievementProgress(earned, possible) +
-                            (com.shelf.launcher.data.remainingNote(earned, possible)?.let { "  ·  $it" } ?: ""),
+                        line,
                         Color.White.copy(alpha = 0.85f), 11.sp, Modifier.weight(1f, fill = false), maxLines = 1, fontWeight = FontWeight.SemiBold
                     )
                 }

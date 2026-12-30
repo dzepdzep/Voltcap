@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-103 Update 896 (for the version after v0.7.2) - OPEN: Thor, points 1 and 4 on the Flip 2 too (needs a build with 896)
+LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming; put theme, layout, text size and the second screen's look back at the end.
+1. **Grid** and **Library**, 20 games or more, normal and largest text (font 1.6, parts 1.5): Down and Up held for 3 s, filmed: the game you're on is on the screen in (nearly) every frame, no jump when you let go; single presses still glide; at the largest text it is whole (D915, D916). The same held once in TV room, Pocket Quest, Choose a category and Timeline's history.
+2. **Second screen:** Achievements by pad: Up on the first one reaches the filters, Left / Right goes through them, A picks (D918); at x1.3 a long name keeps off the count, a two-line title off its points (D914). Wall at the largest text: the console's name whole (D913). Theme Lobby, tabs-and-bar look, Details: contrast of the console's name (D904; was 2.7 to 3.1 : 1).
+3. The largest text, windows: Rental shop, Achievements: at least one whole line of the list (D907); Cube menu's window (not tested in HW-101).
+4. The largest text, homes, a category with a long console name: Spotlight, Cube menu (its games too), Icon bar, Tiles, Voltcap row, Hero (D917); Pocket camera, Night, Terminal, Circuit board, Magazine, Console stack, Cover details with a game that has achievements (D919): nothing covered, no number cut.
+5. The same homes at the normal size: nothing moved. 0 crashes.
+
 ### HW-102 Update 895 (for the version after v0.7.2) - OPEN: Thor only (needs a build with 895)
 LEVEL 1, QA app. Note the dim and screensaver settings first and put them back. No system setting is touched. From 895 on the main screen dims too after a minute without input: press something before a screenshot.
 1. Settings, Screens, "Dim the screens": 30 s, "Both screens together" on. Home, hands off: both go dark at the same moment and equally (photo or film of both; `dumpsys window` lists the window VoltcapDim on the main display). A D-pad press lights both; again, with a touch on the lower screen (D910).

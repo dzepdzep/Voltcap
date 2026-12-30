@@ -811,6 +811,7 @@ internal fun WallView(
                 }
             }
         }
+        val wallNameRoom = with(density) { 34.sp.toDp() } * 2 + 8.dp
         val tile = tiles.getOrNull(selected)
         val r = layout["LOGO"] ?: SlideLayout.wallDefaults.getValue("LOGO")
         val name = layout["NAME"] ?: SlideLayout.wallDefaults.getValue("NAME")
@@ -848,17 +849,21 @@ internal fun WallView(
                             }
                         }
                 Box(Modifier.fillMaxSize()) {
+                    // (with a logo the box is as set; a small preview of the wall never gives more than half its height)
+                    val logoH = if (art.logo != null) boxH * r.h else maxOf(boxH * r.h, minOf(wallNameRoom, boxH * 0.5f))
                     Box(
-                        Modifier.offset(boxW * r.x, boxH * r.y).size(boxW * r.w, boxH * r.h)
+                        // (896, D913 - Thor, the largest text: the box was hardly higher than its own margin and the console's name was cut
+                        // in half. It holds two lines of the name at least, about its own middle.)
+                        Modifier.offset(boxW * r.x, boxH * r.y - (logoH - boxH * r.h) / 2).size(boxW * r.w, logoH)
                             .clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.35f)).then(edit("LOGO")),
                         contentAlignment = Alignment.Center
                     ) {
                         val logo = art.logo
                         if (logo != null) AsyncImage(model = logo, contentDescription = t.label, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.dp))
-                        else FullText(t.label, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(14.dp), reserve = false)
+                        else FullText(t.label, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 34.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp), reserve = false)
                     }
                     // (Sprint 528: no logo picture - the logo box already writes the name; the small name line only in the editor)
-                    if (art.logo != null || editing) Box(Modifier.offset(boxW * name.x, boxH * name.y).size(boxW * name.w, boxH * name.h).then(edit("NAME")), contentAlignment = Alignment.Center) {
+                    if (art.logo != null || editing) Box(Modifier.offset(boxW * name.x, boxH * name.y).width(boxW * name.w).heightIn(min = boxH * name.h).then(edit("NAME")), contentAlignment = Alignment.Center) {
                         FullText(t.label, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
                     }
                     // (763a, P5 polish: the count was a plain one-line Text in a box of a fixed share of the wall - a box made
@@ -910,7 +915,8 @@ private fun GridView(
         val first = visible.firstOrNull()?.index ?: 0
         val last = visible.lastOrNull()?.index ?: 0
         if (visible.isEmpty() || selected <= first + rows - 1 || selected >= last - rows + 1) {
-            gridState.animateScrollToItem(((columnFirst - 1).coerceAtLeast(0)) * rows)
+            val to = (columnFirst - 1).coerceAtLeast(0) * rows
+            if (StepPace.held()) gridState.scrollToItem(to) else gridState.animateScrollToItem(to) // (896, D915)
         }
     }
     val latestTiles by rememberUpdatedState(tiles)

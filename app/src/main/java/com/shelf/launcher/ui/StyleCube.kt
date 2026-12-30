@@ -700,7 +700,7 @@ private fun CubeBrowser(c: StyleCtx, chip: Boolean, chipOn: Boolean, homeOn: Boo
         val bw = maxWidth
         val bh = maxHeight
         val compact = bh < 300.dp
-        val headerH = 30.dp
+        val headerH = maxOf(30.dp, with(LocalDensity.current) { 17.sp.toDp() } + 10.dp) // (896, D917: the category's name lost its foot at the largest text)
         // (529s, KONKR x1.3 (pk529s14_13): the title, the info line and the Play / Details / Cube pills grow with the text
         // size - at a fixed 84 dp the pills were cut by the screen's bottom edge. The room for them grows with it; the row of
         // games gives way.)
@@ -713,16 +713,20 @@ private fun CubeBrowser(c: StyleCtx, chip: Boolean, chipOn: Boolean, homeOn: Boo
         val small = big * 0.7f
         Column(Modifier.fillMaxSize()) {
             // Header: the chip (cube hidden), the place in the category, the category keys.
-            Row(Modifier.fillMaxWidth().height(headerH), verticalAlignment = Alignment.CenterVertically) {
-                if (chip) {
+            // (896, D917 - Thor, the largest text: with the cube hidden its category's name ran under the clock. It ends before it, and the
+            // reminder of the keys goes where there is no room for both.)
+            val beside = LocalStatusLane.current.let { if (it.reach > 0.dp) it.width else 0.dp }
+            Row(Modifier.fillMaxWidth().height(headerH).then(if (chip) Modifier.clearOfStatus() else Modifier), verticalAlignment = Alignment.CenterVertically) {
+                if (chip) Box(Modifier.weight(1f, fill = false)) {
                     CubePill("◆ ${c.categoryLabel}", null, chipOn, tint, small = true) {
                         if (homeOn) cubeGoHome(::cubeSound) else { live.actions.category(1); cubeSound(UiSound.MOVE) }
                     }
-                    Spacer(Modifier.width(10.dp))
                 }
-                if (c.games.isNotEmpty()) Text("${c.focus + 1} / ${c.games.size}", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1)
-                Spacer(Modifier.weight(1f))
-                Text(if (homeOn) "Ⓑ Cube   L2 / R2 Category" else "L2 / R2 Category", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp, maxLines = 1)
+                if (chip) Spacer(Modifier.width(10.dp))
+                if (c.games.isNotEmpty()) Text("${c.focus + 1} / ${c.games.size}", softWrap = false, color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 1)
+                val hints = !chip || (bw - beside) / LocalDensity.current.fontScale >= 480.dp
+                if (hints) Spacer(Modifier.weight(1f))
+                if (hints) Text(if (homeOn) "Ⓑ Cube   L2 / R2 Category" else "L2 / R2 Category", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp, maxLines = 1)
             }
             Spacer(Modifier.weight(0.4f))
             if (c.games.isEmpty()) {
@@ -809,7 +813,7 @@ private fun CubePill(label: String, icon: ImageVector?, on: Boolean, tint: Color
             else -> null
         }
         if (arrow != null) Icon(arrow, label, tint = Color.White, modifier = Modifier.size(if (small) 18.dp else 22.dp))
-        else FullText(label, color = Color.White, fontSize = if (small) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        else FullText(label, color = Color.White, fontSize = if (small) 12.sp else 14.sp, lineHeight = if (small) 17.sp else androidx.compose.ui.unit.TextUnit.Unspecified, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

@@ -81,7 +81,11 @@ private fun gridCellWidth(type: CardArtType, compact: Boolean = false, tiles: Bo
 }
 
 /** 894 (pure): how far the row over the game you're on goes out at the top, so that yours is whole: 0 where both fit in [room], never past your own row's top. */
-internal fun gridRowCut(row: Dp, gap: Dp, room: Dp): Dp = (row * 2 + gap - room).coerceIn(0.dp, row + gap)
+internal fun gridRowCut(row: Dp, gap: Dp, room: Dp, name: Dp = 0.dp): Dp {
+    val cut = (row * 2 + gap - room).coerceIn(0.dp, row + gap)
+    // (896: a scrap of the upper row's names stood over your game: where only that much of it would show, none of it does)
+    return if (name > 0.dp && cut > 0.dp && row + 12.dp - cut < name + 8.dp) row + gap else cut
+}
 
 /** 894 (pure): a name's lines under a cell [cell] high: two, one where only that one still fits in [room]. */
 internal fun gridNameLines(cell: Dp, line: Dp, room: Dp): Int = if (cell + 5.dp + line * 2 > room && cell + 5.dp + line <= room) 1 else 2
@@ -182,20 +186,26 @@ internal fun HomeGameGrid(
         val cellH = ((maxWidth - 24.dp - gap * (cols - 1)) / cols) / cellAspect
         val nameLines = gridNameLines(cellH, nameLine, maxHeight - 24.dp)
         val rowH = cellH + if (!showNames) 0.dp else if (spines) 31.dp else 5.dp + nameLine * nameLines
-        val cutPx = with(androidx.compose.ui.platform.LocalDensity.current) { gridRowCut(rowH, rowGap, maxHeight - 24.dp).roundToPx() }
+        val cut = gridRowCut(rowH, rowGap, maxHeight - 24.dp, if (showNames && !spines) nameLine * nameLines else 0.dp)
+        val cutPx = with(androidx.compose.ui.platform.LocalDensity.current) { cut.roundToPx() }
+        val alone = cut >= rowH + rowGap // (896: nothing of the row above - then your own row is the one to stop at, to the pixel)
         val plainState = rememberLazyGridState()
         val loopState = androidx.compose.runtime.remember(drawLoop) {
-            if (drawLoop) androidx.compose.foundation.lazy.grid.LazyGridState(((focusItem / cols) - 1).coerceAtLeast(0) * cols, cutPx) else null
+            if (drawLoop) androidx.compose.foundation.lazy.grid.LazyGridState(((focusItem / cols) - if (alone) 0 else 1).coerceAtLeast(0) * cols, if (alone) 0 else cutPx) else null
         }
         val state = loopState ?: plainState
         // Keep the selection in view, a row of context above it.
-        LaunchedEffect(focusItem, cols, cutPx) {
+        fun inView(): Boolean {
             val visible = state.layoutInfo.visibleItemsInfo
-            val inView = cutPx == 0 && visible.any { it.index == focusItem } && visible.firstOrNull()?.index != focusItem && (visible.lastOrNull()?.index ?: -1) - focusItem >= cols
-            val target = ((focusItem / cols) - 1).coerceAtLeast(0) * cols
-            val past = if (focusItem >= cols) cutPx else 0
+            return cutPx == 0 && visible.any { it.index == focusItem } && visible.firstOrNull()?.index != focusItem && (visible.lastOrNull()?.index ?: -1) - focusItem >= cols
+        }
+        val target = ((focusItem / cols) - if (alone) 0 else 1).coerceAtLeast(0) * cols
+        val past = if (focusItem >= cols && !alone) cutPx else 0
+        val held = rememberHeldStep(focusItem) { if (!inView()) state.requestScrollToItem(target, past) } // (896, D915)
+        LaunchedEffect(focusItem, cols, cutPx) {
+            if (held.took(focusItem)) return@LaunchedEffect
             // Update 156: going round, a long way (a new category) jumps instead of racing over the copies.
-            if (!inView) runCatching {
+            if (!inView()) runCatching {
                 if (drawLoop && kotlin.math.abs(state.firstVisibleItemIndex - target) > cols * 8) state.scrollToItem(target, past)
                 else state.animateScrollToItem(target, past)
             }

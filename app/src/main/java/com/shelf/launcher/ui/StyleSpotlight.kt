@@ -51,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -803,11 +804,15 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Flo
     }
 }
 
+/** 896 (D917): where the last of Spotlight's keys ends (root px; null: no keys): on a low screen the console's name starts after it - it lay over the Menu key. */
+internal object SpotKeys { var end by androidx.compose.runtime.mutableStateOf<Float?>(null) }
+
 /** What the buttons do, along the bottom: the button, then its word. Each one is also a button (tap, or ▼ then A). */
 @Composable
 private fun SpotHints(hints: List<SpotHint>, compact: Boolean) {
     // (676o, RP Nova x1.0 f676x10: five hints in one Row - "OPTIONS" was cut (127 px in 123) and "MENU" squeezed to nothing,
     // rule 11. A hint that doesn't fit whole goes onto a second line; the order - and so ◀ ▶ along them - stays the same.)
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SpotKeys.end = null } }
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth().padding(start = 4.dp, bottom = if (compact) 2.dp else 6.dp),
@@ -819,6 +824,7 @@ private fun SpotHints(hints: List<SpotHint>, compact: Boolean) {
             val run by rememberUpdatedState(h.run)
             Row(
                 Modifier
+                    .then(if (i == hints.lastIndex) Modifier.onGloballyPositioned { val r = it.boundsInRoot().right; if (SpotKeys.end != r) SpotKeys.end = r } else Modifier)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
                     .background(if (on) Color.White.copy(alpha = 0.18f) else Color.Transparent)
                     .border(if (on) 1.5.dp else 0.dp, if (on) Color.White else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(50))

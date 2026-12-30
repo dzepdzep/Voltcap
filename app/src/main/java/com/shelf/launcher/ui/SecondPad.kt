@@ -307,6 +307,11 @@ internal fun Modifier.padTarget(id: String, onMove: ((Int) -> Boolean)? = null, 
         .onGloballyPositioned { SecondPad.register(id, it.boundsInWindow(), { press() }, if (hasMove) { d -> move?.invoke(d) == true } else null, layer, menu = if (hasMenu) { { menu?.invoke() } } else null) }
 }
 
+/** 896 (D918): ◀ ▶ along a row of controls that may be wider than the screen: the neighbour by its [ids], also one scrolled out of view ([padTarget] brings it in). For a control's onMove; at the ends the pad goes on as ever. */
+internal fun padNeighbours(ids: List<String>, at: Int): (Int) -> Boolean = { dir -> // (0 ◀, 1 ▶, 2 ▲, 3 ▼ - SecondPad.step)
+    ids.getOrNull(when (dir) { 0 -> at - 1; 1 -> at + 1; else -> -1 })?.let { SecondPad.focus(it); true } ?: false
+}
+
 /** 894 (D905): a scrolling list of [padTarget]s on the second screen: ▲ ▼ go through all of it before they leave it. Before the scroll modifier / on the lazy list. */
 internal fun Modifier.padScrolls(state: androidx.compose.foundation.gestures.ScrollableState): Modifier = composed {
     val here = LocalOnSecondScreen.current

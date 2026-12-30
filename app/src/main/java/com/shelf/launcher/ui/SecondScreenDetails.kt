@@ -137,7 +137,8 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                     Column(m.padReads("details-text", sc).verticalScroll(sc), verticalArrangement = Arrangement.Center) {
                         FullText(
                             com.shelf.launcher.data.ConsoleNames.label(game.platform).uppercase(),
-                            color = accentOnDark(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp
+                            color = accentOnPicture(accentOnDark(), light = true), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density))), // (896, D904: 3 : 1 over a light picture)
+                            fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(gameDisplayName(game.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
