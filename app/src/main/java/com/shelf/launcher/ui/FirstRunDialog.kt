@@ -13,9 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.VideogameAsset
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,8 +105,10 @@ fun FirstRunDialog(
     com.shelf.launcher.Breadcrumbs.mark("FirstRunDialog")
     val context = LocalContext.current
     var step by remember { mutableStateOf(0) }
+    // Update 903: five steps to a filled home; the rest only for whoever presses "More to set up".
+    var more by remember { mutableStateOf(false) }
     // (Update 336: a test walk opens a given step — TestHooks.)
-    androidx.compose.runtime.LaunchedEffect(SetupJump.step) { if (SetupJump.step >= 0) { step = SetupJump.step.coerceAtMost(11); SetupJump.step = -1 } }
+    androidx.compose.runtime.LaunchedEffect(SetupJump.step) { if (SetupJump.step >= 0) { step = SetupJump.step.coerceAtMost(SETUP_STEPS.lastIndex); if (step >= SETUP_SHORT) more = true; SetupJump.step = -1 } }
     var importMessage by remember { mutableStateOf<String?>(null) }
     val importScope = androidx.compose.runtime.rememberCoroutineScope()
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -145,12 +150,14 @@ fun FirstRunDialog(
     }
     // (Update 141: "Extra art" — the art packs question is part of the setup now.)
     // Update 336: emulators (and two screens), who's playing, your home's layout & look, and saves & RomM are part of it.
-    val steps = listOf(
-        "Welcome", "Permissions", "Your games", "Emulators", "Who's playing", "Your home", "Artwork", "Extra art",
-        "Game details", "Achievements", "Saves & RomM", "Finishing touches"
-    )
+    val steps = if (more) SETUP_STEPS else SETUP_STEPS.take(SETUP_SHORT)
     val name = steps[step]
     val last = steps.lastIndex
+    // 903: the looks are put on as Settings › Home › Layout & presets does. (Kept while the setup is stepped aside: a look may still be landing.)
+    val presets = remember { com.shelf.launcher.data.LayoutPresetStore(context.applicationContext) }
+    var looksRev by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val applier = if (appearance != null && theme != null) rememberPresetApplier(presets, appearance, theme, onAppearanceChange, onSelectTheme) { looksRev++ } else null
+    var allLayouts by remember { mutableStateOf(false) }
     // Update 336: "Have a look" steps the setup aside to see the home screen with the layout just picked.
     var peek by remember { mutableStateOf(false) }
     if (peek) { SetupPeek { peek = false }; return }
@@ -175,32 +182,46 @@ fun FirstRunDialog(
             name == "Emulators" && screens != null -> "Emulators & screens"
             else -> steps[step]
         },
-        subtitle = "Step ${step + 1} of ${steps.size}",
+        subtitle = "Step ${step + 1} of ${steps.size}" + if (step >= SETUP_SHORT) " · if you like" else "",
+        // 903: L1 / R1 turn the steps, as they turn the pages of every other window; they stop at the ends.
+        onKeys = { e ->
+            val by = WindowKeys.tab(e.key)
+            if (by != 0 && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) step = (step + by).coerceIn(0, last)
+            by != 0
+        },
         // Update 144: B / Back (or a tap outside) goes back one step instead of ending the whole
         // setup for good; only the first step closes it. "Skip setup" / "Start playing" still finish.
         onDismiss = { if (step > 0) step-- else onFinish() },
         maxContentHeightFraction = 0.7f,
         footer = {
             if (step > 0) Chip("Back", accent = false) { step-- }
+            if (name == "Your home" && appearance != null) Chip("Have a look", accent = false) { peek = true }
             if (step < last) {
-                Chip("Skip setup", accent = false, onClick = onFinish)
-                Chip("Next") { step++ }
+                Chip(if (more) "Start playing" else "Skip setup", accent = false, onClick = onFinish)
+                // (903: nothing to press in the step itself: lit here, not on the close cross.)
+                val bare = name == "Emulators" && emulatorPlatforms.isEmpty() && screens == null
+                androidx.compose.runtime.key(bare) { Chip("Next", modifier = if (bare) Modifier.initialFocus() else Modifier) { step++ } }
             } else {
+                if (!more) Chip("More to set up", accent = false) { more = true; step++ }
                 Chip("Start playing", onClick = onFinish)
             }
         }
     ) {
-        StepDots(step, steps.size)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StepDots(step, steps.size)
+            Spacer(Modifier.width(14.dp))
+            KeyHints("L1 / R1" to "step")
+        }
         Spacer(Modifier.height(14.dp))
         // What each step is for, in a line (update 122: the mascot that used to say it is gone).
         MutedNote(
             when (name) {
-                "Welcome" -> "Welcome to Voltcap! Let's get your games set up."
+                "Welcome" -> "All your games on one shelf. Four short steps and you can play."
                 "Permissions" -> "A few permissions first, so Voltcap can find your games and saves."
                 "Your games" -> "Organize your games, emulators and apps, all on one shelf."
                 "Emulators" -> "Which app starts each console's games. Voltcap finds them; pick one where it says Not set."
                 "Who's playing" -> "Everyone who plays gets a profile: their own favourites, Continue playing, play time and achievements."
-                "Your home" -> "Pick how your home screen looks. There are over 40 layouts; change it any time."
+                "Your home" -> "Pick the look you like. One press puts it on; you can change it any time in Settings › Home."
                 "Saves & RomM" -> "Keep saves in step between handhelds, and download games from your own RomM server."
                 "Artwork" -> "Covers and hero art make the shelf shine. Let's fetch some!"
                 "Extra art" -> "Cartridges, spines, disc shells and 3D models for the game looks. Download them now or later."
@@ -210,9 +231,21 @@ fun FirstRunDialog(
             }
         )
         Spacer(Modifier.height(12.dp))
-        when (name) {
+        // 903: every step opens with what it is for lit (its first control; the look that is on), so A does it and L1 / R1 always reach the window.
+        androidx.compose.runtime.key(step) { androidx.compose.foundation.layout.Column(if (name == "Your home" || (name == "Emulators" && emulatorPlatforms.isEmpty() && screens == null)) Modifier else Modifier.initialFocus().focusGroup()) { when (name) {
             "Welcome" -> {
-                // First question of all: moving from another device skips the rest.
+                // 903: new here first; moving from another device (it skips the rest) right under it.
+                ShelfCard {
+                    Text("New here?", color = ShelfTheme.colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    MutedNote(
+                        "Your ROMs, Android games and Steam games come together with covers, details and achievements. You choose your games' folder and " +
+                            "a look; accounts, players and saves can wait. Every step can be skipped and is in Settings later."
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    ChipFlow { Chip("Set up Voltcap") { step++ } }
+                }
+                Spacer(Modifier.height(12.dp))
                 ShelfCard {
                     Text(
                         "Have you used Voltcap on another device?",
@@ -220,20 +253,17 @@ fun FirstRunDialog(
                     )
                     Spacer(Modifier.height(4.dp))
                     MutedNote(
-                        "Take back the backup you made there and everything comes along — settings, accounts, artwork " +
-                            "choices, saved details — and setup is done. From Google Drive: Settings › Backup › Export to " +
-                            "Google Drive on the other device. From a file: Settings › Backup › Export. From another device: " +
-                            "it shows a PIN or QR code (Settings › Backup › Share settings)."
+                        "Bring everything along — settings, accounts, artwork choices — and setup is done. On the other device: Settings › Backup › " +
+                            "Export to Google Drive, Export to a file, or Share settings (it shows a PIN and a QR code)."
                     )
                     Spacer(Modifier.height(10.dp))
                     ChipFlow {
-                        Chip("Yes — from Google Drive", enabled = !driveBusy) { fromDrive() }
+                        Chip("From Google Drive", accent = false, enabled = !driveBusy) { fromDrive() }
                         // Update 147: straight from the other Voltcap on the same Wi-Fi, with its PIN or QR code.
-                        Chip(if (nearby) "✓ Yes — from another device (PIN or QR)" else "Yes — from another device (PIN or QR)", accent = nearby) { nearby = !nearby }
-                        Chip("Yes — from a backup file…", accent = false) {
+                        Chip(if (nearby) "✓ From the other device (PIN or QR)" else "From the other device (PIN or QR)", accent = nearby) { nearby = !nearby }
+                        Chip("From a backup file…", accent = false) {
                             importFile.launch(arrayOf("application/json", "text/plain", "*/*"))
                         }
-                        Chip("No, set up fresh", accent = false) { step++ }
                     }
                     importMessage?.let { Spacer(Modifier.height(6.dp)); MutedNote(it) }
                 }
@@ -252,20 +282,6 @@ fun FirstRunDialog(
                                 .onFailure { importMessage = "Couldn't import: ${it.plain()}" }
                         }
                     }
-                }
-                Spacer(Modifier.height(12.dp))
-                ShelfCard {
-                    Text(
-                        "Your ROMs, Android games and Steam games on one shelf — with artwork, details, " +
-                            "achievements and controller-first menus.",
-                        color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, lineHeight = 21.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    MutedNote(
-                        "Setup takes a couple of minutes: permissions, your ROM folder, then optional free accounts " +
-                            "for artwork, details and achievements. Every step can be skipped and changed later under " +
-                            "Select › Settings."
-                    )
                 }
             }
             "Permissions" -> PermissionsSetup()
@@ -307,7 +323,7 @@ fun FirstRunDialog(
             "Extra art" -> PacksSetupStep()
             "Emulators" -> {
                 if (emulatorPlatforms.isEmpty()) ShelfCard {
-                    MutedNote("No consoles yet: choose your ROM folder in the step before (Back), and each console it finds shows up here with its emulator.")
+                    MutedNote("No consoles yet: choose your ROM folder in the step “Your games”, and each console it finds shows up here with its emulator.")
                 } else EmulatorRows(emulatorPlatforms, emulatorConfigs, installedApps, onEditPlatform)
                 if (screens != null) {
                     Spacer(Modifier.height(16.dp))
@@ -319,8 +335,26 @@ fun FirstRunDialog(
             }
             "Who's playing" -> WhoPlaysSetupStep(raNames, steamAvatar)
             "Your home" -> {
+                // 903: a few looks as pictures; every layout by name under them.
+                if (appearance != null && applier != null) {
+                    @Suppress("UNUSED_EXPRESSION") looksRev
+                    StarterLookGrid(applier.pendingId ?: StarterLooks.inUse(presets.activeId(), appearance.homeLayout), applier.applying) { id ->
+                        presets.find(id)?.let { applier.apply(it) }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    SwitchRow(
+                        icon = Icons.Filled.Visibility, title = "Easy to see",
+                        subtitle = "A thick frame round what you're on, bigger and bolder letters. Good in bright sun and on small screens.",
+                        checked = com.shelf.launcher.data.Features.easyToSee.state.value, onChange = { com.shelf.launcher.data.Features.easyToSee.value = it }
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    MutedNote("On your home: A opens a game · Select is the menu · L2 / R2 change the category · R3 shows every button.")
+                    Spacer(Modifier.height(12.dp))
+                    Chip(if (allLayouts) "Hide the other layouts" else "All ${com.shelf.launcher.data.HomeLayout.pickable.size} layouts", accent = false) { allLayouts = !allLayouts }
+                    if (allLayouts) Spacer(Modifier.height(12.dp))
+                }
                 // Update 337: the layouts on the right (D-pad or touch), a picture of the one you're on on the left.
-                if (appearance != null) {
+                if (appearance != null && allLayouts) {
                     var browse by remember { mutableStateOf(appearance.homeLayout) }
                     ShelfCard {
                         Row(verticalAlignment = Alignment.Top) {
@@ -361,8 +395,8 @@ fun FirstRunDialog(
                     Spacer(Modifier.height(8.dp))
                     MutedNote("Ready-made looks for each layout (layout, game look and colours together): Settings › Home › Layout & presets.")
                 }
-                Spacer(Modifier.height(12.dp))
-                ShelfCard {
+                if (allLayouts) Spacer(Modifier.height(12.dp))
+                if (allLayouts) ShelfCard {
                     SectionLabel("Status bar")
                     MutedNote("The clock, battery and icons at the top: dressed for each layout, or the same plain bar everywhere.")
                     Spacer(Modifier.height(8.dp))
@@ -461,7 +495,7 @@ fun FirstRunDialog(
                     )
                 }
             }
-        }
+        } } }
     }
 }
 
@@ -608,6 +642,13 @@ private fun SetupPeek(onBack: () -> Unit) {
         }
     }
 }
+
+/** 903: the setup's steps: the first [SETUP_SHORT] lead to a filled home, the others come with "More to set up". */
+internal val SETUP_STEPS = listOf(
+    "Welcome", "Permissions", "Your games", "Artwork", "Your home",
+    "Emulators", "Who's playing", "Achievements", "Game details", "Extra art", "Saves & RomM", "Finishing touches"
+)
+internal const val SETUP_SHORT = 5
 
 /** Update 336: the step a test walk opens the setup on (TestHooks, `voltcap_test_setup`); -1: none. */
 internal object SetupJump {

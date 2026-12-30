@@ -49,10 +49,19 @@ internal open class PresetHome848RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val want = System.getenv("VOLTCAP_PRESETS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
-    private val art = File("build/realart")
-    private val part = File("build/partart")
+    /** 903: VOLTCAP_STARTER=1: the invented games of tools/starter/covers.py (build/starterart), for the pictures of the first start's looks. */
+    private val starter = System.getenv("VOLTCAP_STARTER") != null
+    private val art = File(if (starter) "build/starterart" else "build/realart")
+    private val part = File(if (starter) "build/starterart" else "build/partart")
 
-    private val lib = listOf(
+    /** 903: each look's picture with a game of its own in front. */
+    private var lead = "Moonlit Harbor"
+    private val leads = mapOf("tile_home_cover" to "Cloud Garden", "hub_std" to "Castle of Embers", "l_spot" to "Star Courier", "cinema_std" to "Sunset Circuit", "arctic_std" to "Frost Peak",
+        "l_grid" to "Desert Road", "chan_std" to "Deep Blue Drift", "caseflow_std" to "Neon Alley", "stacks_std" to "Castle of Embers", "l_hero" to "Lantern Night", "l_shelf" to "Robot Parade", "l_cross" to "Star Courier",
+        "l_tiles" to "Lantern Night", "l_side" to "Sunset Circuit")
+
+    private val lib = if (starter) listOf("Moonlit Harbor" to "PS1", "Sunset Circuit" to "SNES", "Star Courier" to "GBA", "Castle of Embers" to "PS1", "Deep Blue Drift" to "N64", "Neon Alley" to "Genesis",
+        "Pine Valley" to "GBA", "Desert Road" to "SNES", "Cloud Garden" to "PS1", "Robot Parade" to "N64", "Frost Peak" to "SNES", "Lantern Night" to "GBA").map { (n, p) -> Triple(n, p, n.replace(' ', '_')) } else listOf(
         Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
         Triple("Super Mario World", "SNES", "Super_Mario_World"), Triple("Metroid Fusion", "GBA", "Metroid_Fusion"),
         Triple("Golden Sun", "GBA", "Golden_Sun"), Triple("Advance Wars", "GBA", "Advance_Wars"),
@@ -95,7 +104,7 @@ internal open class PresetHome848RoboTest {
             RaAchievementDetail(i * 100 + n, NAMES[n % NAMES.size], if (n % 6 == 3) "" else ABOUT[n % ABOUT.size], 10, "https://badges.test/${(n + i) % 12}", null, if (got) "2026-12-01 10:00:00" else null, null, 40f - n, n)
         } }
         return st.copy(
-            games = games, libraryLoaded = true, appearance = a, focusedIndex = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == FOCUS },
+            games = games, libraryLoaded = true, appearance = a, focusedIndex = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == (if (starter) lead else FOCUS) },
             art = each { GameArt(gridUrl = File(art, "box_${lib[it].third}.png").absolutePath, heroUrl = File(art, "sna_${lib[it].third}.png").absolutePath,
                 logoUrl = File(part, "logo_${lib[it].third}.png").absolutePath) },
             screenshots = each { listOf(File(art, "sna_${lib[it].third}.png").absolutePath) },
@@ -108,7 +117,7 @@ internal open class PresetHome848RoboTest {
     }
 
     @Test fun gallery() {
-        assumeTrue(want != null); assumeTrue(File(art, "box_Chrono_Trigger.png").exists())
+        assumeTrue(want != null); assumeTrue(File(art, "box_${lib[0].third}.png").exists())
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
         com.shelf.launcher.data.FirstRun.markDone(ctx)
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
@@ -144,7 +153,7 @@ internal open class PresetHome848RoboTest {
             Features.restore(start)
             // (877: CARTS in VOLTCAP_PRESETLOOK: the cartridges / discs look on every layout.)
             val a = p.apply(plain).let { if ("CARTS" in look) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) else it }.let { if ("GOLD" in look) it.copy(masteredStyle = com.shelf.launcher.data.MasteredStyle.BORDER) else it }
-            applyPresetExtras(p, a)
+            applyPresetExtras(p, a); lead = leads[p.id] ?: "Moonlit Harbor"
             // (881: GOLD: every game mastered or completed, with the golden border.)
             // (879: SIDES: the sides of cases laid out like the real ones; SPINES: the spines look on every layout.)
             if ("SIDES" in look) Features.caseSpines.value = true

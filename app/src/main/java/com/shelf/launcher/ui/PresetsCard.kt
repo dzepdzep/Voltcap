@@ -61,47 +61,10 @@ internal fun PresetsCard(
     val modified = active != null && (store.isModified(appearance, theme) || com.shelf.launcher.data.PresetParts.changed(active.id, active.layout))
     val customs = store.customs()
 
-    fun push(r: Pair<AppearanceSettings, AppTheme?>) {
-        r.second?.let { if (it != theme) onSelectTheme(it) }
-        onAppearanceChange(r.first)
-        rev++
-    }
-
-    // A preset that changes the home layout is applied in two steps: first the layout alone (so the layout you leave
-    // keeps its own card look and the new one brings in its own), then — once that has landed — the preset's values
-    // on top. Undo goes back to [pendingBefore], the settings from before the first step.
-    var pending by remember { mutableStateOf<com.shelf.launcher.data.LayoutPreset?>(null) }
-    var pendingBefore by remember { mutableStateOf<AppearanceSettings?>(null) }
-    var pendingBack by remember { androidx.compose.runtime.mutableIntStateOf(-1) } // (862: which of the suggested ones, -1 none)
-    // (858: with its suggested background too, only when you pressed that button.)
-    fun withBack(p: com.shelf.launcher.data.LayoutPreset, r: Pair<AppearanceSettings, AppTheme?>, back: Int) =
-        if (back >= 0) com.shelf.launcher.data.PresetBackgrounds.use(p.id, r.first, back) to r.second else r
-    fun applyPreset(p: com.shelf.launcher.data.LayoutPreset, back: Int = -1) {
-        notice = null
-        val target = p.apply(appearance).homeLayout
-        if (target != appearance.homeLayout) {
-            pending = p
-            pendingBefore = appearance
-            pendingBack = back
-            onAppearanceChange(appearance.copy(homeLayout = target))
-        } else {
-            // Update 162: the game look's switches, the layout's options and its carousel, after the undo point is taken.
-            val r = store.apply(p, appearance, theme)
-            applyPresetExtras(p, r.first)
-            push(withBack(p, r, back))
-        }
-    }
-    androidx.compose.runtime.LaunchedEffect(appearance.homeLayout, pending) {
-        val p = pending ?: return@LaunchedEffect
-        if (p.apply(appearance).homeLayout != appearance.homeLayout) return@LaunchedEffect
-        val before = pendingBefore ?: appearance
-        pending = null
-        pendingBefore = null
-        // Update 162: as above, the preset's game look switches, layout options and carousel too.
-        val r = store.apply(p, appearance, theme, before)
-        applyPresetExtras(p, r.first)
-        push(withBack(p, r, pendingBack))
-    }
+    // (903: the first start's looks are put on the same way: PresetApplier.)
+    val applier = rememberPresetApplier(store, appearance, theme, onAppearanceChange, onSelectTheme) { rev++ }
+    fun push(r: Pair<AppearanceSettings, AppTheme?>) = applier.push(r)
+    fun applyPreset(p: com.shelf.launcher.data.LayoutPreset, back: Int = -1) { notice = null; applier.apply(p, back) }
 
     // The layout whose presets are shown (starts on the one in use; picking another doesn't switch to it yet).
     // (863: or the one a settings search asked for)
@@ -140,7 +103,7 @@ internal fun PresetsCard(
         Text(layoutBlurb(browse), color = ShelfTheme.colors.textPrimary.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 17.sp)
         Spacer(Modifier.height(8.dp))
         if (browse != appearance.homeLayout) {
-            Chip("Use ${browse.label} as it is", accent = false, enabled = pending == null) {
+            Chip("Use ${browse.label} as it is", accent = false, enabled = !applier.applying) {
                 notice = null
                 onAppearanceChange(appearance.copy(homeLayout = browse))
             }
@@ -158,10 +121,10 @@ internal fun PresetsCard(
         Spacer(Modifier.height(6.dp))
         val builtIns = com.shelf.launcher.data.LayoutPresets.forLayout(browse)
         builtIns.forEach { p ->
-            PresetDetails(p, appearance, theme, isActive = p.id == active?.id, modified = modified, applying = pending != null,
+            PresetDetails(p, appearance, theme, isActive = p.id == active?.id, modified = modified, applying = applier.applying,
                 onApply = { applyPreset(p) }, background = { wide, settle ->
                     val all = com.shelf.launcher.data.PresetBackgrounds.all(p.id)
-                    if (all.isNotEmpty()) SuggestedBackgrounds(all, appearance, here = p.layout == appearance.homeLayout, applying = pending != null, wide = wide,
+                    if (all.isNotEmpty()) SuggestedBackgrounds(all, appearance, here = p.layout == appearance.homeLayout, applying = applier.applying, wide = wide,
                         onUse = { i -> notice = null; onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.use(p.id, appearance, i)); rev++ },
                         onApplyWith = { i -> settle(); applyPreset(p, back = i) },
                         onBack = { onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.back(appearance)); rev++ })
@@ -189,7 +152,7 @@ internal fun PresetsCard(
             Spacer(Modifier.height(8.dp))
         }
         if (chosen != null) {
-            PresetDetails(chosen, appearance, theme, isActive = chosen.id == active?.id, modified = modified, applying = pending != null,
+            PresetDetails(chosen, appearance, theme, isActive = chosen.id == active?.id, modified = modified, applying = applier.applying,
                 onApply = { applyPreset(chosen) })
             Spacer(Modifier.height(8.dp))
         }
@@ -636,4 +599,72 @@ private fun presetChanges(
     }
     parts += p.theme?.let { if (it != theme) "theme: ${it.label}" else null } ?: "keeps your theme"
     return parts.joinToString(" · ")
+}
+
+/**
+ * Puts a preset on. One that changes the home layout goes in two steps: first the layout alone (so the layout you leave keeps its own card look and
+ * the new one brings in its own), then - once that has landed - the preset's values on top. Undo goes back to [before], the settings from before
+ * the first step.
+ */
+internal class PresetApplier(private val store: LayoutPresetStore) {
+    internal var appearance = AppearanceSettings()
+    internal var theme = AppTheme.VOLTCAP
+    internal var onAppearanceChange: (AppearanceSettings) -> Unit = {}
+    internal var onSelectTheme: (AppTheme) -> Unit = {}
+    internal var onDone: () -> Unit = {}
+    private var pending by mutableStateOf<com.shelf.launcher.data.LayoutPreset?>(null)
+    private var before: AppearanceSettings? = null
+    private var pendingBack = -1 // (862: which of the suggested backgrounds, -1 none)
+
+    val applying: Boolean get() = pending != null
+    /** The one on its way. */
+    val pendingId: String? get() = pending?.id
+
+    fun push(r: Pair<AppearanceSettings, AppTheme?>) {
+        r.second?.let { if (it != theme) onSelectTheme(it) }
+        onAppearanceChange(r.first)
+        onDone()
+    }
+
+    // (858: with its suggested background too, only when you pressed that button.)
+    private fun withBack(p: com.shelf.launcher.data.LayoutPreset, r: Pair<AppearanceSettings, AppTheme?>, back: Int) =
+        if (back >= 0) com.shelf.launcher.data.PresetBackgrounds.use(p.id, r.first, back) to r.second else r
+
+    fun apply(p: com.shelf.launcher.data.LayoutPreset, back: Int = -1) {
+        val target = p.apply(appearance).homeLayout
+        if (target != appearance.homeLayout) {
+            pending = p
+            before = appearance
+            pendingBack = back
+            onAppearanceChange(appearance.copy(homeLayout = target))
+        } else {
+            // Update 162: the game look's switches, the layout's options and its carousel, after the undo point is taken.
+            val r = store.apply(p, appearance, theme)
+            applyPresetExtras(p, r.first)
+            push(withBack(p, r, back))
+        }
+    }
+
+    /** The second step, once the layout of [pending] is on. */
+    internal fun land() {
+        val p = pending ?: return
+        if (p.apply(appearance).homeLayout != appearance.homeLayout) return
+        val from = before ?: appearance
+        pending = null
+        before = null
+        val r = store.apply(p, appearance, theme, from)
+        applyPresetExtras(p, r.first)
+        push(withBack(p, r, pendingBack))
+    }
+}
+
+@Composable
+internal fun rememberPresetApplier(
+    store: LayoutPresetStore, appearance: AppearanceSettings, theme: AppTheme,
+    onAppearanceChange: (AppearanceSettings) -> Unit, onSelectTheme: (AppTheme) -> Unit, onDone: () -> Unit = {}
+): PresetApplier {
+    val a = remember(store) { PresetApplier(store) }
+    a.appearance = appearance; a.theme = theme; a.onAppearanceChange = onAppearanceChange; a.onSelectTheme = onSelectTheme; a.onDone = onDone
+    androidx.compose.runtime.LaunchedEffect(appearance.homeLayout, a.pendingId) { a.land() }
+    return a
 }
