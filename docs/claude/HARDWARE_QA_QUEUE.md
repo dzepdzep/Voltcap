@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-100 Update 893 (for the version after v0.7.2) - OPEN (Flip 2 and Thor)
+### HW-100 Update 893 (for the version after v0.7.2) - PARTLY RUN 30 Dec 2026 on the Thor (qa-893-00a60a9, 0 crashes): 5 PASS but for the Wall at large text (NOT TESTED); 6 in part, see there; 7 NOT TESTED; the Flip 2 was not connected: 1 to 4, 7 and 8 stay OPEN for it
+Results: docs/qa-evidence/hw-20261230-893/RESULTS.md. Tried on the Thor as an extra: 1 FAIL by touch in four homes (D906), 2 swipes PASS, 3 FAIL (D907), 4 FAIL (D908). New: D904, D905, D906, D907, D908.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.
 1. Cube menu, both looks, Library's tabs, Pocket Quest's tabs, Artwork library's side rail: open an empty category ("Other apps", "Continue playing"): it opens and says it is empty; L2 / R2 still pass over it (D899).
 2. News card in Voltcap row: swipe left / right = next / last headline, no browser; a tap opens the page; small keys of the player bar and the R1 panel still take a tap (D900).
@@ -410,6 +411,7 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 7. Speed: Left / Right held in the Voltcap row and Spotlight: late frames no more than in qa-888; 0 crashes.
 
 ### HW-96 Update 889 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-890-51613bd, 0 crashes): 1, 2, 3 PASS; 4 and 5 PASS in part; 6 done (D893); 7 NOT TESTED
+30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): 5 on the lower screen PASS: Twin icons up / down, Twin showcase sideways, on film. Still open: the player's slider.
 29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 4, the opening tap in Arctic hub and Game shelf, the player bar and Edit Home's dragging PASS; the news row FAIL (D900: a sideways swipe on it opens the page). Still open: the player's slider (the made-up song has no length, so there is none to drag); a second screen (Thor).
 29 Dec 2026 (qa-891-b618048, docs/qa-evidence/hw-20261229-891/RESULTS.md): 4, taps in nine more homes PASS (the second tap, which opens, not seen in Arctic hub and Game shelf); 5, Twin showcase to the right PASS; 7 PASS. Still open: news row, player bar and slider, Edit Home's dragging (no time); a second screen (Thor).
 Results: docs/qa-evidence/hw-20261229-890/RESULTS.md. Open: taps in more homes, the parts with a touch of their own (news row, player bar, Edit Home), Twin showcase to the right, a second screen (Thor), the glow in Choose a category.
@@ -482,6 +484,7 @@ LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (t
 7. Still open from before: HW-76.2 (held while covers are missing) and HW-48 (Endless with 2, 3 and 5 games).
 
 ### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
+30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): 5 NOT TESTED: that page only comes with a started game (blocked in the QA app); the Performance page had every reading, so no "Why n/a?" to open.
 29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): nothing new; the song in the R1 panel needs a full build, 5 needs a Thor.
 29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): a song in the R1 panel can't be tested with the compatibility build (the panel says that playback control is not in it): needs a full build.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. D858, D859, D860 verified, D857 in part. New: D862 (light theme, Choose a category: the names under the tiles are white on white, first), D863 (Save Vault: dark blue on dark blue), D864 (Memory card style: the home shows through Settings), D865 (Voltcap row's small blue lines).
@@ -493,6 +496,7 @@ LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the en
 5. Thor: a game whose second screen shows Performance: "Back to Voltcap" whole at the foot, also with "Why n/a?" opened (D861).
 
 ### HW-89 Update 882 (for the version after v0.7.2) - PARTLY RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 6 and 7 PASS (D854 verified, the covers themselves were empty); 1 to 5 NOT RUN (need a second screen)
+30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): 1 PASS (D852), 2 PASS, 3 PASS with a short title (D853; a long title NOT TESTED), 4 keys whole and lit by the pad (D856; that they work NOT TESTED), 5 PASS (D855) but for D904.
 29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 6 again, this time with covers: PASS. 1 to 5 still need a second screen.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md.
 LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handheld.
@@ -505,6 +509,7 @@ LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handhel
 7. Category screen, System Blades and Arctic Panes: the console's name directly over its count.
 
 ### HW-88 Update 881 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 6 PASS (D848 to D851 verified); the library had no cover pictures this time
+30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): 1 on the Thor, 10 starts with Right or Left held (Case flow 4, Case stacks 3, Game shelf 3): no crash.
 29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 1 again, 8 starts with a direction held at once (Case flow 4, Case stacks 2, Game shelf 2): no crash.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. Run the same day with qa-881-2c01810 too, with covers: 1 to 6 PASS, 18 starts without a crash. New and small: D866 (Game shelf held: nothing shows where you are), D867 (Case flow, L2 / R2: the middle case empty for 2 to 4 frames; seen with qa-881), D868 and D869 (a game whose cover file is gone).
 LEVEL 1, QA app. The findings of qa-880 again; the new case sides are on by default now.
@@ -1237,6 +1242,7 @@ Cloud: `Joey64816Test` (4) + the data suite (INJECTED / Robolectric, not hardwar
 - NOT TESTED: x1.3 lazywalk; layouts other than Cinema / Crate / Resume / Bar on hardware; D391 (home awake behind a window).
 
 ### HW-26 Volt second screen text shown whole (690a, rule 11) - OPEN (Thor; batch with HW-19 when the owner says the Thor is back)
+30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): at x1.0 PASS: clock whole, names, console lines, filter labels and list titles without an ellipsis; the four folder looks too; a tap picks the game. The pad stops after the fourth achievement (D905). NOT TESTED: x1.3 (the lower screen follows Android's text size, which a check may not change), a picked achievement's page, picking a game in a folder by pad.
 - Device(s): AYN Thor (3140972f), USB, lower screen = second display. Level L1 (QA app only). Thor NOT with the owner since 17 Nov -
   never poll / wake; only when he says it is back. Commit: dev line 690a or later. ~3 min, x1.0 + x1.3.
 - Why not emulator: the Volt companion draws on the Presentation of a second physical display; the emulator trial has one display.
@@ -1425,6 +1431,7 @@ Cloud: `Joey64816Test` (4) + the data suite (INJECTED / Robolectric, not hardwar
   x1.0 and x1.3; page text whole (homecut). NOT TESTED: touch scroll, reduced motion, a real RetroAchievements unlock.
 
 ### HW-19 AYN Thor dual-screen: Android Home on the lower screen after a top-screen launch (H13) - OPEN (cloud reading done 679b)
+30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): NOT TESTED: it needs games started in the owner's real Voltcap; this check was for the QA app only.
 - Device(s): AYN Thor (3140972f), USB. Thor NOT with the owner since 17 Nov - never poll / wake; only when he says it is back.
 - Level: L2 PRODUCTION READ-ONLY. The isolated QA app blocks every launch (TestHooks.interceptLaunch, update 500), so it
   cannot reproduce this; the OWNER starts the game / app in his real Voltcap himself, Claude only reads dumpsys (no input).

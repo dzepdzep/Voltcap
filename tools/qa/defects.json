@@ -10633,13 +10633,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 882, not yet checked on a handheld",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "882: pages keep 36 dp beside the arrows; the player has its own room under the logo; the glass is darker (76 %)"
+   "fix": "882: pages keep 36 dp beside the arrows; the player has its own room under the logo; the glass is darker (76 %)",
+   "hardware_893": "Showcase look, all eleven pages: nothing under the arrows; words readable over a busy made-up picture; the player leaves the logo free."
   },
   {
    "id": "D853",
@@ -10647,13 +10649,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 882, not yet checked on a handheld",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "882: the line has its own place, under the lyrics or at the page's foot; shorter texts, nothing twice"
+   "fix": "882: the line has its own place, under the lyrics or at the page's foot; shorter texts, nothing twice",
+   "hardware_893": "Stage player: status line clear of lyrics text and keys. Short title only."
   },
   {
    "id": "D854",
@@ -10677,13 +10681,15 @@
    "rule": "other",
    "severity": "high",
    "release_blocking": false,
-   "status": "fixed in 882, not yet checked on a handheld",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "882: parts that are always dark use onDarkGround's colours; keys and bars on panels take the theme's writing colour. Dark themes unchanged"
+   "fix": "882: parts that are always dark use onDarkGround's colours; keys and bars on panels take the theme's writing colour. Dark themes unchanged",
+   "hardware_893": "Lobby, both looks, all eleven pages readable. One line on the Details page: D904."
   },
   {
    "id": "D856",
@@ -10691,13 +10697,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 882, not yet checked on a handheld",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "882: the cover gives way (widgetArtSize), the keys stay whole"
+   "fix": "882: the cover gives way (widgetArtSize), the keys stay whole",
+   "hardware_893": "All three keys whole, each lit by the pad. Their effect could not be tested (no playback control in this build)."
   },
   {
    "id": "D857",
@@ -11429,14 +11437,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "status": "fixed in part, open by touch in four homes: D906 (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, Flip 2, qa-892-b4e60a4, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-892/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
-    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "893: StyleActions.openCategory opens exactly the category picked (jumpCategory exact); 24 places that pick from a list, a tab or a face use it, L2 / R2 still pass over empty ones. CategoryPick893Test."
+   "fix": "893: StyleActions.openCategory opens exactly the category picked (jumpCategory exact); 24 places that pick from a list, a tab or a face use it, L2 / R2 still pass over empty ones. CategoryPick893Test.",
+   "hardware_893": "Cube menu's Classic look (pad), Pocket Quest and Artwork library (touch), Library (pad): opens and says it is empty. R2 passes over it. Hub look not tried."
   },
   {
    "id": "D900",
@@ -11444,14 +11454,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "status": "swipe verified (30 Dec 2026, AYN Thor, qa-893-00a60a9), tap not tested",
    "found": "29 Dec 2026, Flip 2, qa-892-b4e60a4, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-892/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/RowInfoPanel.kt",
-    "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt"
+    "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "893: tapOnly ignores a finger that travelled more than 20 dp; a sideways swipe on the news card turns to the next / last headline. NewsSwipe893RoboTest."
+   "fix": "893: tapOnly ignores a finger that travelled more than 20 dp; a sideways swipe on the news card turns to the next / last headline. NewsSwipe893RoboTest.",
+   "hardware_893": "Swipes left and right turn the headline, no browser. The headline also turns by itself every few seconds."
   },
   {
    "id": "D901",
@@ -11459,12 +11471,14 @@
    "rule": "R18",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (893), open on the AYN Thor: D907 (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "on a low page the name keeps to one line that slides, the console its short name, Timeline leaves its year line out; text is made smaller before a word is broken (StableFitAutoSize)"
+   "fix": "on a low page the name keeps to one line that slides, the console its short name, Timeline leaves its year line out; text is made smaller before a word is broken (StableFitAutoSize)",
+   "hardware_893": "Font 1.6, parts 1.5. Fine: Bar, Custom, Game shelf, Grid. Not fine: Rental shop, Hero, Night, Timeline, Discs, Airy. The Flip 2 is still to be checked."
   },
   {
    "id": "D902",
@@ -11472,12 +11486,14 @@
    "rule": "R18",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "status": "name on the Art page verified (30 Dec 2026, AYN Thor, qa-893-00a60a9); the Wall's count at large text not tested",
    "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "a logo that fails gives way to the name; the line on the pills' dark ground; the count's box at least a line high"
+   "fix": "a logo that fails gives way to the name; the line on the pills' dark ground; the count's box at least a line high",
+   "hardware_893": "Metroid Fusion, whose logo can't be loaded: its name stands there. The Wall's count is whole at the normal size."
   },
   {
    "id": "D903",
@@ -11485,13 +11501,91 @@
    "rule": "R18",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (893), other overlaps on the AYN Thor: D908 (30 Dec 2026, AYN Thor, qa-893-00a60a9)",
    "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/HomeOverlap893RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/HomeCut342RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/HomeCut342RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
    ],
-   "fix": "the hints keep beside the panels, the channels stand as far apart as their words need, the neon is as large as its room, the time stands beside the stars"
+   "fix": "the hints keep beside the panels, the channels stand as far apart as their words need, the neon is as large as its room, the time stands beside the stars",
+   "hardware_893": "Font 1.6, parts 1.5. Fine: Green Core's key hints, Rental shop, File select. The Flip 2 is still to be checked."
+  },
+  {
+   "id": "D904",
+   "title": "Second screen, tabs-and-bar look, theme Lobby: on the Details page the console's name is dark blue on the dark picture, contrast 1.8 : 1 (5.9 : 1 in the showcase look)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenDetails.kt"
+   ],
+   "fix": "none yet. The line is drawn in ShelfTheme.accent on a page that is always dark; the lines around it are white."
+  },
+  {
+   "id": "D905",
+   "title": "Second screen by pad: Down on the last row that shows leaves the list for the bottom bar. Only 4 of 120 achievements can be reached. On the Games page the folders then scroll while the highlight stays on the bar",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SecondPad.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SecondGamesPage.kt"
+   ],
+   "fix": "none yet. SecondPad.key asks step(dir) first, which always finds the bar below, and scrolls only when step finds nothing; and only the Games page registers a scroller at all."
+  },
+  {
+   "id": "D906",
+   "title": "A tap on an empty category (\"Continue playing\") still lands in the next console in Library, Live tiles, Console stack and Cross menu; in Library the pad opens it as it should (D899)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleConsoleStack.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+   ],
+   "fix": "none yet. Their touch handlers still use c.actions.category (StyleLibrary.kt 219 and 247, StyleLiveTiles.kt 194, StyleConsoleStack.kt 174 and 184, StyleCrossMenu.kt 186 and 245) instead of openCategory."
+  },
+  {
+   "id": "D907",
+   "title": "Largest text (font 1.6, parts 1.5) on the AYN Thor, game windows: Rental shop's key says \"RENT &\" and its Achievements page has no list; Hero's Achievements page has no list and a cut \"achieveme\"; Night breaks \"EARN / ED\"; Timeline's console line is cut in half; Airy and Discs show half a line of the list",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt"
+   ],
+   "fix": "none yet. The Thor is set to 389 dpi, so its screen is smaller in dp than the Flip 2's (360 dpi)."
+  },
+  {
+   "id": "D908",
+   "title": "Largest text (font 1.6, parts 1.5) on the AYN Thor, homes: Memory card's console name runs into the game's name and the line under it is cut, Panels' next channel and Green Core's \"GAMES\" lie under the status bar, Channel grid's name plate covers the clock",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt"
+   ],
+   "fix": "none yet."
   }
  ]
 }
