@@ -2008,7 +2008,13 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // the other screen for it goes (the home screen's own second-screen
         // view takes over again). Not in the moment right after a launch,
         // where a resume is just the screens settling.
-        if (System.currentTimeMillis() - lastPlacementAt > 3_000L) com.shelf.launcher.ui.CompanionActivity.closeAll()
+        // (897: straight back out of an app - it goes once those moments are over, not only at the next return.)
+        val settling = 3_000L - (System.currentTimeMillis() - lastPlacementAt)
+        if (settling < 0L) com.shelf.launcher.ui.CompanionActivity.closeAll()
+        else viewModelScope.launch {
+            kotlinx.coroutines.delay(settling + 50L)
+            if (launcherResumed && System.currentTimeMillis() - lastPlacementAt > 3_000L) com.shelf.launcher.ui.CompanionActivity.closeAll()
+        }
         // Game session over: the performance overlay goes (not in the moment right after a launch, where a resume is just the screens settling).
         if (System.currentTimeMillis() - lastLaunchAt > 3_000L) {
             com.shelf.launcher.ui.PerfOverlayService.stop(getApplication<Application>())
@@ -3786,7 +3792,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             return
         }
         // (Update 489c, D287: and every app or emulator opened from Voltcap — a QA build never starts one.)
-        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("vm.app", pkg)) return
+        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("vm.app", pkg)) {
+            if (com.shelf.launcher.ui.TestHooks.showsAppPage())
+                com.shelf.launcher.data.ScreenPlacement.secondScreen(getApplication())?.let { placeAppPage(app, it.displayId) }
+            return
+        }
         val state = _uiState.value
         // Update 200: every Android game (Voltcap's "Android games" category) takes the game path, wherever it's
         // opened from (second-screen dock, app drawer, L1 shortcuts, hotkeys, notifications). It also required the app
@@ -3830,24 +3840,52 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val inContinue = pkg in state.libraryApps.continueApps
         val newInstance = displayId != null && previous != null && previous != displayId &&
             pkg !in state.emulatorPackages && !inContinue
-        val result = GameLauncher.launchAppOn(context, pkg, displayId, app.name, newInstance)
-        when (result) {
-            is com.shelf.launcher.data.AppLaunchResult.Launched -> {
-                if (displayId != null) lastAppDisplay[pkg] = displayId
-                // Update 450: only the time is noted (the playing profile's Continue playing) — no session, play time,
-                // save sync or tuning. One entry per app, whichever shortcut or screen opened it.
-                if (inContinue) {
-                    recentlyPlayedStore.recordPlayed(pkg, System.currentTimeMillis())
-                    recombineGames()
+        fun open(placed: Boolean) {
+            when (val result = GameLauncher.launchAppOn(context, pkg, displayId, app.name, newInstance)) {
+                is com.shelf.launcher.data.AppLaunchResult.Launched -> {
+                    if (displayId != null) lastAppDisplay[pkg] = displayId
+                    // Update 450: only the time is noted (the playing profile's Continue playing) — no session, play time,
+                    // save sync or tuning. One entry per app, whichever shortcut or screen opened it.
+                    if (inContinue) {
+                        recentlyPlayedStore.recordPlayed(pkg, System.currentTimeMillis())
+                        recombineGames()
+                    }
+                    noteOwnLaunch(null)
+                    // The second-screen home is a window above every app on its
+                    // display; step aside so the app can be seen.
+                    if (second != null && displayId == second.displayId) com.shelf.launcher.ui.SecondScreenGate.suppress()
+                    if (note != null) setStatusMessage(note)
                 }
-                noteOwnLaunch(null)
-                // The second-screen home is a window above every app on its
-                // display; step aside so the app can be seen.
-                if (second != null && displayId == second.displayId) com.shelf.launcher.ui.SecondScreenGate.suppress()
-                if (note != null) setStatusMessage(note)
+                is com.shelf.launcher.data.AppLaunchResult.Failed -> {
+                    if (placed) com.shelf.launcher.ui.CompanionActivity.closeAll()
+                    setStatusMessage(result.message)
+                }
             }
-            is com.shelf.launcher.data.AppLaunchResult.Failed -> setStatusMessage(result.message)
         }
+        appLaunchJob?.cancel()
+        // 897: Voltcap's page first, then the app - like a game, whatever starts last gets the controller. One that is up already (an app opened
+        // from it while another app has the main screen) stays.
+        val stays = second != null && com.shelf.launcher.data.ScreenLayouts.keepsPageBesideApp(
+            com.shelf.launcher.data.Features.secondStaysWithApps.value, state.appearance.useSecondScreen, com.shelf.launcher.CrashGuard.safeMode,
+            screenThere = true, opensOnSecond = wantSecond, emulator = pkg in state.emulatorPackages
+        )
+        if (!stays || !launcherResumed && com.shelf.launcher.ui.CompanionActivity.isOpen() || !placeAppPage(app, second!!.displayId)) open(false)
+        else appLaunchJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(350)
+            lastPlacementAt = System.currentTimeMillis()
+            open(true)
+        }
+    }
+    private var appLaunchJob: Job? = null
+
+    /** 897: the page for [app]'s other screen: what it showed, the selected game's pages, without a play timer. False if Android refused. */
+    private fun placeAppPage(app: Game, displayId: Int): Boolean {
+        lastPlacementAt = System.currentTimeMillis()
+        val state = _uiState.value
+        val game = state.visibleGames.getOrNull(state.focusedIndex)
+        val info = (if (game != null) companionInfoFor(game, "") else com.shelf.launcher.ui.CompanionInfo(app.name, app.platform, null, null, 0L, 0, 0, lastPlacementAt, ""))
+            .copy(besideApp = true)
+        return com.shelf.launcher.ui.CompanionActivity.start(getApplication(), displayId, com.shelf.launcher.ui.CompanionActivity.MODE_INFO, info)
     }
 
     // ---- Live app list ----

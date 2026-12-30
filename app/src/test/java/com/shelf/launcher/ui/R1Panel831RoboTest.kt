@@ -38,7 +38,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} x{1}")
         fun cases(): List<Array<Any>> = listOf("w640dp-h480dp-land-xhdpi", "w960dp-h540dp-land-xhdpi").flatMap { s -> listOf(arrayOf<Any>(s, 1f), arrayOf<Any>(s, 1.3f)) }
         /** Tiles that open something, or belong to the device: not a change of the home. */
-        val OPENS = listOf("Wi-Fi", "Bluetooth", "Do not disturb", "Play Spotify", "Pause music", com.shelf.launcher.data.SAVES_NAME, "Edit home", "Who's playing", "Layout options",
+        val OPENS = listOf("Wi-Fi", "Bluetooth", "Do not disturb", "Play Spotify", "Pause music", com.shelf.launcher.data.SAVES_NAME, "Edit home", "Home parts", "Who's playing", "Layout options",
             "Rescan", "Missing art", "RomM", "Sort", "Theme", "Layout", "Look", "One screen", "Dual screen", "Art position", "Battery", "Volume", "Settings", "Android", "Edit", "Android settings")
         val shotLayouts = setOf(HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.SPOT)
     }

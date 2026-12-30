@@ -191,8 +191,9 @@ internal object SecondDim {
     @androidx.annotation.VisibleForTesting internal val mainLayerForTest: View? get() = mainLayer
 
     /** The second screen's own backlight down while dimmed (this window's brightness: only its display). */
-    private fun backlight(low: Boolean) {
-        val w = window ?: return
+    private fun backlight(low: Boolean) { window?.let { backlight(it, low) } }
+
+    internal fun backlight(w: Window, low: Boolean) {
         runCatching {
             val lp = w.attributes
             // (D3, update 485: its own brightness when one is set — Settings › Screens — dimming never brightens it.)
@@ -204,6 +205,39 @@ internal object SecondDim {
             }
             if (lp.screenBrightness != want) { lp.screenBrightness = want; w.attributes = lp }
         }
+    }
+}
+
+/**
+ * 897: the same dimming for Voltcap's page beside an app ([CompanionActivity]). Its own timer: [SecondDim] belongs to the home screen's window,
+ * which rests meanwhile. The page being read (a guide) moves under a finger, and that is use.
+ */
+internal class PageDim(private val a: android.app.Activity) {
+    private val main = Handler(Looper.getMainLooper())
+    private val layer = View(a).apply { setBackgroundColor(android.graphics.Color.BLACK); alpha = 0f; visibility = View.GONE; isClickable = true
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+    private val go = Runnable {
+        dimmed = true
+        layer.visibility = View.VISIBLE
+        layer.animate().alpha(Features.secondDimLevel.value / 100f).setDuration(900L).start()
+        SecondDim.backlight(a.window, true)
+    }
+    var dimmed = false
+        private set
+
+    init { a.addContentView(layer, android.view.ViewGroup.LayoutParams(-1, -1)) }
+
+    fun poke() {
+        stop()
+        val after = Features.secondDimAfter.value * 1000L
+        if (after > 0) main.postDelayed(go, after)
+    }
+
+    fun stop() {
+        main.removeCallbacks(go)
+        dimmed = false
+        layer.animate().cancel(); layer.alpha = 0f; layer.visibility = View.GONE
+        SecondDim.backlight(a.window, false)
     }
 }
 

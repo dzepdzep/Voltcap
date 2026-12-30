@@ -1201,6 +1201,8 @@ object Features {
     val secondDimAfter = IntPref("second_dim_after", 60, 0..900)
     /** 895 (owner: "one times out, screensaver or dims, while the other doesn't"): both screens dim, rest and wake at the same moment. */
     val screensTogether = BoolPref("screens_together", true)
+    /** 897 (owner: "why does the bottom screen sometimes close when opening certain apps"): an ordinary app on one screen leaves Voltcap's page on the other. */
+    val secondStaysWithApps = BoolPref("second_stays_with_apps", true)
     /** 895: "Second screen while it runs" was picked by hand; until then [screensTogether] shows the main screen's screensaver there too. */
     val secondSaverPicked = BoolPref("second_saver_picked", false)
     /** Update 188: how dark it goes, % black (100 = black). */

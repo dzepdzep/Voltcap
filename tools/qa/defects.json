@@ -11766,6 +11766,32 @@
     "app/src/test/java/com/shelf/launcher/ui/Grid894RoboTest.kt"
    ],
    "fix": "896: each fits its text to its room; Night shows the trophies alone and Terminal a shorter bar where both don't fit whole"
+  },
+  {
+   "id": "D920",
+   "title": "The second screen closes when an ordinary app is opened on the main one: Voltcap's window goes with the stopped home screen and nothing takes its place (games get their info page)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 897, awaiting hardware (HW-104)",
+   "found": "30 Dec 2026, owner's question; cause read in the code (docs/claude/THOR_DUAL_SCREEN.md, path 1)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/AppPage897RoboTest.kt"
+   ],
+   "fix": "897: launchApp puts Voltcap's page there first (CompanionActivity, besideApp), then opens the app; switch in Settings, Screens; not beside emulators"
+  },
+  {
+   "id": "D921",
+   "title": "Circuit board, largest text on a low screen: since 896 the readout took the chips' room and the lit chip stood in the category's box",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 897, awaiting hardware (HW-104.5)",
+   "found": "30 Dec 2026, full unit run (HomeCut342RoboTest)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/HomeCut342RoboTest.kt"
+   ],
+   "fix": "897: there the achievements are a number on the second line instead of a bar of their own"
   }
  ]
 }

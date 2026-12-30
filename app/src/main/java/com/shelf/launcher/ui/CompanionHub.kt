@@ -92,7 +92,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
     }
     // (838: the page follows the minute, the clock in the corner the second - every page was drawn again each second for it.)
     val clock = remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedWhileActive {
+    if (!info.besideApp) LaunchedWhileActive {
         while (true) { clock.longValue = System.currentTimeMillis(); delay(1000) }
     }
     val minutes by remember(info.startedAt) { androidx.compose.runtime.derivedStateOf { (clock.longValue - info.startedAt).coerceAtLeast(0L) / 60_000L } }
@@ -119,37 +119,41 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
     }
     var pillWidthPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
-        if (game != null) {
-            val override = remember(profileVersion, key) {
+        if (game != null || info.besideApp) {
+            val override = if (game == null) null else remember(profileVersion, key) {
                 vm.effectiveProfile(game).takeIf { it.secondScreenPage.source != com.shelf.launcher.data.ProfileSource.GLOBAL }?.secondScreenPage?.value
             }
-            val awards = remember(state.raCompletionById, game.raGameId) {
-                game.raGameId?.let { com.shelf.launcher.data.RaAward.from(state.raCompletionById[it]?.HighestAwardKind) }
+            val awards = remember(state.raCompletionById, game?.raGameId) {
+                game?.raGameId?.let { com.shelf.launcher.data.RaAward.from(state.raCompletionById[it]?.HighestAwardKind) }
             }
             SecondScreenHome(
+                sceneBehind = if (info.besideApp) ownWallpaper() else null,
+                avatarUrl = if (info.besideApp) profilePictureUrl(com.shelf.launcher.data.RaBadges.mediaUrl(state.raProfile?.UserPic)) else null,
+                raPoints = if (info.besideApp) state.raProfile?.TotalPoints else null,
                 info = SecondHomeGame(
                     game = game,
                     coverUrl = state.artOverrides[key]?.cover ?: state.art[key]?.gridUrl,
                     heroUrl = com.shelf.launcher.data.ArtPick.backdrop(key, state.artOverrides[key], state.art[key], state.screenshots[key])
                         ?.takeIf { it != (state.artOverrides[key]?.cover ?: state.art[key]?.gridUrl) },
                     wideUrl = state.artOverrides[key]?.wide ?: state.art[key]?.wideGridUrl,
-                    playtimeMs = (state.playtime[key] ?: 0L) + minutes * 60_000L,
+                    playtimeMs = if (game == null) null else (state.playtime[key] ?: 0L) + minutes * 60_000L,
                     award = awards,
                     progress = state.raProgress[key],
                     metadata = state.metadata[key],
                     metadataLoading = key in state.metadataLoading,
                     videoUrl = state.videoUrls[key],
-                    recentUnlocks = game.raGameId?.let { id -> state.raRecentAchievements.filter { it.GameID == id } }.orEmpty(),
+                    recentUnlocks = game?.raGameId?.let { id -> state.raRecentAchievements.filter { it.GameID == id } }.orEmpty(),
                     achievements = state.raAchievementDetails[key].orEmpty(),
-                    caseUrl = typedArtFor(com.shelf.launcher.data.CardArtType.CASE, state.physicalMedia[key], null, game.platform), // (Update 231, #39)
+                    caseUrl = typedArtFor(com.shelf.launcher.data.CardArtType.CASE, state.physicalMedia[key], null, game?.platform), // (Update 231, #39)
                     discUrl = state.physicalMedia[key].orEmpty().firstOrNull { it.first == "Disc / cartridge" }?.second,
                     labelUrl = state.physicalMedia[key].orEmpty().firstOrNull { it.first == "Disc label" }?.second,
-                    box2dUrl = BoxTexture.front(state.physicalMedia[key], game.platform),
-                    shots = state.screenshots[key].orEmpty()
+                    box2dUrl = BoxTexture.front(state.physicalMedia[key], game?.platform),
+                    shots = state.screenshots[key].orEmpty(),
+                    logoUrl = if (info.besideApp) state.artOverrides[key]?.logo ?: state.art[key]?.logoUrl else null
                 ),
                 page = override ?: state.appearance.secondPage,
                 onPage = { p ->
-                    if (override != null) vm.updateGameProfile(game) { it.copy(secondScreenPage = p) }
+                    if (game != null && override != null) vm.updateGameProfile(game) { it.copy(secondScreenPage = p) }
                     else vm.setAppearance(state.appearance.copy(secondPage = p))
                 },
                 nowPlaying = state.nowPlaying,
@@ -216,20 +220,37 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                 .padding(top = 10.dp, end = 12.dp)
                 .clip(RoundedCornerShape(50))
                 .background(Color.Black.copy(alpha = 0.45f))
-                .padding(horizontal = 10.dp, vertical = 4.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            SessionClock(clock, info.startedAt)
-            Spacer(Modifier.width(10.dp))
+            if (!info.besideApp) {
+                SessionClock(clock, info.startedAt)
+                Spacer(Modifier.width(10.dp))
+            }
             Text("Voltcap", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.pointerInput(Unit) { detectTapGestures { onBack() } })
+                // (897: level with the clock beside it, and a finger's height)
+                modifier = Modifier.pointerInput(Unit) { detectTapGestures { onBack() } }.padding(vertical = 9.dp))
         }
 
         // (Update 113: the big logo — SteamGridDB's by default.)
+        if (info.besideApp) return@Box
         val logoUrl = game?.let { bigLogo(it, state) } ?: key?.let { state.artOverrides[it]?.logo ?: state.art[it]?.logoUrl }
         LogoIntro(logoUrl, info.title, state.artOverrides[key]?.hero ?: state.art[key]?.heroUrl ?: info.heroUrl)
 
         UnlockPopups(game?.raGameId, state.raProgress[key])
+    }
+}
+
+/** 897: beside an app the page keeps the background Voltcap's own second screen has: its wallpaper, else the theme's scene. */
+@Composable
+private fun ownWallpaper(): (@Composable () -> Unit)? {
+    val own = com.shelf.launcher.data.Features.secondScreenWallpaper.state.value
+    val motif = SecondScene.motif
+    val colors = SecondScene.colors
+    return when {
+        own.isNotEmpty() -> { { AsyncImage(own, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) } }
+        motif != null && colors != null -> { { ThemeScene(motif, colors, Modifier.fillMaxSize()) } }
+        else -> null
     }
 }
 

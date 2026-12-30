@@ -123,14 +123,16 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
                 CircuitBoard(c, ink, Modifier.weight(1f).fillMaxWidth())
                 // Update 112: a fixed height, so a game with an achievement bar (or a long name) never moves the board or the
                 // buttons; the buttons are pinned bottom right (moved only in Edit Home), whatever the readout does.
-                // (896, the largest text: the charge bar was cut across at the readout's foot - its three lines grow with the text)
-                val lines = with(androidx.compose.ui.platform.LocalDensity.current) { (19.sp.toPx() + 15.sp.toPx() * 2).toDp() } + if (compact) 21.dp else 33.dp
+                // (896, the largest text: the charge bar was cut across at the readout's foot - its three lines grow with the text.
+                // 897: on a low screen they took the chips' room, which stood in the category LCD - there the charge is a number on the second line)
+                val charge = if (compact && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 0 else 1
+                val lines = with(androidx.compose.ui.platform.LocalDensity.current) { (19.sp.toPx() + 15.sp.toPx() * (1 + charge)).toDp() } + if (compact) 21.dp else 33.dp
                 Box(Modifier.fillMaxWidth().height(maxOf(if (compact) 78.dp else 96.dp, lines)).padding(bottom = if (compact) 2.dp else 6.dp)) {
                     GameContent(
                         targetState = g, label = "circuitReadout", transitionSpec = { gameSwap() },
                         contentAlignment = Alignment.BottomStart,
                         modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.58f).editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "readout"), "Game readout")
-                    ) { shown -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) { CircuitReadout(c, shown, ink, compact) } }
+                    ) { shown -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) { CircuitReadout(c, shown, ink, compact, bar = charge == 1) } }
                     Box(Modifier.align(Alignment.BottomEnd).editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "switch"), "Power switch, Settings & Details")) { CircuitSwitch(c, g, ink, compact) }
                 }
             }
@@ -369,7 +371,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
 
 /** The game's readout: name, console, time played and its achievements as a charge bar. */
 @Composable
-private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Color, compact: Boolean) {
+private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Color, compact: Boolean, bar: Boolean) {
     val shape = RoundedCornerShape(8.dp)
     val titles = LocalTitleOptions.current
     Column(
@@ -380,13 +382,17 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
         // (810 gallery, KONKR x1.3: a plain line cut 'SUPER NINTENDO ENTERTAINMENT' at the readout's edge - rule 11. The console's short
         // name where the official one doesn't fit; sliding only if even that doesn't.)
         val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase()
-        FullTextOrShort(
+        val had = c.progress(g)
+        if (!bar) {
+            val charge = had?.let { "  ⚡ ${it.first}/${it.second}" }.orEmpty()
+            FullText(com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase() + charge + "  ·  " + played, color = ink.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1,
+                fontFamily = FontFamily.Monospace)
+        } else FullTextOrShort(
             titles.console(g.platform).uppercase() + "  ·  " + played, com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase() + "  ·  " + played,
             color = ink.copy(alpha = 0.85f), fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace)
         )
         // (830: the charge bar's room is kept - the readout grew and shrank from game to game)
-        val had = c.progress(g)
-        SteadyPart(had != null, keep = c.anyAchievements) {
+        if (bar) SteadyPart(had != null, keep = c.anyAchievements) {
             val p = had ?: (0 to 1)
             Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("⚡", color = ink, fontSize = 11.sp)

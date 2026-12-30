@@ -17,7 +17,7 @@ home via the disabled-by-default `HomeAlias`); the lower screen is the first non
 | A game started through `launchNow` with a screen plan, layout INFO / Performance / BLACK | `CompanionActivity` (own task, `taskAffinity=...companion`, `excludeFromRecents`, NEW_TASK + MULTIPLE_TASK, `setLaunchDisplayId`), started 350 ms before the game | `LauncherViewModel.launchNow`, `ui/CompanionActivity.kt` `start()` |
 | Layout "Game, leave the other screen" (KEEP) | nothing new is started, and the Presentation hides on ON_STOP | `launchNow`: `OtherScreen.KEEP -> true` |
 | Layout "Emulator uses both screens" (NATIVE, NDS / 3DS / Eden Duo) | whatever the emulator draws there | `launchNow`: `emulatorUsesBoth` |
-| App opened on the top screen (app drawer, dock, shortcut, Continue playing app) | nothing new is started, and the Presentation hides on ON_STOP | `LauncherViewModel.launchApp` -> `GameLauncher.launchAppOn` (no companion path at all) |
+| App opened on the top screen (app drawer, dock, shortcut, Continue playing app) | since update 897 (option A): Voltcap's page (`CompanionActivity`, `besideApp`), unless it is an emulator or the switch is off. Before: nothing new is started, and the Presentation hides on ON_STOP | `LauncherViewModel.launchApp` -> `GameLauncher.launchAppOn` (no companion path at all) |
 | "Use the second screen" off | nothing from Voltcap (`currentScreen()` is null, no plan) | `currentScreen()` |
 | Voltcap back in front > 3 s after a launch | companion finished (`closeAll`), Presentation shown again | `onLauncherResumed` (`lastPlacementAt` guard) |
 

@@ -1323,11 +1323,6 @@ private fun MiniIcon(
     }
 }
 
-/**
- * Achievement readout on a focused card. Tapping swaps between a completion
- * bar and the most recent unlock — they occupy the same spot because a
- * handheld card has no room for both.
- */
 /** 896 (D917, pure): the big card's achievement line in [room] dp, letters [scale] times their size: [whole] where it fits (a little smaller, down to 10 sp), else the count alone, else the share alone. */
 internal fun progressLine(room: Float, scale: Float, earned: Int, possible: Int, whole: String): String {
     val count = "$earned/$possible"
@@ -1336,6 +1331,11 @@ internal fun progressLine(room: Float, scale: Float, earned: Int, possible: Int,
         else if (count.length * 5.8f * scale + 17f <= room) count else "${(earned * 100 / possible.coerceAtLeast(1)).coerceIn(0, 100)}%"
 }
 
+/**
+ * Achievement readout on a focused card. Tapping swaps between a completion
+ * bar and the most recent unlock — they occupy the same spot because a
+ * handheld card has no room for both.
+ */
 @Composable
 private fun AchievementBadge(
     progress: RaGameProgress?,

@@ -212,6 +212,9 @@ internal object TestHooks {
      */
     fun playsStart(): Boolean = com.shelf.launcher.data.QaVariant.isolatedNow && QaClip.startAnimationFile()
 
+    /** 897: only in the isolated QA app, while <external files>/qa_app_page exists: opening an app puts Voltcap's page on the second screen. No app starts. */
+    fun showsAppPage(): Boolean = com.shelf.launcher.data.QaVariant.isolatedNow && QaClip.appPageFile()
+
     /**
      * Update 489b (D287, a game started during a QA tap: a finished sweep had switched the block off and removed its file).
      * With the test hooks on, launching is now blocked by default — whatever a script switched off or deleted — and only

@@ -560,6 +560,7 @@ internal object SettingsIndex {
         E("Dock apps", "Screens", null, null, null),
         E("Dock apps open on", "Screens", null, null, null),
         E("Apps open on", "Screens", null, null, null),
+        E("Stay on the second screen while an app is open", "Screens", null, null, null),
         E("Apps", "Screens", null, null, null),
         E("Emulators", "Screens", null, null, null),
         E("Connected now", "Screens", null, null, null),

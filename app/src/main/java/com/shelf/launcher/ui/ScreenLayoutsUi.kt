@@ -536,6 +536,15 @@ private fun AppsOpenOnCard() {
     val global = remember(version) { store.globalTarget() }
     val emulators = remember(version) { store.categoryTarget(com.shelf.launcher.data.AppDisplayCategories.EMULATOR) }
     SettingsHeading("Apps open on")
+    val stays = com.shelf.launcher.data.Features.secondStaysWithApps
+    SwitchRow(
+        icon = Icons.AutoMirrored.Filled.ScreenShare,
+        title = "Stay on the second screen while an app is open",
+        subtitle = "On (default): an app on the main screen leaves Voltcap's page, music and dock on the second one. Off: Voltcap closes there until you're back. Emulators always have both screens to themselves.",
+        checked = stays.state.value,
+        onChange = { stays.value = it }
+    )
+    FormGap(8f)
     ShelfCard {
         SectionLabel("Apps")
         ChipFlow {

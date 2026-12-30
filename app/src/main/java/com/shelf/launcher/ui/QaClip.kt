@@ -88,6 +88,10 @@ internal object QaClip {
     /** 851: <external files>/qa_start_animation ([TestHooks.playsStart]). */
     fun startAnimationFile(): Boolean = startFile?.exists() == true
 
+    @Volatile private var appPageFile: java.io.File? = null
+    /** 897: <external files>/qa_app_page ([TestHooks.showsAppPage]). */
+    fun appPageFile(): Boolean = appPageFile?.exists() == true
+
     @Volatile private var watching = false
     fun watch(context: android.content.Context) {
         if (!QaTrace.on || watching) return
@@ -99,6 +103,7 @@ internal object QaClip {
         nlFile = java.io.File(app.getExternalFilesDir(null), "qa_nolaunch")
         allowFile = java.io.File(app.getExternalFilesDir(null), "qa_allow_launch")
         startFile = java.io.File(app.getExternalFilesDir(null), "qa_start_animation")
+        appPageFile = java.io.File(app.getExternalFilesDir(null), "qa_app_page")
         // (Update 489b, D287: a QA script asks whether a tap on Play would start a game — answered in qa_launch_state.)
         val launchCheck = java.io.File(app.getExternalFilesDir(null), "qa_launch_check")
         val launchState = java.io.File(app.getExternalFilesDir(null), "qa_launch_state")

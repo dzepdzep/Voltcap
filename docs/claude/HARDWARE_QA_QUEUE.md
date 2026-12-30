@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-104 Update 897 (for the version after v0.7.2) - OPEN: Thor only (needs a build with 897)
+Points 1 to 3 LEVEL 1, QA app; no system setting is touched. The QA app starts no app: with an empty file `qa_app_page` in its external files folder it only puts the page up. Delete the file at the end.
+1. Dock or app drawer, open any plain app: nothing starts, the page is put on the lower screen behind Voltcap's own. Then `am start -a android.settings.SETTINGS` on the main display (only looked at, nothing changed there): Voltcap stops, and the lower screen shows Voltcap's page, not Android's launcher (D920): the game that was selected, music, dock, no play timer, the "Voltcap" button level with the clock. Compare it with the lower screen before.
+2. Hands off for the dim time: it dims; one touch lights it and presses nothing; pages, dock and music react to touch. The "Voltcap" button brings Voltcap back on the main screen, the page goes, no second copy is left (`dumpsys activity activities`: no CompanionActivity after 4 s).
+3. Settings, Screens, "Stay on the second screen while an app is open" off: the same steps leave no page.
+4. LEVEL 2, the owner's own Voltcap once it has 897 (they open the app, Claude only reads): a video app, a browser, Android's settings from Voltcap: the lower screen stays; the controller belongs to the app; an emulator opened as an app, DS / 3DS and Eden Duo: both screens are theirs. Closes HW-19 (b).
+5. Circuit board, largest text (font 1.6, parts 1.5): the lit chip keeps out of the category's box (D921).
+
 ### HW-103 Update 896 (for the version after v0.7.2) - OPEN: Thor, points 1 and 4 on the Flip 2 too (needs a build with 896)
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming; put theme, layout, text size and the second screen's look back at the end.
 1. **Grid** and **Library**, 20 games or more, normal and largest text (font 1.6, parts 1.5): Down and Up held for 3 s, filmed: the game you're on is on the screen in (nearly) every frame, no jump when you let go; single presses still glide; at the largest text it is whole (D915, D916). The same held once in TV room, Pocket Quest, Choose a category and Timeline's history.

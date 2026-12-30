@@ -142,6 +142,13 @@ object ScreenLayouts {
     )
 
     /** Consoles whose emulators draw both screens (DS, 3DS). */
+    /**
+     * 897: an ordinary app opened on the main screen: does Voltcap put its page on the other one? Without it Voltcap's second-screen window goes
+     * with the stopped home screen (update 326) and Android shows its own launcher there. Never beside an emulator: some draw on both screens.
+     */
+    fun keepsPageBesideApp(on: Boolean, useSecondScreen: Boolean, safeMode: Boolean, screenThere: Boolean, opensOnSecond: Boolean, emulator: Boolean): Boolean =
+        on && useSecondScreen && !safeMode && screenThere && !opensOnSecond && !emulator
+
     private val DUAL_SCREEN_CONSOLES = setOf("NDS", "3DS")
 
     /**

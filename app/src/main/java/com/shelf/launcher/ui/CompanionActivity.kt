@@ -59,6 +59,9 @@ import java.lang.ref.WeakReference
  * the home screen stops drawing once a game covers it. It closes itself when
  * Voltcap comes back ([closeAll], called from the home screen's resume), and
  * B / Back / the button on it take you back to Voltcap.
+ *
+ * 897: beside an ordinary app too ([CompanionInfo.besideApp]): the same pages without the play timer, dimmed when unused like Voltcap's own
+ * second screen.
  */
 class CompanionActivity : ComponentActivity() {
 
@@ -85,8 +88,11 @@ class CompanionActivity : ComponentActivity() {
             raPossible = extras.getInt(EXTRA_RA_POSSIBLE, 0),
             startedAt = extras.getLong(EXTRA_STARTED, System.currentTimeMillis()),
             gameScreen = extras.getString(EXTRA_GAME_SCREEN).orEmpty(),
-            gameKey = extras.getString(EXTRA_GAME_KEY).orEmpty()
+            gameKey = extras.getString(EXTRA_GAME_KEY).orEmpty(),
+            besideApp = extras.getBoolean(EXTRA_BESIDE_APP)
         )
+        // (Android rebuilt this screen without Voltcap behind it: nothing to show, and no game to name.)
+        if (info.besideApp && CompanionBridge.vm?.get() == null) { finish(); return }
         val theme = runCatching { ThemeStore(this).load() }.getOrNull()
         val appearance = runCatching { AppearanceStore(this).load() }.getOrNull()
         appearance?.let { AlbumArtBlur.sync(it.secondMusicBlurArt, it.secondMusicBlur) }
@@ -97,7 +103,7 @@ class CompanionActivity : ComponentActivity() {
                 ShelfLauncherTheme(appTheme = theme, appearance = appearance, dynamicArtUrl = info.coverUrl) {
                     val vm = CompanionBridge.vm?.get()
                     if (performance) CompanionPerfScreen(info, onBack = ::backToVoltcap)
-                    else if (vm != null && info.gameKey.isNotEmpty()) CompanionHub(vm, info, onBack = ::backToVoltcap)
+                    else if (vm != null && (info.besideApp || info.gameKey.isNotEmpty())) CompanionHub(vm, info, onBack = ::backToVoltcap)
                     else CompanionScreen(info, onBack = ::backToVoltcap)
                 }
             } else {
@@ -107,7 +113,19 @@ class CompanionActivity : ComponentActivity() {
                 }
             }
         }
+        if (info.besideApp) dim = PageDim(this)
     }
+    private var dim: PageDim? = null
+
+    override fun onStart() { super.onStart(); dim?.poke() }
+    override fun onStop() { dim?.stop(); super.onStop() }
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        // (The layer takes the touch that wakes it: the finger's lift clears it, so nothing under it is pressed.)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || dim?.dimmed != true) dim?.poke()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean { dim?.poke(); return super.dispatchKeyEvent(event) }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BUTTON_B || keyCode == KeyEvent.KEYCODE_BACK) {
@@ -161,6 +179,7 @@ class CompanionActivity : ComponentActivity() {
         private const val EXTRA_STARTED = "started"
         private const val EXTRA_GAME_SCREEN = "game_screen"
         private const val EXTRA_GAME_KEY = "game_key"
+        private const val EXTRA_BESIDE_APP = "beside_app"
 
         private val open = mutableListOf<WeakReference<CompanionActivity>>()
 
@@ -169,6 +188,8 @@ class CompanionActivity : ComponentActivity() {
             open.toList().forEach { ref -> ref.get()?.let { runCatching { it.finish() } } }
             open.clear()
         }
+
+        fun isOpen(): Boolean = open.any { r -> r.get()?.let { !it.isFinishing && !it.isDestroyed } == true }
 
         /** Starts the companion on [displayId]. False if Android refused. */
         fun start(context: Context, displayId: Int, mode: String, info: CompanionInfo?): Boolean {
@@ -187,6 +208,7 @@ class CompanionActivity : ComponentActivity() {
                     putExtra(EXTRA_STARTED, info.startedAt)
                     putExtra(EXTRA_GAME_SCREEN, info.gameScreen)
                     putExtra(EXTRA_GAME_KEY, info.gameKey)
+                    putExtra(EXTRA_BESIDE_APP, info.besideApp)
                 }
             }
             return runCatching {
@@ -210,7 +232,9 @@ data class CompanionInfo(
     /** "main screen", "TV"… — where the game is, for the hint line. */
     val gameScreen: String,
     /** The game's stableKey, to show its pages live from the home screen's data. */
-    val gameKey: String = ""
+    val gameKey: String = "",
+    /** 897: beside an ordinary app, not a game: no play timer, no logo first. */
+    val besideApp: Boolean = false
 )
 
 @Composable
