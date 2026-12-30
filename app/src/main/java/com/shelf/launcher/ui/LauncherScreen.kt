@@ -5171,7 +5171,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             id, defaultAlign = Alignment.CenterEnd, defaultPadding = PaddingValues(0.dp),
                             // The logo starts top left (over the art), the rest stacked on the right.
                             // (Update 204: the category name at its layout's free spot, categoryPartSpot.)
-                            defaultFrac = if (part == HomeWidgets.CATEGORY) categoryPartSpot(overlayLayout, low = partScreen.height < LOW_HOME)
+                            defaultFrac = if (part == HomeWidgets.CATEGORY) categoryPartSpot(overlayLayout, low = partScreen.height < if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT) SPOT_LOW else LOW_HOME)
                                 else if (part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA) logoPartSpot(overlayLayout)
                                 // (Update 230, #09: Hero carousel with its covers on the right — the stack starts on the
                                 // left, it sat on the cover column.)
@@ -5207,7 +5207,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     val pr = partRect.value; val tr = textRect.value
                                     if (pr == null || tr == null) null
                                     else listOfNotNull(StatusHeader.ownCorner, barClusterRect).mapNotNull { cl ->
-                                        categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() }) }.minOrNull()
+                                        categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() })
+                                            ?.let { centredRoomPx(it, tr.right - tr.left, pr.left, pr.right, with(nameDensity) { partScreen.width.toPx() }) } }.minOrNull()
                                 }
                                 // (894, D908, the largest text: Case flow left the name no room beside the clock, Hero's touched it from below - it goes under it.)
                                 val downPx = categoryNameDropPx(partRect.value, barClusterRect.takeIf { !HomeEditState.active }, roomPx, with(nameDensity) { 110.dp.toPx() }, with(nameDensity) { 4.dp.toPx() })
@@ -5219,7 +5220,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     PartBackingBox(state.appearance.homeLayout) {
                                         CategoryNamePart(
                                             CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop,
-                                            maxWidth = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < LOW_HOME) partScreen.width * 0.64f else 420.dp,
+                                            maxWidth = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW) partScreen.width * 0.64f else 420.dp,
                                             lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS,
                                             modifier = Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (textRect.value != r) textRect.value = r }
                                         )

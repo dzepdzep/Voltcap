@@ -73,4 +73,14 @@ class Grid894RoboTest {
         assertEquals(0.dp, gridRowCut(100.dp, 12.dp, 212.dp)); assertEquals(60.dp, gridRowCut(100.dp, 12.dp, 152.dp)); assertEquals(112.dp, gridRowCut(100.dp, 12.dp, 90.dp))
         assertEquals(2, gridNameLines(100.dp, 13.dp, 131.dp)); assertEquals(1, gridNameLines(100.dp, 13.dp, 125.dp)); assertEquals(2, gridNameLines(100.dp, 13.dp, 90.dp))
     }
+
+    /** A centred name's room beside the clock is the same however wide the name is now (it shrank step by step to nothing); at the left edge as before. */
+    @Test fun aCentredNamesRoomIsTheSameAtEveryWidth() {
+        val rooms = listOf(120f, 200f, 300f).map { text -> val w = text + 20f; val left = (790f - w) / 2f
+            centredRoomPx(480f - 8f - 20f - left, text, left, left + w, 790f) }
+        rooms.forEach { assertEquals(rooms[0], it, 0.5f) }
+        // (a plate with that room ends 8 px before the clock)
+        val w = rooms[0] + 20f; assertEquals(472f, (790f - w) / 2f + w, 0.5f)
+        assertEquals(300f, centredRoomPx(300f, 200f, 10f, 230f, 790f), 0.01f)
+    }
 }

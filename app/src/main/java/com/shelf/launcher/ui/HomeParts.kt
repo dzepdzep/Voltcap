@@ -199,6 +199,22 @@ internal fun logoPartSpot(layout: HomeLayout?): Pair<Float, Float> = when (layou
 
 /** 894: a home lower than this (the largest text and parts, or a small phone on its side) has no room to spare: names step aside, smaller labels. */
 internal val LOW_HOME = 340.dp
+/** 894: Spotlight's keys take two rows under this height (the console's name goes beside the second one); over it they fill one. */
+internal val SPOT_LOW = 325.dp
+
+/**
+ * 894 (pure): [room] for a name [text] px wide whose plate ([left] to [right]) stands centred or nearly so on a screen [screen] wide: a narrower
+ * plate starts further right, so the room measured from where it starts now shrank with it, again and again. The width that ends at the same
+ * place whatever the plate's width is now; [room] itself for a plate at the left edge.
+ */
+internal fun centredRoomPx(room: Float, text: Float, left: Float, right: Float, screen: Float): Float {
+    val w = right - left; val free = screen - w
+    if (free <= 0f) return room
+    val at = left / free
+    if (at < 0.2f || at > 0.9f) return room
+    val end = left + (w - text) + room // where the plate may end
+    return ((end - at * screen) / (1f - at) - (w - text)).coerceAtLeast(0f)
+}
 
 /**
  * Update 204: where the Category name part starts on [layout] (fractions of the free room across and down, as

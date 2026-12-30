@@ -76,6 +76,18 @@ internal class WholeHome894RoboTest {
         val bad = ArrayList<String>()
         for (l in HomeLayout.pickable.filter { only == null || it.name in only }) {
             put(l); frames(90)
+            // (at rest nothing changes its width or place: the category's name must not go back and forth between beside and under the clock)
+            val seen = HashSet<List<String>>()
+            repeat(6) {
+                val now = ArrayList<String>()
+                fun names(n: SemanticsNode) {
+                    if (n.layoutInfo.isPlaced && n.config.getOrNull(SemanticsProperties.Text)?.any { it.text.equals("Super Nintendo Entertainment System", true) } == true) now += "${n.size} ${n.positionInRoot}"
+                    n.children.forEach { names(it) }
+                }
+                compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { names(it) }
+                seen += now; frames(1)
+            }
+            if (seen.size > 1 && l != HomeLayout.CONSOLES) bad += "$l: the console's name moves at rest: ${seen.take(3)}"
             val shown = ArrayList<Pair<String, Rect>>(); val cutAtEdge = HashSet<String>()
             fun walk(n: SemanticsNode) {
                 val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
