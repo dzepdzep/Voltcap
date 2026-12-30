@@ -1286,7 +1286,7 @@ fun QuickSettingsCard(
                 Spacer(Modifier.width(4.dp))
             }
             Spacer(Modifier.weight(1f))
-            Text("L1 / R1", color = ShelfTheme.textMuted.copy(alpha = if (lightPage()) 1f else 0.7f), fontSize = 11.sp)
+            KeyHints("L1 / R1" to "Page") // (902)
         }
         if (undoShown) {
             // (Update 186: swipe it away sideways — or ✕ — when you don't need it.)

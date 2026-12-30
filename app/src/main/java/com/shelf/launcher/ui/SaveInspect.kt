@@ -433,9 +433,9 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
                     Spacer(Modifier.height(4.dp))
                     ChipFlow {
                         Box(if (paintable) Modifier else Modifier.focusRequester(firstFocus)) {
-                            Chip("Reset view (Y)", accent = false) { pose.reset(scope) }
+                            AchKey("Y", "Reset view") { pose.reset(scope) }
                         }
-                        Chip(if (pose.auto.value) "✓ Auto-turn (X)" else "Auto-turn (X)", accent = pose.auto.value) { toggleAuto() }
+                        AchKey("X", if (pose.auto.value) "✓ Auto-turn" else "Auto-turn") { toggleAuto() }
                         Chip("Close (B)", accent = false, onClick = onDismiss)
                     }
                 }

@@ -252,7 +252,8 @@ internal fun Modifier.dpadScroll(scrollState: androidx.compose.foundation.Scroll
     com.shelf.launcher.Breadcrumbs.mark("dpadScroll")
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    return this.onKeyEvent { event ->
+    // (902: L2 / R2 five of those presses at once, in every window that scrolls.)
+    return this.jumpKeys { step -> scrollState.animateScrollBy(step * scrollState.readStep()) }.onKeyEvent { event ->
         if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
         val direction = when (event.key) {
             Key.DirectionDown -> FocusDirection.Down
@@ -478,6 +479,7 @@ fun ShelfDialog(
                 .fillMaxWidth(widthFraction)
                 .then(if (head != null) Modifier.height(screen.height * 0.95f) else Modifier.heightIn(max = screen.height * 0.94f))
                 .then(if (onKeys != null) Modifier.onPreviewKeyEvent { onKeys(it) } else Modifier)
+                .then(if (!scrollable) Modifier.jumpKeys() else Modifier) // (902: a list of its own)
                 .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value)))
         ) { WindowColors(winStyle) {
             Column(Modifier.fillMaxWidth()) {

@@ -213,7 +213,7 @@ private fun Modifier.sideFade(state: androidx.compose.foundation.ScrollState): M
 @Composable
 internal fun AchKey(symbol: String, label: String, onHeld: () -> Unit = {}, onClick: () -> Unit) {
     Row(
-        Modifier.onFocusChanged { if (it.isFocused) onHeld() }.clip(uiRounded(50)).background(inkTint(0.07f)).shelfClickable(uiRounded(50)) { onClick() }.padding(start = 9.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
+        Modifier.onFocusChanged { if (it.isFocused) onHeld() }.clip(uiRounded(50)).background(inkTint(0.07f)).shelfClickable(uiRounded(50)) { onClick() }.heightIn(min = 35.dp).padding(start = 9.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         GlyphPill(symbol, ShelfTheme.colors.textPrimary)

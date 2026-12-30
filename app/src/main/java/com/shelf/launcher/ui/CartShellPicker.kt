@@ -74,6 +74,7 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
         widthFraction = 0.94f,
         scrollable = false,
+        onKeys = { e -> tabKey(e, 2, tab) { tab = it } }, // (902: L1 / R1)
         footer = {
             Chip("Its own look (no shell)", accent = false) { store(null) }
             Chip("Done", onClick = onDismiss)

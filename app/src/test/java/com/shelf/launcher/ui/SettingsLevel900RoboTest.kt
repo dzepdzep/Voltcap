@@ -127,6 +127,32 @@ class SettingsLevel900RoboTest {
         assertTrue("the jump arrived", SettingsJump.pending == null); assertTrue(has("New game arrival"))
     }
 
+    /** 902: L1 / R1 turn the sections, from the list and from a page; the light goes along; L2 / R2 a big step. */
+    @Test fun theShoulderKeysTurnTheSections() {
+        open("Home")
+        val win = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        fun key(code: Int) { win.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code)); win.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code)); frames(60) }
+        fun x() = compose.onAllNodes(isFocused()).fetchSemanticsNodes().last().boundsInRoot.left
+        fun y() = compose.onAllNodes(isFocused()).fetchSemanticsNodes().last().boundsInRoot.top
+        key(KeyEvent.KEYCODE_DPAD_DOWN); key(KeyEvent.KEYCODE_DPAD_LEFT) // into the list
+        val names = SETTINGS_CATEGORY_NAMES.filter { it !in SettingsLevel.moreSections }
+        key(KeyEvent.KEYCODE_BUTTON_R1); val second = lit(); val listX = x()
+        assertTrue("R1 lit '$second'", second.isNotBlank() && second in names)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT); assertTrue("on the page", x() > listX + 100)
+        key(KeyEvent.KEYCODE_BUTTON_R1)
+        assertTrue("still on a page: '${lit()}' ${x()}", x() > listX + 100)
+        System.getenv("VOLTCAP_SHOT902")?.let {
+            val b = android.graphics.Bitmap.createBitmap(win.width, win.height, android.graphics.Bitmap.Config.ARGB_8888); win.draw(android.graphics.Canvas(b))
+            java.io.File("build/keys902").mkdirs(); java.io.File("build/keys902/settings.png").outputStream().use { o -> b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) }
+        }
+        val top = y(); val first = lit()
+        key(KeyEvent.KEYCODE_BUTTON_R2); assertTrue("R2 went on from '$first'", lit() != first)
+        key(KeyEvent.KEYCODE_BUTTON_L2); assertTrue("L2 back: '${lit()}' ${y()} $top", lit() == first)
+        key(KeyEvent.KEYCODE_BUTTON_L1); key(KeyEvent.KEYCODE_BUTTON_L1)
+        key(KeyEvent.KEYCODE_DPAD_LEFT); assertTrue("in the list: '${lit()}'", x() <= listX + 4)
+        assertTrue("two sections back: '${lit()}'", lit() == names.first())
+    }
+
     /** Every name in the lists is a place Settings really has (a renamed page would come back unseen, or vanish without a word). */
     @Test fun everyPlaceExists() {
         val e = SettingsIndex.all

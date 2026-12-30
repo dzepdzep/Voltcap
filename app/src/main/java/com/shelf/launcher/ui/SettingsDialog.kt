@@ -398,7 +398,21 @@ fun SettingsDialog(
         }
     }
     val openFocusMod = Modifier.onFocusChanged { if (it.hasFocus && searchQuery.isBlank()) openFocused = true }
-    val paneFocusMod = Modifier.onFocusChanged { if (it.hasFocus) openFocused = true }
+    val paneHas = remember { booleanArrayOf(false) }
+    val paneFocusMod = Modifier.onFocusChanged { paneHas[0] = it.hasFocus; if (it.hasFocus) openFocused = true }
+    // 902: L1 / R1. The light goes along: from a page to the next page's first setting, from the list to that section's line.
+    fun turnTo(c: SettingsCategory) {
+        val inPage = paneHas[0]
+        settingsMovedAt = android.os.SystemClock.uptimeMillis(); settingsFinger = false; openFocused = true
+        category = c
+        sounds?.play(UiSound.MOVE)
+        windowScope.launch {
+            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+            windowView[0]?.let { v -> if (v.isInTouchMode) runCatching { v.requestFocusFromTouch() } }
+            val there = inPage && runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)
+            if (!there) runCatching { openFocus.requestFocus() }
+        }
+    }
     Dialog(
         // B / Back inside a sub-page goes back to the section's list first.
         onDismissRequest = {
@@ -424,6 +438,8 @@ fun SettingsDialog(
         Box(
             Modifier
                 .noteInput() // (845, D719)
+                // 902: L1 / R1 the section before / after, from the page as well as from the list.
+                .tabKeys(sectionsShown.size, sectionsShown.indexOf(category), enabled = searchQuery.isBlank()) { turnTo(sectionsShown[it]) }
                 // (839: a finger on the window ends the search for the controller's focus - for its first five seconds it kept pulling the
                 // focus, and the side list with it, to the section you came from, also under a tap.)
                 .pointerInput(Unit) { awaitPointerEventScope {
@@ -504,6 +520,7 @@ fun SettingsDialog(
                         )
                         Spacer(Modifier.width(12.dp))
                     }
+                    if (compact) KeyHints("L1 / R1" to "Section", modifier = Modifier.padding(end = 10.dp))
                     CloseButton(onDismiss)
                 }
                 if (compact) {
@@ -518,10 +535,15 @@ fun SettingsDialog(
                 Row(Modifier.fillMaxSize()) {
                     if (!compact) {
                         // Sidebar.
+                        Column(Modifier.width(220.dp).fillMaxHeight()) {
+                        // 902: the section you turned to with L1 / R1 comes into sight in the list.
+                        val entryView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                        LaunchedEffect(category) { androidx.compose.runtime.withFrameNanos { }; runCatching { entryView.bringIntoView() } }
                         SettingsLookAhead(margin = false) { Column(
                             Modifier
-                                .width(220.dp)
-                                .fillMaxHeight()
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .jumpKeys()
                                 // (0.6.15, #120 Q47: ▶ goes to the page's first setting — it went to whichever card sat
                                 // level with the sidebar entry, e.g. Video previews on Audio.)
                                 .onPreviewKeyEvent { e ->
@@ -543,7 +565,7 @@ fun SettingsDialog(
                                 Column(Modifier.then(if (groupTitle != null) Modifier.bringIntoViewRequester(groupView) else Modifier)) {
                                 groupTitle?.let { g -> SettingsGroupHeader(g, first = entry == CATEGORIES.first()) }
                                 Box(
-                                    (if (entry == category) Modifier.focusRequester(openFocus).then(openFocusMod) else Modifier)
+                                    (if (entry == category) Modifier.focusRequester(openFocus).then(openFocusMod).bringIntoViewRequester(entryView) else Modifier)
                                         .then(if (groupTitle != null) Modifier.onFocusChanged { f ->
                                             if (f.hasFocus) groupScope.launch { kotlinx.coroutines.delay(120); runCatching { groupView.bringIntoView() } }
                                         } else Modifier)
@@ -561,6 +583,8 @@ fun SettingsDialog(
                             Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(inkTint(0.08f)))
                             AllSettingsRow(sectionsLeftOut, Modifier.bringIntoViewRequester(allView)) { toggleAll() }
                         } }
+                        KeyHints("L1 / R1" to "Section", "L2 / R2" to "Jump", modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 10.dp))
+                        }
 
                         if (VoltUi.on) VoltageLine(Modifier.fillMaxHeight(), vertical = true)
                         else Box(Modifier.fillMaxHeight().width(1.dp).background(inkTint(0.08f)))
@@ -889,7 +913,7 @@ private fun HomeContent(
                     "console badge), the category name, the game info and news cards, the game row and the game you're on in it, the clock & " +
                     "battery, the button legend, the Now playing card and the lyrics line — and each layout's own parts. " +
                     "+ Add brings the news bar and the rest onto any layout. Tap one to pick it. With a controller: D-pad moves, L1 / R1 pick the next one, " +
-                    "L2 / R2 resize, X puts one back, Y resets everything, R3 opens Art position for the covers, boxes, cartridges or discs, A or B is done. Settings closes while you edit."
+                    "L2 / R2 resize, X puts one back, Y undoes the last step, R3 opens Art position for the covers, boxes, cartridges or discs, A or B is done. Settings closes while you edit."
             )
             Spacer(Modifier.height(8.dp))
             ChipFlow {
@@ -4926,6 +4950,10 @@ private fun ControlsContent(appearance: AppearanceSettings, onChange: (Appearanc
             Spacer(Modifier.height(4.dp))
             ButtonList(homeButtonRows() + ("R3" to "This list, on the home screen"))
             MutedNote("No sticks? Give the jobs of L3 and R3 to a hotkey (Settings › Controls › Hotkeys).")
+            Spacer(Modifier.height(10.dp))
+            Text("In every window", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            ButtonList(windowButtonRows())
             Spacer(Modifier.height(10.dp))
             Text("In a game's window", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))

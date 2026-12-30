@@ -1289,6 +1289,16 @@ internal fun homeButtonRows(): List<Pair<String, String>> = listOf(
         "▲" to "Into the music player"
 )
 
+/** 902: what the buttons do in every window and on every page ([WindowKeys]). */
+internal fun windowButtonRows(): List<Pair<String, String>> = listOf(
+        "L1 / R1" to "Previous / next tab, page or section",
+        "L2 / R2" to "A big step up / down",
+        "X" to "Its order, or its second action",
+        "Y" to "Its look, or put the view back",
+        "START" to "Options of what is lit",
+        "B" to "Back"
+)
+
 /** 855: button and what it does, in [columns] columns filled top to bottom, then left to right. */
 @Composable
 private fun ButtonColumns(rows: List<Pair<String, String>>, columns: Int) {

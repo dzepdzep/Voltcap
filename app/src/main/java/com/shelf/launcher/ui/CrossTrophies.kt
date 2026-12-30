@@ -127,6 +127,7 @@ internal fun CrossTrophies(
     val filters = remember(all) { trophyFilters(all) }
     val nextFilter = filters[(filters.indexOf(filter) + 1) % filters.size]
     val nextNow by rememberUpdatedState(nextFilter)
+    val filtersNow by rememberUpdatedState(filters)
     val steam = all.firstOrNull()?.fromSteam == true // (839: Steam's have no comments: ▶ opened an empty panel)
     val steamNow by rememberUpdatedState(steam)
     val close by rememberUpdatedState(onDismiss)
@@ -193,9 +194,19 @@ internal fun CrossTrophies(
                     } else when (e.key) {
                         Key.DirectionUp -> { if (down) move(-1); true }
                         Key.DirectionDown -> { if (down) move(1); true }
-                        Key.ButtonL1, Key.ButtonL2, Key.PageUp -> { if (down) move(-8); true }
-                        Key.ButtonR1, Key.ButtonR2, Key.PageDown -> { if (down) move(8); true }
-                        Key.DirectionLeft, Key.ButtonB, Key.Back, Key.Escape, Key.ButtonY -> { if (up) back(); true }
+                        // 902: as in the full list - L1 / R1 the filter, L2 / R2 a big step; Y (it opened the column) goes on to the full list.
+                        Key.ButtonL1, Key.ButtonR1 -> {
+                            if (down && e.nativeKeyEvent.repeatCount == 0) {
+                                val f = filtersNow
+                                filter = f[WindowKeys.next(f.indexOf(filter), WindowKeys.tab(e.key), f.size)]
+                                index = 0
+                                sounds?.play(UiSound.SELECT)
+                            }
+                            true
+                        }
+                        Key.ButtonL2, Key.ButtonR2, Key.PageUp, Key.PageDown -> { if (down) move(6 * WindowKeys.jump(e.key)); true }
+                        Key.ButtonY -> { if (up) { sounds?.play(UiSound.OPEN); full() }; true }
+                        Key.DirectionLeft, Key.ButtonB, Key.Back, Key.Escape -> { if (up) back(); true }
                         Key.ButtonX -> {
                             if (up) {
                                 filter = nextNow
@@ -291,7 +302,7 @@ internal fun CrossTrophies(
                 CrossTrophyBox(all, filter, now, k, Modifier.align(Alignment.TopEnd).padding(top = 14.dp * k))
                 Text(
                     if (commentsFor != null) "▲▼ Read   B Close" else
-                        "▲▼ Move   X " + nextFilter.label + (if (steam) "" else "   ▶ Comments") + "   A Full list   B Back",
+                        "▲▼ Move   L1 / R1 Filter   X " + nextFilter.label + (if (steam) "" else "   ▶ Comments") + "   A Full list   B Back",
                     color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp * k, maxLines = 1,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 10.dp)
                 )

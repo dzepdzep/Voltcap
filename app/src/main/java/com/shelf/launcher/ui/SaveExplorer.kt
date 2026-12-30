@@ -480,8 +480,9 @@ internal fun SaveExplorerDialog(
                     .onKeyEvent { e ->
                         when {
                             detail != null || e.type != KeyEventType.KeyUp -> false
-                            e.key == Key.ButtonY -> { byName = !byName; selected = home(); true }
-                            e.key == Key.ButtonX -> {
+                            // 902: as in the achievements: X the order, Y the look.
+                            e.key == Key.ButtonX -> { byName = !byName; selected = home(); true }
+                            e.key == Key.ButtonY -> {
                                 byConsole = !byConsole; selected = home()
                                 prefs.edit().putBoolean("by_console", byConsole).apply(); true
                             }
@@ -495,6 +496,7 @@ internal fun SaveExplorerDialog(
                             else -> false
                         }
                     }
+                    .jumpKeys() // (902: L2 / R2)
                     .padding(if (compact) 12.dp else 18.dp)
             ) {
                 // The vault's buttons (Update 151: one list, beside the title on a wide screen, on their own line under it on
@@ -511,11 +513,11 @@ internal fun SaveExplorerDialog(
                 val headerChips: @Composable () -> Unit = {
                     if (!side) syncChip()
                     Chip(if (showFilters) "Filters & look ▴" else "Filters & look ▾", accent = showFilters) { showFilters = !showFilters }
-                    Chip(if (byConsole) "By console (X)" else "All saves (X)", accent = false) {
+                    AchKey("X", if (byName) "Order: A–Z" else "Order: Recent") { byName = !byName; selected = home() }
+                    AchKey("Y", if (byConsole) "Look: By console" else "Look: All saves") {
                         byConsole = !byConsole; selected = home()
                         prefs.edit().putBoolean("by_console", byConsole).apply()
                     }
-                    Chip(if (byName) "A–Z (Y)" else "Recent (Y)", accent = false) { byName = !byName; selected = home() }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

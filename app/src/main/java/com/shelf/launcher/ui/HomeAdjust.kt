@@ -208,7 +208,7 @@ private fun ArtDropBar(look: ArtPlace.Look, close: () -> Unit) {
             SectionLabel("Art position · ${look.label}")
             LabelWithActions(label = {
                 Column {
-                    MutedNote("Drag the picture anywhere on the screen to move it, pinch to resize. D-pad: move · L1 / R1: size · A: Done · Y: Reset.")
+                    MutedNote("Drag the picture anywhere on the screen to move it, pinch to resize. D-pad: move · L2 / R2: size · A: Done · Y: Reset.")
                     MutedNote("Left / right $x · Up / down $y · Size $z%")
                 }
             }) {

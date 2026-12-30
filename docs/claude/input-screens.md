@@ -6,6 +6,7 @@ Read when adding or changing interactive UI.
 - Everything must be reachable and usable with the D-pad + A/B/X/Y, L1/R1, L2/R2, Select/Start (and M1/M2 combos, `data/Hotkeys.kt`). Never add a touch-only feature.
 - Focusable items: `Modifier.shelfFocusable()` / `shelfClickable()` / `focusRing()` from `ui/DialogChrome.kt` (they also play the UI move sound via `LocalUiSounds`). Scrolling popups: `Modifier.dpadScroll(scrollState)`; text-only pages: `ScrollStop`.
 - Home-screen key handling lives in `ui/LauncherScreen.kt` (`onPreviewKeyEvent`/`onKeyEvent` blocks — grep, don't read the file). Dialogs/overlays opened from home are tracked by `ui/LauncherUiFlags.kt`; while one is open the home grid must not take focus.
+- Windows and pages use the same buttons everywhere (update 902, `ui/WindowKeys.kt`, `tools/qa/INPUT_CONTRACT.md`): L1 / R1 tab / page / section (`tabKeys`, `tabKey`), L2 / R2 a big step (`jumpKeys`, already in `dpadScroll` and `ShelfDialog`), X order or second action, Y look or put the view back, Start options. Hints: `KeyHints` at the foot, or `AchKey` for a button you can also tap.
 - Closing a popup must return focus to the item that opened it.
 - Button legend/glyphs: `GlyphPill` in `ui/HomeChrome.kt`; layout detection `data/SystemButtonLayout.kt` (hooked in `MainActivity.dispatchKeyEvent`). Show labels for what's printed on the button.
 

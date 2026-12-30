@@ -18,6 +18,23 @@ Layouts may change how things look and move, not what these buttons do.
 
 Single-button hotkeys the user bound (Settings › Controls) keep priority over all of the above (`hotkeyFor(code, false)`).
 
+## In a window or on a page (update 902, `ui/WindowKeys.kt`)
+| Button | What it does |
+|---|---|
+| A / B | what is lit / back (B closes the inner thing first) |
+| L1 / R1 | the tab, page, section, filter or console before / after, round at the ends (`tabKeys`) |
+| L2 / R2 | a big step through the list (`jumpKeys`, 5 rows; the achievements 6); in a viewer or an editor: smaller / bigger |
+| X | the order, or the window's second action |
+| Y | the look, or put the view back; in a small list of achievements: the full list |
+| Start | the options of what is lit |
+
+- A window with nothing to step through gives L2 / R2 and L1 / R1 the same job, never a new one (recap: week / month / year; category screen: the big step).
+- Where it applies: Settings (sections; new), Achievements, the trophy column of the cross layout, Save Vault (X order, Y look: they were the other way
+  round), Spotify, RomM, Cartridge shell, the quick menu, the Edit Home inspector, the R1 panel, guides, manuals, screenshots, category screen and its slide editor.
+- Shown the same way: `KeyHints` (button drawn as a key, its job beside it; only while buttons are in use) or `AchKey` (the same, and a tap does it).
+- Deliberate exceptions, all part of a layout's own play: Card binder (Y turns the card), Cardboard box (Y turns the box), Pocket Quest (Y opens its details page),
+  the 3D views (L1 held + stick moves, L2 / R2 zoom).
+
 ## Precedence (highest first)
 1. System and game overlays (Android, the in-game panels).
 2. A focused popup / modal (`aDialogIsOpen`, the game window, the category screen, quick jump): it gets every key, B closes it.
@@ -49,6 +66,7 @@ L2 / R2), one selection, one pick (`applyCategory` / step like L2 / R2 — a cat
   (FullText); an empty category opens with its empty state.
 
 ## Tests
+- `WindowKeys902RoboTest`, `SettingsLevel900RoboTest.theShoulderKeysTurnTheSections` (update 902).
 - `InputContract462Test` (unit + static: every layout × every reserved key routes HOME by default; the owned contexts;
   the gate precedes every layout handler; no layout re-binds Select / Start).
 - Hardware: `tools/qa/device/contract462.sh` (simulated input over USB adb — `input keyevent`; a physical controller was not

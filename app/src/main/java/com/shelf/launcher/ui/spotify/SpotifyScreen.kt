@@ -73,7 +73,9 @@ import com.shelf.launcher.ui.MusicApps
 import com.shelf.launcher.ui.MutedNote
 import com.shelf.launcher.ui.ShelfTextField
 import com.shelf.launcher.ui.formatTrackTime
+import com.shelf.launcher.ui.jumpKeys
 import com.shelf.launcher.ui.shelfClickable
+import com.shelf.launcher.ui.tabKeys
 import com.shelf.launcher.ui.theme.ShelfTheme
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -246,7 +248,9 @@ fun SpotifyScreen(
 
     Dialog(onDismissRequest = { goBack() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         com.shelf.launcher.ui.ImmersiveDialogWindow()
-        Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
+        Box(Modifier.fillMaxSize().background(ShelfTheme.background)
+            // (902: L1 / R1 its tabs, L2 / R2 a big step)
+            .tabKeys(SpTab.values().size, tab.ordinal, enabled = connected) { selectTab(SpTab.values()[it]) }.jumpKeys()) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     com.shelf.launcher.ui.FullText("Spotify", color = ShelfTheme.colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)

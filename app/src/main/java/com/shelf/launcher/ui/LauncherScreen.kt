@@ -7113,6 +7113,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             Key.DirectionRight -> 1
                             Key.DirectionUp -> -categoryColumns(state.appearance.categoryTileStyle)
                             Key.DirectionDown -> categoryColumns(state.appearance.categoryTileStyle)
+                            // (902: a big step - two rows - as in every list.)
+                            Key.ButtonL1, Key.ButtonL2 -> if (CategoryReorder.on) 0 else -2 * categoryColumns(state.appearance.categoryTileStyle)
+                            Key.ButtonR1, Key.ButtonR2 -> if (CategoryReorder.on) 0 else 2 * categoryColumns(state.appearance.categoryTileStyle)
                             else -> 0
                         }
                         // Update 208: reordering with a tile picked up — the D-pad moves it.

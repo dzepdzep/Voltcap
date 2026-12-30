@@ -259,8 +259,10 @@ internal fun platformBrowserKey(
             Key.DirectionDown -> st.move(0f, 0.01f)
             Key.ButtonL1 -> { st.cycleElement(-1); onMoveSound() }
             Key.ButtonR1 -> { st.cycleElement(1); onMoveSound() }
-            Key.ButtonX -> st.resize(1.04f)
-            Key.ButtonY -> st.resize(0.96f)
+            // 902: as in Edit Home - L2 / R2 the size, X puts the part back.
+            Key.ButtonL2 -> st.resize(0.96f)
+            Key.ButtonR2 -> st.resize(1.04f)
+            Key.ButtonX -> { SlideLayout.slideDefaults[st.editEl]?.let { st.layout = st.layout + (st.editEl to it) }; onMoveSound() }
             Key.ButtonA, Key.Enter, Key.DirectionCenter -> SlideLayout.toggle(st.editEl)
             Key.ButtonSelect -> st.resetLayout()
             Key.ButtonB, Key.Back, Key.ButtonStart -> { st.saveLayout(); st.editing = false; onBackSound() }
@@ -311,8 +313,9 @@ internal fun platformBrowserKey(
                 onMoveSound()
             }
         }
-        if (event.key == Key.ButtonL1 && count > 0 && st.grabbed < 0) { st.direction = -1; setIndex((index - 3).coerceAtLeast(0)); onMoveSound() }
-        if (event.key == Key.ButtonR1 && count > 0 && st.grabbed < 0) { st.direction = 1; setIndex((index + 3).coerceAtMost(count - 1)); onMoveSound() }
+        // (902: L2 / R2 are the big step everywhere; L1 / R1 the same here - there are no tabs.)
+        if ((event.key == Key.ButtonL1 || event.key == Key.ButtonL2) && count > 0 && st.grabbed < 0) { st.direction = -1; setIndex((index - 3).coerceAtLeast(0)); onMoveSound() }
+        if ((event.key == Key.ButtonR1 || event.key == Key.ButtonR2) && count > 0 && st.grabbed < 0) { st.direction = 1; setIndex((index + 3).coerceAtMost(count - 1)); onMoveSound() }
         return true
     }
     when (event.key) {
@@ -706,7 +709,7 @@ private fun SlideEditorBar(state: PlatformBrowserState, modifier: Modifier = Mod
         modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.72f)).padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         Text(
-            "Drag a part, or ◀ ▶ ▲ ▼ to move it · L1 / R1 choose a part · X bigger · Y smaller · A show / hide · Select reset · B done",
+            "Drag a part, or ◀ ▶ ▲ ▼ to move it · L1 / R1 choose a part · L2 / R2 size · X put it back · A show / hide · Select reset · B done",
             color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp
         )
         Spacer(Modifier.height(6.dp))

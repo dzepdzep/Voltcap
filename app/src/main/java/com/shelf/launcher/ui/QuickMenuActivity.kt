@@ -104,6 +104,7 @@ class QuickMenuActivity : ComponentActivity() {
                 Modifier.widthIn(max = 480.dp).heightIn(max = screen.height * 0.96f).padding(vertical = 12.dp, horizontal = 16.dp)
                     .voltSurface(uiRounded(18.dp), base = ShelfTheme.colors.surface, alpha = 0.97f)
                     .pointerInput(Unit) { detectTapGestures { } }
+                    .tabKeys(2, tab) { tab = it } // (902)
                     .padding(16.dp)
             ) {
                 Text("Quick menu", color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)

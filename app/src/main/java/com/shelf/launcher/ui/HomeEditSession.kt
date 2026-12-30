@@ -410,7 +410,8 @@ internal fun HomeInspector(id: String, onDismiss: () -> Unit) {
 private fun InspectorBody(id: String, folded: Boolean, onFold: (() -> Unit)?, onDismiss: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(id, folded) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    Column {
+    // (902: L1 / R1 its tabs)
+    Column(Modifier.tabKeys(4, HomeEditState.inspectorTab, enabled = !folded) { HomeEditState.inspectorTab = it }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 FullText(HomeWidgets.label(id), color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)

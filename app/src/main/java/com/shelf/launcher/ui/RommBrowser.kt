@@ -137,7 +137,11 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit, given: com.shelf.lau
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveDialogWindow()
-        Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
+        // (902: L1 / R1 the console before / after, L2 / R2 a big step)
+        val consoles = platforms.orEmpty()
+        fun show(p: RommPlatform) { if (p != picked) { picked = p; games.clear(); total = 0; asked = 0; loading = true } }
+        Box(Modifier.fillMaxSize().background(ShelfTheme.background)
+            .tabKeys(consoles.size, consoles.indexOf(picked)) { show(consoles[it]) }.jumpKeys()) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("RomM", color = ShelfTheme.colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -164,7 +168,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit, given: com.shelf.lau
                                 // Update 144: empty the list at once, so paging can't fetch the new console's games at the old list's offset.
                                 // Marked as loading too, so "No games here." doesn't flash before the new console's first page
                                 // (the fresh load that picked starts always runs and clears it).
-                                if (p != picked) { picked = p; games.clear(); total = 0; asked = 0; loading = true }
+                                show(p)
                             }
                         }
                         Spacer(Modifier.height(6.dp))

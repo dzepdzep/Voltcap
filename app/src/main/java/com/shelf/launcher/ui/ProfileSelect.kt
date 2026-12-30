@@ -259,7 +259,7 @@ internal fun ProfileSelectScreen(
                     PickerHint(style, "A", if (cursor < profiles.size) "Play" else "Add")
                     if (cursor < profiles.size && !lookStrip) PickerHint(style, "Y", "Edit")
                     PickerHint(style, "B", if (atStart) "Keep ${profiles.firstOrNull { it.id == activeId }?.name ?: "last"}" else "Close")
-                    if (lookStrip) PickerHint(style, "L1 R1", "Look")
+                    if (lookStrip) PickerHint(style, "L1 / R1", "Look")
                 }
             }
         }
