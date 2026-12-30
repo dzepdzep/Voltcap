@@ -374,7 +374,8 @@ LEVEL 1, QA app. Note the dim and screensaver settings first and put them back. 
 5. A guide or manual open for 2 minutes: both stay lit. A game started and left again: no dark layer left on either screen.
 6. Hands off past Android's own screen timeout: do both go off together? (Only noted; Voltcap can't set it.)
 
-### HW-101 Update 894 (for the version after v0.7.2) - OPEN: Thor and Flip 2
+### HW-101 Update 894 (for the version after v0.7.2) - PARTLY RUN 30 Dec 2026 on the Thor (qa-894-f44b47c, 0 crashes): 1 and 3 PASS, 7 PASS but for D913 and D914, 2 better (D904), 4 PASS but for Rental shop (Cube NOT TESTED), 5 PASS but for D917, 6 in part (Grid held: D915); the Flip 2 was not connected: 8, and 3 to 6 and 9 for it, stay OPEN
+Results: docs/qa-evidence/hw-20261230-894/RESULTS.md. New: D913, D914, D915, D916, D917, D918.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the second screen's look back at the end.
 1. **Thor, second screen by pad:** achievements of a game with many (120): hold and tap Down to the last one, Up back to the first, then Down once more reaches the bar only at the end; the same on Details and on Games with many folders (D905).
 2. **Thor, second screen, tabs-and-bar look, theme Lobby:** Details: the console's name can be read (D904).
@@ -387,6 +388,7 @@ LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before 
 9. 0 crashes on both.
 
 ### HW-100 Update 893 (for the version after v0.7.2) - PARTLY RUN 30 Dec 2026 on the Thor (qa-893-00a60a9, 0 crashes): 5 PASS but for the Wall at large text (NOT TESTED); 6 in part, see there; 7 NOT TESTED; the Flip 2 was not connected: 1 to 4, 7 and 8 stay OPEN for it
+30 Dec 2026, AYN Thor (qa-894-f44b47c, docs/qa-evidence/hw-20261230-894/RESULTS.md): 5, the Wall at font 1.6: count whole, PASS (D902). The Flip 2 was not connected again: 1 to 4, 7 and 8 stay OPEN for it.
 Results: docs/qa-evidence/hw-20261230-893/RESULTS.md. Tried on the Thor as an extra: 1 FAIL by touch in four homes (D906), 2 swipes PASS, 3 FAIL (D907), 4 FAIL (D908). New: D904, D905, D906, D907, D908.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.
 1. Cube menu, both looks, Library's tabs, Pocket Quest's tabs, Artwork library's side rail: open an empty category ("Other apps", "Continue playing"): it opens and says it is empty; L2 / R2 still pass over it (D899).
@@ -505,6 +507,7 @@ LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (t
 7. Still open from before: HW-76.2 (held while covers are missing) and HW-48 (Endless with 2, 3 and 5 games).
 
 ### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
+30 Dec 2026, AYN Thor (qa-894-f44b47c, docs/qa-evidence/hw-20261230-894/RESULTS.md): 5 NOT TESTED: it needs a started game, which the QA app blocks.
 30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): 5 NOT TESTED: that page only comes with a started game (blocked in the QA app); the Performance page had every reading, so no "Why n/a?" to open.
 29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): nothing new; the song in the R1 panel needs a full build, 5 needs a Thor.
 29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): a song in the R1 panel can't be tested with the compatibility build (the panel says that playback control is not in it): needs a full build.
@@ -1263,6 +1266,7 @@ Cloud: `Joey64816Test` (4) + the data suite (INJECTED / Robolectric, not hardwar
 - NOT TESTED: x1.3 lazywalk; layouts other than Cinema / Crate / Resume / Bar on hardware; D391 (home awake behind a window).
 
 ### HW-26 Volt second screen text shown whole (690a, rule 11) - OPEN (Thor; batch with HW-19 when the owner says the Thor is back)
+30 Dec 2026, AYN Thor (qa-894-f44b47c, docs/qa-evidence/hw-20261230-894/RESULTS.md): x1.3 PASS on the lower screen (Art, Video, Details, Achievements, Widgets, Wall, Games, the four folder looks, a picked achievement; tabs-and-bar look: Art, Details, Achievements) but for D914; picking a game in a folder by pad PASS.
 30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): at x1.0 PASS: clock whole, names, console lines, filter labels and list titles without an ellipsis; the four folder looks too; a tap picks the game. The pad stops after the fourth achievement (D905). NOT TESTED: x1.3 (the lower screen follows Android's text size, which a check may not change), a picked achievement's page, picking a game in a folder by pad.
 - Device(s): AYN Thor (3140972f), USB, lower screen = second display. Level L1 (QA app only). Thor NOT with the owner since 17 Nov -
   never poll / wake; only when he says it is back. Commit: dev line 690a or later. ~3 min, x1.0 + x1.3.
@@ -1452,6 +1456,7 @@ Cloud: `Joey64816Test` (4) + the data suite (INJECTED / Robolectric, not hardwar
   x1.0 and x1.3; page text whole (homecut). NOT TESTED: touch scroll, reduced motion, a real RetroAchievements unlock.
 
 ### HW-19 AYN Thor dual-screen: Android Home on the lower screen after a top-screen launch (H13) - OPEN (cloud reading done 679b)
+30 Dec 2026, AYN Thor (qa-894-f44b47c, docs/qa-evidence/hw-20261230-894/RESULTS.md): NOT TESTED: it needs games started in the owner's real Voltcap; this check was for the QA app only.
 30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): NOT TESTED: it needs games started in the owner's real Voltcap; this check was for the QA app only.
 - Device(s): AYN Thor (3140972f), USB. Thor NOT with the owner since 17 Nov - never poll / wake; only when he says it is back.
 - Level: L2 PRODUCTION READ-ONLY. The isolated QA app blocks every launch (TestHooks.interceptLaunch, update 500), so it

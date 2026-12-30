@@ -11486,14 +11486,16 @@
    "rule": "R18",
    "severity": "medium",
    "release_blocking": false,
-   "status": "name on the Art page verified (30 Dec 2026, AYN Thor, qa-893-00a60a9); the Wall's count at large text not tested",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
-    "docs/qa-evidence/hw-20261230-893/RESULTS.md"
+    "docs/qa-evidence/hw-20261230-893/RESULTS.md",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
    "fix": "a logo that fails gives way to the name; the line on the pills' dark ground; the count's box at least a line high",
-   "hardware_893": "Metroid Fusion, whose logo can't be loaded: its name stands there. The Wall's count is whole at the normal size."
+   "hardware_893": "Metroid Fusion, whose logo can't be loaded: its name stands there. The Wall's count is whole at the normal size.",
+   "hardware_894": "Wall at font 1.6, with parts 1.0 and 1.5: the count is whole. With parts 1.5 the console's name above it is cut away: D913."
   },
   {
    "id": "D903",
@@ -11517,13 +11519,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "status": "better, still weak on lighter pictures (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/SecondScreenDetails.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenDetails.kt",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: that line takes the accent made for dark ground (accentOnDark)"
+   "fix": "894: that line takes the accent made for dark ground (accentOnDark)",
+   "hardware_894": "Measured 3.1 : 1 (Okami) and 2.7 : 1 (Super Metroid), was 1.8 : 1. It can be read; 4.5 : 1 would be good for writing this small."
   },
   {
    "id": "D905",
@@ -11531,15 +11535,17 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondPad.kt",
     "app/src/main/java/com/shelf/launcher/ui/SecondGamesPage.kt",
-    "app/src/test/java/com/shelf/launcher/ui/SecondPadList894RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondPadList894RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: while the page under the highlight can still scroll that way, Down / Up scrolls it instead of leaving for the bar; the achievements, details and games pages all say so (SecondPad.padScrolls)"
+   "fix": "894: while the page under the highlight can still scroll that way, Down / Up scrolls it instead of leaving for the bar; the achievements, details and games pages all say so (SecondPad.padScrolls)",
+   "hardware_894": "Down single and held from the first to the 120th achievement, the bar only after the last one, Up back to the first; tabs-and-bar look to the 38th; Details' long story; all five rows of folders."
   },
   {
    "id": "D906",
@@ -11547,7 +11553,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
@@ -11555,9 +11561,11 @@
     "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleConsoleStack.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt",
-    "app/src/test/java/com/shelf/launcher/ui/CategoryPick893Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/CategoryPick893Test.kt",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: a tap opens the empty category as the pad does, in all four homes"
+   "fix": "894: a tap opens the empty category as the pad does, in all four homes",
+   "hardware_894": "Library, Live tiles, Console stack, Cross menu: a tap opens it, 'Nothing in this category yet.'"
   },
   {
    "id": "D907",
@@ -11565,16 +11573,18 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "status": "verified but for Rental shop's Achievements page (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
     "app/src/test/java/com/shelf/launcher/ui/LeastRoom894Test.kt",
-    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: large parts never leave a window less than 320 dp of height (LEAST_ROOM_DP); the pages of Discs, Crate, Memory card, Cube and Storage boxes leave decoration out when the text is large, so facts and list have the room; long names keep to one line"
+   "fix": "894: large parts never leave a window less than 320 dp of height (LEAST_ROOM_DP); the pages of Discs, Crate, Memory card, Cube and Storage boxes leave decoration out when the text is large, so facts and list have the room; long names keep to one line",
+   "hardware_894": "Hero, Night, Timeline, Airy, Discs, Record crate, Memory card, Storage boxes fine; Rental shop's key says 'Rent & play', its Rewards card still shows no line of the list. Cube menu's window not tested."
   },
   {
    "id": "D908",
@@ -11582,15 +11592,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "status": "verified (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt",
-    "app/src/test/java/com/shelf/launcher/ui/WholeHome894RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/WholeHome894RoboTest.kt",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: the same floor for the homes; Memory card, Panels, Green Core, Channel grid, Circuit, Magazine, Card binder, Game shelf, Tiles keep clear of the clock. The real home with its status bar is now checked in all 53 layouts with very long names; what that found (Icon bar, Pocket camera, Orbit, Cardboard box, Hero, Case flow, Spotlight, Cinema, Library, Hub, Dashboard, Voltcap row) is fixed too"
+   "fix": "894: the same floor for the homes; Memory card, Panels, Green Core, Channel grid, Circuit, Magazine, Card binder, Game shelf, Tiles keep clear of the clock. The real home with its status bar is now checked in all 53 layouts with very long names; what that found (Icon bar, Pocket camera, Orbit, Cardboard box, Hero, Case flow, Spotlight, Cinema, Library, Hub, Dashboard, Voltcap row) is fixed too",
+   "hardware_894": "Memory card, Panels, Green Core, Channel grid; the clock is whole in all 18 homes. What is left in other homes: D917."
   },
   {
    "id": "D909",
@@ -11598,13 +11610,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "status": "verified when you stop on a row, not while Up or Down is held: D915 (30 Dec 2026, AYN Thor, qa-894-f44b47c)",
    "found": "30 Dec 2026, cloud session (CLOUD RENDER), look through the homes for 894",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Grid894RoboTest.kt",
-    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt"
+    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt",
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md"
    ],
-   "fix": "894: where two rows don't fit whole the grid stops with the row you're on whole at its foot (gridRowCut); a name takes one line where the second would be cut"
+   "fix": "894: where two rows don't fit whole the grid stops with the row you're on whole at its foot (gridRowCut); a name takes one line where the second would be cut",
+   "hardware_894": "25 made-up games, normal and largest text, every row down and three up."
   },
   {
    "id": "D910",
@@ -11647,6 +11661,91 @@
     "app/src/main/java/com/shelf/launcher/ui/SecondDim.kt"
    ],
    "fix": "895: ScaledDialog watches its window's keys, touches and sticks (WindowInputWatch)"
+  },
+  {
+   "id": "D913",
+   "title": "Second screen, Wall with font 1.6 and parts 1.5: the console's name is cut away, only a sliver of it shows on its plate (2 consoles of 2; whole at font 1.6 alone and at x1.3)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt"
+   ],
+   "fix": "none yet. The name's box is a fixed share of the wall (boxH * r.h) less 14 dp above and below; the count's box got 'at least a line' in 893, this one didn't."
+  },
+  {
+   "id": "D914",
+   "title": "Second screen, Achievements page at x1.3: a long game name runs up to the count (\"Director's Cut0 / 1\"), no gap between them; the same between a two-line achievement title and its points",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt"
+   ],
+   "fix": "none yet."
+  },
+  {
+   "id": "D915",
+   "title": "Grid, Up or Down held: the list falls behind, the game you're on is on the screen in 1 of 20 frames (normal text) and 2 of 20 (largest text) until you let go; then it is whole again",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt"
+   ],
+   "fix": "none yet. Every repeat starts a new animateScrollToItem that the next one cuts off; the endless grid jumps only from 8 rows on."
+  },
+  {
+   "id": "D916",
+   "title": "Library, largest text (font 1.6, parts 1.5): the game you're on stands half under the lower edge, its name can't be seen (what D909 was in Grid); the console's short name in the panel is cut at its lower edge",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt"
+   ],
+   "fix": "none yet. It keeps the row above in view (row - 1), GridHome's gridRowCut isn't used here."
+  },
+  {
+   "id": "D917",
+   "title": "Largest text (font 1.6, parts 1.5) on the AYN Thor, homes: Spotlight's console name covers the \"Menu\" key hint, Cube menu's console name runs under the clock's plate, Icon bar's game name is cut at its lower edge, the achievement counts on the covers are cut in Tiles (lower edge) and Voltcap row (\"0 2\" without its slash)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleSpotlight.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleIconBar.kt"
+   ],
+   "fix": "none yet."
+  },
+  {
+   "id": "D918",
+   "title": "Second screen, Achievements page by pad: the filters (All, Unlocked, Locked, Missable, Rare) can't be reached; Up on the first achievement leaves for the main screen",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "30 Dec 2026, AYN Thor, qa-894-f44b47c, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261230-894/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt"
+   ],
+   "fix": "none yet. The chips (SecondScreenVolt.kt 204) have no padTarget."
   }
  ]
 }
