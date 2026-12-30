@@ -11846,6 +11846,32 @@
     "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
    ],
    "fix": "898: colours for dark grounds, arrivalGround, a gamepad, inkTint"
+  },
+  {
+   "id": "D926",
+   "title": "Choose a category: back on the first row by D-pad the title stayed cut at the top until one more Up",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 898, awaiting hardware (HW-105)",
+   "found": "Known leftover, reproduced 30 Dec 2026 (all three tile sizes, title 25 px above the edge)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/CategoryFade892RoboTest.kt"
+   ],
+   "fix": "898: the first row brings the title and its buttons back whole"
+  },
+  {
+   "id": "D927",
+   "title": "Storage boxes window, largest text: the console tag covered the upper half of the picture",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 898, awaiting hardware (HW-105)",
+   "found": "Known leftover, reproduced 30 Dec 2026 (CLOUD RENDER, 790x444 dp)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
+   ],
+   "fix": "898: the picture starts below the tag, smaller where it must"
   }
  ]
 }

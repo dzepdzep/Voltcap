@@ -78,6 +78,11 @@ internal class CategoryFade892RoboTest {
                 // (the fade is as good as clear in its upper quarter)
                 val ok = b != null && b.first >= 0f && b.second <= if (lastRow) 480f else 480f - 72f + 18f
                 if (!ok) low += "$st from $open: tile $i $b"
+                // (898: back on the first row the title is whole again, without one more Up)
+                if (i < st.columns) {
+                    val y = compose.onAllNodes(androidx.compose.ui.test.hasText("Choose a category"), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+                    if (y == null || y < 0f) low += "$st from $open: tile $i title $y"
+                }
             }
         }
         println("892 fade $low"); assertEquals(emptyList<String>(), low)

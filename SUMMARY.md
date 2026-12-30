@@ -4,8 +4,10 @@
 - **No blur (D924):** the start screen beside a game and the simple game card show the picture sharp and darkened; the card's cover is whole.
 - **Small cards (D925):** the card after a game, "New arrival" (white words on a bright yellow or amber before; a gamepad when there is no cover) and the dots in the emulator list.
 - "Played 3.4 h" no longer breaks before the h.
-- Files: ui: BadgeWarm (`BadgePicture`), CompanionActivity, CompanionHub, EmulatorPickerDialog, NewArrival, SecondGamesPage, SecondScreenDetails, SecondScreenHome, SecondScreenVolt, SecondShowcase, SessionSummary, StatusLooks (`contrast` no longer private).
-- **Checked:** Second898Test, AppPage897RoboTest, SecondScreen882RoboTest, Dialogs837RoboTest, Unlock831Test, ArrivalLaunchFullText750aTest: pass. Looked at: 181 windows with the light theme, every page of the second screen in both looks, the pages beside a game dark, light and at the largest text (CLOUD RENDER). Static checks strict PASS, QA self-tests 338 OK. **Not tested on a handheld:** HW-105.
+- **Choose a category (D926):** back on the top row the title is whole again at once, not after one more Up.
+- **Storage boxes window (D927):** the console tag no longer covers the picture at large text.
+- Files: ui: BadgeWarm (`BadgePicture`), CategoryScreen, CompanionActivity, CompanionHub, EmulatorPickerDialog, NewArrival, SecondGamesPage, SecondScreenDetails, SecondScreenHome, SecondScreenVolt, SecondShowcase, SessionSummary, StatusLooks (`contrast` no longer private), WinScenes.
+- **Checked:** Second898Test, CategoryFade892RoboTest (its new part fails on the old code), WindowSweep893RoboTest for Storage boxes, and the 46 test classes that name a changed file: pass. Looked at: 181 windows with the light theme, every page of the second screen in both looks, the pages beside a game dark, light and at the largest text (CLOUD RENDER). Static checks strict PASS, QA self-tests 338 OK. **Not tested on a handheld:** HW-105.
 
 # Update 897 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second screen stays on while an ordinary app is open (owner's question, and their yes); for the version after v0.7.2
 - **Why it closed (D920):** Voltcap's second screen goes with its home screen, which Android stops when an app fills the main screen. Games got a page of their own there, ordinary apps nothing, so Android's own launcher or black showed (path 1 of docs/claude/THOR_DUAL_SCREEN.md).

@@ -1056,8 +1056,16 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                         drawOval(Color.Black.copy(alpha = 0.22f), Offset.Zero, Size(size.width, size.height))
                     }
                     val flying = LocalStorageFlight.current != null
+                    // (898: at large text the console tag lay over the picture's upper half - the picture starts below it and gets as much smaller as it must.)
+                    val tagFoot = with(androidx.compose.ui.platform.LocalDensity.current) { if (labStorage) (10.sp * 1.4f).toPx() + 22.dp.toPx() else 0f }
                     Box(
-                        Modifier.fillMaxSize(0.66f).storageFlightSlot(live, restLift = 6.dp).graphicsLayer {
+                        Modifier.layout { m, c ->
+                            val top = maxOf(c.maxHeight * 0.17f, tagFoot)
+                            val h = minOf(c.maxHeight * 0.66f, c.maxHeight * 0.92f - top).coerceAtLeast(0f).toInt()
+                            val wd = (c.maxWidth * 0.66f).toInt()
+                            val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(wd, h))
+                            layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth - wd) / 2, top.toInt()) }
+                        }.storageFlightSlot(live, restLift = 6.dp).graphicsLayer {
                             // (529s: picked up, this copy waits hidden until the flying sprite lands on it - one sprite.)
                             val k = ctx.reveal().coerceIn(0f, 1f)
                             if (storageSlotHidden(flying, k)) { alpha = 0f; return@graphicsLayer }

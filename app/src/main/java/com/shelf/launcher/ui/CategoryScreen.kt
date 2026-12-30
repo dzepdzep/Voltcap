@@ -199,6 +199,12 @@ fun CategoryScreen(
                 top < info.beforeContentPadding -> gridState.animateScrollBy((top - info.beforeContentPadding).toFloat())
                 bottom > viewportEnd -> gridState.animateScrollBy(minOf(bottom - viewportEnd, (top - info.beforeContentPadding).coerceAtLeast(0)).toFloat())
             }
+            // (898: the first row brings the title and the buttons back whole, where both fit: they stayed cut until one more Up.)
+            if (selectedIndex < columns) gridState.layoutInfo.let { now ->
+                val head = now.visibleItemsInfo.firstOrNull { it.index == 0 }?.offset?.y ?: return@let
+                val tile = now.visibleItemsInfo.firstOrNull { it.index == target } ?: return@let
+                if (head < 0 && tile.offset.y + tile.size.height - head <= now.viewportEndOffset - foot) gridState.animateScrollBy(head.toFloat())
+            }
         }
     }
     Box(
