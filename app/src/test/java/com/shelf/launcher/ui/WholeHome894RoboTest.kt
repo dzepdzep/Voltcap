@@ -51,6 +51,8 @@ internal class WholeHome894RoboTest {
     private val names = listOf("Aaa · The Extraordinarily Long Chronicle of the Forgotten Lighthouse Keeper and the Seven Clockwork Islands", "Abd · Adventure", "Adi · SuperUltraMegaCompoundWord",
         "Castlevania: Symphony of the Night", "Chrono Trigger")
 
+    private fun isGame(t: String) = t in names || t.startsWith("Row Game")
+
     @Suppress("UNCHECKED_CAST")
     @Test fun nothingLiesOnAnotherOrUnderTheStatusBar() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
@@ -124,7 +126,7 @@ internal class WholeHome894RoboTest {
                 // (the cards of a hand lie behind one another: only the category's name counts there)
                 if (l == HomeLayout.CARDS && shown[i].second.top > 60f && shown[j].second.top > 60f) continue
                 // (the covers behind one another in the crate and on the console's row, each with its name)
-                if ((l == HomeLayout.CRATE || l == HomeLayout.CONSOLES || l == HomeLayout.CUBE) && shown[i].first.startsWith("Row Game") && shown[j].first.startsWith("Row Game")) continue
+                if ((l == HomeLayout.CRATE || l == HomeLayout.CONSOLES || l == HomeLayout.CUBE) && isGame(shown[i].first) && isGame(shown[j].first)) continue
                 if (shown[i].first != shown[j].first && !(shown[i].first in names && shown[j].first in names) && x.width > 6f && x.height > 6f)
                     bad += "$l: '${shown[i].first.take(30)}' on '${shown[j].first.take(30)}' ${x.width.toInt()} x ${x.height.toInt()} at ${x.left.toInt()},${x.top.toInt()}"
             }

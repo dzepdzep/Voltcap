@@ -25,7 +25,7 @@ class PlatformBrowserFullText678jTest {
         assertTrue("the logo-less name keeps its two lines and tight spacing",
             s.contains("FullText(tile.label, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black, maxLines = 2, lineHeight = androidx.compose.ui.unit.TextUnit(1.059f, androidx.compose.ui.unit.TextUnitType.Em), reserve = false)"))
         assertTrue("the stage name stays centred in its padded box",
-            s.contains("FullText(t.label, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(14.dp), reserve = false)"))
+            s.contains("FullText(t.label, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center, maxLines = 2, lineHeight = 34.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp), reserve = false)"))
         assertTrue("the game count stays one line", s.contains("FullText(countText(tile), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, maxLines = 1, reserve = false)"))
         // (CategoryLooks527Test: the name box still only shows with a logo picture or in the editor)
         assertTrue(s.contains("if (art.logo != null || editing) Box(Modifier.offset(boxW * name.x, boxH * name.y)"))

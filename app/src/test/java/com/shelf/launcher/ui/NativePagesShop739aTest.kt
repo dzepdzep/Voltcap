@@ -23,7 +23,7 @@ class NativePagesShop739aTest {
         assertFalse("no shared page body left on the tag", c.contains("ctx.pageBody("))
         assertTrue(c.contains(".nativeBumpers(ctx)"))
         // Play first in one row of two page slots on every page, so it stays put
-        assertTrue(c.contains("UniformKeyRow(btns, 4.dp, slots = PAGE_SLOTS) { a -> ShopPageKey(a, k, if (h < 440.dp) 30.dp else 36.dp) }"))
+        assertTrue(c.contains("UniformKeyRow(btns, 4.dp, slots = PAGE_SLOTS) { a -> ShopPageKey(a, k, if (crowded) 24.dp else if (h < 440.dp) 30.dp else 36.dp) }"))
         assertTrue(c.contains("val btns = ctx.buttons.filter { it.primary } + ctx.buttons.filter { !it.primary && !it.back } + ctx.buttons.filter { it.back }"))
         val pages = src("WinPagesShop.kt")
         assertTrue(pages.contains("ShopPageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, k, short)"))
