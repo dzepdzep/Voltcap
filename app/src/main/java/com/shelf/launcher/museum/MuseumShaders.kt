@@ -1,0 +1,101 @@
+package com.shelf.launcher.museum
+
+/** 911: the drawing programs (OpenGL ES 2.0; the cloud pictures run the very same text in a browser's WebGL). */
+object MuseumShaders {
+    /** Pictures with the light baked into the corners. uMirror > 0: the floor, more see-through the flatter you look at it. */
+    const val LIT_V = """
+uniform mat4 uSee; uniform mat4 uPlace; uniform vec3 uEye; uniform vec2 uFog; uniform float uMirror;
+attribute vec3 aAt; attribute vec2 aTex; attribute vec4 aTone;
+varying vec2 vTex; varying vec4 vTone; varying float vFog;
+void main() {
+  vec4 at = uPlace * vec4(aAt, 1.0);
+  vec3 to = uEye - at.xyz; float far = length(to);
+  float flat1 = clamp(to.y / far * 1.7, 0.0, 1.0);
+  vTone = vec4(aTone.rgb, aTone.a * (1.0 - uMirror * mix(1.0, 0.16, flat1)));
+  vTex = aTex; float f = clamp((far - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); vFog = f * f;
+  gl_Position = uSee * at;
+}"""
+    const val LIT_F = """
+precision mediump float;
+uniform sampler2D uTex; uniform vec3 uMist; uniform float uDim;
+varying vec2 vTex; varying vec4 vTone; varying float vFog;
+void main() {
+  vec4 t = texture2D(uTex, vTex);
+  // (Pictures come with their colour already times their alpha.)
+  gl_FragColor = vec4(mix(t.rgb * vTone.rgb * 2.0, uMist * t.a, vFog) * uDim, t.a) * vTone.a;
+}"""
+
+    /** Shiny things: the direction is in the colour, the room's shine in a small picture. */
+    const val METAL_V = """
+uniform mat4 uSee; uniform mat4 uPlace; uniform mat4 uLook; uniform vec3 uEye; uniform vec2 uFog; uniform float uMirror;
+attribute vec3 aAt; attribute vec2 aTex; attribute vec4 aTone;
+varying vec2 vTex; varying float vTone; varying float vFog;
+void main() {
+  vec4 at = uPlace * vec4(aAt, 1.0);
+  vec3 n = normalize((uLook * uPlace * vec4(aTone.rgb * 2.0 - 1.0, 0.0)).xyz);
+  vTex = vec2(n.x * 0.48 + 0.5, 0.5 - n.y * 0.48); vTone = aTone.a * 2.0;
+  float far = length(uEye - at.xyz); float f = clamp((far - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); vFog = f * f + uMirror * 0.0;
+  gl_Position = uSee * at;
+}"""
+    const val METAL_F = """
+precision mediump float;
+uniform sampler2D uTex; uniform vec3 uMist; uniform float uDim;
+varying vec2 vTex; varying float vTone; varying float vFog;
+void main() { gl_FragColor = vec4(mix(texture2D(uTex, vTex).rgb * vTone, uMist, vFog) * uDim, 1.0); }"""
+
+    const val FOG_NEAR = 9f
+    const val FOG_FAR = 40f
+}
+
+/** Where the picture is taken from: plain matrices (column by column, as OpenGL wants them). */
+class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float, wide: Float, aspect: Float) {
+    /** Turns the world so you look along -z. */
+    val look = FloatArray(16)
+    val see: FloatArray
+
+    init {
+        val cy = kotlin.math.cos(yaw); val sy = kotlin.math.sin(yaw); val cp = kotlin.math.cos(pitch); val sp = kotlin.math.sin(pitch)
+        // forward, right, up
+        val fx = sy * cp; val fy = sp; val fz = -cy * cp
+        val rx = cy; val rz = sy
+        val ux = -sy * sp; val uy = cp; val uz = cy * sp
+        look[0] = rx; look[4] = 0f; look[8] = rz; look[12] = -(rx * x + rz * z)
+        look[1] = ux; look[5] = uy; look[9] = uz; look[13] = -(ux * x + uy * y + uz * z)
+        look[2] = -fx; look[6] = -fy; look[10] = -fz; look[14] = fx * x + fy * y + fz * z
+        look[15] = 1f
+        // On a narrow screen (4:3) the same width of the room stays in view: it sees more up and down instead.
+        val half = kotlin.math.tan(wide / 2 * kotlin.math.PI.toFloat() / 180f).let { if (aspect < 1.6f) it * 1.6f / aspect.coerceAtLeast(0.6f) else it }.coerceAtMost(1.05f)
+        val near = 0.08f; val far = 90f
+        val p = FloatArray(16)
+        p[0] = 1f / (half * aspect); p[5] = 1f / half; p[10] = -(far + near) / (far - near); p[11] = -1f; p[14] = -2f * far * near / (far - near)
+        see = times(p, look)
+    }
+
+    companion object {
+        const val WIDE = 56f
+        val NONE = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
+        /** Upside down through the floor: the room as the polished floor shows it. */
+        val UNDER = floatArrayOf(1f, 0f, 0f, 0f, 0f, -1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
+
+        fun times(a: FloatArray, b: FloatArray) = FloatArray(16) { i -> val c = i / 4; val r = i % 4; (0..3).fold(0f) { s, k -> s + a[k * 4 + r] * b[c * 4 + k] } }
+
+        /** A figure standing at a place, looking the way it walks (its model looks along +z). */
+        fun standing(x: Float, z: Float, heading: Float): FloatArray {
+            // heading 0 = walking to -z: the model is turned half round.
+            val a = heading + kotlin.math.PI.toFloat(); val c = kotlin.math.cos(a); val s = kotlin.math.sin(a)
+            // Turning to the right (seen from above) by a: +z goes to (-sin a.., ) - see MuseumWalk's directions.
+            return floatArrayOf(c, 0f, s, 0f, 0f, 1f, 0f, 0f, -s, 0f, c, 0f, x, 0f, z, 1f)
+        }
+
+        /** The eye for a walker: through their own eyes, or from behind and above Volt, never outside the walls. */
+        fun of(w: MuseumWalk, aspect: Float): Camera {
+            val b = w.behind
+            if (b <= 0f) return Camera(w.x, MuseumWalk.EYE, w.z, w.yaw, w.pitch, WIDE, aspect)
+            val back = 3.1f * b
+            var d = 0f
+            val sx = -kotlin.math.sin(w.yaw); val sz = kotlin.math.cos(w.yaw)
+            while (d < back && w.seesFrom(w.x + sx * (d + 0.1f), w.z + sz * (d + 0.1f))) d += 0.05f
+            return Camera(w.x + sx * d, MuseumWalk.EYE + 0.62f * b, w.z + sz * d, w.yaw, w.pitch - 0.20f * b, WIDE, aspect)
+        }
+    }
+}
