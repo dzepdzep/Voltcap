@@ -17,7 +17,7 @@ import com.shelf.launcher.ui.theme.contrastRatio
 
 /**
  * 901: Easy to see - one switch (Features.easyToSee, off by default) for bright sun, small screens and tired eyes. It lies over your settings
- * and changes none of them: a thick two-tone frame round whatever you are on, plain black-or-white writing, bigger and a step heavier letters,
+ * and changes none of them: a thick two-tone frame round whatever you are on, plain black-or-white writing, a step heavier letters (916: no bigger ones any more),
  * solid panels, a darker shade under names. Off, everything is as you had it.
  */
 internal object EasySee {
@@ -26,11 +26,6 @@ internal object EasySee {
     /** The D-pad is on the games, not on a menu, a header or a shortcut: one frame at a time says where you are. */
     val onGames: Boolean get() = StyleNav.zone == StyleNav.Zone.GAMES && HomeReach.zone == null
 
-    /** The smallest text size while it is on (percent; your own if that is bigger). */
-    const val TEXT = 115
-
-    /** Your own text size ([own], percent), at least Large - counting what Android's own text size ([system]) already adds. */
-    fun textScale(own: Int, system: Float): Int = maxOf(own, (TEXT / system.coerceAtLeast(1f)).toInt())
     val FRAME = 3.5.dp
 
     /** Main writing on [background]. Pure. */

@@ -1654,7 +1654,7 @@ private fun ThemeContent(
         // (901: in front - one press does what the choices below it do one by one.)
         SwitchRow(
             icon = Icons.Filled.Visibility, title = "Easy to see",
-            subtitle = "A thick frame round what you're on, black or white letters, a bit bigger and heavier, and panels you can't see through. " +
+            subtitle = "A thick frame round what you're on, black or white letters, a bit heavier, and panels you can't see through. " +
                 "Good in bright sun and on small screens. Your own settings stay as they are.",
             checked = com.shelf.launcher.data.Features.easyToSee.state.value, onChange = { com.shelf.launcher.data.Features.easyToSee.value = it }
         )
@@ -1681,10 +1681,10 @@ private fun ThemeContent(
                     }
                     Spacer(Modifier.height(10.dp))
                     SectionLabel("Text size")
-                    MutedNote("Only the text: bigger letters, same layout." + if (EasySee.on && appearance.textScale < EasySee.TEXT) " Easy to see shows it at Large." else "")
+                    MutedNote("Only the text: smaller letters, same layout.")
                     Spacer(Modifier.height(8.dp))
                     ChipFlow {
-                        listOf(90 to "Small", 100 to "Normal", 115 to "Large", 130 to "Larger").forEach { (v, label) ->
+                        listOf(90 to "Small", 100 to "Normal").forEach { (v, label) ->
                             Chip(label, accent = appearance.textScale == v) { onChange(appearance.copy(textScale = v)) }
                         }
                     }

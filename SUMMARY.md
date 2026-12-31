@@ -1,3 +1,9 @@
+# Update 916 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the bigger text sizes are gone (owner: "it just looks off and bad"; NOT in qa-915-9653854)
+- **Settings, Theme, Size & text: "Large" and "Larger" removed**; Small and Normal stay. A bigger size saved before (also from a backup) shows as Normal (`TEXT_MAX`); no other setting is touched.
+- **Easy to see** no longer makes the letters bigger; its frame, contrast and heavier letters stay. Its texts in Settings and the first start say so.
+- Left as they are: "Size" (cards, text and popups together: Compact / Default / Large) and Android's own text size, which Voltcap follows.
+- To copy: data/AppearanceStore, ui/EasySee, ui/FirstRunDialog, ui/SettingsDialog, ui/theme/Theme. Test: EasySee901RoboTest (a saved bigger size shows as Normal; Easy to see changes no size). 30 test classes that touch these files and the strict static checks pass. No handheld yet: HW-114; HW-112 and HW-113 are not needed any more.
+
 # Update 915 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - every popup and page at the largest text (in qa-915-9653854)
 All 186 popups, pages and lower-screen pages looked at at 790x444 x1.6 and 640x427 x1.3. CLOUD RENDER; no handheld yet (HW-113).
 - **Music on the lower screen (and the full player): the play keys were squeezed to slivers at large text.** They keep their size now; where it's low, "PLAYING FROM" and the artist's empty second line go first (`playerInfoRoom`, `musicCardRoom`). Nothing changes where there's room; the designs stay as they are.

@@ -68,7 +68,7 @@ class EasySee901RoboTest {
             }
         }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
-        assertEquals(1.15f, scale, 0.01f); assertEquals(100, look.textScale)
+        assertEquals("916: Easy to see makes no letters bigger", 1f, scale, 0.01f); assertEquals(100, look.textScale)
         Features.easyToSee.value = false; frames(3)
         assertEquals(1f, scale, 0.01f)
     }
@@ -87,10 +87,14 @@ class EasySee901RoboTest {
         assertEquals(red, at(3))
     }
 
-    /** Android's text already at its largest: nothing on top of it (Hero's "Not played yet" slid under the category name). */
-    @Test fun largeTextIsNotMadeLargerTwice() {
-        org.junit.Assert.assertEquals(115, EasySee.textScale(100, 1f))
-        org.junit.Assert.assertEquals(100, EasySee.textScale(100, 1.6f))
-        org.junit.Assert.assertEquals(130, EasySee.textScale(130, 1.6f))
+    /** 916 (owner: the bigger text sizes looked wrong): one saved before shows as Normal; Small stays yours. */
+    @Test fun aBiggerSavedTextSizeShowsAsNormal() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        val prefs = ctx.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+        for ((saved, shown) in listOf(115 to 100, 130 to 100, 100 to 100, 90 to 90)) {
+            prefs.edit().putInt("text_scale", saved).commit()
+            assertEquals("saved $saved", shown, com.shelf.launcher.data.AppearanceStore(ctx).load().textScale)
+        }
+        prefs.edit().remove("text_scale").commit()
     }
 }

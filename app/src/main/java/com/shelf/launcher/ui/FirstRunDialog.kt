@@ -344,7 +344,7 @@ fun FirstRunDialog(
                     Spacer(Modifier.height(12.dp))
                     SwitchRow(
                         icon = Icons.Filled.Visibility, title = "Easy to see",
-                        subtitle = "A thick frame round what you're on, bigger and bolder letters. Good in bright sun and on small screens.",
+                        subtitle = "A thick frame round what you're on, bolder letters. Good in bright sun and on small screens.",
                         checked = com.shelf.launcher.data.Features.easyToSee.state.value, onChange = { com.shelf.launcher.data.Features.easyToSee.value = it }
                     )
                     Spacer(Modifier.height(12.dp))

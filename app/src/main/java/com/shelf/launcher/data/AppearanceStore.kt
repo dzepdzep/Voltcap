@@ -865,6 +865,9 @@ enum class LyricsPosition(val label: String) {
     AWAY("Away from the cover's subject")
 }
 
+/** 916: the biggest text size of Voltcap's own, percent. One saved bigger before shows as this. */
+internal const val TEXT_MAX = 100
+
 /** Scales every size in the app — cards, text, popups — together. */
 enum class UiDensity(val label: String, val scale: Float) {
     COMPACT("Compact", 0.88f),
@@ -890,7 +893,7 @@ data class AppearanceSettings(
     val backgroundStyle: BackgroundStyle = BackgroundStyle.ART,
     val wallpaperUri: String? = null,
     val density: UiDensity = UiDensity.DEFAULT,
-    /** Text size on its own (85-140 %), on top of [density]: bigger text without bigger cards. */
+    /** Text size on its own (85-[TEXT_MAX] %), on top of [density]. (916, owner: Large and Larger looked wrong and are gone.) */
     val textScale: Int = 100,
     val soundsEnabled: Boolean = true,
     /** 0-100. */
@@ -1325,7 +1328,7 @@ class AppearanceStore(context: Context) {
         wallpaperUri = prefs.getString("wallpaper_uri", null),
         density = runCatching { UiDensity.valueOf(prefs.getString("density", null) ?: "") }
             .getOrDefault(UiDensity.DEFAULT),
-        textScale = prefs.getInt("text_scale", 100).coerceIn(85, 140),
+        textScale = prefs.getInt("text_scale", 100).coerceIn(85, TEXT_MAX),
         soundsEnabled = prefs.getBoolean("sounds", true),
         soundVolume = prefs.getInt("sound_volume", 50),
         haptics = prefs.getBoolean("haptics", true),
