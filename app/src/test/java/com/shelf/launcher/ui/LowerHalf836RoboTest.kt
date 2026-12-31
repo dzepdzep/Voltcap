@@ -100,7 +100,15 @@ internal class LowerHalf836RoboTest {
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
         HomeScans.map = games.associate { it.stableKey to emptyList() }
     }
-    @org.junit.After fun putBack() { TwinScreens.dashboard = false; SecondPad.leave(); SecondScreenShown.value = false; Features.secondOwnHalf.value = true }
+    /** 838: these are the checks of the 837 half (the scene, the facts, the games beside it) - today a layout's pick "Scene and facts". */
+    @org.junit.Before fun theSceneHalf() {
+        Features.setSecondMode(Features.SecondMode.CUSTOM)
+        Features.secondPerLayout.value = HomeLayout.entries.joinToString(";") { it.name + "=" + LOWER_PICK_SCENE }
+    }
+    @org.junit.After fun putBack() {
+        TwinScreens.dashboard = false; SecondPad.leave(); SecondScreenShown.value = false; Features.secondOwnHalf.value = true
+        Features.secondModeSaved.value = ""; Features.secondPerLayout.value = ""
+    }
 
     private fun state(s: Shot): LauncherUiState {
         val fg = sorted.first { it.name == s.focus }

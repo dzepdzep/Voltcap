@@ -1,0 +1,424 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.shelf.launcher.LauncherUiState
+import com.shelf.launcher.data.AppearanceSettings
+import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.GameArt
+import com.shelf.launcher.data.GameMetadata
+import com.shelf.launcher.data.NowPlaying
+import com.shelf.launcher.data.HomeLayout
+import com.shelf.launcher.data.RaAchievementDetail
+import com.shelf.launcher.data.SourceType
+import com.shelf.launcher.data.cardArtFor
+import com.shelf.launcher.ui.theme.AppTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
+
+/**
+ * 838 (owner: "One launcher, two screens ... meaningful lower-screen experiences for ALL existing layouts ... real data and
+ * functional controls"): the lower screen's companions (LowerCompanions.kt) and the three modes.
+ *
+ * For every layout that has one, at the AYN Thor's lower screen (553 x 482 dp) and a low 16:9 one, at x1.0 and the largest
+ * text: the game's name is there, every key is whole on the screen, at least 24 dp to the finger (R26) and overlaps no other,
+ * Play, the category keys and the Dashboard key are there; again with every part switched on and music playing (the least
+ * room there is). The keys of each of the sixteen companions do what they say. The modes and your picks resolve as documented.
+ *
+ * VOLTCAP_COMPANION=1 (or a list of layouts) also writes the pictures to app/build/companion838/ - CLOUD RENDER (Robolectric),
+ * not a second screen and not hardware evidence.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w960dp-h600dp-land-mdpi")
+internal class Companion838RoboTest {
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+
+    private val pictures = System.getenv("VOLTCAP_COMPANION")
+    private val star = System.getenv("VOLTCAP_LOWER_GAME")?.takeIf { it.isNotBlank() } ?: "Golden Sun"
+    private val artDir = File("build/realart")
+    private val lib = listOf(
+        Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
+        Triple("Super Mario World", "SNES", "Super_Mario_World"), Triple("Metroid Fusion", "GBA", "Metroid_Fusion"),
+        Triple("Golden Sun", "GBA", "Golden_Sun"), Triple("Advance Wars", "GBA", "Advance_Wars"),
+        Triple("The Legend of Zelda: The Minish Cap", "GBA", "Legend_of_Zelda_The_-_The_Minish_Cap"),
+        Triple("Castlevania: Symphony of the Night", "PS1", "Castlevania_-_Symphony_of_the_Night"),
+        Triple("Final Fantasy VII", "PS1", "Final_Fantasy_VII"), Triple("Metal Gear Solid", "PS1", "Metal_Gear_Solid"),
+        Triple("Super Mario 64", "N64", "Super_Mario_64"), Triple("Sonic the Hedgehog 2", "Genesis", "Sonic_The_Hedgehog_2")
+    )
+    private val games = lib.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
+    private val sorted = games.sortedBy { it.name.lowercase() }
+    private fun f(kind: String, stem: String) = File(artDir, "${kind}_$stem.png").absolutePath
+    private val art = if (File(artDir, "box_Chrono_Trigger.png").exists())
+        games.indices.associate { i -> games[i].stableKey to GameArt(gridUrl = f("box", lib[i].third), heroUrl = f("sna", lib[i].third)) } else emptyMap()
+
+    private class Shot(val layout: HomeLayout, val w: Dp, val h: Dp, val font: Float, val focus: String, val name: String, val music: Boolean = false)
+    private var shot by mutableStateOf<Shot?>(null)
+    private var host: android.view.View? = null
+    private var playWord = ""
+    private val log = ArrayList<String>()
+
+    private fun frames(n: Int) = repeat(n) {
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
+    private fun settleLoads() { frames(30); repeat(10) { Thread.sleep(40); frames(3) }; frames(20) }
+
+    @org.junit.Before fun warm() {
+        Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        HomeScans.map = games.associate { it.stableKey to emptyList() }
+    }
+    @org.junit.After fun putBack() {
+        TwinScreens.dashboard = false; SecondPad.leave(); SecondScreenShown.value = false; Features.secondOwnHalf.value = true
+        Features.secondModeSaved.value = ""; Features.secondPerLayout.value = ""; Features.secondParts.value = emptySet()
+    }
+
+    private val day = 86_400_000L
+    private fun key(name: String) = sorted.first { it.name == name }.stableKey
+    private fun state(s: Shot): LauncherUiState {
+        val fg = sorted.first { it.name == s.focus }
+        val now = System.currentTimeMillis()
+        val ach = (1..12).map { i ->
+            RaAchievementDetail(i, "Achievement $i", "What you do to earn number $i", 5 * i, null, null, if (i <= 8) "2026-11-01 10:00:00" else null, null, unlockPercent = 100f - i * 7f, displayOrder = i)
+        }
+        val meta = GameMetadata(
+            fg.name, "An adventure across a wide world. Gather your party, learn what happened long ago and stop it from happening again. " +
+                "Every town has its own story, every dungeon its own trick, and the road between them is never as short as it looks on the map.",
+            2001, 91, 34, listOf("Role-playing", "Adventure"), "Studio North", 14.0, 24.5, 41.0, metacritic = 88, publisher = "Harbor Games"
+        )
+        return LauncherUiState(
+            games = games, focusedIndex = sorted.indexOf(fg), appearance = AppearanceSettings(homeLayout = s.layout), art = art,
+            playtime = mapOf(fg.stableKey to 12_000_000L, key("Chrono Trigger") to 80_000_000L, key("Super Metroid") to 30_000_000L, key("Advance Wars") to 4_000_000L),
+            lastPlayedAt = mapOf(fg.stableKey to now - 5 * day, key("Chrono Trigger") to now - 40 * day, key("Super Metroid") to now - day, key("Advance Wars") to now - 300 * day),
+            raAchievementDetails = mapOf(fg.stableKey to ach), favorites = setOf(sorted[1].stableKey, key("Chrono Trigger")), metadata = mapOf(fg.stableKey to meta),
+            nowPlaying = if (s.music) NowPlaying("A long song title that goes on for a while", "The Band", "com.example.music", true, album = "The Album", durationMs = 225_000L, positionMs = 60_000L) else null
+        )
+    }
+
+    private fun actions() = StyleActions(
+        select = { log += "select $it" }, open = { log += "open" }, play = { log += "play ${it.name}" }, category = { log += "category $it" },
+        achievements = { log += "achievements ${it.name}" }, favorite = { log += "favorite ${it.name}" }, needPhysical = {}, needMedia = {},
+        mediaPlayPause = { log += "playpause" }, mediaNext = { log += "next song" }, mediaPrevious = { log += "previous song" },
+        options = { log += "options ${it.name}" }, sync = { log += "sync ${it.name}" }, profile = { log += "profile" }, settings = { log += "settings" },
+        notifications = { log += "notifications" }, cloud = { log += "cloud" }, quickMenu = { log += "quick" }, stats = { log += "stats" },
+        achievementsHub = { log += "hub" }, sort = { log += "sort" }, search = { log += "search" },
+        manual = { log += "manual ${it.name}" }, music = { log += "music" }, vault = { log += "vault" }
+    )
+
+    @androidx.compose.runtime.Composable
+    private fun Scene(s: Shot) {
+        host = androidx.compose.ui.platform.LocalView.current.rootView
+        val d0 = androidx.compose.ui.platform.LocalDensity.current
+        val dens = androidx.compose.ui.unit.Density(d0.density, d0.fontScale * s.font)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) { Box(Modifier.size(s.w, s.h)) {
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides dens, LocalOnSecondScreen provides true) {
+                com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = AppTheme.EMBER) {
+                    androidx.compose.runtime.key(s.name) {
+                        val st = state(s)
+                        val vis = st.visibleGames
+                        val stops = listOf(StyleStop(null, null, "All", null), StyleStop(null, "SNES", "Super Nintendo", null), StyleStop(null, "GBA", "Game Boy Advance", null))
+                        playWord = lowerLookFor(s.layout, resumed = false).play
+                        LowerHalfScreen(StyleCtx(st, vis, st.focusedIndex, art, emptyList(), actions(), st.appearance.cardArtFor(s.layout), true, stops, 0, "All"))
+                    }
+                }
+            }
+        } }
+    }
+
+    private fun words(n: SemanticsNode) = (n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty() + " " +
+        n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()).trim()
+    private fun described(n: SemanticsNode) = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+    private fun buttons(): List<SemanticsNode> = compose.onAllNodes(SemanticsMatcher("button") { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }, useUnmergedTree = true)
+        .fetchSemanticsNodes(atLeastOneRootRequired = false)
+    /** Everything the screen says, in small letters (some looks write in capitals). */
+    private fun texts(): String = compose.onAllNodes(SemanticsMatcher("text") { words(it).isNotEmpty() }, useUnmergedTree = true)
+        .fetchSemanticsNodes(atLeastOneRootRequired = false).joinToString(" | ") { words(it) }.lowercase()
+    private fun tap(label: String) {
+        val nodes = compose.onAllNodes(SemanticsMatcher(label) { it.config.getOrNull(SemanticsProperties.Role) == Role.Button &&
+            it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { d -> d.equals(label, ignoreCase = true) } == true }, useUnmergedTree = true)
+        assertTrue("no key '$label' in: ${buttons().joinToString { described(it) }}", nodes.fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty())
+        nodes[0].performTouchInput { click() }
+        frames(6)
+    }
+
+    private fun save(s: Shot) {
+        val dir = File("build/companion838").apply { mkdirs() }
+        val v = host!!
+        val full = hardwareShot(v)
+        val d = v.resources.displayMetrics.density
+        val b = android.graphics.Bitmap.createBitmap(full, 0, 0, (s.w.value * d).toInt().coerceAtMost(full.width), (s.h.value * d).toInt().coerceAtMost(full.height))
+        java.io.FileOutputStream(File(dir, "${s.name}.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private val halves = HomeLayout.entries.filter { it.lowerKind != null }
+    private val sizes = listOf(Triple(553.dp, 482.dp, "thor"), Triple(640.dp, 360.dp, "wide"))
+
+    /** What is wrong with the lower screen as it stands now ([where] names it in the message). */
+    private fun faults(where: String, w: Dp, h: Dp, name: String): List<String> {
+        val bad = ArrayList<String>()
+        if (name.lowercase() !in texts()) bad += "$where: the game's name is missing"
+        val bs = buttons()
+        val screen = Rect(0f, 0f, w.value, h.value)
+        val rects = bs.map { words(it) to it.boundsInRoot }
+        for ((key, r) in rects) {
+            if (r.left < -0.5f || r.top < -0.5f || r.right > screen.right + 0.5f || r.bottom > screen.bottom + 0.5f) bad += "$where: '$key' is off the screen $r"
+            if (r.width < 24f || r.height < 24f) bad += "$where: '$key' is too small to touch (${r.width} x ${r.height})"
+        }
+        for (i in rects.indices) for (j in i + 1 until rects.size) {
+            val a = rects[i].second; val b = rects[j].second
+            val ow = minOf(a.right, b.right) - maxOf(a.left, b.left); val oh = minOf(a.bottom, b.bottom) - maxOf(a.top, b.top)
+            if (ow > 1f && oh > 1f) bad += "$where: '${rects[i].first}' and '${rects[j].first}' overlap"
+        }
+        for (key in listOf(playWord, "Next category", "Previous category", "Dashboard"))
+            if (bs.none { described(it).equals(key, ignoreCase = true) }) bad += "$where: no $key key"
+        return bad
+    }
+
+    @Test fun everyLayoutHasACompanionOfItsOwnKind() {
+        // every layout with a lower half has one; the two-screen layouts and Layout Studio keep their own lower screen
+        for (l in HomeLayout.entries) assertEquals("$l", l.lowerKind != null, l.companion != null)
+        assertEquals(47, halves.size)
+        assertEquals("all sixteen are somebody's", LowerCompanion.entries.toSet(), halves.mapNotNull { it.companion }.toSet())
+        // the owner's own examples
+        assertEquals(LowerCompanion.REMOTE, HomeLayout.TV.companion); assertEquals(LowerCompanion.CASE, HomeLayout.SHELF.companion)
+        assertEquals(LowerCompanion.DRIVE, HomeLayout.DISCS.companion); assertEquals(LowerCompanion.DECK, HomeLayout.ARCADE.companion)
+        assertEquals(LowerCompanion.VAULT, HomeLayout.MEMCARD.companion); assertEquals(LowerCompanion.PAGES, HomeLayout.MAGAZINE.companion)
+        assertEquals(LowerCompanion.MEDIA, HomeLayout.CINEMA.companion); assertEquals(LowerCompanion.HISTORY, HomeLayout.TIMELINE.companion)
+        assertEquals(LowerCompanion.WIDGETS, HomeLayout.LIVE.companion); assertEquals(LowerCompanion.QUESTS, HomeLayout.POCKET.companion)
+        assertEquals(LowerCompanion.BINDER, HomeLayout.CARDS.companion)
+    }
+
+    @Test fun theThreeModesAndYourPicks() {
+        val A = Features.SecondMode.ADAPTIVE; val D = Features.SecondMode.DASHBOARD; val C = Features.SecondMode.CUSTOM
+        // nothing is migrated: the 836 switch still says "dashboard or not", the new value only tells Adaptive from Custom
+        assertEquals(A, Features.secondModeOf("", true)); assertEquals(D, Features.secondModeOf("", false))
+        assertEquals(C, Features.secondModeOf("CUSTOM", true)); assertEquals(D, Features.secondModeOf("CUSTOM", false)); assertEquals(A, Features.secondModeOf("rubbish", true))
+        // adaptive: the layout's own; dashboard: always the dashboard; a two-screen layout is never touched
+        assertEquals("REMOTE", lowerPickFor(HomeLayout.TV, A, emptyMap())); assertEquals(LOWER_PICK_DASH, lowerPickFor(HomeLayout.TV, D, mapOf("TV" to "CASE")))
+        assertEquals(LOWER_PICK_DASH, lowerPickFor(HomeLayout.TWIN_DESK, A, emptyMap())); assertEquals(LOWER_PICK_DASH, lowerPickFor(HomeLayout.CUSTOM, C, mapOf("CUSTOM" to "REMOTE")))
+        // custom: your pick for that layout only; a pick that does not exist falls back; adaptive ignores picks
+        val picks = Features.secondPicks("TV=CASE;SHELF=SCENE;ARCADE=DASH;CINEMA=NOPE;;broken")
+        assertEquals(mapOf("TV" to "CASE", "SHELF" to "SCENE", "ARCADE" to "DASH", "CINEMA" to "NOPE"), picks)
+        assertEquals("CASE", lowerPickFor(HomeLayout.TV, C, picks)); assertEquals(LOWER_PICK_SCENE, lowerPickFor(HomeLayout.SHELF, C, picks))
+        assertEquals(LOWER_PICK_DASH, lowerPickFor(HomeLayout.ARCADE, C, picks)); assertEquals("MEDIA", lowerPickFor(HomeLayout.CINEMA, C, picks))
+        assertEquals("PAGES", lowerPickFor(HomeLayout.MAGAZINE, C, picks)); assertEquals("REMOTE", lowerPickFor(HomeLayout.TV, A, picks))
+        // the settings themselves: a mode writes the old switch too, a pick comes and goes, a part remembers only a changed default
+        Features.setSecondMode(D); assertFalse(Features.secondOwnHalf.value); assertFalse(lowerHalfOn(HomeLayout.TV))
+        Features.setSecondMode(C); assertTrue(Features.secondOwnHalf.value); assertEquals(C, Features.secondMode)
+        Features.setSecondPick("TV", "DECK"); assertEquals("DECK", lowerPick(HomeLayout.TV)); assertTrue(lowerHalfOn(HomeLayout.TV))
+        Features.setSecondPick("TV", LOWER_PICK_DASH); assertFalse(lowerHalfOn(HomeLayout.TV)); assertTrue(lowerHalfOn(HomeLayout.SHELF))
+        Features.setSecondPick("TV", null); assertEquals("REMOTE", lowerPick(HomeLayout.TV))
+        Features.setSecondMode(A); assertEquals(A, Features.secondMode)
+        assertTrue(lowerPartOn(LowerPart.STATUS)); assertFalse(lowerPartOn(LowerPart.GAMES))
+        Features.setSecondPart("GAMES", true); Features.setSecondPart("STATUS", false)
+        assertTrue(lowerPartOn(LowerPart.GAMES)); assertFalse(lowerPartOn(LowerPart.STATUS)); assertEquals(setOf("+GAMES", "-STATUS"), Features.secondParts.value)
+    }
+
+    @Test fun whatTheCompanionsWorkOut() {
+        val keys = listOf("a", "b", "c", "d")
+        // the arcade's high scores: played games, most time first; the timeline: newest first
+        assertEquals(listOf(2, 0), lowerScores(keys, mapOf("a" to 10L, "c" to 99L, "d" to 0L)))
+        assertEquals(listOf("1ST", "2ND", "3RD", "4TH", "11TH", "12TH", "13TH", "21ST", "22ND", "103RD"), listOf(1, 2, 3, 4, 11, 12, 13, 21, 22, 103).map { lowerRank(it) })
+        assertEquals(listOf(1, 3), lowerHistory(keys, mapOf("b" to 500L, "d" to 100L)))
+        // the index: a tab is the first letter, '#' for the rest; each tab's first game
+        assertEquals('#', lowerLetterOf("1942")); assertEquals('Z', lowerLetterOf(" zelda")); assertEquals('#', lowerLetterOf(""))
+        assertEquals(mapOf('A' to 0, '#' to 1, 'M' to 2), lowerLetters(listOf("Advance Wars", "3D Maze", "Metroid", "Mario", "another")))
+        assertEquals(27, LOWER_TABS.size)
+        assertEquals(listOf(3, 3, 2, 2, 1, 1), listOf(400f, 108f, 107f, 70f, 69f, 10f).map { lowerTabRows(it, 6f) })
+        // the dice: never the game you're on; a rule with nothing to offer offers nothing
+        val last = mapOf("a" to 50L, "c" to 10L)
+        assertEquals(2, lowerDice(LowerDice.OLDEST, keys, 0, last, emptySet()) { 0 })
+        assertEquals(0, lowerDice(LowerDice.OLDEST, keys, 2, last, emptySet()) { 0 })
+        assertEquals(listOf(1, 3), (0..1).map { n -> lowerDice(LowerDice.NEW, keys, 0, last, emptySet()) { n } })
+        assertNull(lowerDice(LowerDice.FAVORITE, keys, 0, last, setOf("a")) { 0 }); assertEquals(3, lowerDice(LowerDice.FAVORITE, keys, 0, last, setOf("a", "d")) { 0 })
+        assertNull(lowerDice(LowerDice.ANY, listOf("a"), 0, last, emptySet()) { 0 }); assertEquals(3, lowerDice(LowerDice.ANY, keys, 0, last, emptySet()) { 99 })
+        // the quests: achievements still to earn first, the ones most players get first; done ones last; the time ones are real minutes
+        val ach = listOf(
+            RaAchievementDetail(1, "Rare", "d", 25, null, null, null, null, unlockPercent = 3f), RaAchievementDetail(2, "Common", "d", 5, null, null, null, null, unlockPercent = 80f),
+            RaAchievementDetail(3, "Got it", "d", 10, null, null, "2026-01-01 10:00:00", null, unlockPercent = 50f)
+        )
+        val q = lowerQuests(90 * 60_000L, true, ach)
+        assertEquals(listOf("Common", "Rare", "Seasoned", "Got it", "First steps", "One hour in"), q.map { it.title })
+        assertEquals(listOf(false, false, false, true, true, true), q.map { it.done })
+        assertEquals("1 of 10 hours played", q[2].detail); assertEquals("5 pts", q[0].reward)
+        assertEquals(listOf("First steps", "One hour in", "Seasoned"), lowerQuests(0L, false, null).map { it.title })
+        assertEquals("0 of 60 minutes played", lowerQuests(0L, false, null)[1].detail)
+        // small words
+        assertEquals("3:45", lowerClock(225_000L)); assertEquals("1:02:03", lowerClock(3_723_000L)); assertEquals("0:00", lowerClock(-5L))
+        assertEquals("", lowerBytes(0L)); assertEquals("12 KB", lowerBytes(12_300L)); assertEquals("340 MB", lowerBytes(340_000_000L)); assertEquals("1.2 GB", lowerBytes(1_250_000_000L))
+        assertEquals("24 h", lowerHours(24.5)); assertEquals("1.5 h", lowerHours(1.5)); assertEquals("2 h", lowerHours(2.0))
+        assertNull(lowerSongShare(10L, 0L, 1f, true, 0L, 100L)); assertEquals(0.5f, lowerSongShare(50_000L, 0L, 1f, false, 100_000L, 999_999L)!!, 0.001f)
+        assertEquals(0.6f, lowerSongShare(50_000L, 1_000L, 1f, true, 100_000L, 11_000L)!!, 0.001f); assertEquals(1f, lowerSongShare(50_000L, 1L, 1f, true, 100_000L, 999_999_999L)!!, 0.001f)
+        assertTrue(lowerBackText(null).startsWith("No description"))
+        val back = lowerBackText(GameMetadata("T", "A story.", 2001, 91, 3, listOf("RPG"), "Dev", null, 24.0, null, publisher = "Pub"))
+        assertEquals("A story.\n\nGenre: RPG\nDeveloper: Dev\nPublisher: Pub\nReleased: 2001\nMain story: about 24 h\nCritics: 91 of 100", back)
+        assertEquals(listOf("Cover" to "a", "Backdrop" to "b"), lowerShots("a", "a", "b", " "))
+        assertEquals("In sync", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 0L, 0L)); assertEquals("Not set up for this game", lowerSyncWord(null, 0L, 0L))
+        assertEquals("In sync - 3 days ago", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 5L, 3 * day))
+    }
+
+    @Test fun everyCompanionIsWholeOnTheLowerScreen() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        val only = pictures?.split(Regex("[ ,]+"))?.filter { it.isNotBlank() && it != "1" }?.toSet().orEmpty()
+        val bad = ArrayList<String>()
+        for (l in halves) {
+            if (only.isNotEmpty() && l.name !in only) continue
+            for ((w, h, tag) in sizes) for (font in listOf(1f, 1.3f)) {
+                val s = Shot(l, w, h, font, star, "${l}_${tag}_x${if (font == 1f) "10" else "13"}${if (star == "Golden Sun") "" else "_" + star.substringBefore(' ')}", music = l.companion == LowerCompanion.MEDIA || l.companion == LowerCompanion.WIDGETS)
+                shot = s
+                if (pictures != null) settleLoads() else frames(12)
+                bad += faults(s.name, w, h, star)
+                if (buttons().size < 7) bad += "${s.name}: only ${buttons().size} keys"
+                if (pictures != null) save(s)
+            }
+        }
+        assertTrue(bad.take(40).joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun withEveryPartOnAndMusicPlayingNothingIsSqueezedOut() {
+        // the least room a companion ever has: the music strip and the strip of games under it, at the largest text
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        Features.setSecondPart("GAMES", true)
+        val bad = ArrayList<String>()
+        for (comp in LowerCompanion.entries) {
+            val l = halves.first { it.companion == comp }
+            for ((w, h, tag) in sizes) {
+                val s = Shot(l, w, h, 1.3f, star, "${l}_${tag}_x13_full", music = true)
+                shot = s
+                if (pictures != null) settleLoads() else frames(12)
+                bad += faults(s.name, w, h, star)
+                if (comp != LowerCompanion.MEDIA && comp != LowerCompanion.WIDGETS && buttons().none { described(it) == "Pause music" }) bad += "${s.name}: no music strip"
+                if (pictures != null && tag == "thor") save(s)
+            }
+        }
+        assertTrue(bad.take(40).joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun theKeysOfEveryCompanionDoWhatTheySay() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        SecondScreenShown.value = true
+        val at = sorted.indexOfFirst { it.name == "Golden Sun" }
+        fun on(l: HomeLayout, music: Boolean = false) { shot = Shot(l, 553.dp, 482.dp, 1f, "Golden Sun", "keys_$l", music); frames(12); log.clear() }
+        fun did(vararg what: String) { assertEquals(shot!!.layout.name, what.toList(), log.toList()); log.clear() }
+        // every companion: Play plays, the category keys step, the Dashboard is one key away, the controller finds a key
+        for (comp in LowerCompanion.entries) {
+            on(halves.first { it.companion == comp })
+            tap(playWord); tap("Next category"); tap("Previous category"); did("play Golden Sun", "category 1", "category -1")
+            assertTrue("$comp: SecondPad has somewhere to go", SecondPad.enter()); assertNotNull(SecondPad.focused); SecondPad.leave()
+            TwinScreens.dashboard = false; tap("Dashboard"); assertTrue("$comp", TwinScreens.dashboard); TwinScreens.dashboard = false
+        }
+        on(HomeLayout.TV)
+        tap("Channel up"); tap("Channel down"); tap("Next game"); tap("Previous game"); tap("Add to favorites"); tap("Search"); tap("Sort"); tap("Settings"); tap("Notifications"); tap("Quick settings")
+        did("category 1", "category -1", "select ${at + 1}", "select ${at - 1}", "favorite Golden Sun", "search", "sort", "settings", "notifications", "quick")
+        // the channels are the categories: a tap tunes straight to one, the one that is on does nothing
+        tap("Channel 3: Game Boy Advance"); tap("Channel 1: All"); did("category 2")
+        on(HomeLayout.SHELF)
+        assertTrue("the front: the facts", "5 days ago" in texts())
+        tap("Back of the case"); assertTrue("the back cover reads the description", "gather your party" in texts() && "publisher: harbor games" in texts())
+        tap("Manual of the case"); tap("Open manual"); did("manual Golden Sun")
+        tap("Front of the case"); tap("Achievements"); did("achievements Golden Sun")
+        on(HomeLayout.DISCS)
+        assertTrue("the media: its file", "4.rom" in texts())
+        tap("Options"); tap("Saves"); did("options Golden Sun", "sync Golden Sun")
+        on(HomeLayout.ARCADE)
+        // the high scores are the real play times, most first; a row takes you to that game
+        tap("1ST: Chrono Trigger"); tap("3RD: Golden Sun"); tap("Next game"); did("select ${sorted.indexOfFirst { it.name == "Chrono Trigger" }}", "select $at", "select ${at + 1}")
+        on(HomeLayout.MEMCARD)
+        tap("Sync saves"); tap("Save vault"); tap("Cloud"); did("sync Golden Sun", "vault", "cloud")
+        on(HomeLayout.MAGAZINE)
+        assertTrue("cover story", "gather your party" in texts() && "page 1 of 3" in texts())
+        tap("Next page"); assertTrue("the review", "91 of 100" in texts() && "main story" in texts())
+        tap("Next page"); assertTrue("the contents", "page 3 of 3" in texts())
+        tap(gameDisplayName(sorted[at + 1].name)); tap("Previous page"); tap("Previous page"); did("select ${at + 1}")
+        assertTrue("page 1 of 3" in texts())
+        on(HomeLayout.CINEMA, music = true)
+        assertTrue("the song", "a long song title" in texts() && "3:45" in texts())
+        tap("Pause music"); tap("Next song"); tap("Previous song"); tap("Music player"); did("playpause", "next song", "previous song", "music")
+        on(HomeLayout.CINEMA)
+        assertTrue("no song: it says so", "nothing is playing" in texts()); tap("Music player"); did("music")
+        on(HomeLayout.TIMELINE)
+        assertTrue("the history, newest first", texts().indexOf("yesterday") in 0 until texts().indexOf("5 days ago"))
+        tap("Yesterday: Super Metroid"); tap("Statistics"); did("select ${sorted.indexOfFirst { it.name == "Super Metroid" }}", "stats")
+        on(HomeLayout.LIVE, music = true)
+        tap("Continue"); tap("Pause music"); tap("Achievements"); tap("Notifications"); tap("Cloud saves"); tap("Search")
+        did("play Super Metroid", "playpause", "achievements Golden Sun", "notifications", "cloud", "search")
+        on(HomeLayout.POCKET)
+        assertTrue("the quest log counts what is done", "quest log - 10 of 15 done" in texts())
+        tap("Quest: Achievement 9"); tap("Quest: Seasoned"); did("achievements Golden Sun", "play Golden Sun")
+        on(HomeLayout.CARDS)
+        assertTrue("collected 8 of 12 cards" in texts()); tap("Card: Achievement 1"); did("achievements Golden Sun")
+        on(HomeLayout.TERMINAL)
+        tap("Saves"); tap("Options"); tap("Find"); tap("Sort"); tap("Add to favorites"); did("sync Golden Sun", "options Golden Sun", "search", "sort", "favorite Golden Sun")
+        on(HomeLayout.HUB)
+        tap("Profile"); tap("Notifications"); tap("Search"); tap("Sort"); tap("Statistics"); tap("All achievements"); tap("Cloud saves"); tap("Settings")
+        did("profile", "notifications", "search", "sort", "stats", "hub", "cloud", "settings")
+        on(HomeLayout.CAMERA)
+        tap("Golden Sun: details"); did("open")
+        on(HomeLayout.CLASSIC)
+        tap("Jump to S"); tap("Jump to A"); tap("Search"); did("select ${sorted.indexOfFirst { it.name.startsWith("S") }}", "select 0", "search")
+        assertTrue("a letter with no game is no key", buttons().none { described(it) == "Jump to Q" })
+        on(HomeLayout.ORBIT)
+        tap("Longest ago"); did("select ${sorted.indexOfFirst { it.name == "Advance Wars" }}")
+        tap("Surprise me"); assertEquals(1, log.size); assertTrue(log[0].startsWith("select ") && log[0] != "select $at")
+    }
+
+    @Test fun yourPickStandsInAnyLayout() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        Features.setSecondMode(Features.SecondMode.CUSTOM)
+        // the remote in the magazine, the 837 scene on the TV: each in that layout's own look, whole on the screen
+        Features.setSecondPick("MAGAZINE", "REMOTE"); Features.setSecondPick("TV", LOWER_PICK_SCENE)
+        shot = Shot(HomeLayout.MAGAZINE, 553.dp, 482.dp, 1f, "Golden Sun", "pick_magazine"); frames(12)
+        assertEquals(emptyList<String>(), faults("magazine with the remote", 553.dp, 482.dp, "Golden Sun"))
+        log.clear(); tap("Channel up"); assertEquals(listOf("category 1"), log.toList())
+        shot = Shot(HomeLayout.TV, 553.dp, 482.dp, 1f, "Golden Sun", "pick_tv"); frames(12)
+        assertTrue("the scene half has the games beside it and no remote", buttons().none { described(it) == "Channel up" } && buttons().any { described(it) == gameDisplayName(sorted[5].name) })
+    }
+
+    @Test fun nothingHereMovesOrIsCut() {
+        // rule 14 / rule 11 / battery: no entrance, fade, slide or clock of our own in the companions, and no ellipsis
+        for (file in listOf("LowerCompanions.kt", "LowerCompanions2.kt")) {
+            val src = File("src/main/java/com/shelf/launcher/ui/$file").readText().substringAfter("*/")
+            for (w in listOf("AnimatedContent", "AnimatedVisibility", "animateFloatAsState", "Animatable(", "Crossfade", "withFrameNanos", "rememberInfiniteTransition", "animateScrollTo", "TextOverflow.Ellipsis", "delay("))
+                assertFalse("$w in $file", w in src)
+        }
+    }
+}

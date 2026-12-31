@@ -2321,14 +2321,38 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             },
             favorite = { g -> viewModel.toggleFavorite(g); sounds?.play(UiSound.SELECT) },
             needPhysical = { viewModel.loadPhysicalMedia(it) },
-            needMedia = { viewModel.loadMedia(it) }
+            needMedia = { viewModel.loadMedia(it) },
+            // 838: what the companions' keys (LowerCompanions.kt) do - each the same thing its button on the main screen does
+            mediaPlayPause = { viewModel.mediaPlayPause() }, mediaNext = { viewModel.mediaNext() }, mediaPrevious = { viewModel.mediaPrevious() },
+            options = { g -> sounds?.play(UiSound.OPEN); optionsForGame = g },
+            sync = { g -> sounds?.play(UiSound.OPEN); saveSyncForGame = g },
+            profile = { sounds?.play(UiSound.OPEN); hubScreen = HubScreen.PROFILE },
+            settings = { sounds?.play(UiSound.OPEN); menuStartCategory = null; showMenu = true },
+            notifications = { sounds?.play(UiSound.OPEN); viewModel.refreshNotifications(); notificationsOnly = true; showNotifications = true },
+            cloud = { sounds?.play(UiSound.OPEN); showSyncStatus = true },
+            needAchievements = { g -> if (g.hasAchievements) viewModel.loadAchievementDetails(g) },
+            quickMenu = { sounds?.play(UiSound.OPEN); viewModel.refreshNotifications(); notificationsOnly = false; showNotifications = true },
+            stats = { sounds?.play(UiSound.OPEN); hubScreen = HubScreen.STATS },
+            achievementsHub = { sounds?.play(UiSound.OPEN); hubScreen = HubScreen.ACHIEVEMENTS },
+            needMetadata = { g -> if (state.metadataReady) viewModel.loadMetadata(g) },
+            sort = { sounds?.play(UiSound.OPEN); showSortDialog = true },
+            search = { sounds?.play(UiSound.OPEN); showSearchBar = true },
+            manual = { g -> sounds?.play(UiSound.OPEN); viewModel.openManual(g, onReady = { file -> manualFor = g to file }, onMissing = { manualMissing = g }) },
+            music = { sounds?.play(UiSound.OPEN); showMusicPopup = true },
+            vault = { sounds?.play(UiSound.OPEN); SaveExplorerHook.open?.invoke() }
         )
         val latest = rememberUpdatedState(fresh)
         val actions = remember {
             StyleActions(
                 select = { latest.value.select(it) }, open = { latest.value.open() }, play = { latest.value.play(it) },
                 category = { latest.value.category(it) }, achievements = { latest.value.achievements(it) },
-                favorite = { latest.value.favorite(it) }, needPhysical = { latest.value.needPhysical(it) }, needMedia = { latest.value.needMedia(it) }
+                favorite = { latest.value.favorite(it) }, needPhysical = { latest.value.needPhysical(it) }, needMedia = { latest.value.needMedia(it) },
+                mediaPlayPause = { latest.value.mediaPlayPause() }, mediaNext = { latest.value.mediaNext() }, mediaPrevious = { latest.value.mediaPrevious() },
+                options = { latest.value.options(it) }, sync = { latest.value.sync(it) }, profile = { latest.value.profile() },
+                settings = { latest.value.settings() }, notifications = { latest.value.notifications() }, cloud = { latest.value.cloud() },
+                needAchievements = { latest.value.needAchievements(it) }, quickMenu = { latest.value.quickMenu() }, stats = { latest.value.stats() },
+                achievementsHub = { latest.value.achievementsHub() }, needMetadata = { latest.value.needMetadata(it) }, sort = { latest.value.sort() },
+                search = { latest.value.search() }, manual = { latest.value.manual(it) }, music = { latest.value.music() }, vault = { latest.value.vault() }
             )
         }
         return StyleCtx(

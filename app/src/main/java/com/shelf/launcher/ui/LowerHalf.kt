@@ -80,7 +80,9 @@ import com.shelf.launcher.data.HomeLayout
  *   have no room are left out whole (the window has them all).
  * - Rule 14: a category change swaps the games in place - there is no entrance, fade or slide anywhere in this file.
  * - The dashboard stays one tap away (the Dashboard key; the arrow in its header comes back), and Settings › Screens ›
- *   "Second screen matches the layout" turns the halves off altogether.
+ *   "Second screen follows the layout" > Universal dashboard turns the halves off altogether.
+ * - 838: what a half shows is its layout's COMPANION now (LowerCompanions.kt: the TV room's remote, the shelf's case and manual,
+ *   the memory card's saves ...); the four arrangements below are the pick "Scene and facts" (Custom companion).
  */
 
 /** How a layout's lower half is arranged. */
@@ -118,7 +120,7 @@ internal val HomeLayout.lowerKind: LowerKind? get() = when (this) {
 }
 
 /** 836: [layout] draws its own lower half on the second screen now (it has one and Settings › Screens leaves it on). */
-internal fun lowerHalfOn(layout: HomeLayout): Boolean = layout.lowerKind != null && Features.secondOwnHalf.state.value
+internal fun lowerHalfOn(layout: HomeLayout): Boolean = lowerPick(layout) != LOWER_PICK_DASH
 
 /** The smallest a key or a game is to the finger (dp): R26 asks 24, a handheld's lower screen deserves more. */
 internal const val LOWER_KEY_DP = 44f
@@ -140,13 +142,16 @@ internal fun LowerHalfScreen(c: StyleCtx, modifier: Modifier = Modifier) {
     val layout = c.state.appearance.homeLayout
     val kind = layout.lowerKind ?: return
     val g = c.game
+    // (838: what this layout shows down here - its companion, the 837 scene with the facts, or another layout's companion you picked)
+    val pick = lowerPick(layout)
     val look = lowerLookFor(layout, resumed = g != null && g.stableKey in com.shelf.launcher.data.RunningGames.keys)
     Box(modifier.fillMaxSize().background(look.base).background(look.panel).lowerStripes(look).drawBehind { lowerBackdrop(layout, look) }) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
-            LowerHeader(c, look)
+            LowerHeader(c, look, status = pick != LOWER_PICK_SCENE && lowerPartOn(LowerPart.STATUS))
             Spacer(Modifier.height(8.dp))
             Box(Modifier.fillMaxWidth().weight(1f)) {
-                if (g == null) LowerEmpty(look) else when (kind) {
+                val companion = LowerCompanion.entries.firstOrNull { it.name == pick }
+                if (g == null) LowerEmpty(look) else if (companion != null) LowerCompanionBody(c, g, look, companion) else when (kind) {
                     LowerKind.SPLIT -> LowerSplit(c, g, look)
                     LowerKind.BANNER -> LowerBanner(c, g, look)
                     LowerKind.LIST -> LowerList(c, g, look)
@@ -179,12 +184,12 @@ private fun Modifier.lowerStripes(look: LowerLook): Modifier {
     }
 }
 
-private fun LowerLook.say(s: String): String = if (caps) s.uppercase() else s
-private fun LowerLook.type(): TextStyle = TextStyle(fontFamily = if (mono) FontFamily.Monospace else null)
+internal fun LowerLook.say(s: String): String = if (caps) s.uppercase() else s
+internal fun LowerLook.type(): TextStyle = TextStyle(fontFamily = if (mono) FontFamily.Monospace else null)
 
 /** One line of the half's text, whole: it steps down to a readable size, then slides (rule 11). */
 @Composable
-private fun LowerText(text: String, color: Color, size: Float, look: LowerLook, modifier: Modifier = Modifier, lines: Int = 1, bold: Boolean = false) {
+internal fun LowerText(text: String, color: Color, size: Float, look: LowerLook, modifier: Modifier = Modifier, lines: Int = 1, bold: Boolean = false) {
     FitText(
         look.say(text), color = color, maxSize = size.sp, minSize = (size * 0.72f).coerceAtLeast(9.5f).sp, maxLines = lines, modifier = modifier,
         fontWeight = if (bold) FontWeight.SemiBold else null, style = look.type(), slideWhenCut = true, wholeWords = true
@@ -193,7 +198,7 @@ private fun LowerText(text: String, color: Color, size: Float, look: LowerLook, 
 
 /** The category (◀ name ▶, as L2 / R2) and the way to the dashboard. */
 @Composable
-private fun LowerHeader(c: StyleCtx, look: LowerLook) {
+private fun LowerHeader(c: StyleCtx, look: LowerLook, status: Boolean = false) {
     Row(Modifier.fillMaxWidth().height(LOWER_KEY_DP.dp), verticalAlignment = Alignment.CenterVertically) {
         val steps = c.stops.size > 1 && c.stop >= 0
         if (steps) {
@@ -203,6 +208,10 @@ private fun LowerHeader(c: StyleCtx, look: LowerLook) {
         }
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             LowerText(c.categoryLabel, look.ink, 17f, look, bold = true)
+        }
+        // (838: the time and the battery, where the companion has them on - the lower screen has no status bar of its own)
+        if (status) Box(Modifier.width((92f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp).padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) {
+            LowerText(lowerStatusLine(), look.muted, 12f, look)
         }
         // (837: where you are in it - "3 / 12", as most of the layouts' own screens say)
         if (c.games.isNotEmpty()) Box(Modifier.width((58f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp).padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) {
@@ -216,7 +225,7 @@ private fun LowerHeader(c: StyleCtx, look: LowerLook) {
 
 /** A square key with a picture on it (its name is read out). */
 @Composable
-private fun LowerIconKey(look: LowerLook, id: String, icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
+internal fun LowerIconKey(look: LowerLook, id: String, icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
     val lit = SecondPad.active && SecondPad.focused == id
     Box(
         Modifier.size(LOWER_KEY_DP.dp).clip(look.btnShape).background(if (lit || on) look.btnOnFill else look.btnFill)
@@ -229,15 +238,19 @@ private fun LowerIconKey(look: LowerLook, id: String, icon: ImageVector, label: 
 
 /** A key with its word, in the layout's key shape; [primary] is the lit one (Play). */
 @Composable
-private fun LowerKey(look: LowerLook, id: String, label: String, modifier: Modifier = Modifier, primary: Boolean = false, icon: ImageVector? = null, onClick: () -> Unit) {
+internal fun LowerKey(
+    look: LowerLook, id: String, label: String, modifier: Modifier = Modifier, primary: Boolean = false, icon: ImageVector? = null,
+    /** 838: a key that is switched on (the side of the case that is up), and what it is read out as when its word is short ("OK"). */
+    picked: Boolean = false, desc: String = label, onClick: () -> Unit
+) {
     val lit = SecondPad.active && SecondPad.focused == id
-    val on = primary || lit
+    val on = primary || lit || picked
     Row(
         modifier.height(LOWER_KEY_DP.dp).clip(look.btnShape).background(if (on) look.btnOnFill else look.btnFill)
             .then(if (on && look.textKeys) Modifier.background(look.ink.copy(alpha = LOWER_TEXT_LIT)) else Modifier)
             .then(if (look.btnBorder != null && !look.textKeys) Modifier.border(1.5.dp, if (on) look.accent else look.btnBorder, look.btnShape) else Modifier)
             .padTarget(id) { onClick() }.tapOnly { onClick() }
-            .semantics { contentDescription = label; role = Role.Button }
+            .semantics { contentDescription = desc; role = Role.Button }
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
@@ -254,7 +267,7 @@ internal fun lowerKeyWeight(label: String): Float = (label.length.coerceIn(4, 16
 
 /** Play, Details, Achievements and Favorite for [g]: Play on its own line where there is room ([stacked]), else all in one. */
 @Composable
-private fun LowerKeys(c: StyleCtx, g: Game, look: LowerLook, stacked: Boolean, modifier: Modifier = Modifier) {
+internal fun LowerKeys(c: StyleCtx, g: Game, look: LowerLook, stacked: Boolean, modifier: Modifier = Modifier) {
     val fav = g.stableKey in c.state.favorites
     val running = g.stableKey in com.shelf.launcher.data.RunningGames.keys
     @Composable
@@ -282,7 +295,7 @@ private fun LowerKeys(c: StyleCtx, g: Game, look: LowerLook, stacked: Boolean, m
 
 /** What is known about [g], most telling first: console and year, time played, when, achievements. */
 @Composable
-private fun lowerFacts(c: StyleCtx, g: Game): List<Pair<String, String>> {
+internal fun lowerFacts(c: StyleCtx, g: Game): List<Pair<String, String>> {
     val titles = LocalTitleOptions.current
     val year = c.state.metadata[g.stableKey]?.releaseYear
     val last = c.lastPlayed(g)
@@ -310,7 +323,7 @@ internal fun lowerAgo(ms: Long): String {
 
 /** The facts one under the other; the ones that have no room are left out whole (never half a line). */
 @Composable
-private fun LowerFacts(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier = Modifier) {
+internal fun LowerFacts(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier = Modifier) {
     val facts = lowerFacts(c, g)
     val labelW = (98f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     val progress = c.progress(g)
@@ -328,7 +341,7 @@ private fun LowerFacts(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier
 
 /** A column that places only the children that fit whole in its height, in order. */
 @Composable
-private fun LowerWholeRows(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun LowerWholeRows(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         var y = 0
@@ -350,7 +363,7 @@ private fun LowerWholeRows(modifier: Modifier = Modifier, content: @Composable (
 
 /** The game's picture ([wide]: its wide art), in the layout's frame; with none, its name on a plate (835's "no picture" look). A tap opens its window. */
 @Composable
-private fun LowerArt(
+internal fun LowerArt(
     c: StyleCtx, g: Game, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier, crop: Boolean = wide,
     align: Alignment = Alignment.Center, round: Boolean = false, staged: Boolean = false
 ) {
@@ -379,7 +392,7 @@ internal fun lowerPlace(focus: Int, size: Int): String = "${(focus + 1).coerceIn
  * a picture on a disc's stage (its name can't be read on a disc), show the picture as 836 did ([wide], [crop]).
  */
 @Composable
-private fun LowerStaged(
+internal fun LowerStaged(
     c: StyleCtx, g: Game, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier, crop: Boolean = wide,
     onPicture: (@Composable BoxScope.() -> Unit)? = null
 ) {
@@ -470,7 +483,7 @@ internal const val LOWER_STRIP_DP = 78f
  * window); a sideways drag steps through them, one game for every game's width.
  */
 @Composable
-private fun LowerStrip(c: StyleCtx, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier) {
+internal fun LowerStrip(c: StyleCtx, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier) {
     val focus by rememberUpdatedState(c.focus)
     val size by rememberUpdatedState(c.games.size)
     val select by rememberUpdatedState(c.actions.select)

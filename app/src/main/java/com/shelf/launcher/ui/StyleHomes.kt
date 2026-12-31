@@ -845,7 +845,11 @@ internal class StyleActions(
     val sort: () -> Unit = {},
     val search: () -> Unit = {},
     /** Update 347: the game's gameplay clip looked up (Arcade cabinets' screen), whatever Video previews is set to. */
-    val needVideo: (Game) -> Unit = {}
+    val needVideo: (Game) -> Unit = {},
+    /** 838 (the lower screen's companions, LowerCompanions.kt): the game's manual, the music player, the Save vault. */
+    val manual: (Game) -> Unit = {},
+    val music: () -> Unit = {},
+    val vault: () -> Unit = {}
 )
 
 /** One stop of the category cycle (as L2 / R2 go through them). */
