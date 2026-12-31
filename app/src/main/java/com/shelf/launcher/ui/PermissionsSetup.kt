@@ -155,7 +155,7 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            p.title + when { p.required -> "  (needed)"; p.onDemand -> "  (optional)"; else -> "" },
+                            p.title + when { p.required -> " (needed)"; p.onDemand -> " (optional)"; else -> "" },
                             color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                         )
                         MutedNote(p.why)

@@ -7234,6 +7234,79 @@
     "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
    ],
    "fix": "with large text on a compact window the panel never goes under half the window's width"
+  },
+  {
+   "id": "D607",
+   "title": "A game whose picture link fails to load (file gone, card unmounted, offline) is an empty tile with no name in the layouts that draw their own cards: Voltcap row, Grid, Airy, Bubbles, Blades, Card binder, File select, Orbit deck, Memory card, Pocket ribbon, Pocket camera, Rental shop, the TV room's tiles and plain covers (its console cases: D611)",
+   "rule": "VISUAL",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-31 whole-UI review (cloud gallery, 640 x 427 dp): two fixture games whose pictures were not there (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SlotImage.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
+    "app/src/test/java/com/shelf/launcher/ui/FailedArt835RoboTest.kt"
+   ],
+   "fix": "the shared picture slot (SlotImage), HeldImage and the 3D pieces' loader remember every failed link (StyleArtFailed, as StyleArt did since 810); StyleCtx.cover / wide / backdrop, the Voltcap row's card, Grid and the TV room count a failed link as none, so the place's own no-picture look shows (the console's picture and the name); asked again after 5 minutes"
+  },
+  {
+   "id": "D608",
+   "title": "Side menu: the console and time played under the capsule share one line that shrinks to 6 sp - too small to read on a handheld",
+   "rule": "VISUAL",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-31 whole-UI review (cloud gallery, 640 x 427 dp, x1.0) (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleSideMenu.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SideFacts835Test.kt"
+   ],
+   "fix": "a line each (console, time played), 8.5 sp stepping down to 7 sp at the least, in the room the capsule already keeps free (160 dp as before)"
+  },
+  {
+   "id": "D609",
+   "title": "Settings wording slips: slider values written '42%' where every other value is '42 %'; 'Settings > Updates' (the page is 'Updates & downloads', paths use the arrow); 'Build 83 - installed ?' when the install date is unknown; a note names the button 'Get everything' (it is 'Fetch everything missing'); double spaces before '(needed)' / '(optional)' in Permissions",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER of every Settings page)",
+   "found": "2026-12-31 whole-UI review (Settings sheet, 960 x 2600 dp, x1.0)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsSlider.kt",
+    "app/src/main/java/com/shelf/launcher/ui/UpdatesUi.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PermissionsSetup.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt"
+   ],
+   "fix": "the five texts corrected; words only, no setting or stored value touched"
+  },
+  {
+   "id": "D610",
+   "title": "'Favorite' and 'Favourite' are both used in the app's texts (buttons and Settings say Favorite / Favorites, about 60 other texts say favourites; the rest of the app is British: colour, centre)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open - the owner's choice of spelling (not changed: some of these words are also category names and search words)",
+   "found": "2026-12-31 whole-UI review (source texts)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameOptionsDialog.kt"
+   ]
+  },
+  {
+   "id": "D611",
+   "title": "TV room (and the other homes that stand games in the consoles' own cases): a game without a cover, or whose cover can't be loaded, is an empty case - no picture, no name (only the game you're on is named, under the TV)",
+   "rule": "R25",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open - the owner's OK needed (R25: what a case without a cover shows is a change to the case look); recorded with HW-59",
+   "found": "2026-12-31 whole-UI review (cloud gallery, TV room, two PlayStation games whose pictures were not there) (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/Carousel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt"
+   ]
   }
  ]
 }

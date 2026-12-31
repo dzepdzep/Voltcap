@@ -3639,7 +3639,7 @@ private fun RealMediaReport() {
             color = com.shelf.launcher.ui.theme.Ds.warning, fontSize = 12.sp, lineHeight = 15.sp
         )
     } else {
-        MutedNote("Nothing looked up since Voltcap started. The counts show here while Scrape spines now, Only the missing real covers or Get everything run.")
+        MutedNote("Nothing looked up since Voltcap started. The counts show here while Scrape spines now, Only the missing real covers or Fetch everything missing run.")
     }
     Spacer(Modifier.height(8.dp))
     val lib = R.library
@@ -3991,7 +3991,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 },
                 // The slider runs 0–100 over the size range; show the real size.
                 valueText = { v ->
-                    "${((com.shelf.launcher.data.TILE_SCALE_MIN + v * (com.shelf.launcher.data.TILE_SCALE_MAX - com.shelf.launcher.data.TILE_SCALE_MIN) / 100) / 5) * 5}%"
+                    "${((com.shelf.launcher.data.TILE_SCALE_MIN + v * (com.shelf.launcher.data.TILE_SCALE_MAX - com.shelf.launcher.data.TILE_SCALE_MIN) / 100) / 5) * 5} %"
                 }
             )
             MutedNote("Bigger tiles for small screens. The name, round buttons and category pills grow with them.")
@@ -5552,7 +5552,7 @@ private fun ProgressRow(entry: RaCompletionEntry, onClick: (() -> Unit)? = null)
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text("${(fraction * 100).toInt()}%", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("${(fraction * 100).toInt()} %", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text("$earned/$possible", color = ShelfTheme.textMuted, fontSize = 11.sp)
         }
     }

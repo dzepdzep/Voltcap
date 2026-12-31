@@ -579,7 +579,7 @@ private fun McDiscIcon(cover: String, depth: Features.McDepth, turnMod: Modifier
         val d = Modifier.fillMaxSize(0.86f)
         Box(d.offset(0.dp, (1.5f + depth.edge).dp).clip(CircleShape).background(Color(0xFF6C7078)))
         Box(d.clip(CircleShape).background(Color(0xFFD9DCE1))) {
-            AsyncImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            SlotImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) // (835, D607: a failed link is remembered)
             Canvas(Modifier.fillMaxSize()) {
                 val r = size.minDimension / 2f
                 drawCircle(Color.White.copy(alpha = 0.18f), r, style = androidx.compose.ui.graphics.drawscope.Stroke(r * 0.08f))
@@ -605,12 +605,12 @@ private fun McBoxIcon(cover: String, depth: Features.McDepth, turnMod: Modifier)
                     .graphicsLayer { transformOrigin = TransformOrigin(1f, 0.5f); rotationY = 62f; cameraDistance = 14f * density; flatTextFor3d() }
                     .background(Color(0xFF2B2E33))
             ) {
-                AsyncImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f,
+                SlotImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.55f,
                     colorFilter = ColorFilter.tint(Color.Black.copy(alpha = 0.35f), androidx.compose.ui.graphics.BlendMode.Darken))
             }
             Box(Modifier.width(w).height(h).clip(RoundedCornerShape(2.dp)).background(Color(0xFF202226))
                 .border(0.5.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(2.dp))) {
-                AsyncImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                SlotImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent, Color.Transparent))))
             }
         }

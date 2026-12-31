@@ -1012,7 +1012,7 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                     is androidx.compose.ui.graphics.painter.Painter ->
                         androidx.compose.foundation.Image(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     null -> PocketNoArt(g, Modifier.fillMaxSize())
-                    else -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else -> SlotImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) // (835, D607)
                 }
             }
         }

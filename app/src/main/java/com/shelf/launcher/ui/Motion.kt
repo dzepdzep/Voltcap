@@ -262,7 +262,7 @@ internal fun HeldImage(
     HeldLayers(model, fadeMs, modifier, instant = { m -> shared && m is String && heldCached(context, m) }) { m, ready, failed ->
         AsyncImage(
             if (shared && m is String) remember(m) { heldRequest(context, m) } else m, null, contentScale = contentScale, alignment = alignment,
-            onSuccess = { ready() }, onError = { failed() },
+            onSuccess = { ready() }, onError = { artLinkOf(m)?.let { StyleArtFailed.note(it) }; failed() }, // (835, D607)
             // (Update 363: with the zoom on the stack, one game change snapped the zoom back to 1 under the picture still on
             // screen while the next loaded — the old art jumped smaller, then the new one faded in. Each picture drifts on its own now.)
             modifier = Modifier.matchParentSize().then(if (zoom) Modifier.slowZoom(m) else Modifier).then(imageModifier)

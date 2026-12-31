@@ -1,5 +1,6 @@
 # LOCAL SESSION ON THE OWNER'S PC: Retroid Flip 2 (owner, 25 Dec 2026: "flip 2 is connected", "you check all yourself") - START HERE
 **RUN three times on 25 Dec 2026 on the Flip 2 (qa-831, -832, -833; docs/qa-evidence/hw-20261225-831 to -833). HW-57 PASS: 0 crashes, D597 to D600 fixed. Update 834 fixes the small ones it found (D601 to D606). Next session: **HW-58**, then what the -833 RESULTS.md lists as NOT TESTED; the steps below as before.**
+**Cloud, 31 Dec 2026 - Update 835 on `claude/sleepy-darwin-fo12qy` (whole-UI review, D607-D611; not merged, not in v0.7.2): a picture that can't be loaded no longer leaves an empty tile, the Side menu's facts are readable, Settings wording. Its hardware check is **HW-59** (after HW-58). D610 (Favorite / Favourite) and D611 (an empty console case for a game without a cover, TV room) wait for the owner's choice.**
 The owner has asked for this check and isn't a coder: do it yourself, explain in plain words, ask only for what needs a hand.
 **LEVEL 1 only** (CLAUDE.md "Hardware QA levels"): the QA app `com.shelf.launcher.qa`, never the owner's Voltcap; USB only; max 15 minutes on the device; put everything back.
 1. `git fetch origin claude/beautiful-edison-au83l0` and use that branch (look at local changes first, never overwrite them).

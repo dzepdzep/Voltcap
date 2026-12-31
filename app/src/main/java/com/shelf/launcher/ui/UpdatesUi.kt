@@ -39,8 +39,9 @@ private fun VersionCard() {
     var auto by remember { mutableStateOf(AppUpdates.autoCheck(context)) }
     ShelfCard {
         Text("Voltcap $name", color = ShelfTheme.colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        val date = if (updated > 0) java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(updated)) else "?"
-        Text("Build $code · installed $date", color = ShelfTheme.textMuted, fontSize = 12.sp)
+        // (835: an install date the system doesn't report is left out - it read "installed ?")
+        val date = if (updated > 0) java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(updated)) else null
+        Text("Build $code" + if (date != null) " · installed $date" else "", color = ShelfTheme.textMuted, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         when (st) {
             is AppUpdates.State.Idle -> MutedNote("New versions come from Voltcap's releases on GitHub (${AppUpdates.REPO}).")

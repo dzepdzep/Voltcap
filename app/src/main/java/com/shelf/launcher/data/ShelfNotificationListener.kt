@@ -193,7 +193,7 @@ class ShelfNotificationListener : NotificationListenerService() {
          */
         fun requirementNote(context: Context): String =
             if (isBuiltIn(context)) "Needs notification access."
-            else "Not in the compatibility version: other apps' music needs the full version (Settings > Updates)."
+            else "Not in the compatibility version: other apps' music needs the full version (Settings › Updates & downloads)."
 
         fun hasAccess(context: Context): Boolean = runCatching {
             if (!isBuiltIn(context)) return@runCatching false

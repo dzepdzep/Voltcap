@@ -302,9 +302,11 @@ fun GameCard(
         // portrait cover stretched sideways. Falls back to whichever one
         // exists if SteamGridDB only has one of the two.
         // A per-game override always wins over whatever the scraper returned.
-        val coverUrl = artOverride?.cover ?: art?.gridUrl
-        val wideUrl = artOverride?.wide ?: art?.wideGridUrl
-        val heroUrl = artOverride?.hero ?: art?.heroUrl
+        // (835, D607: a picture that failed to load this session is none - the next in line, else the console's picture and the
+        // name. The card kept asking for it and stayed an empty tile with no name.)
+        val coverUrl = artOverride?.cover.loadable() ?: art?.gridUrl.loadable()
+        val wideUrl = artOverride?.wide.loadable() ?: art?.wideGridUrl.loadable()
+        val heroUrl = artOverride?.hero.loadable() ?: art?.heroUrl.loadable()
         // Wide 920x430 capsules mostly exist for Steam titles — most retro
         // entries on SteamGridDB only have a 600x900 cover. Heroes are wide and
         // far more commonly available, so they're the fallback before giving up
@@ -447,7 +449,8 @@ fun GameCard(
             // every frame of a scroll, per card, the KONKR's GPU cost while the row moved. Looks the same at rest.)
             // (779, owner: "looks pasted" - Automatic: the cover presented on the card's right side, PresentedCover.)
             if (portraitInWide && banner && ArtFallback.automatic()) PresentedCover(url, game.name, Modifier.matchParentSize(), bias = 0.86f,
-                request = rememberCardArtRequest(url, kindOf(url), still = false), onLoaded = { baseLoaded = true }, reserveBottom = 0.3f)
+                request = rememberCardArtRequest(url, kindOf(url), still = false), onLoaded = { baseLoaded = true }, reserveBottom = 0.3f,
+                onError = { StyleArtFailed.note(url) })
             else {
             if (portraitInWide) AsyncImage(
                 model = rememberSoftArt(url),
@@ -461,6 +464,7 @@ fun GameCard(
                 model = rememberCardArtRequest(url, kindOf(url), still = !focused && com.shelf.launcher.data.Features.animatedFocusOnly.state.value && com.shelf.launcher.data.AnimatedArt.looksAnimated(url)),
                 contentDescription = game.name,
                 onSuccess = { baseLoaded = true },
+                onError = { StyleArtFailed.note(url) }, // (835, D607)
                 contentScale = if (portraitInWide) ContentScale.Fit else ContentScale.Crop,
                 // (777, Automatic: the whole cover on the wide card's right side - centred, its own printed title ran into the
                 // card's name line at the top left. As designed: centred, as before.)
@@ -489,6 +493,7 @@ fun GameCard(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 onSuccess = { wideLoaded = true },
+                onError = { StyleArtFailed.note(url) }, // (835, D607: the wide picture failed - the cover stays, as with none)
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer {

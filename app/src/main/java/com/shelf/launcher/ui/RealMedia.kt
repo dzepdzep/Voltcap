@@ -273,7 +273,10 @@ internal fun rememberSoftBitmap(model: Any?, maxSide: Int = 720, trim: Boolean =
                     .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true)
                     .apply { if (trim) transformations(TrimUniformMargins) }
                     .apply { if (key != null) memoryCacheKey(key) }.build()
-                drawableBitmap((coil.Coil.imageLoader(context).execute(req) as? coil.request.SuccessResult)?.drawable, maxSide)
+                val got = coil.Coil.imageLoader(context).execute(req)
+                // (835, D607: a link that fails is remembered - the layouts that draw with it show the game as one without that picture.)
+                if (got is coil.request.ErrorResult) (model as? String)?.let { StyleArtFailed.note(it) }
+                drawableBitmap((got as? coil.request.SuccessResult)?.drawable, maxSide)
                     // (Update 151: remembered as this address's picture, so the 3D pieces made with it are found again.)
                     ?.also { b -> (model as? String)?.let { Models3D.noteSource(b, it) } }
                     // (Update 208: a flat-colour stand-in is no picture.)

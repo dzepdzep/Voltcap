@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-59 Whole-UI review fixes (835, D607-D609, `claude/sleepy-darwin-fo12qy`) - OPEN
+Level 1, QA app, any handheld (Flip 2 or Thor), x1.0, then x1.3. Not release blocking.
+1. **A picture that can't be loaded (D607):** in the QA app pick two games with covers, rename their cover files away with the app closed (or pull the card they are on), open Voltcap row, Grid, Airy, Bubbles, Blades,
+   Card binder, File select, Orbit deck, Memory card, Pocket ribbon, Pocket Quest, Pocket camera, Rental shop, TV room (Tile look): those games show the console's picture and their name, never an empty tile. Game shelf, Case stacks, Case flow and the TV room with console cases: write down what they show (D611: an empty case is the open question, not a FAIL). Put the files back, wait 5 minutes
+   (or restart the QA app): the covers are back. Also: start the QA app right after a cold boot with the games on the SD card: no cover wrongly replaced by the console picture.
+2. **Side menu (D608):** the capsule on (Layout options): the console and the time played stand on a line each under the game's name, readable; no menu entry is cut by them.
+3. **Settings words (D609):** a slider reads "42 %"; Updates & downloads shows "Build N" with its install date (or without one, never "?").
+4. **Looked odd in the cloud pictures, can't be judged there (3D cases don't draw in the simulator):** a game without a cover in the Console hub and Console stack game windows: its case stands in the seat (not an empty dark
+   slot). Cinema at x1.3: "More info" whole. Achievement lists in the game windows of Game shelf, Coverflow details, Case stacks, Pocket ribbon: a long description slides or wraps when its row is lit (it ends at the panel's edge at rest).
+
 ### HW-58 The third Flip 2 findings again (834, D601-D605, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3. Not release blocking.
 1. **Text fields:** Settings search opened by touch, a word typed, B; again with the keyboard's tick: the field's box is lit, Down goes to the results. A profile's name opened by touch: the cursor stands behind it.

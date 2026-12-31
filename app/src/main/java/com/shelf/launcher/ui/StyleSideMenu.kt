@@ -118,6 +118,12 @@ internal fun StyleSideMenu(c: StyleCtx, modifier: Modifier) {
     }
 }
 
+/** 835 (D608): the Side menu's fact lines under the capsule (the console, the time played): each line's height (dp) and smallest size (sp). */
+internal const val SIDE_FACT_LINE_DP = 11
+internal const val SIDE_FACT_MIN_SP = 7f
+/** The room the capsule, the name and the facts take in the panel (dp) - what `capsuleFits` keeps free. */
+internal const val SIDE_CAPSULE_ROOM_DP = 104 + 28 + 2 * SIDE_FACT_LINE_DP + 6
+
 /** The menu panel on the left. */
 @Composable
 private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: Boolean, panelH: androidx.compose.ui.unit.Dp) {
@@ -222,7 +228,7 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
         val g = c.game
         // Only when every menu entry still fits above it: it used to cut the last entries in half (and sit on them).
         val emblemH = if (Features.sideEmblem.state.value == Features.SideEmblem.NONE) 9.dp else (if (compact) 61.dp else 75.dp)
-        val capsuleFits = emblemH + ((if (compact) 34.dp else 44.dp) + 1.dp) * c.shortcuts.size + 160.dp <= panelH
+        val capsuleFits = emblemH + ((if (compact) 34.dp else 44.dp) + 1.dp) * c.shortcuts.size + SIDE_CAPSULE_ROOM_DP.dp <= panelH
         if (Features.sideOrb.state.value && !compact && g != null && capsuleFits) {
             Box(Modifier.fillMaxWidth().height(104.dp), contentAlignment = Alignment.Center) { SideCapsule(trim) }
             FitText(
@@ -230,10 +236,12 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                 maxSize = 10.sp, minSize = 7.sp, maxLines = 2, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().height(28.dp).riseOnChange(g.stableKey, floor = 0.5f, ms = 180).padding(horizontal = 10.dp), slideWhenCut = true
             )
-            FitText(
-                LocalTitleOptions.current.console(g.platform) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = trim.copy(alpha = 0.65f),
-                maxSize = 8.5.sp, minSize = 6.sp, maxLines = 1, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 10.dp), slideWhenCut = true
+            // (835, D608: the console and the time played shared one line, which shrank to 6 sp to fit the narrow panel - too small
+            // to read on a handheld. A line each, in the room the capsule already keeps free: 104 + 28 + 2 x 11 + 6 = 160 dp.)
+            for (fact in listOf(LocalTitleOptions.current.console(g.platform), stylePlaytime(c.playtime(g), c.lastPlayed(g) != null))) FitText(
+                fact, color = trim.copy(alpha = 0.65f),
+                maxSize = 8.5.sp, minSize = SIDE_FACT_MIN_SP.sp, maxLines = 1, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().height(SIDE_FACT_LINE_DP.dp).padding(horizontal = 10.dp), slideWhenCut = true, extraLine = false
             )
             Spacer(Modifier.height(6.dp))
         }

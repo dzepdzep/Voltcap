@@ -84,8 +84,12 @@ internal fun SlotImage(
     val req = model as? ImageRequest
     val key = req?.memoryCacheKey?.key
     val shared = remember(key) { SlotSizes.shared(key) }
+    // (835, D607: a link that fails is remembered by every slot, not only by the layouts that asked - the layouts that draw their own
+    // cards left an empty tile with no name where the others showed the console's picture. StyleCtx.cover / wide read it.)
+    val link = artLinkOf(model)
+    val failed: (AsyncImagePainter.State.Error) -> Unit = { st -> link?.let { StyleArtFailed.note(it) }; onError?.invoke(st) }
     if (req == null || key == null || shared == 0) {
-        AsyncImage(model, contentDescription, modifier, contentScale = contentScale, alignment = alignment, alpha = alpha, colorFilter = colorFilter, onSuccess = onSuccess, onError = onError)
+        AsyncImage(model, contentDescription, modifier, contentScale = contentScale, alignment = alignment, alpha = alpha, colorFilter = colorFilter, onSuccess = onSuccess, onError = failed)
         return
     }
     val context = LocalContext.current
@@ -117,6 +121,6 @@ internal fun SlotImage(
             }
             onSuccess?.invoke(st)
         },
-        onError = onError
+        onError = failed
     )
 }
