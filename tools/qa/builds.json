@@ -2431,6 +2431,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 7f7b2d42",
    "tree_hash": "claude/beautiful-edison-au83l0 7f7b2d42",
    "note": "qa-898-29d99c3 + update 899 (a new achievement page, achievements in the game windows, everything can be read); full check run 52839547204 green; rollback qa-894-f44b47c; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-904-3e5b2cc",
+   "apk_sha256": "a8a7a80236428067cae8ba5cc5d1f79723faa6ee82be37d6d028a0f81d8af5ae",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52865334983)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 3e5b2cc1",
+   "tree_hash": "claude/beautiful-edison-au83l0 3e5b2cc1",
+   "note": "qa-899-7f7b2d4 + updates 900 to 906 (simple settings, Easy to see, the same buttons everywhere, a better first start, Cardboard box full at once, the power control gone, the second screen complete beside apps); full check run 52865335007 green; rollback qa-899-7f7b2d4; artifact of the run (14 days)"
   }
  ]
 }
