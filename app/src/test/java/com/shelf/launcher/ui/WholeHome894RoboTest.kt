@@ -1,6 +1,7 @@
 package com.shelf.launcher.ui
 
 import android.os.Looper
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
@@ -43,6 +44,19 @@ internal class WholeHome894RoboTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun ownSize() { Features.easyToSee.value = false; TestHooks.scale.value = null; TestHooks.statusFake.value = null }
     private var view: android.view.View? = null
+    /** The home the screen has really taken over (915: see [untilDrawn]). */
+    @Volatile private var drawn: HomeLayout? = null
+
+    /**
+     * 915 (CI run 52993970661, one machine of two): on a busy machine the composition can stand still for a moment while the test's frames run on;
+     * two homes long the one before was measured, and its name "moved at rest" when the right one came. Wait for the home itself, and fail if it
+     * never comes: a home that wasn't there passed as checked.
+     */
+    private fun untilDrawn(l: HomeLayout) {
+        val end = System.nanoTime() + 20_000_000_000L
+        while (drawn != l && System.nanoTime() < end) { frames(1); if (drawn != l) Thread.sleep(5) }
+        assertTrue("$l never came to the screen (still $drawn)", drawn == l)
+    }
 
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
@@ -74,6 +88,8 @@ internal class WholeHome894RoboTest {
         put(HomeLayout.CLASSIC)
         compose.setContent {
             view = androidx.compose.ui.platform.LocalView.current.rootView
+            val on = vm.uiState.collectAsState().value.appearance.homeLayout
+            androidx.compose.runtime.SideEffect { drawn = on }
             WithTestScale { ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.valueOf(System.getenv("VOLTCAP_WHOLETHEME") ?: "EMBER"), appearance = s.value.appearance) { LauncherScreen(vm) } }
         }
         frames(60)
@@ -82,7 +98,7 @@ internal class WholeHome894RoboTest {
         val dir = File("build/whole894").apply { mkdirs() }
         val bad = ArrayList<String>()
         for (l in HomeLayout.pickable.filter { only == null || it.name in only }) {
-            put(l); frames(90); System.getenv("VOLTCAP_ZONE")?.let { z -> StyleNav.enter(StyleNav.Zone.valueOf(z), 0); frames(20) }
+            put(l); untilDrawn(l); frames(90); System.getenv("VOLTCAP_ZONE")?.let { z -> StyleNav.enter(StyleNav.Zone.valueOf(z), 0); frames(20) }
             // (at rest nothing changes its width or place: the category's name must not go back and forth between beside and under the clock)
             val seen = HashSet<List<String>>()
             repeat(6) {

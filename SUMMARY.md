@@ -5,6 +5,7 @@ All 186 popups, pages and lower-screen pages looked at at 790x444 x1.6 and 640x4
 - `FullTextOrShort`: looks at the height it has too; a centred label's short form is centred.
 - **Badge wall:** "18 % / 10 pts" on two lines at large text (all of them slid at once). **Lower screen, Add to dock:** app names whole ("RetroArc / h").
 - To copy: app/src/main/java/com/shelf/launcher/ui: FullMusicScreen, MusicPlayer, CategoryLooks, CategoryLooks462, PlatformBrowser, FitText, BadgeWall, SecondScreenHome. Tests: LargeText915RoboTest (new: the keys' size at five sizes, the short name), Dialogs837RoboTest, PlatformBrowserFullText678jTest.
+- Tests after the build (no app code): LargeText915RoboTest sends the frame notifications; WholeHome894RoboTest waits until the home it measures is on the screen (it failed once on one of the two machines: the home before was still drawn; a home that never comes is a failure now, it used to pass).
 
 # Update 914 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the windows' own pages at the largest text (NOT in qa-911-3be2538)
 The Achievements, Details and Options pages of all 53 windows looked at. CLOUD RENDER; no handheld yet (HW-112).
