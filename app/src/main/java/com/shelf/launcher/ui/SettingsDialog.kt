@@ -675,7 +675,8 @@ fun SettingsDialog(
                                     ScreensaverCard(screensaver, onScreensaverChange, onPreviewScreensaver)
                                     // (0.6.15: "Lights off with the screensaver" is under Theme › Controller lights, with the other light settings.)
                                 }
-                                "Achievements" -> AchievementsContent(
+                                "Achievements" -> Column {
+                                AchievementsContent(
                                     raState == RaConnectionState.ON, raUsername, onOpenRetroAchievements,
                                     // (827: the two achievement settings that belong to another page - a way there, not a copy)
                                     { section, subpage, label ->
@@ -688,6 +689,9 @@ fun SettingsDialog(
                                     appearance, onAppearanceChange,
                                     isMatchingAchievements, onAutoMatchAchievements, onRehashAchievements
                                 )
+                                FormGap(8f)
+                                FoldGroup("Volt Museum", summary = "Walk past every game you mastered", key = "ach_museum") { MuseumSettings() }
+                                }
                                 "Profile" -> Column {
                                     // The profile has nothing to select, so ▼ used to jump
                                     // straight to Close. This invisible stop takes the

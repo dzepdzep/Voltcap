@@ -1234,6 +1234,21 @@ object Features {
     /** 910: what was asked for last. */
     val iqMode = EnumPref("iq_mode", PlaySuggest.Mode.ANY, PlaySuggest.Mode.values())
     val iqMinutes = IntPref("iq_minutes", 0, 0..240)
+    /** 911: Volt Museum: a small museum you walk through with the games you mastered. Off: it is offered nowhere. */
+    val museum = BoolPref("museum", true)
+    val museumStyle = EnumPref("museum_style", com.shelf.launcher.museum.MuseumStyle.MIDNIGHT, com.shelf.launcher.museum.MuseumStyle.values())
+    /** How it is drawn; Automatic looks at the handheld and takes something away when the pictures come too slowly. */
+    enum class MuseumQuality(val label: String, val line: String) {
+        AUTO("Automatic", "Fits this handheld, and lowers itself when it gets slow"),
+        LIGHT("Light", "Calm on the battery: no mirror in the floor, 30 pictures a second"),
+        FULL("Full", "Mirrored floor, smooth edges, sharp covers")
+    }
+    val museumQuality = EnumPref("museum_quality", MuseumQuality.AUTO, MuseumQuality.values())
+    /** Volt in the museum: on its stand, and as you when you look from behind. */
+    val museumVolt = BoolPref("museum_volt", true)
+    val museumThird = BoolPref("museum_third", false)
+    /** The same exhibits as a plain list, without the rooms. */
+    val museumList = BoolPref("museum_list", false)
     /** 900: Settings shows every setting (off: the ones most people use, the rest named at each page's foot - SettingsLevel). */
     val settingsAll = BoolPref("settings_all", false)
     /** The spark that runs along the voltage lines (off: still lines). */

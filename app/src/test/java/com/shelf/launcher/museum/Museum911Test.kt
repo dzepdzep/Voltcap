@@ -117,4 +117,51 @@ class Museum911Test {
             }
         } }
     }
+
+    @Test fun theControllerWalksAndTurns() {
+        val plan = MuseumPlan.of(MuseumContent911.some(11)); val w = MuseumWalk(plan); val pad = MuseumPad(w)
+        val asked = ArrayList<MuseumAct>()
+        pad.sticks(0f, -1f, 0f, 0f, 0f, 0f, 0f); val z = w.z; repeat(60) { w.step(1f / 60f) }
+        assertTrue("left stick up walks in", w.z < z - 1.5f)
+        pad.sticks(0f, 0f, 1f, 0f, 0f, 0f, 0f); val yaw = w.yaw; repeat(20) { w.step(1f / 60f) }
+        assertTrue("right stick turns right", w.yaw > yaw + 0.2f)
+        pad.release(); repeat(60) { w.step(1f / 60f) }
+        assertTrue("everything rests after letting go", !w.step(1f / 60f))
+        // The D-pad alone gets everywhere: as buttons and as an axis.
+        assertTrue(pad.key(android.view.KeyEvent.KEYCODE_DPAD_UP, true, true) { asked += it }); assertEquals(1f, w.walkY, 0.001f)
+        pad.key(android.view.KeyEvent.KEYCODE_DPAD_UP, false, false) { asked += it }; assertEquals(0f, w.walkY, 0.001f)
+        pad.sticks(0f, 0f, 0f, 0f, -1f, 0f, 0f); assertTrue(w.lookX < -0.5f); pad.release()
+        // One question per press, Leave on letting go; volume keys stay Android's.
+        listOf(android.view.KeyEvent.KEYCODE_BUTTON_A, android.view.KeyEvent.KEYCODE_BUTTON_R1, android.view.KeyEvent.KEYCODE_BUTTON_X, android.view.KeyEvent.KEYCODE_BUTTON_B).forEach { k ->
+            pad.key(k, true, true) { asked += it }; pad.key(k, true, false) { asked += it }; pad.key(k, false, false) { asked += it }
+        }
+        assertEquals(listOf(MuseumAct.LOOK, MuseumAct.NEXT, MuseumAct.MAP, MuseumAct.LEAVE), asked)
+        assertTrue(!pad.key(android.view.KeyEvent.KEYCODE_VOLUME_UP, true, true) { asked += it })
+    }
+
+    @Test fun aTapFindsWhatHangsThere() {
+        val plan = MuseumPlan.of(MuseumContent911.some(11)); val w = MuseumWalk(plan)
+        plan.slots.forEach { s ->
+            w.goTo(s, true); w.step(1f / 60f)
+            assertTrue("standing at ${s.exhibit.title}", w.facing() === s)
+            val c = Camera.of(w, 1.78f); val (u, v) = c.onScreen(s.x, Camera.PICTURE_Y, s.z)!!
+            assertTrue(c.pick(plan.rooms[s.room], u, v) === s)
+            assertTrue("the floor is nothing", c.pick(plan.rooms[s.room], 0f, -0.95f) == null)
+        }
+        // With a card open the picture steps aside, and is still found.
+        val s = plan.slots[2]; w.goTo(s, true); w.asideTo = 0.42f; repeat(120) { w.step(1f / 60f) }
+        val (u, _) = Camera.of(w, 1.78f).onScreen(s.x, Camera.PICTURE_Y, s.z)!!
+        assertEquals(-0.42f, u, 0.03f)
+    }
+
+    @Test fun nothingIsClaimedThatIsNotKnown() {
+        assertEquals("Not signed in yet", MuseumContent.nothing(false, false, null).first)
+        assertEquals("Nothing read yet", MuseumContent.nothing(true, false, null).first)
+        val n = MuseumContent.nothing(true, true, Closest("Hollow Orchard", 41, 50))
+        assertEquals("Nothing mastered yet", n.first); assertTrue(n.second.any { "41 of 50" in it })
+    }
+}
+
+internal object MuseumContent911 {
+    fun some(n: Int) = (1..n).map { Exhibit("ra:$it", "Game $it", "NES", 1_700_000_000_000L - it * 86_400_000L, 10, 10, null, null) }
 }

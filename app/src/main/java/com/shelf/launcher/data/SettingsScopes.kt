@@ -30,6 +30,8 @@ object SettingsScopes {
         "manual_urls",
         // Platform artwork / maker / year, and your own platform order.
         "platform_media", "platform_order",
+        // Update 911: the Steam games seen at 100 %, for Volt Museum (MuseumLedger; per Steam account).
+        "museum_steam",
         // Update 321: each game's own spine fit (SpineFits).
         "spine_fit",
         // Update 450: ordinary apps' time in front for Continue playing (ContinueApps; per profile).

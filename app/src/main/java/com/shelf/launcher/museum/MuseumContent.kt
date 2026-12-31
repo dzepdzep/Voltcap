@@ -28,6 +28,16 @@ class Exhibit(
 class Closest(val title: String, val done: Int, val total: Int)
 
 object MuseumContent {
+    /** What the entrance says while no exhibit hangs: only what is known. [account]: signed in somewhere; [known]: its list has been read. */
+    fun nothing(account: Boolean, known: Boolean, closest: Closest?): Pair<String, List<String>> = when {
+        !account -> "Not signed in yet" to listOf("Sign in to RetroAchievements or Steam under Settings, Achievements.", "Every game you master there gets its own place in the hall.")
+        !known -> "Nothing read yet" to listOf("Your account's list of games hasn't been read on this handheld yet.", "Come back once it has been online.")
+        else -> "Nothing mastered yet" to listOfNotNull(
+            "The first game you master gets the first place in the hall.",
+            closest?.let { "Closest now: ${it.title}, ${it.done} of ${it.total} in hardcore." }
+        )
+    }
+
     /**
      * Pure: the masteries, newest first. Only RetroAchievements' own "mastered" award (all of them in hardcore) and Steam games with every
      * achievement: "completed" (softcore) and "beaten" are something else and never hang in the Hall of Mastery.
@@ -54,6 +64,9 @@ object MuseumContent {
         .filter { RaAward.from(it.HighestAwardKind) != RaAward.MASTERED && (it.MaxPossible ?: 0) > 0 && (it.NumAwardedHardcore ?: 0) in 1 until (it.MaxPossible ?: 0) }
         .minByOrNull { (it.MaxPossible ?: 0) - (it.NumAwardedHardcore ?: 0) }
         ?.let { Closest(it.Title ?: return null, it.NumAwardedHardcore ?: 0, it.MaxPossible ?: 0) }
+
+    /** What was done for it, in plain words. */
+    fun how(e: Exhibit): String = (if (e.total > 0) "All ${e.total} achievements" else "Every achievement") + if (e.steam) " on Steam" else ", in hardcore"
 
     fun day(at: Long): String? = if (at <= 0L) null else java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.getDefault()).format(java.util.Date(at))
 }

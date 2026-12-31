@@ -4288,5 +4288,28 @@ class TestReleaseCi821(unittest.TestCase):
         self.assertNotRegex(s, r"--body \$(tok|value|p)")  # never on a command line
 
 
+class TestMuseum911(unittest.TestCase):
+    """911: the museum run's grader never turns a missing step into a PASS."""
+    GOOD = ("x opened: room=0 drawn=40 pace=16.0 mirror=true full=true ready=true x=1 z=1\nx rest: drawn 90 -> 90 in 6 s\n"
+            "x back from Home: room=1 drawn=9 ready=true x=1\nx closed: lines 12 -> 12\nx run done fatal=0\nDONE\n")
+    SHOTS = {"1in", "2turned", "3third", "4card", "5volt", "6map", "8closed"}
+
+    def setUp(self):
+        import museum911
+        self.g = lambda log, shots=None: {n: r for n, r, _ in museum911.grade(log, self.SHOTS if shots is None else shots)}
+
+    def test_good(self):
+        self.assertEqual({"PASS"}, set(self.g(self.GOOD).values()))
+
+    def test_each_fault_shows(self):
+        self.assertEqual("FAIL", self.g(self.GOOD.replace("90 -> 90", "90 -> 400"))["nothing drawn at rest"])
+        self.assertEqual("FAIL", self.g(self.GOOD.replace("12 -> 12", "12 -> 15"))["stops when closed"])
+        self.assertEqual("FAIL", self.g(self.GOOD.replace("fatal=0", "fatal=1"))["no crash"])
+        self.assertEqual("FAIL", self.g(self.GOOD.replace("DONE\n", ""))["run"])
+        self.assertEqual("FAIL", self.g(self.GOOD, {"1in"})["pictures"])
+        self.assertEqual("NOT TESTED", self.g(re.sub("x back.*\n", "", self.GOOD))["comes back from Home"])
+        self.assertEqual("FAIL", self.g("")["run"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

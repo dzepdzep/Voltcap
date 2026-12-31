@@ -65,7 +65,9 @@ internal fun AchievementsHub(
     connected: Boolean,
     onOpenGame: (Game) -> Unit,
     onRefresh: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** 911: Volt Museum; null = switched off. */
+    onMuseum: (() -> Unit)? = null
 ) {
     @Suppress("NAME_SHADOWING") val onDismiss = { HubPlace.game = null; HubPlace.tab = null; onDismiss() }
     LaunchedEffect(Unit) { onRefresh() }
@@ -154,6 +156,7 @@ internal fun AchievementsHub(
         footer = {
             if (connected && tab == AchTab.TIMELINE && recent.isNotEmpty()) AchKey("X", "Replay latest", onHeld = { held = false }) { playLatest() }
             if (connected && tab != AchTab.TIMELINE && list.isNotEmpty()) AchKey("Y", "Look: ${hubView.label}", onHeld = { held = false }) { stepLook() }
+            if (onMuseum != null) Chip("Museum", accent = false, onClick = onMuseum)
             Chip("Close", accent = false, onClick = onDismiss)
         }
     ) {

@@ -26,6 +26,9 @@ class MuseumWalk(plan: MuseumPlan) {
     /** 0 = through your own eyes, 1 = from behind Volt; glides between the two. */
     var behind = 0f; private set
     @Volatile var third = false
+    /** How far the picture steps aside for a card on the right (0 = middle): [asideTo] is where it goes, [aside] where it is. */
+    @Volatile var asideTo = 0f
+    var aside = 0f; private set
 
     // The controls, -1..1: forward / sideways, and turning.
     @Volatile var walkX = 0f
@@ -58,7 +61,7 @@ class MuseumWalk(plan: MuseumPlan) {
     }
 
     /** New masteries while you are inside: the rooms change, you stay where that is still a floor. */
-    fun take(p: MuseumPlan) { plan = p; if (!free(x, z)) enter() }
+    fun take(p: MuseumPlan) { plan = p; glide = null; glideTo = null; if (!free(x, z)) enter() }
 
     fun drag(dx: Float, dy: Float) { glide = null; synchronized(this) { dragYaw += dx; dragPitch += dy } }
 
@@ -112,6 +115,8 @@ class MuseumWalk(plan: MuseumPlan) {
         val b = if (third) 1f else 0f
         val turning = abs(behind - b) > 0.002f
         behind = if (turning) behind + (b - behind) * (1f - exp(-d * 7f)) else b
+        val shifting = abs(aside - asideTo) > 0.002f
+        aside = if (shifting) aside + (asideTo - aside) * (1f - exp(-d * 9f)) else asideTo
         val (dy, dp) = synchronized(this) { (dragYaw to dragPitch).also { dragYaw = 0f; dragPitch = 0f } }
         val pushing = abs(walkX) + abs(walkY) + abs(lookX) + abs(lookY) > 0.01f
         if (pushing) glide = null
@@ -156,7 +161,7 @@ class MuseumWalk(plan: MuseumPlan) {
         }
         speed = if (d > 0f) hypot(x - ox, z - oz) / d else 0f
         face(x - ox, z - oz, d)
-        return turning || pushing || speed > 0.001f || abs(turn) + abs(tilt) > 0f || dy != 0f || dp != 0f
+        return turning || shifting || pushing || speed > 0.001f || abs(turn) + abs(tilt) > 0f || dy != 0f || dp != 0f
     }
 
     private fun face(dx: Float, dz: Float, d: Float) {

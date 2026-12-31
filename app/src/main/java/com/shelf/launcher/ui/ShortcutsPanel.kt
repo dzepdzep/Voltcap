@@ -111,7 +111,7 @@ fun ShortcutsPanel(
             Spacer(Modifier.height(12.dp))
             val pinned = shortcuts.mapNotNull { it.packageName }.toSet()
             // Voltcap's own screens first (achievements, stats, Spotify…), then the installed apps.
-            val builtins = com.shelf.launcher.data.BuiltinShortcuts.all.mapNotNull { com.shelf.launcher.data.BuiltinShortcuts.game(it.id) }
+            val builtins = com.shelf.launcher.data.BuiltinShortcuts.all.filter { it.id != "voltcap:museum" || com.shelf.launcher.data.Features.museum.state.value }.mapNotNull { com.shelf.launcher.data.BuiltinShortcuts.game(it.id) }
             val candidates = (builtins + installedApps)
                 .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
                 .filterNot { it.packageName in pinned }
@@ -399,6 +399,7 @@ internal fun builtinIcon(id: String?): androidx.compose.ui.graphics.vector.Image
     "voltcap:explore" -> androidx.compose.material.icons.Icons.Filled.Explore
     "voltcap:recap" -> androidx.compose.material.icons.Icons.Filled.AutoAwesome
     "voltcap:whattoplay" -> androidx.compose.material.icons.Icons.Filled.Casino
+    "voltcap:museum" -> androidx.compose.material.icons.Icons.Filled.AccountBalance
     "voltcap:categories" -> androidx.compose.material.icons.Icons.Filled.GridView
     "voltcap:screensaver" -> androidx.compose.material.icons.Icons.Filled.Nightlight
     else -> androidx.compose.material.icons.Icons.Filled.Settings

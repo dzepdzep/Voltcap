@@ -54,3 +54,10 @@ Not there: any 3D engine or OpenGL surface (the "3D" cases are drawn or pre-rend
 - Plain unit tests for the choosing, the measuring, the plan of the rooms, walking and collisions; made-up QA data only.
 - Pictures: the very same meshes, textures and shader text drawn by a browser's WebGL (CLOUD RENDER, never hardware evidence).
 - On a handheld (docs/claude/HARDWARE_QA_QUEUE.md): controller, smoothness, memory, battery, two screens.
+
+## 5. Where it stands (31 Dec 2026)
+
+- Volt IQ: built (update 910), HW-109 open.
+- Museum prototype: built (update 911): hall + Hall of Mastery, card, map, list, looks, quality; HW-111 open.
+- Next, only after HW-111 is good: Hall of Completion, Steam and achievement galleries, consoles, memories, your own collection;
+  moving exhibits; what the second screen shows meanwhile. Expeditions: skipped for now by the owner.

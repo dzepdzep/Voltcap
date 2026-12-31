@@ -143,6 +143,8 @@ internal object TestHooks {
     /** Update 480 (B4): `--ei voltcap_test_motionprobe <ms>` — a tween of that length run in the home's composition; its real
      *  duration is logged (VoltcapQA motionprobe), so the motion level's scale can be measured. */
     val motionProbe = mutableStateOf(0)
+    /** 911: `--ei voltcap_test_museum N` - Volt Museum opens with N made-up masteries (0: closed, the real ones again); nothing is saved (QA). */
+    val museum = androidx.compose.runtime.mutableIntStateOf(0)
     /** Update 481 (A5): `--es voltcap_test_catname "name"|off` — every console / collection label replaced this session (QA). */
     val catName = mutableStateOf<String?>(null)
     /** Update 456: `--ez voltcap_test_panelhold true|false` — the background held under the drawer / Settings (on by default; session only, for A/B runs). */
@@ -608,6 +610,11 @@ internal object TestHooks {
         if (intent?.hasExtra("voltcap_test_panelhold") == true && enabled(context)) {
             panelHold.value = intent.getBooleanExtra("voltcap_test_panelhold", true)
             android.util.Log.e("VoltcapQA", "panelhold=${panelHold.value}")
+        }
+        if (intent?.hasExtra("voltcap_test_museum") == true && enabled(context)) {
+            museum.intValue = intent.getIntExtra("voltcap_test_museum", 0).coerceIn(0, 200)
+            if (museum.intValue > 0) MuseumDoor.ask = true else MuseumDoor.shut = true
+            android.util.Log.e("VoltcapQA", "museum hook ${museum.intValue}")
         }
         intent?.getStringExtra("voltcap_test_catname")?.let { v -> if (enabled(context)) { previewOnly = true; catName.value = v.takeIf { it != "off" } } }
         if (intent?.hasExtra("voltcap_test_motionprobe") == true && enabled(context)) {

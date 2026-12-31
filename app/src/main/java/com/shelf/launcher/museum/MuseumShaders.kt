@@ -48,7 +48,7 @@ void main() { gl_FragColor = vec4(mix(texture2D(uTex, vTex).rgb * vTone, uMist, 
 }
 
 /** Where the picture is taken from: plain matrices (column by column, as OpenGL wants them). */
-class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float, wide: Float, aspect: Float) {
+class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float, wide: Float, private val aspect: Float, aside: Float = 0f) {
     /** Turns the world so you look along -z. */
     val look = FloatArray(16)
     val see: FloatArray
@@ -67,11 +67,30 @@ class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float,
         val half = kotlin.math.tan(wide / 2 * kotlin.math.PI.toFloat() / 180f).let { if (aspect < 1.6f) it * 1.6f / aspect.coerceAtLeast(0.6f) else it }.coerceAtMost(1.05f)
         val near = 0.08f; val far = 90f
         val p = FloatArray(16)
-        p[0] = 1f / (half * aspect); p[5] = 1f / half; p[10] = -(far + near) / (far - near); p[11] = -1f; p[14] = -2f * far * near / (far - near)
+        p[0] = 1f / (half * aspect); p[5] = 1f / half; p[10] = -(far + near) / (far - near); p[11] = -1f; p[14] = -2f * far * near / (far - near); p[8] = aside
         see = times(p, look)
     }
 
+    /** Where a point is on the screen: -1..1 to the right and up; null = behind you. */
+    fun onScreen(px: Float, py: Float, pz: Float): Pair<Float, Float>? {
+        fun row(r: Int) = see[r] * px + see[4 + r] * py + see[8 + r] * pz + see[12 + r]
+        val w = row(3); if (w < 0.2f) return null
+        return row(0) / w to row(1) / w
+    }
+
+    /** The exhibit under a finger ([u], [v] in -1..1, up is +), in this room, nearest first. */
+    fun pick(room: Room, u: Float, v: Float): Slot? = room.slots.filter { s ->
+        // (Its front has to look this way: a picture on your own side of the wall isn't touched.)
+        val c = onScreen(s.x, PICTURE_Y, s.z) ?: return@filter false
+        if ((x - s.x) * s.nx + (z - s.z) * s.nz < 0.3f) return@filter false
+        val top = onScreen(s.x, PICTURE_Y + 1.05f, s.z) ?: return@filter false
+        val r = top.second - c.second
+        kotlin.math.abs(v - c.second) < r && kotlin.math.abs(u - c.first) * aspect < r * 1.15f
+    }.minByOrNull { (it.x - x) * (it.x - x) + (it.z - z) * (it.z - z) }
+
     companion object {
+        /** The middle of the pictures on the walls. */
+        const val PICTURE_Y = 1.7f
         const val WIDE = 56f
         val NONE = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
         /** Upside down through the floor: the room as the polished floor shows it. */
@@ -90,12 +109,12 @@ class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float,
         /** The eye for a walker: through their own eyes, or from behind and above Volt, never outside the walls. */
         fun of(w: MuseumWalk, aspect: Float): Camera {
             val b = w.behind
-            if (b <= 0f) return Camera(w.x, MuseumWalk.EYE, w.z, w.yaw, w.pitch, WIDE, aspect)
+            if (b <= 0f) return Camera(w.x, MuseumWalk.EYE, w.z, w.yaw, w.pitch, WIDE, aspect, w.aside)
             val back = 3.1f * b
             var d = 0f
             val sx = -kotlin.math.sin(w.yaw); val sz = kotlin.math.cos(w.yaw)
             while (d < back && w.seesFrom(w.x + sx * (d + 0.1f), w.z + sz * (d + 0.1f))) d += 0.05f
-            return Camera(w.x + sx * d, MuseumWalk.EYE + 0.62f * b, w.z + sz * d, w.yaw, w.pitch - 0.20f * b, WIDE, aspect)
+            return Camera(w.x + sx * d, MuseumWalk.EYE + 0.62f * b, w.z + sz * d, w.yaw, w.pitch - 0.20f * b, WIDE, aspect, w.aside)
         }
     }
 }

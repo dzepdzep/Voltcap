@@ -75,6 +75,8 @@ internal class LauncherUiFlags(viewModel: LauncherViewModel, context: Context, i
     var showControlsHelp by mutableStateOf(false)
     var showSortDialog by mutableStateOf(false)
     var showWhatToPlay by mutableStateOf(false)
+    /** 911: Volt Museum (MuseumHost). */
+    var showMuseum by mutableStateOf(false)
     var steamAchFor by mutableStateOf<com.shelf.launcher.data.Game?>(null)
     var leaderboardsFor by mutableStateOf<com.shelf.launcher.data.Game?>(null)
     var manualFor by mutableStateOf<Pair<com.shelf.launcher.data.Game, java.io.File>?>(null)

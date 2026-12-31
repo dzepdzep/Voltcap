@@ -1,10 +1,13 @@
-# Update 910 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - Volt IQ (owner: "Volt IQ, Expeditions & Interactive Museum", Expeditions skipped for now)
-- **"What should I play?" can be asked for something:** Anything, Continue Adventure, Achievement Hunter, Backlog Killer, Rediscover, Battery Saver, Travel (L1 / R1), how long you have (X), something else (Y). Every pick says why, how long it takes and what it costs; what is in the way (no emulator, file or BIOS, saves not in order, battery too low) is said too. Travel: ready without internet, "Sync saves", "Get games from RomM".
-- **Measured, never guessed:** the battery a game uses is measured on this handheld (unplugged from start to end, game in front, at least 20 minutes and 2 %); until then its console's or your other games' average is used and named, or nothing is said. Frames only when the overlay counted the game's own. Stays on this handheld.
-- **Volt** is back: an original little battery with a face; its charge is the handheld's. Its words, and all of Volt IQ, are switches (Settings > Library).
-- The plan for this and the museum: docs/claude/VOLT_IQ_MUSEUM_PLAN.md.
-- Files: data: PlayMeasure, PlayReady (new), PlaySuggest, BatteryWatch, BiosManager, Features, SettingsScopes; ui: VoltBuddy, VoltIqSource (new), WhatToPlayDialog, LauncherScreen, SettingsDialog, SettingsIndex; LauncherViewModel. Tests: VoltIq910Test (new), Dialogs837RoboTest.
-- Checked in the cloud. The measuring needs a real battery: not tested on a device (HW-109).
+# Update 911 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - Volt Museum, the first walkable part (prototype)
+- **A real 3D place, not a list:** an entrance hall and the Hall of Mastery, room after room. Every game you truly mastered (RetroAchievements "mastered", Steam 100 %) hangs there as a framed exhibit with its real date; "completed" is not shown as mastered. Nothing is made up: without an account, or without a mastery, the hall says so and shows what is closest.
+- **Walking:** left stick or D-pad, right stick looks, L1 / R1 the next exhibit, A opens it, Y first / third person (Volt walks in front), X the map with every room and exhibit, B leaves. Touch: drag to look, tap to walk or open. The card of an exhibit has the real facts and opens the game's window (play, achievements, inspect).
+- **Look:** four looks of the rooms, quality Automatic / Light / Full, Volt on or off, and a plain list instead of 3D (also what you get when a handheld can't draw it).
+- **Ways in:** Achievements (chip "Museum"), the L1 shortcuts, second screen, a hotkey; switch in Settings > Achievements. Off: nothing of it is left.
+- **Only draws while something moves;** nothing when closed, covered or in a game. No new library.
+- Also (910): opening "What should I play?" with the controller lights the first game, not the row above it.
+- Files: museum/ (new: 13 files); ui: MuseumScreen, MuseumHost (new), HubScreens, LauncherScreen, LauncherUiFlags, SettingsDialog, SettingsIndex, ShortcutsPanel, SecondDockShortcuts, TestHooks, WhatToPlayDialog; data: Features, BuiltinShortcuts, SettingsScopes. Tests: Museum911Test, MuseumShot911RoboTest, MuseumPage911RoboTest, VoltIqKeys910RoboTest (new), Dialogs837RoboTest. QA: tools/museum/shot.mjs, tools/qa/device/museum911.sh, tools/qa/tools/museum911.py (hook `--ei voltcap_test_museum N`).
+- Checked in the cloud: tests, and pictures of the rooms drawn by a browser with the same shaders. Not tested on a handheld: controller, smoothness, memory, battery, two screens (HW-111).
+- Not in it yet: the other wings, moving exhibits, a second screen of its own.
 
 # Update 912 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Thor check of qa-909 found (D137, D954, D955, D947, D934); for the version after v0.7.2
 - **Case stacks with a direction held (D137, D954):** the fronts and sides of the cases shared one store that was too small for "All": a run over 64 games painted 350 pictures, each run back 290 again, on every core beside the movement. The sides have a store of their own, nothing is painted twice, at most three are painted at a time, and the next cases are made ready ahead as in Case flow. A run back paints about 110 now.
@@ -14,6 +17,14 @@
 - Memory: up to 94 MB for the cases' pictures on a big device (was 48), by the size of the device; it goes first when memory runs short.
 - Files: ui: Case3D, CaseSpines, BoxSides, RealMedia, StyleCaseStacks, SecondScreenVolt, WinPagesCube, WinPagesPocket. Tests: ManyConsoles908RoboTest, SecondPadList894RoboTest, CubeWall907RoboTest.
 - Checked in the cloud (pictures counted, not frames). Not tested on a device: how smooth it is has to be measured on the Thor (HW-110). 910 and 911 are on `claude/volt-iq-museum`.
+
+# Update 910 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - Volt IQ (owner: "Volt IQ, Expeditions & Interactive Museum", Expeditions skipped for now)
+- **"What should I play?" can be asked for something:** Anything, Continue Adventure, Achievement Hunter, Backlog Killer, Rediscover, Battery Saver, Travel (L1 / R1), how long you have (X), something else (Y). Every pick says why, how long it takes and what it costs; what is in the way (no emulator, file or BIOS, saves not in order, battery too low) is said too. Travel: ready without internet, "Sync saves", "Get games from RomM".
+- **Measured, never guessed:** the battery a game uses is measured on this handheld (unplugged from start to end, game in front, at least 20 minutes and 2 %); until then its console's or your other games' average is used and named, or nothing is said. Frames only when the overlay counted the game's own. Stays on this handheld.
+- **Volt** is back: an original little battery with a face; its charge is the handheld's. Its words, and all of Volt IQ, are switches (Settings > Library).
+- The plan for this and the museum: docs/claude/VOLT_IQ_MUSEUM_PLAN.md.
+- Files: data: PlayMeasure, PlayReady (new), PlaySuggest, BatteryWatch, BiosManager, Features, SettingsScopes; ui: VoltBuddy, VoltIqSource (new), WhatToPlayDialog, LauncherScreen, SettingsDialog, SettingsIndex; LauncherViewModel. Tests: VoltIq910Test (new), Dialogs837RoboTest.
+- Checked in the cloud. The measuring needs a real battery: not tested on a device (HW-109).
 
 # Update 909 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish (owner: "improve anything else you can as well pls"); for the version after v0.7.2
 - **Very long achievements (D952):** opened in a game window whose list is shorter than the text, Down first reads on to its end, then goes to the next one; Up the same way back.

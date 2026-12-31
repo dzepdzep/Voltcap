@@ -33,6 +33,7 @@ object BuiltinShortcuts {
         Entry("voltcap:saves", SAVES_NAME),
         Entry("voltcap:recap", "Your recap"),
         Entry("voltcap:whattoplay", "What should I play?"),
+        Entry("voltcap:museum", "Volt Museum"),
         Entry("voltcap:rediscover", "Rediscover"),
         Entry("voltcap:explore", "Explore (show all equally)"),
         Entry("voltcap:categories", "Categories"),

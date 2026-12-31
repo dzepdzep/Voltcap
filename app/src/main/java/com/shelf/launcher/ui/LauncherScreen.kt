@@ -446,6 +446,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             val others = viewModel.otherOpenGames(game)
             if (others.isNotEmpty()) { runningAsk = game to others; return }
         }
+        showMuseum = false // (911: a game started from its exhibit)
         sounds?.play(UiSound.LAUNCH)
         // A game that's still open just comes back to the front: no launch animation for that.
         // Update 151: a case, cartridge or disc is thrown in instead (LaunchThrow.kt, Home › Animations › Starting a game).
@@ -781,7 +782,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     viewingAchievementsForGame != null || pickingMissingSourceFor != null ||
                     pbState.options != null || musicOverrideFor != null ||
                     collectionsForGame != null || categoriesForGame != null || statusForGame != null || playStatsForGame != null || tipsForGame != null || guideForGame != null || viewingShots != null || artViewer != null ||
-                    screensForGame != null || profileForGame != null || showControlsHelp || showSortDialog || showWhatToPlay || manualFor != null || steamAchFor != null || leaderboardsFor != null || uiState.syncOfflinePrompt != null ||
+                    screensForGame != null || profileForGame != null || showControlsHelp || showSortDialog || showWhatToPlay || showMuseum || manualFor != null || steamAchFor != null || leaderboardsFor != null || uiState.syncOfflinePrompt != null ||
                     saveSyncForGame != null || runningAsk != null || yearRecap != null || manualMissing != null || hubScreen != null ||
                     // (QA C10: the cartridge shell and DS case pickers take the controller too.)
                     cartShellForGame != null || dsCaseForGame != null
@@ -796,6 +797,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // Battery watcher: the once-a-minute measuring starts with the home screen (it stays quiet when switched off).
     val batteryWatchContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { com.shelf.launcher.data.BatteryWatch.start(batteryWatchContext) }
+    MuseumKeeper(uiState)
+    LaunchedEffect(MuseumDoor.ask) { if (MuseumDoor.ask) { MuseumDoor.ask = false; showMuseum = true } }
+    LaunchedEffect(MuseumDoor.shut) { if (MuseumDoor.shut) { MuseumDoor.shut = false; showMuseum = false } }
     // Update 112: the animations follow the layout on screen (its own choices, Home › Animations › per layout).
     // (Update 318: the covers of played games no longer in the library, fetched once a while after start — the recaps then
     // show them when opened; a game already tried waits a week.)
@@ -973,6 +977,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         showControlsHelp = false
         showSortDialog = false
         showWhatToPlay = false
+        showMuseum = false
         manualFor = null
         steamAchFor = null
         leaderboardsFor = null
@@ -2310,6 +2315,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         when (what) {
             "voltcap:saves" -> { showSaveExplorer = true; return "Save Vault: on the main screen" }
             "voltcap:whattoplay" -> { showWhatToPlay = true; return "What to play: on the main screen" }
+            "voltcap:museum" -> { showMuseum = true; return "Volt Museum: on the main screen" }
             "voltcap:stats" -> { hubScreen = HubScreen.STATS; return "Stats: on the main screen" }
             "voltcap:search" -> { showSearchBar = true; return "Search: on the main screen" }
             "voltcap:vsettings" -> { showSettings = true; return "Settings: on the main screen" }
@@ -3106,7 +3112,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // Something covers the whole home screen: the animated background holds a still frame meanwhile.
         // Update 121: only when nothing of it can be seen. A popup that leaves it showing round its edges
         // (Settings, the details window, the app drawer…) lets it move on, at a calmer ~15 fps.
-        val sceneCovered = screensaverOn || categoryScreenOpen || guideForGame != null ||
+        val sceneCovered = screensaverOn || showMuseum || categoryScreenOpen || guideForGame != null ||
             manualFor != null || artViewer != null || viewingShots != null ||
             // Update 180: a two-screen layout filling the top screen: the theme's animated background rests under it.
             (state.appearance.homeLayout.isTwin && TwinScreens.fullTop) ||
@@ -3537,7 +3543,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (Update 478, B2: also paused — where it is, nothing restarts — while an opaque full-screen page lies over the whole
         // home: the category screen, a guide / manual, the art and screenshot viewers. It kept decoding unseen. Panels that
         // leave the home showing round them (Settings, drawer, popups) are not "covered"; the drawer / Settings hold is 456's.)
-        val clipCovered = categoryScreenOpen || guideForGame != null || manualFor != null || artViewer != null || viewingShots != null
+        val clipCovered = categoryScreenOpen || showMuseum || guideForGame != null || manualFor != null || artViewer != null || viewingShots != null
         VideoCrossfade(backdropClip, state.appearance.videoSound, Modifier.fillMaxSize(), paused = com.shelf.launcher.data.BatterySaver.low || HomeIdle.rest || panelHold || clipCovered || (com.shelf.launcher.data.Features.clipIdlePause.state.value && HomeIdle.calm))
         // Update 358: Tile home › Switch style › Plain background, over the art (TileSwitch.kt).
         if (tileLayout && TileSwitch.plain && !screensaverOn) TileSwitchBackground()
@@ -5694,6 +5700,17 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         onDispose { if (com.shelf.launcher.data.WebRemote.onLaunch === launch) com.shelf.launcher.data.WebRemote.onLaunch = null }
     }
 
+    // 911: Volt Museum. A game's achievements and its 3D view open in front of it and come back to it; a game started from there closes it.
+    if (showMuseum) MuseumHost(
+        state, onRefresh = { viewModel.refreshRaCompletion() },
+        onAchievements = { g ->
+            if (g.raGameId != null) { CrossTrophyView.full = true; achievementsShowMissing = false; viewingAchievementsForGame = g } else steamAchFor = g
+        },
+        onLook = { g -> MediaInspect.testShell = null; MediaInspect.testPose = null; MediaInspect.testArt = null; MediaInspect.testTitle = null; MediaInspect.forceSeq++; MediaInspect.force = g.stableKey; GamePopup.game = g },
+        onPlay = { g -> closeAllDialogs(); startGame(g) },
+        onDismiss = { showMuseum = false }
+    )
+
     if (showWhatToPlay) {
         WhatToPlayDialog(
             iq = rememberVoltIq(state, viewModel) { showWhatToPlay = false; RommUi.showing = true }, // (910)
@@ -6241,7 +6258,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             connected = state.raState == com.shelf.launcher.RaConnectionState.ON,
             onOpenGame = { g -> hubScreen = null; HubPlace.from = true; if (g.romPath?.startsWith("ra:") == true) achievementsShowMissing = true; viewingAchievementsForGame = g },
             onRefresh = { viewModel.refreshRaCompletion(); viewModel.loadRecentAchievements(minutesBack = 43_200) },
-            onDismiss = { hubScreen = null }
+            onDismiss = { hubScreen = null },
+            onMuseum = if (com.shelf.launcher.data.Features.museum.state.value) ({ showMuseum = true }) else null
         )
         HubScreen.PROFILE -> ProfileScreen(
             connected = state.raState == com.shelf.launcher.RaConnectionState.ON,
@@ -6429,6 +6447,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         }
                         "voltcap:recap" -> yearRecap = com.shelf.launcher.data.YearRecap.calendarYear()
                         "voltcap:whattoplay" -> showWhatToPlay = true
+                        "voltcap:museum" -> showMuseum = true
                         "voltcap:categories" -> openCategoryScreen()
                         "voltcap:screensaver" -> screensaverOn = true
                         else -> if (R1Shortcut.tileOf(id) != null) {
@@ -6580,7 +6599,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             game = game,
             achievements = state.raAchievementDetails[game.stableKey] ?: emptyList(),
             isLoading = game.stableKey in state.raAchievementDetailsLoading,
-            onDismiss = { if (crossColumn && CrossTrophyView.full) CrossTrophyView.full = false else { CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false; if (HubPlace.from) { HubPlace.from = false; hubScreen = HubScreen.ACHIEVEMENTS } } },
+            onDismiss = { if (crossColumn && CrossTrophyView.full && !showMuseum) CrossTrophyView.full = false else { CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false; if (HubPlace.from) { HubPlace.from = false; hubScreen = HubScreen.ACHIEVEMENTS } } },
             onOpenHub = { HubPlace.from = false; GamePopup.game = null; CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false; hubScreen = HubScreen.ACHIEVEMENTS },
             gameIcon = game.raGameId?.let { id -> state.raIcons[id] ?: com.shelf.launcher.data.RaBadges.mediaUrl(state.raCompletionById[id]?.ImageIcon) },
             startWithMissing = achievementsShowMissing,

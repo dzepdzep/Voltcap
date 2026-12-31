@@ -202,6 +202,18 @@ case "${QA_REVIEW_LAYOUTS:-}" in HOMES:*)
   timeout 30 adb logcat -d -b crash > "$OUT/crash_log_end.txt" 2>&1
   python3 tools/qa/tools/homes821.py grade "$OUT" $HL | tee -a "$S"; exit 0 ;;
 esac
+# (911: review_layouts "MUSEUM" - Volt Museum with made-up masteries, its rooms really drawn by the emulator's OpenGL ES: tools/qa/device/museum911.sh)
+if [ "${QA_REVIEW_LAYOUTS:-}" = MUSEUM ]; then
+  adb push tools/qa/device/museum911.sh /data/local/tmp/ > /dev/null
+  precheck mu911 || finish
+  timeout 60 adb shell "cd /data/local/tmp && setsid sh museum911.sh run mu911 > /dev/null 2>&1 < /dev/null &"
+  if waitdone /sdcard/pc/mu911 mu911 400; then note "museum: run finished"; else note "museum: DID NOT FINISH (NOT TESTED)"; fi
+  timeout 60 adb shell "cd /data/local/tmp && sh museum911.sh restore mu911"
+  timeout 120 adb pull -a /sdcard/pc/mu911 "$OUT/raw/" > /dev/null 2>&1
+  timeout 30 adb logcat -d -s VoltcapQA > "$OUT/raw/mu911/qalog.txt" 2>&1; timeout 30 adb logcat -d -t 3000 > "$OUT/logcat_end.txt" 2>&1
+  timeout 30 adb logcat -d -b crash > "$OUT/crash_log_end.txt" 2>&1
+  python3 tools/qa/tools/museum911.py "$OUT" | tee -a "$S"; exit 0
+fi
 case "${QA_REVIEW_LAYOUTS:-}" in P2:*)
   P2L=${QA_REVIEW_LAYOUTS#P2:}
   precheck p2r13 || finish

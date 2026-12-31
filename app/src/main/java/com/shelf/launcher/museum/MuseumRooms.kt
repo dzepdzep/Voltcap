@@ -172,7 +172,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         val solid = book.of(Look.SOLID, "plain")
         shade(book, x, z, half * 2.1f)
         box(solid, light, x - half * 0.92f, 0f, z - half * 0.92f, x + half * 0.92f, 0.08f, z + half * 0.92f, style.trim * 0.7f)
-        box(solid, light, x - half, 0.08f, z - half, x + half, top, z + half, if (style == MuseumStyle.MARBLE) Rgb(0.93f, 0.91f, 0.86f) else style.trim * 1.9f, step = 0.3f)
+        box(solid, light, x - half, 0.08f, z - half, x + half, top, z + half, if (style == MuseumStyle.MARBLE) Rgb(0.93f, 0.91f, 0.86f) else if (style == MuseumStyle.WOOD) Rgb(0.42f, 0.31f, 0.21f) else style.trim * 1.9f, step = 0.3f)
         val gold = book.of(Look.METAL, "gold")
         shiny(gold, light, x - half - 0.008f, top - 0.05f, z - half - 0.008f, x + half + 0.008f, top - 0.035f, z + half + 0.008f)
     }
@@ -228,9 +228,10 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         room.centre?.let { (x, z) ->
             shade(book, x, z, 1.1f)
             box(solid, light, x - 0.56f, 0f, z - 0.56f, x + 0.56f, 0.12f, z + 0.56f, style.trim * 0.8f, step = 0.3f)
-            box(solid, light, x - 0.42f, 0.12f, z - 0.42f, x + 0.42f, 0.86f, z + 0.42f, if (style == MuseumStyle.MARBLE) Rgb(0.93f, 0.91f, 0.86f) else style.trim * 1.9f, step = 0.3f)
+            box(solid, light, x - 0.42f, 0.12f, z - 0.42f, x + 0.42f, 0.86f, z + 0.42f, if (style == MuseumStyle.MARBLE) Rgb(0.93f, 0.91f, 0.86f) else if (style == MuseumStyle.WOOD) Rgb(0.42f, 0.31f, 0.21f) else style.trim * 1.9f, step = 0.3f)
             shiny(book.of(Look.METAL, "gold"), light, x - 0.43f, 0.80f, z - 0.43f, x + 0.43f, 0.82f, z + 0.43f)
-            trophy(book, x, 0.86f, z, 1.02f, light, along = true)
+            // (Nothing mastered: the stand waits empty.)
+            if (plan.slots.isNotEmpty()) trophy(book, x, 0.86f, z, 1.02f, light, along = true)
             letters(book, "end", f.cx, 3.35f, f.z0 + 0.012f, 0f, 1f, 6.4f, 0.8f)
         }
     }

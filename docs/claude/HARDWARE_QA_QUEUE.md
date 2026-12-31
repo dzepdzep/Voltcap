@@ -365,8 +365,28 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - OPEN
+Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test_museum 12` opens the museum with 12 made-up masteries (0 closes it and takes them away; nothing is saved). logcat VoltcapQA says every 2 s: room, pictures drawn, pace in ms, quality. Never call these masteries real.
+1. `tools/qa/device/museum911.sh run TAG` on whichever handheld is connected, then its restore; look at every picture: walls, floor, frames, covers, writing on the signs, Volt; anything black, torn, flickering or mirrored wrongly is a defect.
+2. By hand (or with a real controller): left stick, right stick, D-pad, L1 / R1, A, X, Y, B; walk against walls and cases: never through, never stuck; both sticks at once.
+3. Touch: drag looks, a tap on the floor walks there, a tap on an exhibit opens it.
+4. Pace with 12 and with 60 masteries, walking 30 s, quality Automatic, Light, Full: pace in ms, gfxinfo, warm or not. Goal: 60 a second in Automatic, 30 on weak devices.
+5. Standing still 1 minute: `drawn` must not grow; battery use then as on the home. Closed: no more lines.
+6. dumpsys meminfo TOTAL PSS: home, museum open, closed again (after 20 s): what comes back.
+7. Sleep and wake, Home and back, a game's window from a card and back: the same place, no black screen.
+8. Settings > Achievements > Volt Museum: every look, the list instead of 3D, off (the chip and the shortcut are gone). Put all back.
+9. Thor: opened from the lower screen it stands on the upper one, the lower one stays usable. Flip 2 / 4:3: nothing cut at the edges, the card never covers the exhibit whole.
+10. Largest text: card, map, look: whole, readable, scrolls with the D-pad.
+
+### HW-109 Update 910, Volt IQ (branch `claude/volt-iq-museum`) - OPEN
+Level 1, QA app only.
+1. "What should I play?" (L1 shortcuts): the first game is lit; L1 / R1 changes what you feel like, X how long, Y three others, A opens the game's window. Touch the same. Largest text too.
+2. Every line says why; no battery or time is claimed that was not measured or looked up (a fresh QA app has none: it must say nothing about them).
+3. Measuring: needs a real game for 20 minutes unplugged, so only with the owner; else NOT TESTED.
+4. Settings > Library > Volt IQ off: the plain three picks as before; Volt's words off: no Volt. Put back.
+
 ### HW-110 Update 912 (for the version after v0.7.2) - OPEN
-Level 1, QA app only. Put theme, layout and text size back afterwards. (HW-109 belongs to the Volt IQ branch.)
+Level 1, QA app only. Put theme, layout and text size back afterwards.
 1. gfxinfo, Case stacks, category All, Right held 2 s, 5 times, app fresh for the first two; Super Nintendo alone twice (before: All 86 to 98 % janky, 85 to 93 ms; Super Nintendo 16 to 17 %, 22 ms) (D137). Then Case flow in All twice (before 10 to 13 %).
 2. The same, filmed: no case passes as an empty colour, neither the first time nor the third; for a moment a case may be softer (D954).
 3. dumpsys meminfo, TOTAL PSS after 1: compare with qa-909-25ab030 the same way. Up to 45 MB more is expected.

@@ -53,6 +53,7 @@ internal object SecondDockShortcuts {
         // Update 207: Voltcap's own screens, opened on the main screen from down here.
         "voltcap:saves" to "Save Vault",
         "voltcap:whattoplay" to "What to play",
+        "voltcap:museum" to "Volt Museum",
         "voltcap:stats" to "Stats",
         "voltcap:search" to "Search",
         "voltcap:vsettings" to "Voltcap settings",
@@ -60,7 +61,7 @@ internal object SecondDockShortcuts {
     )
 
     /** Update 207: the shortcuts that open one of Voltcap's screens on the main screen (the rest work down here). */
-    val opensOnMain: Set<String> = setOf("voltcap:saves", "voltcap:whattoplay", "voltcap:stats", "voltcap:search", "voltcap:vsettings", "voltcap:screensaver")
+    val opensOnMain: Set<String> = setOf("voltcap:saves", "voltcap:whattoplay", "voltcap:museum", "voltcap:stats", "voltcap:search", "voltcap:vsettings", "voltcap:screensaver")
 
     private val names = entries.toMap()
 

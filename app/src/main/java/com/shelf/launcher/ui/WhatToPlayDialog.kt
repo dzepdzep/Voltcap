@@ -26,8 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -98,8 +96,6 @@ internal fun WhatToPlayDialog(
     }
     val setMode = { i: Int -> Features.iqMode.value = modes[i] }
     val nextTime = { Features.iqMinutes.value = TIMES[(TIMES.indexOf(minutes) + 1).mod(TIMES.size)] }
-    val first = remember { FocusRequester() }
-    if (iq != null) LaunchedEffect(found != null) { if (picks.isNotEmpty()) { kotlinx.coroutines.delay(40); runCatching { first.requestFocus() } } }
     ShelfDialog(
         icon = Icons.Filled.Casino,
         title = "What should I play?",
@@ -133,7 +129,7 @@ internal fun WhatToPlayDialog(
             icon = Icons.Filled.SportsEsports
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            picks.forEachIndexed { i, p -> PickRow(p, coverFor(p.game), iq, mode, if (i == 0) Modifier.focusRequester(first) else Modifier) { onPick(p.game) } }
+            picks.forEachIndexed { i, p -> PickRow(p, coverFor(p.game), iq, mode, if (i == 0 && iq != null) Modifier.initialFocus() else Modifier) { onPick(p.game) } }
         }
     }
 }

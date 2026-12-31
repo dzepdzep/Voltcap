@@ -55,6 +55,8 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     @Volatile var moving = true; private set
     /** ms between pictures while moving, smoothed: the view reads it to lower the quality. */
     @Volatile var pace = 16f; private set
+    /** Pictures drawn since it was opened: stands still while nothing moves. */
+    @Volatile var drawn = 0L; private set
 
     fun materials(p: Map<String, Bitmap>) { coming += Materials(p) }
     fun room(p: RoomPack) { coming += p }
@@ -74,6 +76,12 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { GLES20.glViewport(0, 0, w, h); aspect = w.toFloat() / h.coerceAtLeast(1) }
 
     override fun onDrawFrame(gl: GL10?) {
+        // (A handheld that can't do it gets the list, never a closed app.)
+        if (lit != 0) try { drawAll() } catch (t: Throwable) { lit = 0; moving = false; coming.clear(); main.post { news.broken(t.message ?: "draw") } } else coming.clear()
+    }
+
+    private fun drawAll() {
+        drawn++
         val now = System.nanoTime()
         val gap = (now - last) / 1e9f
         val dt = if (last == 0L || gap > 0.25f) 1f / 60f else gap
@@ -87,7 +95,6 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         GLES20.glClearColor(f.r, f.g, f.b, 1f)
         GLES20.glDepthMask(true)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
-        if (lit == 0) return
         val cam = Camera.of(walk, aspect)
         val here = walk.plan.roomAt(walk.x, walk.z)?.id ?: 0
         val shown = (listOf(here) + walk.plan.next(here)).mapNotNull { rooms[it] }
@@ -221,7 +228,7 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
 
     init {
         setEGLContextClientVersion(2)
-        setEGLConfigChooser { egl, display -> choose(egl, display, if (full) 4 else 0) ?: choose(egl, display, 0) ?: throw IllegalArgumentException("no config") }
+        setEGLConfigChooser { egl, display -> choose(egl, display, if (full) 4 else 0) ?: choose(egl, display, 0) ?: any(egl, display) ?: throw IllegalArgumentException("no config") }
         preserveEGLContextOnPause = true
         setRenderer(renderer)
         renderMode = RENDERMODE_WHEN_DIRTY
@@ -233,6 +240,12 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
         val want = intArrayOf(EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_DEPTH_SIZE, 16, 0x3040, 4, EGL10.EGL_SAMPLE_BUFFERS, if (samples > 0) 1 else 0, EGL10.EGL_SAMPLES, samples, EGL10.EGL_NONE)
         val n = IntArray(1); val c = arrayOfNulls<EGLConfig>(1)
         return if (egl.eglChooseConfig(display, want, c, 1, n) && n[0] > 0) c[0] else null
+    }
+
+    /** Whatever this handheld has with a depth and OpenGL ES 2. */
+    private fun any(egl: EGL10, display: EGLDisplay): EGLConfig? {
+        val n = IntArray(1); val c = arrayOfNulls<EGLConfig>(1)
+        return if (egl.eglChooseConfig(display, intArrayOf(EGL10.EGL_DEPTH_SIZE, 16, 0x3040, 4, EGL10.EGL_NONE), c, 1, n) && n[0] > 0) c[0] else null
     }
 
     /** Something changed (a stick, a room): draw until it is still again. */

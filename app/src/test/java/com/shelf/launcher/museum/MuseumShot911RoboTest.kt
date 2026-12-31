@@ -49,7 +49,7 @@ class MuseumShot911RoboTest {
         val covers = ex.mapIndexed { i, e -> e.key to if (i % 7 == 4) Cover(Bitmap.createScaledBitmap(cover(i), 96, 96, true), true) else Cover(cover(i), false) }.toMap().filterKeys { it != "ra:4" }
         for (style in MuseumStyle.values()) for (full in listOf(true, false)) {
             if (out == null && (style != MuseumStyle.MIDNIGHT || full)) continue
-            val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, null, covers) }
+            val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, "" to emptyList(), covers) }
             val mats = MuseumPack.materials(style, full)
             packs.forEach { p -> p.meshes.forEach { m -> assertTrue("${m.tex} has no picture", m.tex in p.pictures || m.tex in mats) } }
             assertEquals(ex.size, packs.sumOf { p -> p.pictures.keys.count { it.startsWith("plaque:") } })
@@ -57,7 +57,7 @@ class MuseumShot911RoboTest {
         }
         // Nothing mastered: an honest empty hall.
         val none = MuseumPlan.of(emptyList())
-        val empty = none.rooms.map { MuseumPack.room(none, it, MuseumStyle.MIDNIGHT, true, true, Closest("Hollow Orchard", 41, 50), emptyMap()) }
+        val empty = none.rooms.map { MuseumPack.room(none, it, MuseumStyle.MIDNIGHT, true, true, MuseumContent.nothing(true, true, Closest("Hollow Orchard", 41, 50)), emptyMap()) }
         if (out != null) write(File(out, "EMPTY_full").apply { mkdirs() }, none, empty, MuseumPack.materials(MuseumStyle.MIDNIGHT, true), MuseumStyle.MIDNIGHT, true)
     }
 
@@ -88,6 +88,7 @@ class MuseumShot911RoboTest {
         view("hall", 1.778f) { jump(1) }
         view("side", 1.778f) { jump(1); drag(0.8f, 0f); walkY = 1f; go(60) }
         plan.slots.firstOrNull()?.let { s -> view("at", 1.778f) { goTo(s, true) }; view("at43", 1.333f) { goTo(s, true) } }
+        plan.slots.getOrNull(1)?.let { s -> view("card", 1.778f) { goTo(s, true); asideTo = 0.46f * 0.92f; go(90) }; view("card43", 1.333f) { goTo(s, true); asideTo = 0.6f * 0.92f; go(90) } }
         plan.slots.getOrNull(1)?.let { s -> view("at2", 1.778f) { goTo(s, true) } }
         plan.slots.getOrNull(4)?.let { s -> view("at5", 1.778f) { goTo(s, true); drag(0.5f, 0f); go(1) } }
         view("third", 1.778f) { jump(1); third = true; walkY = 0.8f; go(110) }

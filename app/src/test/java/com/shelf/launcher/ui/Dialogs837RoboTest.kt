@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.shelf.launcher.ArtConnectionState
@@ -150,6 +151,28 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("VoltIqTravel", iq(PlaySuggest.Mode.TRAVEL, 120, 12, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, "Last played 4 days ago", listOf("One of your favourites", "12 h in already"), listOf("About 14 % battery for 2 h (from your other PlayStation 2 games)"), if (i == 0) "The battery lasts about 1 h 40 min" else null) }))
             show("VoltIqNothing", iq(PlaySuggest.Mode.ACHIEVEMENTS, 30, null, emptyList()))
             show("WhatToPlayEmpty") { WhatToPlayDialog({ emptyList() }, {}, {}) }
+            // 911 (Volt Museum): the page around the rooms; the rooms themselves are drawn by OpenGL, a cloud picture stands in when there is one.
+            fun museum(n: Int, sheet: MuseumSheet?, picture: String = "at", list: Boolean = false, before: () -> Unit = {}): @Composable () -> Unit = {
+                val ex = (0 until n).map { i -> com.shelf.launcher.museum.Exhibit((if (i % 4 == 3) "steam:" else "ra:") + i, if (i == 1) long else games[i % games.size].name, if (i % 4 == 3) "Steam" else "SNES", if (i == 5) 0L else 1_766_000_000_000L - i * 41L * 86_400_000L, 33 + i, 33 + i, null, games[i % games.size].takeIf { i % 3 != 2 }) }
+                val show = MuseumShow(ex, com.shelf.launcher.museum.MuseumContent.nothing(true, true, com.shelf.launcher.museum.Closest("Hollow Orchard", 41, 50)),
+                    { e -> e.game?.let { com.shelf.launcher.museum.PictureFrom("art://${it.stableKey}", false) } }, { listOf("Played here" to "12 h 5 min", "Last played" to "3 days ago") }, {}, {}, {})
+                androidx.compose.runtime.remember { MuseumPlace.walk = null; Features.museumList.value = list; before(); 0 }
+                androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Features.museumList.value = false } }
+                val pic = java.io.File("build/museum911/MIDNIGHT_full/shots/$picture.png")
+                MuseumScreen(show, {}, stage = { _, _ ->
+                    if (pic.exists()) androidx.compose.foundation.Image(android.graphics.BitmapFactory.decodeFile(pic.path).asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                }, startSheet = sheet)
+            }
+            fun card(i: Int) = MuseumSheet.Card(com.shelf.launcher.museum.Exhibit("ra:$i", if (i == 1) long else games[0].name, "SNES", 1_766_000_000_000L, 65, 65, null, games[0].takeIf { i != 2 }), false)
+            show("MuseumWalk", museum(11, null, "hall"))
+            show("MuseumCard", museum(11, card(0), "card"))
+            show("MuseumCardLong", museum(11, card(1), "card"))
+            show("MuseumCardAccount", museum(11, card(2), "card"))
+            show("MuseumRooms", museum(27, MuseumSheet.Guide(0)))
+            show("MuseumExhibits", museum(11, MuseumSheet.Guide(1)))
+            show("MuseumLook", museum(11, MuseumSheet.Guide(2)))
+            show("MuseumEmpty", museum(0, MuseumSheet.Guide(1)))
+            show("MuseumList", museum(11, null, list = true))
             show("WhatsNewDialog") { WhatsNewDialog("0.7.2", "## Highlights\n- **BIOS Manager**: finds, checks and tidies your BIOS files.\n- Steam achievements in every window.\n\n## Fixes\n- Rows with few games no longer jump.\n- Whole names everywhere.", {}) }
             show("VoltHubDialog") { VoltHubDialog() }
             show("YearRecapDialog") { YearRecapDialog(YearRecap.period(YearRecap.Kind.YEAR), games, coverForLib = { null }, onDismiss = {}) }

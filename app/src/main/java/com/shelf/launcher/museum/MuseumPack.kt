@@ -13,7 +13,7 @@ object MuseumPack {
     fun materials(style: MuseumStyle, full: Boolean): Map<String, Bitmap> =
         listOf("plain", "wall", style.floorTex, "gold", "silver", "navy", "ink", "shade", "glass", "voltface", "leaf", "beam").distinct().mapNotNull { n -> MuseumArt.material(n, full)?.let { n to it } }.toMap()
 
-    fun room(plan: MuseumPlan, room: Room, style: MuseumStyle, full: Boolean, volt: Boolean, closest: Closest?, covers: Map<String, Cover>): RoomPack {
+    fun room(plan: MuseumPlan, room: Room, style: MuseumStyle, full: Boolean, volt: Boolean, nothing: Pair<String, List<String>>, covers: Map<String, Cover>): RoomPack {
         val pics = HashMap<String, Bitmap>()
         val hung = room.slots.map { s ->
             val c = covers[s.exhibit.key]
@@ -27,13 +27,12 @@ object MuseumPack {
             if (d.north == room.id) plan.rooms[d.south].let { pics["sign:${room.id}:s"] = MuseumArt.sign(it.name, years(it), style.letters, full) }
         }
         val all = plan.slots.map { it.exhibit }
-        if (room.centre != null) pics["end"] = MuseumArt.sign(mastered(all.size), null, style.letters, full)
+        if (room.centre != null) pics["end"] = MuseumArt.sign(if (all.isEmpty()) "Your first mastery goes here" else mastered(all.size), null, style.letters, full)
         if (room.kind == RoomKind.ENTRANCE) {
             val soft = if (style == MuseumStyle.MARBLE) 0xFF4A4438.toInt() else 0xFFC9CFDD.toInt()
             val first = all.filter { it.at > 0 }
             val left = if (all.isEmpty()) MuseumArt.wallText(
-                "Your museum", "Nothing mastered yet",
-                listOfNotNull("The first game you master gets the first place in the hall.", closest?.let { "Closest now: ${it.title}, ${it.done} of ${it.total} in hardcore." }), style.letters, soft, full
+                "Your museum", nothing.first, nothing.second, style.letters, soft, full
             ) else MuseumArt.wallText(
                 "Your museum", mastered(all.size),
                 listOfNotNull(
