@@ -494,7 +494,12 @@ private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm, 
         val kind = caseFaceKind(shape, used, fit, spec)
         DerivedArt.peekModel<android.graphics.Bitmap>(model, kind)?.let { SmallFronts.note(smallKey, it); return }
         val f = picture() ?: return
-        kotlinx.coroutines.withContext(CasePaint) { makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let { if (!smallOnly) { DerivedArt.putModel(model, kind, it); prepareSoft(it) }; SmallFronts.note(smallKey, it) } }
+        kotlinx.coroutines.withContext(CasePaint) { makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let {
+            if (!smallOnly) { DerivedArt.putModel(model, kind, it); prepareSoft(it) }
+            SmallFronts.note(smallKey, it)
+            // (918, D965: the big one was only made for its small copy - up to 48 of them, 1.3 MB each, waited for the garbage collector)
+            if (smallOnly && it !== f) it.recycle()
+        } }
     }
     if (url == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) {
         // (887, D876: an app has its icon, no picture: its case stood empty for the frames its front took.)

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 
 /*
@@ -150,11 +151,15 @@ internal fun WholeChipRow(
     // chip's width, and a selected tab that grows (its game count comes in) restarted it every frame, cancelling each glide before
     // it moved). The width is followed INSIDE one run: the strip aims once, then re-aims after each new width is laid out (D498:
     // the kept chip may take the whole strip), one move after another - a growing chip never cancels the glide.
+    // 918 (D964, Thor: "Rediscover" lit but half under the fade): the light arriving on the chip scrolls it "just into view" and that
+    // stopped the strip's own glide for good. When something else took the strip - not your finger - it aims again once that has stopped.
+    val dragged = remember { booleanArrayOf(false) }
+    androidx.compose.runtime.LaunchedEffect(scroll) { scroll.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) dragged[0] = true } }
     androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count) {
         val f = keep.intValue
         if (f !in 0 until count || viewW.intValue <= 0) return@LaunchedEffect
         androidx.compose.runtime.snapshotFlow { laidOut.intValue }.first { f < widths.size && widths[f] > 0 }
-        suspend fun aim() {
+        suspend fun glide() {
             if (f >= widths.size || widths[f] <= 0) return
             val margin = StripScroll.keptFade(StripScroll.fadePx(fade56, viewW.intValue), viewW.intValue, widths[f]).toInt()
             val target = StripScroll.target(lefts[f], widths[f], viewW.intValue, scroll.value, margin).coerceIn(0, scroll.maxValue)
@@ -164,6 +169,16 @@ internal fun WholeChipRow(
                 // tab and the collection agree at once; a step to a neighbour still glides.)
                 if (first[0] || ChipGlide.legacy || !StripScroll.glides(scroll.value, target, viewW.intValue)) scroll.scrollTo(target)
                 else scroll.animateScrollTo(target, androidx.compose.animation.core.tween(ChipGlide.MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            }
+        }
+        suspend fun aim() {
+            dragged[0] = false
+            repeat(4) {
+                try { glide(); return } catch (e: kotlinx.coroutines.CancellationException) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (dragged[0]) return
+                    androidx.compose.runtime.snapshotFlow { scroll.isScrollInProgress }.first { !it }
+                }
             }
         }
         aim()

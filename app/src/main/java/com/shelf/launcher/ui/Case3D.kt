@@ -1043,7 +1043,7 @@ internal object SmallFronts {
         val b = runCatching {
             consoleCaseFront("", consoleColor(platform).toArgb(), picture, shape, logo = if (picture == null) PlatformLogos.forMedia(ctx, platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(platform))
         }.getOrNull() ?: return null
-        note(key, b)
+        note(key, b); b.recycle() // (918, D965: only its small copy is kept)
         return peek(key)
     }
     fun clear() = map.evictAll()

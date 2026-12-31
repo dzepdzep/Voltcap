@@ -76,4 +76,36 @@ class VoltIqKeys910RoboTest {
         for (i in 1..2) { press(KeyEvent.KEYCODE_BUTTON_R1); assertTrue("${PlaySuggest.Mode.values()[i].label} is lit", lit(PlaySuggest.Mode.values()[i].label)) }
         press(KeyEvent.KEYCODE_BUTTON_R1); assertTrue("a game again: it is lit", lit("Game 1"))
     }
+
+    /** 918 (D964, Thor): the last kind lit, but half under the fade - the light arriving on it stopped the strip on its way. */
+    @Test @Config(sdk = [34], qualifiers = "w720dp-h405dp-land-xhdpi") fun theKindYouAreOnIsWhole720() = theKindYouAreOnIsWhole(60)
+    @Test @Config(sdk = [34], qualifiers = "w768dp-h432dp-land-400dpi") fun theKindYouAreOnIsWhole768() = theKindYouAreOnIsWhole(60)
+    @Test @Config(sdk = [34], qualifiers = "w823dp-h463dp-land-373dpi") fun theKindYouAreOnIsWhole823() = theKindYouAreOnIsWhole(60)
+    @Test @Config(sdk = [34], qualifiers = "w853dp-h480dp-land-360dpi") fun theKindYouAreOnIsWhole853() = theKindYouAreOnIsWhole(60)
+    @Test @Config(sdk = [34], qualifiers = "w768dp-h432dp-land-400dpi") fun theKindYouAreOnIsWholeFast() = theKindYouAreOnIsWhole(8)
+
+    private fun theKindYouAreOnIsWhole(wait: Int) {
+        back(); KeyInput.lastWasKey = true
+        compose.mainClock.autoAdvance = false
+        val modes = PlaySuggest.Mode.values()
+        compose.setContent {
+            com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) { WhatToPlayDialog({ emptyList() }, {}, {}, iq = VoltIq({ _, _ -> emptyList() }, battery = 60)) }
+        }
+        frames(40)
+        fun at(t: String) = compose.onAllNodesWithText(t, useUnmergedTree = true).fetchSemanticsNodes().first().let { it.positionInRoot.x to it.positionInRoot.x + it.size.width }
+        val strip = androidx.compose.ui.test.SemanticsMatcher("the strip") { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange) }
+        fun whole(m: PlaySuggest.Mode) {
+            val (l, r) = at(m.label); val s = compose.onAllNodes(strip, useUnmergedTree = true).fetchSemanticsNodes().first()
+            val at = s.config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange]
+            assertTrue("the strip is longer than its place here", at.maxValue() > 0f)
+            // (where more of the strip follows, its end fades: a kind has to stand clear of that)
+            val clear = 40 * androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources.displayMetrics.density
+            val from = s.positionInRoot.x; val to = from + s.size.width
+            assertTrue("${m.label} is $l..$r between $from and $to", (at.value() <= 1f || l >= from + clear) && (at.value() >= at.maxValue() - 3f || r <= to - clear))
+        }
+        for (i in 1 until modes.size) { press(KeyEvent.KEYCODE_BUTTON_R1, wait); if (wait > 30) whole(modes[i]) }
+        frames(60); whole(modes.last())
+        for (i in modes.size - 2 downTo 0) { press(KeyEvent.KEYCODE_BUTTON_L1, wait); if (wait > 30) whole(modes[i]) }
+        frames(60); whole(modes.first())
+    }
 }

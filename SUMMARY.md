@@ -1,3 +1,11 @@
+# Update 918 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the Thor's findings of qa-917-9236b5b (D964, D965)
+Results taken in: docs/qa-evidence/hw-20261231-917 (Thor only, 0 crashes): **the museum opens by itself, 5 of 5 times (D956)**; D954 and D957 to D960 verified.
+- **What should I play? (D964):** the kind you are on stands whole, clear of the fade at the edge. The cause was in the strip every home's categories use too: the light arriving on a chip stopped the strip half way.
+- **Case stacks' memory (D965):** big pictures that were only made for a small copy are given back at once. Not proven to be the cause: to be measured.
+- **Case stacks' speed with All held (D137): not better, nothing new tried here.**
+- **Files:** `ui/WholeChipRow.kt`, `ui/RealMedia.kt`, `ui/Case3D.kt`; test `VoltIqKeys910RoboTest` (five new cases). Nothing to copy (edited in `app/`).
+- **Checked (simulator):** the new test fails on 917 at four screen sizes and passes now; the strip, chip, case and stacks tests; strict static checks. **NOT TESTED:** on hardware (HW-116).
+
 # Update 917 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the Thor's findings of qa-915-9653854, and things that looked off at the normal text size
 Results taken in: docs/qa-evidence/hw-20261231-915 (Thor only, 0 crashes). In qa-917-9236b5b. No handheld yet for what follows: HW-115.
 - **The museum didn't open on the Thor (D956, the serious one):** the home stayed and Android said the app isn't responding. The page's window opened with the 3D rooms already in it and waited for their first picture. They come once the window is on the screen (`OnceWindowShows`), the way the tester found working.

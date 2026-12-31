@@ -365,7 +365,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-115 Update 917, the museum opens; blank cases; small things (in qa-917-9236b5b; LEVEL 1, QA app) - OPEN
+### HW-116 Update 918 (LEVEL 1, QA app) - OPEN
+1. What should I play?, R1 one by one to the last kind and L1 back, then quickly: the lit kind always stands whole, never under the fade (D964). The same in Settings' and two homes' category strips with many consoles: nothing jumps.
+2. Case stacks, All, app fresh: `dumpsys meminfo` TOTAL PSS, Native Heap and Graphics after the start, straight after Right held 2 s five times, and one minute later (D965; qa-917: 171, then 619 MB TOTAL). Pictures as before: no empty case, none torn or black.
+### HW-115 Update 917, the museum opens; blank cases; small things (in qa-917-9236b5b; LEVEL 1, QA app) - RUN 31 Dec 2026, AYN Thor, qa-917-9236b5b, 0 crashes: 1 to 4 PASS, 5 PASS for the picture, not for speed (D137) and memory (D965), 6 in part. The Flip 2 was not part of it: OPEN for it
+Results: docs/qa-evidence/hw-20261231-917/RESULTS.md. New: D964, D965. Left: Overlays over games, the rest of the theme list, museum911.sh as it is.
 1. **First:** `--ei voltcap_test_museum 12` five times (fresh start twice, after another app, after sleep and wake, quality Full): the rooms appear each time, the first button works, no "isn't responding" (D956). Then `tools/qa/device/museum911.sh run TAG` and its restore.
 2. Stand 3 to 8 m from the pictures and look at them from the side: no stripes (D957). logcat: `full=true` on Automatic on the Thor, pace while walking (D958).
 3. List on, list off again in the open museum, A on a picture, B: the card closes, you stay in the room (D959). A tap on the floor walks there and stops before walls and benches.
@@ -374,6 +378,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 6. Screensaver theme list and Overlays over games by D-pad: every theme and corner reached, nothing skipped; put back.
 
 ### HW-114 Update 916, no bigger text sizes any more (in qa-917-9236b5b; LEVEL 1, QA app)
+RUN 31 Dec 2026, AYN Thor, qa-917-9236b5b (docs/qa-evidence/hw-20261231-917/RESULTS.md): 1 and 2 PASS; which text size key is lit with a saved Large NOT TESTED.
 1. Settings, Theme, Size & text: Text size offers Small and Normal only. A QA app that had Large or Larger saved shows Normal; everything else is as it was.
 2. Easy to see on: frame, contrast and heavier letters as before, the letters no bigger.
 **The owner took Voltcap's bigger text sizes out (31 Dec 2026): "at the largest text" in HW-112, HW-113 and older points can't be set in Voltcap any more. Those points are closed as not needed, unless the handheld's own Android text size is already set large (never change it).**
@@ -394,6 +399,7 @@ Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own se
 5. (914) Record crate, largest text: Details and Achievements show Play first, Down shows the other key.
 
 ### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - PARTLY RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): **D956 first, the museum doesn't open**; by way of the list 2, 5, 7 PASS, 1 PASS but for D957, 3 PASS but for the tap on the floor, 4 and 6 measured (D958), 8, 9, 11 in part, 10 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Again, 31 Dec 2026, AYN Thor, qa-917-9236b5b (docs/qa-evidence/hw-20261231-917/RESULTS.md): it opens (D956), D957 to D959 fixed, 60 a second in Automatic; 3 PASS, 8 off PASS for the chip, 9 PASS on the Thor, 6 measured once more. Left on the Thor: 5 battery and gfxinfo, 8 the shortcut when off, 10.
 Results: docs/qa-evidence/hw-20261231-915/RESULTS.md. New: D956 to D959.
 Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test_museum 12` opens the museum with 12 made-up masteries (0 closes it and takes them away; nothing is saved). logcat VoltcapQA says every 2 s: room, pictures drawn, pace in ms, quality. Never call these masteries real.
 1. `tools/qa/device/museum911.sh run TAG` on whichever handheld is connected, then its restore; look at every picture: walls, floor, frames, covers, writing on the signs, Volt; anything black, torn, flickering or mirrored wrongly is a defect.
@@ -409,6 +415,7 @@ Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test
 11. Hero carousel, largest text (font 1.6, parts 1.5): a game's window, its pages by L1 / R1: the names of the pages in one line, the first achievement whole, readable over the picture. Put back.
 
 ### HW-109 Update 910, Volt IQ (branch `claude/volt-iq-museum`) - PARTLY RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): 1 PASS but for D960, 2 PASS, 4 in part, 3 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Again, 31 Dec 2026, AYN Thor, qa-917-9236b5b (docs/qa-evidence/hw-20261231-917/RESULTS.md): D960 fixed, 4 PASS with Volt IQ off; 3 NOT TESTED.
 Results: docs/qa-evidence/hw-20261231-915/RESULTS.md. It is not in the L1 panel of a fresh app: open it from the round buttons (Tiles).
 Level 1, QA app only.
 1. "What should I play?" (L1 shortcuts): the first game is lit; L1 / R1 changes what you feel like, X how long, Y three others, A opens the game's window. Touch the same. Largest text too.
@@ -417,6 +424,7 @@ Level 1, QA app only.
 4. Settings > Library > Volt IQ off: the plain three picks as before; Volt's words off: no Volt. Put back.
 
 ### HW-110 Update 912 (for the version after v0.7.2) - RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): 4 PASS, 5 PASS but for D934, 2 only from the second pass on (D954), 1 measured (D137 not better), 3 to be measured again. The Flip 2 was not connected: OPEN for it
+Again, 31 Dec 2026, AYN Thor, qa-917-9236b5b (docs/qa-evidence/hw-20261231-917/RESULTS.md): 2 PASS (D954), 1 not better (D137), 3 more memory than allowed (D965).
 Results: docs/qa-evidence/hw-20261231-915/RESULTS.md.
 Level 1, QA app only. Put theme, layout and text size back afterwards.
 1. gfxinfo, Case stacks, category All, Right held 2 s, 5 times, app fresh for the first two; Super Nintendo alone twice (before: All 86 to 98 % janky, 85 to 93 ms; Super Nintendo 16 to 17 %, 22 ms) (D137). Then Case flow in All twice (before 10 to 13 %).
