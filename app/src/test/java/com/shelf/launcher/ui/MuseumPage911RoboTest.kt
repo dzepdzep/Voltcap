@@ -73,7 +73,10 @@ class MuseumPage911RoboTest {
 
     @Test fun walkLookAndComeBack() {
         open()
+        fun told() = sees("Next exhibit") || sees("Left side of the screen") // (by the pad, by the finger)
+        assertTrue("the buttons are told at the door", told())
         press(KeyEvent.KEYCODE_BUTTON_R1, 170) // glides to the first exhibit
+        assertTrue("920: they stood on the last line of the plaque", !told())
         assertTrue("the first exhibit is in front", sees("Look closer")); assertTrue("its plaque says the name, nothing stands on it", !sees("Game 1"))
         press(KeyEvent.KEYCODE_BUTTON_R1, 170)
         press(KeyEvent.KEYCODE_BUTTON_A)

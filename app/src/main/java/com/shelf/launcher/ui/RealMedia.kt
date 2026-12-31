@@ -494,11 +494,13 @@ private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm, 
         val kind = caseFaceKind(shape, used, fit, spec)
         DerivedArt.peekModel<android.graphics.Bitmap>(model, kind)?.let { SmallFronts.note(smallKey, it); return }
         val f = picture() ?: return
-        kotlinx.coroutines.withContext(CasePaint) { makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let {
+        kotlinx.coroutines.withContext(CasePaint) { makeCaseFace(f, shape, band, tpl, fit, spec, noArt, if (smallOnly) SMALL_FACE else 600).let {
             if (!smallOnly) { DerivedArt.putModel(model, kind, it); prepareSoft(it) }
             SmallFronts.note(smallKey, it)
             // (918, D965: the big one was only made for its small copy - up to 48 of them, 1.3 MB each, waited for the garbage collector)
             if (smallOnly && it !== f) it.recycle()
+            // (920, D965: and the drawing it was made from. Never a picture read from a file: that is the picture cache's own.)
+            if (smallOnly && noArt) f.recycle()
         } }
     }
     if (url == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) {
@@ -513,7 +515,7 @@ private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm, 
         if (!com.shelf.launcher.data.Features.caseConsoleFront.state.value || g.sourceType == com.shelf.launcher.data.SourceType.APP || com.shelf.launcher.data.isCollectionKey(g.platform)) return
         val pic = consoleBitmap(context, g.platform)
         val title = gameDisplayName(g.name); val shape = drawnFrontShape(tpl, fit, spec, aspect)
-        keep(drawnFrontKey(title, g.platform, pic != null, shape), null, true) { drawnConsoleFront(context, title, g.platform, pic, shape) }
+        keep(drawnFrontKey(title, g.platform, pic != null, shape), null, true) { if (smallOnly) drawnConsoleFrontSmall(context, title, g.platform, pic, shape) else drawnConsoleFront(context, title, g.platform, pic, shape) }
         return
     }
     suspend fun read(m: String) = softPicture(context, m, 480, true)?.also { FrontShapes.note(m, it.width.toFloat() / it.height.coerceAtLeast(1)) }

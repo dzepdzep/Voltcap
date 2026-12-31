@@ -12554,13 +12554,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open: worked on in update 918, not better (31 Dec 2026, AYN Thor, qa-918-fb8aefb)",
+   "status": "worked on in update 920 (31 Dec 2026), to be measured; no leak: a minute later every run was back at 352 - 375 MB (AYN Thor, qa-917 and qa-918)",
    "found": "31 Dec 2026, AYN Thor, qa-917-9236b5b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-917/RESULTS.md",
     "docs/qa-evidence/hw-20261231-918/RESULTS.md"
    ],
-   "fix": "918: the big fronts painted only for their small copy (up to 48 cases ahead, about 1.3 MB each) are given back at once instead of waiting for the garbage collector. Whether that was the 113 MB is not known: only a measurement can say.",
+   "fix": "918: the big fronts painted only for their small copy (up to 48 cases ahead, about 1.3 MB each) are given back at once instead of waiting for the garbage collector. Whether that was the 113 MB is not known: only a measurement can say. 920: the fronts of far-off games without a cover are drawn small from the start (320 wide instead of 480 and 600) and given back at once; the big drawing is neither kept nor left for the garbage collector. Tests: ManyConsoles908RoboTest.aFarGamesFrontIsDrawnSmallAndNothingElseIsKept. Not measured on hardware.",
    "hardware_918": "Right after five holds, 4 runs each, MB: qa-917 403, 431, 576, 659 (average 517); qa-918 402, 513, 518, 677 (average 528). A minute later 352 to 375 in all eight. Native Heap swings with the clearing of pictures; the 113 MB of the first measurement lie inside one build's own swing."
   },
   {
@@ -12614,6 +12614,28 @@
     "app/src/test/java/com/shelf/launcher/ui/ShelfWait919RoboTest.kt"
    ],
    "fix": "919: PulledOutCase waits 1.2 s at most, then shows the game's case with its cover; a scan found later fades in over it."
+  },
+  {
+   "id": "D970",
+   "title": "A popup with a label too long for it was laid out without a rest: Android tries such a popup narrow, then wide, and the sliding text asked for another round after each",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in update 920 (31 Dec 2026), not checked on hardware",
+   "found": "31 Dec 2026, cloud session",
+   "evidence": "PopupRest920RoboTest (never ends on 919's code); TextLoop837RoboTest",
+   "fix": "FitText.kt: SlideRoom (only the width a text is placed at decides, after three turns) and steadyRoom (Android's sliding text only gets to know that width); ScrollingName.kt too. D635 had ended one of the two causes."
+  },
+  {
+   "id": "D971",
+   "title": "Volt Museum: the row of buttons at the foot covers the last line of a picture's plaque",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 920 (31 Dec 2026), not checked on hardware",
+   "found": "31 Dec 2026, AYN Thor, qa-918-fb8aefb (seen in the evidence)",
+   "evidence": "docs/qa-evidence/hw-20261231-918/hw115_museum911.jpg (3third); MuseumPage911RoboTest",
+   "fix": "MuseumScreen.kt: it is hidden right before a picture, as the name card is; the entrance hall shows it in full."
   }
  ]
 }

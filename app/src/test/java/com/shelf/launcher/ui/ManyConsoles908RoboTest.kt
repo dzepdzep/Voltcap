@@ -105,6 +105,36 @@ class ManyConsoles908RoboTest {
         assertTrue("painted again on every pass: $made", made[1] < 220 && made[2] < 220)
     }
 
+    /** 920 (D965): a front only wanted small is drawn small - the same drawing - and the big one is neither made nor kept. */
+    @Test fun aFarGamesFrontIsDrawnSmallAndNothingElseIsKept() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.shelf.launcher.data.Features.warmUiStores(); DerivedArt.clear()
+        val row = libs.getValue(true).distinctBy { it.platform }
+        kotlinx.coroutines.runBlocking { warmCaseFaces(ctx, row.map { CaseWarm(it, null, emptyList(), false) }, smallOnly = true) }
+        val bad = ArrayList<String>()
+        val far = row.associateWith { SmallFronts.peek(SmallFronts.key(it, gameDisplayName(it.name), null))?.copy(android.graphics.Bitmap.Config.ARGB_8888, false) }
+        for (g in row) {
+            val title = gameDisplayName(g.name); val spec = CaseCatalog.forGame(g); val tpl = caseTemplateOf(g.platform, spec)
+            val fit = tpl?.takeIf { it.isOwn() && com.shelf.launcher.data.Features.ownCaseFit.state.value }?.fitTo(SGDB_COVER_ASPECT)
+            val pic = kotlinx.coroutines.runBlocking { consoleBitmap(ctx, g.platform) }; val shape = drawnFrontShape(tpl, fit, spec, case3dAspect(g, false))
+            val first = far[g]
+            if (first == null) { bad += "${g.platform}: no small front"; continue }
+            if (DerivedArt.peekNamed<android.graphics.Bitmap>(drawnFrontKey(title, g.platform, pic != null, shape)) != null) bad += "${g.platform}: the big drawing was kept"
+            // the same picture as the big one made small
+            val key = SmallFronts.key(g, title, null)
+            SmallFronts.clear(); kotlinx.coroutines.runBlocking { warmCaseFaces(ctx, listOf(CaseWarm(g, null, emptyList(), false))) }
+            val whole = SmallFronts.peek(key)!!
+            if (kotlin.math.abs(first.height - whole.height) > 1) { bad += "${g.platform}: ${first.height} high, not ${whole.height}"; continue }
+            var sum = 0L; var n = 0
+            for (y in 0 until minOf(first.height, whole.height) step 3) for (x in 0 until minOf(first.width, whole.width) step 3) {
+                val a = first.getPixel(x, y); val b = whole.getPixel(x, y); n += 3
+                for (sh in intArrayOf(0, 8, 16)) sum += kotlin.math.abs((a shr sh and 255) - (b shr sh and 255))
+            }
+            if (sum / n.toFloat() > 6f) bad += "${g.platform}: looks different (${sum / n.toFloat()})"
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     /** Every home, many consoles: what reads or scales a picture on the screen's thread while you go along. VOLTCAP_PICS=1 -> app/build/pics908.txt */
     /** 917 (D954): the first time through the row too, no case is an empty colour: every console has its front without a name from the start. */
     @Test fun everyConsoleHasSomethingToShowFromTheStart() {

@@ -796,6 +796,14 @@ internal fun drawnConsoleFront(ctx: android.content.Context, title: String, plat
             logo = if (picture == null) PlatformLogos.forMedia(ctx, platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(platform))
     }
 
+/** 920 (D965): [drawnConsoleFront] made small and kept nowhere, for a game far along the row whose front is only wanted small: the caller gives it back. */
+internal fun drawnConsoleFrontSmall(ctx: android.content.Context, title: String, platform: String, picture: android.graphics.Bitmap?, shape: Float): android.graphics.Bitmap =
+    consoleCaseFront(title, consoleColor(platform).toArgb(), picture, shape,
+        logo = if (picture == null) PlatformLogos.forMedia(ctx, platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(platform), px = SMALL_FACE)
+
+/** 920: how wide a front is made that is only kept as a small copy ([SmallFronts], 200 wide). */
+internal const val SMALL_FACE = 320
+
 /** 886: the shapes (width / height) of the pictures case fronts were made from, by address: whether one is a whole wrap is known before it is read again. */
 internal object FrontShapes {
     private val map = android.util.LruCache<String, Float>(2000)
@@ -804,7 +812,7 @@ internal object FrontShapes {
 }
 
 /** The front [f] cut, fitted and framed for its case (off the screen's thread: [rememberDerived], [warmCaseFaces]). */
-internal fun makeCaseFace(f: android.graphics.Bitmap, shape: Float, band: android.graphics.Bitmap?, tpl: CoverTpl?, fit: CaseFit?, spec: CaseSpec?, noArt: Boolean): android.graphics.Bitmap {
+internal fun makeCaseFace(f: android.graphics.Bitmap, shape: Float, band: android.graphics.Bitmap?, tpl: CoverTpl?, fit: CaseFit?, spec: CaseSpec?, noArt: Boolean, maxW: Int = 600): android.graphics.Bitmap {
     // (Update 171: not over a box scan used as the cover — it has its own band and logo, they showed twice.)
     // (847: a front drawn here is never one, whatever its shape: made for the band's window it can be as wide as the box.)
     val whole = tpl != null && !noArt && isBoxFront(tpl, f.width.toFloat() / f.height.coerceAtLeast(1))
@@ -814,7 +822,7 @@ internal fun makeCaseFace(f: android.graphics.Bitmap, shape: Float, band: androi
         // 193 and 195, Thor: always the whole picture - the template's frame is never used on a jewel case. Update 197: a scan
         // of the whole jewel case's front, its hinge ribs at the left, is the front itself.)
         spec?.shell == CaseShell.JEWEL -> if (isWholeCaseScan(f, shape)) f else jewelFront(f, shape, spec.tray)
-        band != null && tpl != null && !whole -> framed(f, band, fit?.win ?: tpl.win)
+        band != null && tpl != null && !whole -> framed(f, band, fit?.win ?: tpl.win, maxW)
         // Update 191: a keep case's sleeve, a box's print: the cover over the whole front, at the real case's shape. (Update
         // 202: cut in the middle only as much as it's off, never stretched.)
         else -> fillCropOrFit(f, shape)
@@ -822,8 +830,8 @@ internal fun makeCaseFace(f: android.graphics.Bitmap, shape: Float, band: androi
 }
 
 /** Update 166: [art] cut to the template's window [win] (l, t, r, b fractions) and drawn under [frame] (its band on top). */
-private fun framed(art: android.graphics.Bitmap, frame: android.graphics.Bitmap, win: FloatArray): android.graphics.Bitmap = runCatching {
-    val w = frame.width.coerceAtMost(600); val h = (w * frame.height / frame.width.toFloat()).toInt().coerceAtLeast(1)
+private fun framed(art: android.graphics.Bitmap, frame: android.graphics.Bitmap, win: FloatArray, maxW: Int = 600): android.graphics.Bitmap = runCatching {
+    val w = frame.width.coerceAtMost(maxW); val h = (w * frame.height / frame.width.toFloat()).toInt().coerceAtLeast(1)
     val out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
     val c = android.graphics.Canvas(out)
     val dst = android.graphics.RectF(win[0] * w, win[1] * h, win[2] * w, win[3] * h)
@@ -1412,10 +1420,13 @@ internal fun consoleBitmap(ctx: android.content.Context, platform: String): andr
 /** 847: the front of a case whose game has no cover: its console's two tones, the name across the top and the console under it. [aspect] = width / height. */
 internal fun consoleCaseFront(title: String, color: Int, picture: android.graphics.Bitmap?, aspect: Float,
     /** A console without a picture: its logo in white, else its name. */
-    logo: android.graphics.Bitmap? = null, console: String? = null): android.graphics.Bitmap {
+    logo: android.graphics.Bitmap? = null, console: String? = null,
+    /** 920 (D965): how wide it is made (the same drawing, smaller). */
+    px: Int = 480): android.graphics.Bitmap {
     val w = 480; val h = (w / aspect.coerceIn(0.5f, 1.9f)).toInt()
-    val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val b = android.graphics.Bitmap.createBitmap(px, (h * px / w).coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
     val c = android.graphics.Canvas(b)
+    if (px != w) c.scale(px / w.toFloat(), b.height / h.toFloat())
     val (top, bottom) = plateTones(color)
     val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
     p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.35f, h.toFloat(), top, bottom, android.graphics.Shader.TileMode.CLAMP)

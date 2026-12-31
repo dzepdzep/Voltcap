@@ -420,6 +420,21 @@ private fun Modifier.restingSlide(): Modifier = clipToBounds().layout { m, c ->
     layout(c.constrainWidth(p.width), p.height) { p.place(0, 0) }
 }
 
+/**
+ * 920, D970: Android's own sliding text writes down the width it is measured at and asks to be measured again when that changed: in a popup tried
+ * narrow and then wide it changed twice in every pass, so the popup was laid out for ever. It only gets to know the width it is really placed at.
+ */
+@Composable
+internal fun steadyRoom(): Modifier {
+    val placed = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(-1) }
+    return Modifier.layout { m, c ->
+        if (!c.hasBoundedWidth) { val p = m.measure(c); return@layout layout(p.width, p.height) { p.place(0, 0) } }
+        val w = placed.intValue.takeIf { it >= 0 } ?: c.maxWidth
+        val p = m.measure(c.copy(minWidth = if (c.hasFixedWidth) w else minOf(c.minWidth, w), maxWidth = w))
+        layout(p.width.coerceIn(c.minWidth, c.maxWidth), p.height) { placed.intValue = c.maxWidth; p.place(0, 0) }
+    }
+}
+
 @androidx.compose.foundation.ExperimentalFoundationApi
 @Composable
 private fun FullTextMarquee(
@@ -436,7 +451,7 @@ private fun FullTextMarquee(
         // screen — 30 s without input, HomeIdle.calm — and starts again with the first press.)
         // (Update 477: marked as sliding for the QA gate — QaClip.Slides — whether it moves now or rests.)
         modifier = modifier.tallerThanItsPlace(pad)
-            .then(if (calmHere()) Modifier.restingSlide() else Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, repeatDelayMillis = 1500, velocity = 28.dp))
+            .then(if (calmHere()) Modifier.restingSlide() else steadyRoom().basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, repeatDelayMillis = 1500, velocity = 28.dp))
             .padding(vertical = pad)
             .semantics { this[QaClip.Slides] = true }
     )
@@ -488,13 +503,13 @@ internal fun FullText(
     // for the wrapped lines (Pocket Quest, Cover details, Resume). The width it slid at is kept; a wider one tries again.)
     var slideAt by androidx.compose.runtime.remember(text, fontSize, maxLines) { androidx.compose.runtime.mutableIntStateOf(-1) }
     // (837, D635 - a freeze: in a full window a label was laid out narrow and wide in turns; it slid in the one, tried again in the other, and
-    // each time asked for one more pass, for ever. It tries [SLIDE_TRIES] times, then keeps the slide - where it has room that stands still.)
-    val tries = androidx.compose.runtime.remember(text, fontSize, maxLines) { IntArray(1) }
-    val cw = androidx.compose.runtime.remember { IntArray(1) }
+    // each time asked for one more pass, for ever. [SlideRoom] ends that.)
+    val room = androidx.compose.runtime.remember(text, fontSize, maxLines) { SlideRoom() } // (920, D970)
     val widthMod = Modifier.layout { m, c ->
-        cw[0] = c.maxWidth
-        if (slideAt >= 0 && c.maxWidth > slideAt && tries[0] < SLIDE_TRIES) { tries[0]++; slideAt = -1 }
-        val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
+        room.now = c.maxWidth
+        if (slideAt >= 0 && room.freer(c.maxWidth, slideAt)) slideAt = -1
+        val pl = m.measure(c)
+        layout(pl.width, pl.height) { if (slideAt < 0 && room.slidesAt(c.maxWidth)) slideAt = c.maxWidth; pl.place(0, 0) }
     }
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
     // (835, D612 - File select: a name that stepped down to 13 sp kept the 19 sp lines of its full size, two lines standing apart. In em
@@ -512,17 +527,34 @@ internal fun FullText(
             else if (autoFit && maxLines > 1) androidx.compose.runtime.remember(fontSize) { SoftWordsAutoSize(fontSize.value, fitMin(fontSize).value) }
             else if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
         onTextLayout = {
-            if (it.hasVisualOverflow || (wholeWords && brokenWord(it))) {
-                slideAt = cw[0].coerceAtLeast(0)
-                if (QaTrace.on) android.util.Log.e("VoltcapQA", "slide '${text.take(24)}' w=${cw[0]} lines=${it.lineCount}/$maxLines size=${it.size} ow=${it.didOverflowWidth} oh=${it.didOverflowHeight} c=${it.layoutInput.constraints}")
+            if (room.tooLong(it.hasVisualOverflow || (wholeWords && brokenWord(it)))) {
+                slideAt = room.now.coerceAtLeast(0)
+                if (QaTrace.on) android.util.Log.e("VoltcapQA", "slide '${text.take(24)}' w=${room.now} lines=${it.lineCount}/$maxLines size=${it.size} ow=${it.didOverflowWidth} oh=${it.didOverflowHeight} c=${it.layoutInput.constraints}")
             }
         },
         modifier = modifier.then(widthMod).then(reserveMod)
     )
 }
 
-/** 837 (D635): how often a label that slides tries its wrapped lines again when it gets more room. */
-internal const val SLIDE_TRIES = 8
+/**
+ * 920, D970: whether a text slides is its room's doing, and Android tries a popup narrow first, then wide: a text too long for the narrow try only
+ * began to slide and stopped again, for ever - the popup was laid out without a rest. After [TURNS] such turns only the room it is really
+ * PLACED in counts, so it neither turns on nor slides where it fits.
+ */
+internal class SlideRoom {
+    /** The width it is being measured at. */
+    var now = 0
+    /** How often it stopped sliding for a wider room. */
+    private var turns = 0
+    private var over = -1
+    /** A layout at [now] is done: true when it starts sliding at once. */
+    fun tooLong(overflows: Boolean): Boolean { over = if (overflows) now else -1; return overflows && turns < TURNS }
+    /** Placed [width] wide: true when it has to slide there after all. */
+    fun slidesAt(width: Int) = turns >= TURNS && over == width
+    /** It slides since [at] wide and has [width] now: true when it tries to stand again (not for ever: a room shown narrow and wide by turns). */
+    fun freer(width: Int, at: Int): Boolean = width > at && turns < LAST && true.also { turns++ }
+    private companion object { const val TURNS = 3; const val LAST = 8 }
+}
 
 /** 775a: the narrowest a still text is drawn ([FullText] `still`): 78 % of its width - condensed, every letter still readable. */
 internal const val STILL_CONDENSE_MIN = 0.78f
@@ -727,19 +759,19 @@ private fun StableFitText(
     val ratio = if (lineHeight.isSp && top > 0f) lineHeight.value / top else 1.2f
     val extra = maxLines in 2..3
     var slideAt by androidx.compose.runtime.remember(text, fontSize, maxLines) { androidx.compose.runtime.mutableIntStateOf(-1) }
-    val tries = androidx.compose.runtime.remember(text, fontSize, maxLines) { IntArray(1) } // (837, D635: as in [FullText])
-    val cw = androidx.compose.runtime.remember { IntArray(1) }
+    val room = androidx.compose.runtime.remember(text, fontSize, maxLines) { SlideRoom() } // (920, D970)
     val widthMod = Modifier.layout { m, c ->
-        cw[0] = c.maxWidth
-        if (slideAt >= 0 && c.maxWidth > slideAt && tries[0] < SLIDE_TRIES) { tries[0]++; slideAt = -1 }
-        val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
+        room.now = c.maxWidth
+        if (slideAt >= 0 && room.freer(c.maxWidth, slideAt)) slideAt = -1
+        val pl = m.measure(c)
+        layout(pl.width, pl.height) { if (slideAt < 0 && room.slidesAt(c.maxWidth)) slideAt = c.maxWidth; pl.place(0, 0) }
     }
     if (slideAt >= 0) FullTextMarquee(text, color, bottom.sp, modifier.then(widthMod), fontWeight, fontFamily, letterSpacing, (bottom * ratio).sp, textAlign, style)
     else Text(
         text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         lineHeight = ratio.em, textAlign = textAlign, style = withInkEdge(style, color), maxLines = if (wrapOn) Int.MAX_VALUE else if (extra) maxLines + 1 else maxLines, overflow = TextOverflow.Clip,
         autoSize = StableFitAutoSize(top, bottom, maxLines),
-        onTextLayout = { if (it.hasVisualOverflow) slideAt = cw[0].coerceAtLeast(0) },
+        onTextLayout = { if (room.tooLong(it.hasVisualOverflow)) slideAt = room.now.coerceAtLeast(0) },
         modifier = modifier.then(widthMod)
     )
 }

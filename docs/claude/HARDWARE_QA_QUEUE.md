@@ -365,11 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-117 Update 919 (LEVEL 1, QA app; NOT in qa-918-fb8aefb, needs the next build) - OPEN
+### HW-117 Updates 919 and 920 (LEVEL 1, QA app; NOT in qa-918-fb8aefb, needs the next build) - OPEN
 1. What should I play?: pick Travel with R1, close, open again: Travel stands whole in the strip, a game is lit (D966). The same with a late tab in Settings and in a home's category strip: up into the strip and down again, the chosen tab is back in view, nothing jumps or trembles.
 2. A long popup (Steam games, Emulators, Sort games, a game's Options menu) by D-pad to its last line and back: the edge fades, the lit line is whole and clear of it, nothing trembles (D967). popclip on two of them.
 3. Achievements, Timeline: times fit the handheld's clock, 12 or 24 hours as Android is set (look only, don't change it) (D968).
 4. Game shelf, a game whose scans were never looked up (a newly added one): the case is never an empty dark box for longer than about a second; when the scan arrives it fades in, nothing jumps (D969). Without internet only if the handheld already is offline: Wi-Fi is never switched for this.
+5. Edit Home > + Add, and Sort games, with the biggest Android text size the handheld already has (don't change it): the popup stands still; with it open and nothing pressed for 10 s, `dumpsys gfxinfo com.shelf.launcher.qa` counts hardly any new frames unless a label slides (D970).
+6. Volt Museum, the first picture with R1: its plaque can be read to the last line; the row of buttons stands at the entrance only (D971).
+7. Case stacks, All: the memory steps of HW-116.2, four runs of this build, and how many frames come late with Right held (D965, D137). No empty case, no torn front.
 ### HW-116 Update 918 (LEVEL 1, QA app) - RUN 31 Dec 2026, AYN Thor, qa-918-fb8aefb, 0 crashes: 1 PASS (D964), 2 FAIL for the memory (D965, no lower than qa-917, four runs of each), PASS for the pictures
 Results: docs/qa-evidence/hw-20261231-918/RESULTS.md. Nothing new. Left: D965, D137.
 1. What should I play?, R1 one by one to the last kind and L1 back, then quickly: the lit kind always stands whole, never under the fade (D964). The same in Settings' and two homes' category strips with many consoles: nothing jumps.

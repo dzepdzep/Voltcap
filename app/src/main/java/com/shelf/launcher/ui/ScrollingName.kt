@@ -50,7 +50,7 @@ internal fun ScrollingName(
             Text(
                 text, color = color, fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
-                modifier = Modifier.fillMaxWidth().basicMarquee(iterations = if (lite) 3 else Int.MAX_VALUE, initialDelayMillis = 700, repeatDelayMillis = 900, velocity = 36.dp)
+                modifier = Modifier.fillMaxWidth().then(steadyRoom()).basicMarquee(iterations = if (lite) 3 else Int.MAX_VALUE, initialDelayMillis = 700, repeatDelayMillis = 900, velocity = 36.dp)
             )
         } else if (wholeWords) {
             // (800, D436: words whole - the size steps down to wholeWordsMin for the widest word and the lines; a word still wider

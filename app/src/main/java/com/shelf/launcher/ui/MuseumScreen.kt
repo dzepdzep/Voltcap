@@ -444,7 +444,8 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, close: Boolean
                     }
                 }
             }
-            if (hints) {
+            // (920: not right before a picture, as its name: it stood on the plaque's last line - AYN Thor, qa-918.)
+            if (hints && !close) {
                 val keys = listOf("L" to "Walk", "R" to "Look around", "L1 R1" to "Next exhibit", "X" to "Map") + (if (volt) listOf("Y" to "From behind") else emptyList()) + listOf("B" to "Leave")
                 Box(Modifier.align(Alignment.CenterHorizontally).clip(uiRounded(16.dp)).background(back).padding(horizontal = 12.dp, vertical = 6.dp)) { MuseumKeys(keys) }
             }
