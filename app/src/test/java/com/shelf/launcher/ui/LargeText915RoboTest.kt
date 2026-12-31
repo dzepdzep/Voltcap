@@ -35,7 +35,7 @@ class LargeText915RoboTest {
         compose.mainClock.autoAdvance = false
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.size(w.dp, h.dp)) {
             if (card) MusicPlayer(now, {}, {}, {}, {}) else FullMusicScreen(now, true, 50, lyrics, {}, {}, {}, {}, {}, {}) } } }
-        repeat(20) { compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
+        repeat(20) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
         for ((label, want) in listOf("Pause" to 30f, "Previous" to 30f, "Next" to 30f)) {
             val n = compose.onNode(SemanticsMatcher("icon $label") { it.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.contains(label) }, useUnmergedTree = true).fetchSemanticsNode()
             val b = n.boundsInRoot
