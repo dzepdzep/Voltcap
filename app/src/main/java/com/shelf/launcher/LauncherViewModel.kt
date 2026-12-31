@@ -2053,6 +2053,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             )
         }
         val ended = playtimeStore.endSession(endNow, activeMs)
+        com.shelf.launcher.data.PlayMeasure.end(getApplication(), activeMs, endNow) // (910)
         // Update 274 (Toni: "Silver only says 3 hours", RP Classic): Voltcap is the home screen, so Home pressed mid-game
         // ended the session here, and going back into the game from Recents was never counted. Now every game still open
         // from an earlier launch (RunningGames) gets the time it was really in front while Voltcap was away.
@@ -6383,6 +6384,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             com.shelf.launcher.data.RunningGames.noteLaunched(getApplication(), game.stableKey, resumePkg)
             recentlyPlayedStore.recordPlayed(game.stableKey, now)
             playtimeStore.startSession(game.stableKey, now)
+            com.shelf.launcher.data.PlayMeasure.begin(getApplication(), game, now) // (910)
             // Drive won't replace saves under this emulator while it may still be running (EmulatorGuard).
             com.shelf.launcher.data.EmulatorGuard.noteLaunched(
                 getApplication(), if (game.sourceType == SourceType.APP) game.packageName else emulatorPackageFor(game)

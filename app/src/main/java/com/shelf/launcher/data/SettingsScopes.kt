@@ -61,6 +61,8 @@ object SettingsScopes {
         "r1_tiles",
         // The battery watcher's measurements: only true of this handheld.
         "battery_watch",
+        // 910: what each game used of THIS handheld's battery, and its frames here (PlayMeasure).
+        "play_measure",
         // Which RetroAchievements account is the one playing on this device.
         "ra_account_slot",
         // (905: the power control and sleep mode are gone; their old files stay as they are, and the stick lights' choice is in "tuner".)

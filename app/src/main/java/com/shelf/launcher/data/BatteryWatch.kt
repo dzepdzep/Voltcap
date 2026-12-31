@@ -48,6 +48,7 @@ object BatteryWatch {
         if (started) return
         started = true
         val app = context.applicationContext
+        PlayMeasure.watchCharger(app) // (910: a charge during a game)
         runCatching {
             app.registerReceiver(object : BroadcastReceiver() {
                 override fun onReceive(c: Context, i: Intent) {
@@ -128,6 +129,12 @@ object BatteryWatch {
             else -> Where.OTHER
         }
         val (_, plugged) = levelAndPlugged(c)
+        // 910 (Volt IQ): the game in front, for its own battery use - and its frames, when the overlay counts the game's own.
+        if (where == Where.OTHER) {
+            val snap = com.shelf.launcher.data.perf.PerfSampler.snapshot.value
+            val own = com.shelf.launcher.data.perf.PerfSampler.activeRefs > 0 && com.shelf.launcher.data.perf.PerfSampler.gamePackage != null && (snap.fpsKind == com.shelf.launcher.data.perf.FpsKind.GAME_LAYER || snap.fpsKind == com.shelf.launcher.data.perf.FpsKind.DISPLAY)
+            PlayMeasure.tick(c, plugged, snap.fps?.takeIf { own && it > 0f })
+        }
         val p = prefs(c)
         roll(p)
         val k = where.key

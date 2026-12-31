@@ -138,6 +138,17 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("PlatformOptionsDialog") { PlatformOptionsDialog(tiles[2], {}, {}, {}, {}, {}) }
             show("PackTutorialDialog") { PackTutorialDialog({}) }
             show("WhatToPlayDialog") { WhatToPlayDialog({ games.take(3).map { PlaySuggest.Pick(it, "You played it 3 weeks ago and it is 60 % done") } }, {}, {}, { "art://${it.stableKey}" }) }
+            // 910 (Volt IQ): asked for something, with made-up measurements; and nothing found.
+            fun iq(mode: PlaySuggest.Mode, minutes: Int, battery: Int?, picks: List<PlaySuggest.Pick>): @Composable () -> Unit = {
+                androidx.compose.runtime.remember { Features.iqMode.value = mode; Features.iqMinutes.value = minutes; 0 }
+                androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Features.iqMode.value = PlaySuggest.Mode.ANY; Features.iqMinutes.value = 0 } }
+                WhatToPlayDialog({ emptyList() }, {}, {}, { "art://${it.stableKey}" }, VoltIq({ _, _ -> picks }, { x, _ ->
+                    if (x == g) listOf(PlayReady.Note(PlayReady.Level.GOOD, "Saves synced 5 min ago")) else if (x == g2) listOf(PlayReady.Note(PlayReady.Level.CARE, "No BIOS found for Game Boy Advance"), PlayReady.Note(PlayReady.Level.STOP, "Its emulator isn't installed")) else emptyList()
+                }, battery, battery?.let { "about 2 h 10 min of play" }, {}, {}))
+            }
+            show("VoltIqAny", iq(PlaySuggest.Mode.ANY, 0, 62, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, listOf("Last played 4 days ago", "You're playing it", "You haven't started it yet")[i], listOf("60 % of the achievements done"), listOf("About 5 h 20 min on this charge", "About 3.5 h of the story left").take(2 - i)) }))
+            show("VoltIqTravel", iq(PlaySuggest.Mode.TRAVEL, 120, 12, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, "Last played 4 days ago", listOf("One of your favourites", "12 h in already"), listOf("About 14 % battery for 2 h (from your other PlayStation 2 games)"), if (i == 0) "The battery lasts about 1 h 40 min" else null) }))
+            show("VoltIqNothing", iq(PlaySuggest.Mode.ACHIEVEMENTS, 30, null, emptyList()))
             show("WhatToPlayEmpty") { WhatToPlayDialog({ emptyList() }, {}, {}) }
             show("WhatsNewDialog") { WhatsNewDialog("0.7.2", "## Highlights\n- **BIOS Manager**: finds, checks and tidies your BIOS files.\n- Steam achievements in every window.\n\n## Fixes\n- Rows with few games no longer jump.\n- Whole names everywhere.", {}) }
             show("VoltHubDialog") { VoltHubDialog() }

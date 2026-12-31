@@ -5696,6 +5696,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
 
     if (showWhatToPlay) {
         WhatToPlayDialog(
+            iq = rememberVoltIq(state, viewModel) { showWhatToPlay = false; RommUi.showing = true }, // (910)
             coverFor = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
             suggest = { exclude ->
                 com.shelf.launcher.data.PlaySuggest.pick(

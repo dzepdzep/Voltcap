@@ -1227,6 +1227,13 @@ object Features {
     val uiStyle = EnumPref("ui_style", UiStyle.VOLT, UiStyle.values())
     /** 901: Easy to see: a thick frame, plain strong writing, solid panels - over your own settings, which stay (EasySee). */
     val easyToSee = BoolPref("easy_to_see", false)
+    /** 910: Volt IQ in "What should I play?": what you feel like, how long you have, the battery (off: three plain picks). */
+    val voltIq = BoolPref("volt_iq", true)
+    /** 910: Volt says a line about it. */
+    val voltTalks = BoolPref("volt_talks", true)
+    /** 910: what was asked for last. */
+    val iqMode = EnumPref("iq_mode", PlaySuggest.Mode.ANY, PlaySuggest.Mode.values())
+    val iqMinutes = IntPref("iq_minutes", 0, 0..240)
     /** 900: Settings shows every setting (off: the ones most people use, the rest named at each page's foot - SettingsLevel). */
     val settingsAll = BoolPref("settings_all", false)
     /** The spark that runs along the voltage lines (off: still lines). */

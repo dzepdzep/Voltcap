@@ -1,3 +1,11 @@
+# Update 910 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - Volt IQ (owner: "Volt IQ, Expeditions & Interactive Museum", Expeditions skipped for now)
+- **"What should I play?" can be asked for something:** Anything, Continue Adventure, Achievement Hunter, Backlog Killer, Rediscover, Battery Saver, Travel (L1 / R1), how long you have (X), something else (Y). Every pick says why, how long it takes and what it costs; what is in the way (no emulator, file or BIOS, saves not in order, battery too low) is said too. Travel: ready without internet, "Sync saves", "Get games from RomM".
+- **Measured, never guessed:** the battery a game uses is measured on this handheld (unplugged from start to end, game in front, at least 20 minutes and 2 %); until then its console's or your other games' average is used and named, or nothing is said. Frames only when the overlay counted the game's own. Stays on this handheld.
+- **Volt** is back: an original little battery with a face; its charge is the handheld's. Its words, and all of Volt IQ, are switches (Settings > Library).
+- The plan for this and the museum: docs/claude/VOLT_IQ_MUSEUM_PLAN.md.
+- Files: data: PlayMeasure, PlayReady (new), PlaySuggest, BatteryWatch, BiosManager, Features, SettingsScopes; ui: VoltBuddy, VoltIqSource (new), WhatToPlayDialog, LauncherScreen, SettingsDialog, SettingsIndex; LauncherViewModel. Tests: VoltIq910Test (new), Dialogs837RoboTest.
+- Checked in the cloud. The measuring needs a real battery: not tested on a device (HW-109).
+
 # Update 909 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish (owner: "improve anything else you can as well pls"); for the version after v0.7.2
 - **Very long achievements (D952):** opened in a game window whose list is shorter than the text, Down first reads on to its end, then goes to the next one; Up the same way back.
 - **Pocket Quest (D953):** a longer story stands in whole lines and turns its pages ("1/2"); it slid past as one line.

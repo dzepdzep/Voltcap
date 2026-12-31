@@ -716,6 +716,7 @@ fun SettingsDialog(
                                     }
                                 // (827: after the folders and apps - it stood above them, first thing on the page.)
                                 FoldGroup("Smart Continue & Living Library", summary = "What you play most and what's unfinished, marks on covers", key = "lib_living") { LivingLibrarySettings() }
+                                FoldGroup("What should I play? (Volt IQ)", summary = "Picks for the time and battery you have", key = "lib_iq") { VoltIqSettings() }
                                 FoldGroup("Duplicates & regions", summary = "The same game twice, and which region shows", key = "lib_regions") {
                                 RegionDuplicatesCard(appearance, onAppearanceChange)
                                 }

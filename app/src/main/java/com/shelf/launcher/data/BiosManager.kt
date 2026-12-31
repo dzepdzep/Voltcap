@@ -361,6 +361,10 @@ object BiosManager {
         return File(STORAGE, "RetroArch").takeIf { it.isDirectory }?.let { File(it, "system") }
     }
 
+    /** 910 (Volt IQ): what the last check found, for this run of Voltcap (null: not looked yet). */
+    @Volatile var last: BiosReport? = null
+        internal set
+
     /** Blocking: call off the main thread. */
     fun check(c: Context, platforms: Collection<String>, romRoot: String, progress: (Int) -> Unit = {}): BiosReport {
         val db = BiosDb.load(c)
@@ -371,7 +375,7 @@ object BiosManager {
         val roms = listOf(romRoot).filter { it.isNotBlank() }.map { File(it) }
         val mine = (USUAL.map { File(storage, it) } + roms.flatMap { listOf(File(it, "bios"), File(it, "BIOS")) } + userFolders(c).map { File(it) }).filter { it.isDirectory }.distinct()
         val places = BiosEngine.Places(folder(), inUse, mine, roms)
-        return BiosEngine.report(targets, BiosEngine.scan(db, places, BiosEngine.Sums(File(c.filesDir, "bios_sums.json")), progress))
+        return BiosEngine.report(targets, BiosEngine.scan(db, places, BiosEngine.Sums(File(c.filesDir, "bios_sums.json")), progress)).also { last = it }
     }
 
     fun setUp(report: BiosReport): BiosSetup = BiosEngine.setUp(report, folder())
