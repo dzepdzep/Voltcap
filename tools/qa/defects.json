@@ -7393,8 +7393,9 @@
    "release_blocking": false,
    "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.onlyTheGameYouRestOnIsAskedAbout (840: Game 02 to Game 10 all asked for)",
-   "fix": "LowerNeeds (LowerHalf.kt): asked once you rest 0.3 s on a game, as the layouts on the upper screen do; a list that is here already is not asked for again."
+   "evidence": "LowerFixes842RoboTest.onlyTheGameYouRestOnIsAskedAbout (840: Game 02 to Game 10 all asked for); docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "LowerNeeds (LowerHalf.kt): asked once you rest 0.3 s on a game, as the layouts on the upper screen do; a list that is here already is not asked for again.",
+   "hardware_842": "Tried: the log has no line for these requests."
   },
   {
    "id": "D620",
@@ -7404,8 +7405,9 @@
    "release_blocking": false,
    "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.aNewStoryStartsAtItsTop (840: 529 px down)",
-   "fix": "LowerRead keeps its scroll position per text: a new text starts at its top."
+   "evidence": "LowerFixes842RoboTest.aNewStoryStartsAtItsTop (840: 529 px down); docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "LowerRead keeps its scroll position per text: a new text starts at its top.",
+   "hardware_842": "Tried: the notes were too short to scroll."
   },
   {
    "id": "D621",
@@ -7424,10 +7426,11 @@
    "rule": "other",
    "severity": "high",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842), verified on hardware (31 Dec 2026, AYN Thor, qa-842-b28664d)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.aListThatIsNotHereYetIsNotAFinishedOne",
-   "fix": "\"Every one is earned\" only when earned = all; else lowerNoAchievements: loading / not here yet / none known."
+   "evidence": "LowerFixes842RoboTest.aListThatIsNotHereYetIsNotAFinishedOne; docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "\"Every one is earned\" only when earned = all; else lowerNoAchievements: loading / not here yet / none known.",
+   "hardware_842": "Next to earn shown, never 'every achievement earned' while some are open."
   },
   {
    "id": "D623",
@@ -7435,10 +7438,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842), verified on hardware (31 Dec 2026, AYN Thor, qa-842-b28664d)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842Test.theSizeIsTheGamesOwnFile",
-   "fix": "lowerFileSize: no size line for a folder or a sheet."
+   "evidence": "LowerFixes842Test.theSizeIsTheGamesOwnFile; docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "lowerFileSize: no size line for a folder or a sheet.",
+   "hardware_842": "Cue game: no Size line."
   },
   {
    "id": "D624",
@@ -7468,10 +7472,66 @@
    "rule": "VISUAL",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be measured on hardware",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png",
-   "fix": "The plate is deepened exactly as the layout's own tiles on the upper screen (liveTileBg, 4.5 : 1); the small words 0.92 instead of 0.78."
+   "evidence": "LowerFixes842RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png; docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "The plate is deepened exactly as the layout's own tiles on the upper screen (liveTileBg, 4.5 : 1); the small words 0.92 instead of 0.78. | 843: deeper still (5.6 : 1 on the plate), so white reads 4.5 : 1 in the lighter tiles that lie on it too.",
+   "hardware_842": "Readable; white on (164,112,44)."
+  },
+  {
+   "id": "D627",
+   "title": "Windows follow the home layout: 'Sort games' stays brown and orange in Terminal, Arcade, Bubble home and Card binder",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SortDialog.kt",
+   "fix": "843: every menu window (ShelfMenuDialog: Sort games, a game's options, collections, lights ...) takes the layout's window as Settings does. Test: ThorFixes843RoboTest.theMenusWearTheLayoutsWindow."
+  },
+  {
+   "id": "D628",
+   "title": "Windows follow the home layout, pale layouts (Bubble home, Card binder), Achievements: 'Rare' light blue 1.8 to 2.0 : 1, the empty part of the progress meter 1.0 to 1.1 : 1",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WindowLook.kt; app/src/main/java/com/shelf/launcher/ui/AchievementListDialog.kt",
+   "fix": "843: rarity words are deepened until they read 4.5 : 1 on a pale window (Color.onWindow), the meter's outline and empty cells use the window's writing colour (inkTint). Dark windows unchanged. Test: ThorFixes843RoboTest.achievementsReadOnAPaleWindow (every layout)."
+  },
+  {
+   "id": "D629",
+   "title": "Pocket Quest's lower screen by pad: the lit quest's points are yellow on gold (1.4 : 1), its small line 1.9 : 1",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt",
+   "fix": "843: every word on a lit row takes one dark or light ink that reads on the key (LowerLook.onLit, litInk); white on a pale accent key is near-black now. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen (every layout)."
+  },
+  {
+   "id": "D630",
+   "title": "Lower screen: 'Player' (Cinema) and the Music row (Circuit board) do nothing while no song plays: showMusicPopup is set back at once without a word",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions2.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt",
+   "fix": "843: with no song playing Player / Music open the music library, as the app's own Music button does. No automatic test (it sits in LauncherScreen)."
+  },
+  {
+   "id": "D631",
+   "title": "Lower screen, a game without a cover: the white name on the pale tile is faint (Spotlight, Bubble home, Magazine 2.0 : 1, Cardboard box 2.8 : 1)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt",
+   "fix": "843: on a pale layout the empty tile is a plain pale one with the layout's dark ink. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen."
   }
  ]
 }

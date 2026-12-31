@@ -170,8 +170,8 @@ internal class LowerFixes842RoboTest {
         } }
         compose.waitForIdle()
         val plate = androidx.compose.ui.graphics.Color(hardwareShot(host!!).getPixel(20, 20))
-        assertTrue("white on $plate", com.shelf.launcher.ui.theme.contrastRatio(look!!.ink, plate) >= 4.4f)
-        assertTrue("small words on $plate", com.shelf.launcher.ui.theme.contrastRatio(look!!.muted.compositeOver(plate), plate) >= 3.5f)
+        assertTrue("white on $plate", com.shelf.launcher.ui.theme.contrastRatio(look!!.ink, plate) >= 5.4f)
+        assertTrue("small words on $plate", com.shelf.launcher.ui.theme.contrastRatio(look!!.muted.compositeOver(plate), plate) >= 4.5f)
     }
 
     /** D625: a tap on "One hour in" reads about the game; only "Start this game once" starts it. */

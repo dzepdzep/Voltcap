@@ -2338,7 +2338,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             sort = { sounds?.play(UiSound.OPEN); showSortDialog = true },
             search = { sounds?.play(UiSound.OPEN); showSearchBar = true },
             manual = { g -> sounds?.play(UiSound.OPEN); viewModel.openManual(g, onReady = { file -> manualFor = g to file }, onMissing = { manualMissing = g }) },
-            music = { sounds?.play(UiSound.OPEN); showMusicPopup = true },
+            // (843, D630: the big player is only there with a song - without one the window closed before it opened. Then the music library, as the menus' own Music does)
+            music = { sounds?.play(UiSound.OPEN); if (viewModel.uiState.value.nowPlaying != null) showMusicPopup = true else showSpotify = true },
             vault = { sounds?.play(UiSound.OPEN); SaveExplorerHook.open?.invoke() }
         )
         val latest = rememberUpdatedState(fresh)

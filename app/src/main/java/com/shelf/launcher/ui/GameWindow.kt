@@ -94,6 +94,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.legibleOn
 import com.shelf.launcher.LauncherUiState
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontFamily
@@ -1000,7 +1001,9 @@ internal class LowerLook(
     val btnFill: Brush, val btnInk: Color, val btnOnFill: Brush, val btnOnInk: Color, val btnBorder: Color?, val btnShape: Shape,
     /** The key is only its word (the Cross menu). */
     val textKeys: Boolean,
-    val details: String, val play: String, val mono: Boolean, val caps: Boolean, val stripes: Color?
+    val details: String, val play: String, val mono: Boolean, val caps: Boolean, val stripes: Color?,
+    /** 843: the words of a lit ROW (small ones too), where the key's own white is too faint on its two tones. */
+    val litInk: Color = btnOnInk
 )
 
 /**
@@ -1044,6 +1047,13 @@ internal fun layoutWindowSeedOf(
     return LayoutWindowSeed(surface, ink, muted, accent.copy(alpha = 1f), edge, corner, light, mono, bg = themed?.first, raised = themed?.third)
 }
 
+/**
+ * 843 (pure): the words on a lit key. White on a light accent (2.2 : 1 on Ember's orange) is too faint for a row's small writing: near-black
+ * there, as everywhere else in Voltcap a word stands on the accent. A key that reads 3 : 1 or better, or isn't the plain accent ([fill] null), stays as it is.
+ */
+internal fun lowerKeyInk(fill: Color?, ink: Color): Color =
+    if (fill != null && ink == Color.White && com.shelf.launcher.ui.theme.contrastRatio(ink, fill) < 3f) Color(0xFF111111) else ink
+
 /** 836: [layout]'s [LowerLook], from the same [lookFor] its game window uses ([resumed]: the game is open - "Continue"). */
 @Composable
 internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
@@ -1060,7 +1070,8 @@ internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
     }
     // (842, D626: Live tiles' lower screen is one plate in the accent colour with every word in white on it - on an orange that was
     // 2 to 1. The plate is deepened as the layout's own tiles are on the upper screen, 770a: liveTileBg.)
-    val livePlate = if (layout == HomeLayout.LIVE && l.ink == Color.White) liveTileBg(ShelfTheme.accent) else null
+    // (843: its tiles lie on it a touch lighter - the Thor measured 3.9 to 4.3 : 1 in them: deep enough for the tiles too)
+    val livePlate = if (layout == HomeLayout.LIVE && l.ink == Color.White) ShelfTheme.accent.copy(alpha = 1f).legibleOn(5.6f, listOf(Color.White)) else null
     return LowerLook(
         base = if (pale) Color(0xFFF4F5F7) else Color(0xFF0B0D11),
         // (a panel with a header band at a fixed share of its height - Storage's blue strip - is for a window: the plain paper here)
@@ -1070,8 +1081,10 @@ internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
         // (Live tiles on a dark accent: its lit key is white with the accent's words - Play is always lit here, and a mid
         // accent on white was hard to read at a key's size: near-black words on the white key)
         btnFill = l.btnFill, btnInk = l.btnInk, btnOnFill = l.btnOnFill,
-        btnOnInk = if (layout == HomeLayout.LIVE && l.ink == Color.White) Color(0xFF111111) else l.btnOnInk, btnBorder = l.btnBorder, btnShape = shape,
-        textKeys = l.btn == Btn.TEXT, details = l.details, play = l.play, mono = l.mono, caps = l.caps, stripes = l.stripes
+        btnOnInk = if (layout == HomeLayout.LIVE && l.ink == Color.White) Color(0xFF111111) else lowerKeyInk(listOf(l.accent, ShelfTheme.accent).firstOrNull { l.btnOnFill == solid(it) }, l.btnOnInk), btnBorder = l.btnBorder, btnShape = shape,
+        textKeys = l.btn == Btn.TEXT, details = l.details, play = l.play, mono = l.mono, caps = l.caps, stripes = l.stripes,
+        litInk = if (layout == HomeLayout.LIVE && l.ink == Color.White || layout == HomeLayout.DISCS || layout == HomeLayout.BUBBLES || layout == HomeLayout.PANELS) Color(0xFF111111)
+            else lowerKeyInk(listOf(l.accent, ShelfTheme.accent).firstOrNull { l.btnOnFill == solid(it) }, l.btnOnInk)
     )
 }
 

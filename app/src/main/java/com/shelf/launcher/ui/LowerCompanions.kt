@@ -267,10 +267,16 @@ internal fun CFact(label: String, value: String, look: LowerLook) {
 }
 
 /** A row of a list that is a key: lit while the controller is on it, tinted while it is the one [on]. [content] gets its ink. */
+/** (843, D629: on a lit row only the title changed its colour - Pocket Quest's gold points stood on the gold key, 1.4 : 1. Everything on it takes the key's own ink.) */
+internal fun LowerLook.onLit(): LowerLook = LowerLook(
+    base, panel, frame, frameW, corner, mediaCorner, mediaFrame, mediaFrameW, ink = litInk, muted = litInk, accent = litInk,
+    btnFill, btnInk, btnOnFill, btnOnInk, btnBorder, btnShape, textKeys, details, play, mono, caps, stripes, litInk
+)
+
 @Composable
 internal fun CRow(
     look: LowerLook, id: String, desc: String, on: Boolean = false, rowHeight: Dp = LOWER_ROW_DP.dp, onClick: () -> Unit,
-    content: @Composable RowScope.(Color) -> Unit
+    content: @Composable RowScope.(Color, LowerLook) -> Unit
 ) {
     val lit = SecondPad.active && SecondPad.focused == id
     val shape = RoundedCornerShape(6.dp)
@@ -281,7 +287,7 @@ internal fun CRow(
             .semantics { contentDescription = desc; role = Role.Button }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
-    ) { content(if (lit) look.btnOnInk else look.ink) }
+    ) { content(if (lit) look.litInk else look.ink, if (lit) look.onLit() else look) }
 }
 
 /**
@@ -472,7 +478,7 @@ private fun CRemote(c: StyleCtx, g: Game, look: LowerLook) {
                     val start = lowerWindowStart(c.stop, c.stops.size, n)
                     Column(Modifier.fillMaxWidth()) {
                         for (i in start until minOf(start + n, c.stops.size)) {
-                            CRow(look, "lh-chan-$i", "Channel ${i + 1}: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink ->
+                            CRow(look, "lh-chan-$i", "Channel ${i + 1}: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
                                 Box(Modifier.width(40.dp)) { LowerText((i + 1).toString().padStart(2, '0'), look.muted, 13f, look, bold = true) }
                                 Box(Modifier.weight(1f)) { LowerText(c.stops[i].label, ink, 14f, look) }
                             }
@@ -627,7 +633,7 @@ private fun CDeck(c: StyleCtx, g: Game, look: LowerLook) {
                 else CList(scores.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
                     scores[n].let { i ->
                         val game = c.games[i]
-                        CRow(look, "lh-score-$n", "${lowerRank(n + 1)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink ->
+                        CRow(look, "lh-score-$n", "${lowerRank(n + 1)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
                             Box(Modifier.width(44.dp)) { LowerText(lowerRank(n + 1), if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
                             Box(Modifier.weight(1f)) { LowerText(gameDisplayName(game.name), ink, 14f, look) }
                             Box(Modifier.width(timeW), contentAlignment = Alignment.CenterEnd) { LowerText(stylePlaytime(c.playtime(game), played = true), ink, 12.5f, look) }
@@ -689,7 +695,7 @@ private fun CVault(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     LowerText(if (all.isEmpty()) "The Save vault hasn't read the saves yet. Open it once to see them here." else "No save for this game yet.", look.muted, 13f, look, lines = 3)
                 } else CList(saves.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
                     saves[n].let { s ->
-                        CRow(look, "lh-save-$n", "Save: ${s.title}", onClick = { c.actions.sync(g) }) { ink ->
+                        CRow(look, "lh-save-$n", "Save: ${s.title}", onClick = { c.actions.sync(g) }) { ink, look ->
                             Box(Modifier.weight(1f)) { LowerText(s.title.ifBlank { "Save" }, ink, 14f, look) }
                             Box(Modifier.padding(start = 8.dp).width(112.dp), contentAlignment = Alignment.CenterEnd) {
                                 LowerText(listOf(lowerBytes(s.sizeBytes), if (s.modified > 0L) lowerAgo(now - s.modified) else "").filter { it.isNotBlank() }.joinToString(" · "), look.muted, 11.5f, look)

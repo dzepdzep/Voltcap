@@ -45,6 +45,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -396,16 +398,19 @@ internal fun LowerArt(
 ) {
     val url = if (wide) c.wide(g) else c.cover(g) ?: c.wide(g)
     val shape = if (round) CircleShape else RoundedCornerShape(look.mediaCorner.coerceAtMost(16.dp))
+    // (843, D631: a white name on a see-through grey tile was 2 : 1 on the pale layouts - there a plain pale tile with the layout's own ink)
+    val pale = look.ink.luminance() < 0.5f
+    val plate = lerp(look.base, look.ink, 0.14f)
     Box(
         modifier.clip(shape)
-            .then(if (url == null || crop) Modifier.background(Color.Black.copy(alpha = 0.28f)) else Modifier)
+            .then(if (url == null && pale) Modifier.background(plate) else if (url == null || crop) Modifier.background(Color.Black.copy(alpha = 0.28f)) else Modifier)
             // (on a stage the scene is the picture's frame: the set's bezel, the card's rim)
             .then(if (!staged && (url == null || crop) && look.mediaFrame != null && look.mediaFrameW > 0.dp) Modifier.border(look.mediaFrameW.coerceAtMost(3.dp), look.mediaFrame, shape) else Modifier)
             .padTarget("lh-art") { c.actions.open() }.tapOnly { c.actions.open() }
             .semantics { contentDescription = "${gameDisplayName(g.name)}: details"; role = Role.Button },
         contentAlignment = Alignment.Center
     ) {
-        if (url == null) StyleNamePlate(gameDisplayName(g.name), lane = null)
+        if (url == null) { if (pale) StyleNamePlate(gameDisplayName(g.name), color = look.ink, lane = null) else StyleNamePlate(gameDisplayName(g.name), lane = null) }
         else SlotImage(url, null, Modifier.fillMaxSize(), contentScale = if (crop) ContentScale.Crop else ContentScale.Fit, alignment = align)
     }
 }

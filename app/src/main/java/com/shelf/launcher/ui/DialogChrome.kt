@@ -505,6 +505,9 @@ fun ShelfMenuDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("ShelfMenuDialog")
+    // (843, D627: the menus - Sort games, a game's options, a collection ... - follow the home layout as Settings does when that's on)
+    val winStyle = WindowLook.current()
+    val square = com.shelf.launcher.data.Features.pixelUi.value
     val screen = screenSizeDp()
     val sounds = LocalUiSounds.current
     LaunchedEffect(Unit) { sounds?.play(UiSound.OPEN) }
@@ -528,9 +531,8 @@ fun ShelfMenuDialog(
                 // "Download extra art?" was cut off and couldn't be reached. The whole sheet now fits the screen and the
                 // list gives up the room, scrolling, as the D-pad walks it.)
                 .heightIn(max = screen.height * MENU_SHEET_MAX_H)
-                .voltSurface(uiRounded(if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp), base = ShelfTheme.colors.surface)
-                .border(1.dp, Color.White.copy(alpha = 0.08f), uiRounded(if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp))
-        ) {
+                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (square) 0.dp else 24.dp, false, square, WindowLook.layoutCorner())))
+        ) { WindowColors(winStyle) {
             Column {
                 Row(
                     Modifier
@@ -569,7 +571,7 @@ fun ShelfMenuDialog(
                     content = content
                 )
             }
-        }
+        } }
     } }
 }
 

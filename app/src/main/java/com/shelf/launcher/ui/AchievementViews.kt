@@ -51,6 +51,9 @@ import com.shelf.launcher.data.RaAchievementDetail
 import com.shelf.launcher.data.RaBadges
 import com.shelf.launcher.ui.theme.Ds
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.legibleOn
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 
 /*
  * The achievement views (update 84). Per game: "Power cells" (Voltcap's own, the default), "Trophy list" (in the
@@ -91,6 +94,18 @@ internal enum class AchRarity(val label: String, val color: Color) {
     }
 }
 
+/**
+ * 843 (D628): this colour as writing on the window it stands in - deepened on a pale one until it reads ([min]); [over]: a tint laid on
+ * the window first. On a dark window it stays as it is.
+ */
+@Composable
+internal fun Color.onWindow(min: Float = 4.5f, over: Color? = null): Color {
+    val c = ShelfTheme.colors
+    if (c.surface.luminance() <= 0.5f) return this
+    val grounds = listOfNotNull(c.surface, c.surfaceRaised, over?.compositeOver(c.surface))
+    return androidx.compose.runtime.remember(this, min, grounds) { legibleOn(min + 0.1f, grounds) }
+}
+
 private fun pctText(p: Float): String = when {
     p <= 0f -> "0%"
     p < 1f -> "<1%"
@@ -128,16 +143,18 @@ internal fun PowerHeader(list: List<RaAchievementDetail>, showStats: Boolean = t
     val accent = ShelfTheme.accent
     val full = unlocked >= list.size && list.isNotEmpty()
     val charge = if (full) Ds.gold else accent
-    Column(Modifier.fillMaxWidth().clip(uiRounded(16.dp)).background(Color.White.copy(alpha = 0.05f)).padding(14.dp)) {
+    // (843, D628: white lines and cells can't be seen on a pale window - inkTint is the window's own writing colour there, white as before on a dark one)
+    val body = inkTint(0.08f); val rim = inkTint(0.35f); val empty = inkTint(0.06f)
+    Column(Modifier.fillMaxWidth().clip(uiRounded(16.dp)).background(inkTint(0.05f)).padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The battery: ten cells, the filled ones lit, a cap at the right.
             Canvas(Modifier.weight(1f).height(34.dp)) {
                 val capW = size.height * 0.22f
                 val bodyW = size.width - capW - 4f
                 val r = CornerRadius(size.height * 0.22f)
-                drawRoundRect(Color.White.copy(alpha = 0.08f), size = Size(bodyW, size.height), cornerRadius = r)
-                drawRoundRect(Color.White.copy(alpha = 0.35f), size = Size(bodyW, size.height), cornerRadius = r, style = Stroke(2.5f))
-                drawRoundRect(Color.White.copy(alpha = 0.35f), topLeft = Offset(bodyW + 2f, size.height * 0.3f), size = Size(capW, size.height * 0.4f), cornerRadius = CornerRadius(3f))
+                drawRoundRect(body, size = Size(bodyW, size.height), cornerRadius = r)
+                drawRoundRect(rim, size = Size(bodyW, size.height), cornerRadius = r, style = Stroke(2.5f))
+                drawRoundRect(rim, topLeft = Offset(bodyW + 2f, size.height * 0.3f), size = Size(capW, size.height * 0.4f), cornerRadius = CornerRadius(3f))
                 val cells = 10
                 val gap = 4f
                 val cw = (bodyW - 10f - gap * (cells - 1)) / cells
@@ -145,7 +162,7 @@ internal fun PowerHeader(list: List<RaAchievementDetail>, showStats: Boolean = t
                     val lit = (i + 1) <= (frac * cells + 0.0001f).toInt() || (i < frac * cells)
                     val x = 5f + i * (cw + gap)
                     val cellFrac = ((frac * cells) - i).coerceIn(0f, 1f)
-                    drawRoundRect(Color.White.copy(alpha = 0.06f), topLeft = Offset(x, 5f), size = Size(cw, size.height - 10f), cornerRadius = CornerRadius(4f))
+                    drawRoundRect(empty, topLeft = Offset(x, 5f), size = Size(cw, size.height - 10f), cornerRadius = CornerRadius(4f))
                     if (lit && cellFrac > 0f) drawRoundRect(
                         Brush.verticalGradient(listOf(charge, charge.copy(alpha = 0.65f))),
                         topLeft = Offset(x, 5f), size = Size(cw * cellFrac, size.height - 10f), cornerRadius = CornerRadius(4f)
@@ -153,7 +170,7 @@ internal fun PowerHeader(list: List<RaAchievementDetail>, showStats: Boolean = t
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Text("${(frac * 100).toInt()}%", color = charge, fontSize = 26.sp, fontWeight = FontWeight.Black)
+            Text("${(frac * 100).toInt()}%", color = charge.onWindow(), fontSize = 26.sp, fontWeight = FontWeight.Black)
         }
         if (showStats) { Spacer(Modifier.height(10.dp)); PowerStats(list) }
     }
@@ -175,7 +192,7 @@ internal fun PowerStats(list: List<RaAchievementDetail>) {
 
 @Composable
 private fun PowerStat(label: String, value: String, modifier: Modifier) {
-    Column(modifier.clip(uiRounded(10.dp)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+    Column(modifier.clip(uiRounded(10.dp)).background(if (ShelfTheme.colors.surface.luminance() > 0.5f) inkTint(0.05f) else Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 6.dp)) {
         Text(label.uppercase(), color = ShelfTheme.textMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, softWrap = false)
         FitText(value, color = ShelfTheme.colors.textPrimary, maxSize = 16.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold)
     }
@@ -201,12 +218,12 @@ internal fun TrophyHeader(icon: String?, title: String, list: List<RaAchievement
         }
         val right: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(Icons.Filled.WorkspacePremium, null, tint = if (full) AchTier.PLATINUM.color else Color.White.copy(alpha = 0.25f), modifier = Modifier.size(30.dp))
+                Icon(Icons.Filled.WorkspacePremium, null, tint = if (full) AchTier.PLATINUM.color else inkTint(0.25f), modifier = Modifier.size(30.dp))
                 Column {
                     Text("Progress", color = ShelfTheme.textMuted, fontSize = 11.sp)
                     Text("${(frac * 100).toInt()}%", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp)
-                    Box(Modifier.width(54.dp).height(2.dp).background(Color.White.copy(alpha = 0.2f))) {
-                        Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(Color.White))
+                    Box(Modifier.width(54.dp).height(2.dp).background(inkTint(0.2f))) {
+                        Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(inkTint(1f)))
                     }
                 }
                 Column {
@@ -215,7 +232,7 @@ internal fun TrophyHeader(icon: String?, title: String, list: List<RaAchievement
                 }
                 listOf(AchTier.GOLD, AchTier.SILVER, AchTier.BRONZE).forEach { t ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.EmojiEvents, null, tint = t.color, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.EmojiEvents, null, tint = t.color.onWindow(3f), modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(3.dp))
                         Text(unlocked.count { AchTier.of(it) == t }.toString(), color = ShelfTheme.colors.textPrimary, fontSize = 16.sp)
                     }
@@ -241,15 +258,15 @@ internal fun PowerCell(
 ) {
     val accent = ShelfTheme.accent
     val rarity = if (showRarity) AchRarity.of(a.unlockPercent) else null
-    val lit = if (a.isUnlocked) (if ((a.unlockPercent ?: 100f) < 10f) Ds.gold else accent) else Color.White.copy(alpha = 0.12f)
+    val lit = if (a.isUnlocked) (if ((a.unlockPercent ?: 100f) < 10f) Ds.gold else accent) else inkTint(0.12f)
     val shape = uiRounded(40.dp)
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
             .background(
-                if (a.isUnlocked) Brush.horizontalGradient(listOf(lit.copy(alpha = 0.28f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.03f)))
-                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.03f)))
+                if (a.isUnlocked) Brush.horizontalGradient(listOf(lit.copy(alpha = 0.28f), inkTint(0.04f), inkTint(0.03f)))
+                else Brush.horizontalGradient(listOf(inkTint(0.05f), inkTint(0.03f)))
             )
             .border(1.dp, if (expanded) accent else lit.copy(alpha = if (a.isUnlocked) 0.55f else 1f), shape)
             .shelfClickable(shape) { onClick() }
@@ -295,9 +312,10 @@ internal fun PowerCell(
                     Spacer(Modifier.width(10.dp))
                 }
                 if (rarity != null) {
-                    VoltageBar(a.unlockPercent ?: 100f, rarity.color)
+                    val tone = rarity.color.onWindow(over = if (a.isUnlocked) lit.copy(alpha = 0.28f) else null)
+                    VoltageBar(a.unlockPercent ?: 100f, tone)
                     Spacer(Modifier.width(5.dp))
-                    Text("${rarity.label} · ${pctText(a.unlockPercent ?: 0f)}", color = rarity.color, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
+                    Text("${rarity.label} · ${pctText(a.unlockPercent ?: 0f)}", color = tone, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.weight(1f))
                 earnedText(a)?.let { Text(it, color = ShelfTheme.textMuted, fontSize = 10.sp, maxLines = 1, softWrap = false) }
@@ -313,7 +331,7 @@ private fun VoltageBar(pct: Float, color: Color) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(1.5.dp)) {
         for (i in 1..5) Box(
             Modifier.width(3.dp).height((4 + i * 2).dp).clip(uiRounded(1.dp))
-                .background(if (i <= lit) color else Color.White.copy(alpha = 0.15f))
+                .background(if (i <= lit) color else inkTint(0.15f))
         )
     }
 }
@@ -418,7 +436,7 @@ internal fun ScorecardSummary(mastered: Int, unlocked: Int, monthCount: Int, mon
 
 @Composable
 private fun SummaryCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    Column(modifier.background(Color.White.copy(alpha = 0.06f)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+    Column(modifier.background(inkTint(0.06f)).padding(horizontal = 10.dp, vertical = 8.dp)) {
         Text(label, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -437,7 +455,7 @@ internal fun ScorecardTile(g: HubGame, modifier: Modifier = Modifier) {
     val hc = if (g.total > 0) g.hardcore.toFloat() / g.total else 0f
     val shape = uiRounded(4.dp)
     Row(
-        modifier.fillMaxWidth().height(96.dp).clip(shape).background(Color.White.copy(alpha = 0.06f)).shelfClickable(shape) { g.onClick() }
+        modifier.fillMaxWidth().height(96.dp).clip(shape).background(inkTint(0.06f)).shelfClickable(shape) { g.onClick() }
     ) {
         Box(Modifier.width(96.dp).fillMaxHeight().background(Color.Black.copy(alpha = 0.3f))) {
             if (g.icon != null) AsyncImage(g.icon, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -459,9 +477,10 @@ internal fun ScorecardTile(g: HubGame, modifier: Modifier = Modifier) {
 @Composable
 private fun RingStat(frac: Float, color: Color, icon: androidx.compose.ui.graphics.vector.ImageVector, caption: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val ring = inkTint(0.12f)
         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                drawCircle(Color.White.copy(alpha = 0.12f), style = Stroke(4f))
+                drawCircle(ring, style = Stroke(4f))
                 drawArc(color, -90f, 360f * frac.coerceIn(0f, 1f), false, style = Stroke(4f, cap = StrokeCap.Round))
             }
             Icon(icon, null, tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(15.dp))
@@ -479,7 +498,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
     val shape = uiRounded(18.dp)
     Row(
         modifier.fillMaxWidth().clip(shape)
-            .background(Brush.horizontalGradient(listOf(charge.copy(alpha = 0.16f), Color.White.copy(alpha = 0.04f))))
+            .background(Brush.horizontalGradient(listOf(charge.copy(alpha = 0.16f), inkTint(0.04f))))
             .border(1.dp, charge.copy(alpha = 0.4f), shape)
             .shelfClickable(shape) { g.onClick() }
             .padding(10.dp),
@@ -503,6 +522,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A battery of 10 cells.
+                val empty = inkTint(0.1f); val cap = inkTint(0.3f)
                 Canvas(Modifier.weight(1f).height(14.dp)) {
                     val cells = 10; val gap = 3f
                     val capW = 4f
@@ -511,15 +531,15 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
                     for (i in 0 until cells) {
                         val f = ((frac * cells) - i).coerceIn(0f, 1f)
                         val x = i * (cw + gap)
-                        drawRoundRect(Color.White.copy(alpha = 0.1f), topLeft = Offset(x, 0f), size = Size(cw, size.height), cornerRadius = CornerRadius(3f))
+                        drawRoundRect(empty, topLeft = Offset(x, 0f), size = Size(cw, size.height), cornerRadius = CornerRadius(3f))
                         if (f > 0f) drawRoundRect(charge, topLeft = Offset(x, 0f), size = Size(cw * f, size.height), cornerRadius = CornerRadius(3f))
                     }
-                    drawRoundRect(Color.White.copy(alpha = 0.3f), topLeft = Offset(bw + 2f, size.height * 0.3f), size = Size(capW, size.height * 0.4f), cornerRadius = CornerRadius(2f))
+                    drawRoundRect(cap, topLeft = Offset(bw + 2f, size.height * 0.3f), size = Size(capW, size.height * 0.4f), cornerRadius = CornerRadius(2f))
                 }
                 Spacer(Modifier.width(10.dp))
                 Text("${g.earned}/${g.total}", color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 Spacer(Modifier.width(8.dp))
-                Text("${(frac * 100).toInt()}%", color = charge, fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                Text("${(frac * 100).toInt()}%", color = charge.onWindow(over = charge.copy(alpha = 0.16f)), fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
             }
         }
     }

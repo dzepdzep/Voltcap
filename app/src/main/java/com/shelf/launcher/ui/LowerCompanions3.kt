@@ -60,7 +60,7 @@ private fun CGameRows(
         order[n].let { i ->
             val game = c.games[i]
             val first = lead(n, game)
-            CRow(look, "$id-$n", listOf(first, gameDisplayName(game.name)).filter { it.isNotBlank() }.joinToString(": "), on = i == c.focus, onClick = { c.actions.select(i) }) { ink ->
+            CRow(look, "$id-$n", listOf(first, gameDisplayName(game.name)).filter { it.isNotBlank() }.joinToString(": "), on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
                 if (first.isNotBlank()) Box(Modifier.width(leadW)) { LowerText(first, if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
                 Column(Modifier.weight(1f)) {
                     LowerText(gameDisplayName(game.name), ink, 14f, look)
@@ -165,7 +165,7 @@ internal fun CCatalogue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 val start = lowerWindowStart(c.stop, c.stops.size, n)
                 Column(Modifier.fillMaxWidth()) {
                     for (i in start until minOf(start + n, c.stops.size)) {
-                        CRow(look, "lh-cat-$i", "$one: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink ->
+                        CRow(look, "lh-cat-$i", "$one: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
                             Icon(c.stops[i].icon, null, tint = if (i == c.stop) look.accent else look.muted, modifier = Modifier.size(18.dp))
                             Box(Modifier.weight(1f).padding(start = 8.dp)) { LowerText(c.stops[i].label, ink, 14f, look) }
                         }
@@ -279,7 +279,7 @@ internal fun CSleeve(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     if (tracks.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText(lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look.muted, 13f, look, lines = 2) }
                     else CList(tracks.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
                         tracks[n].let { t ->
-                            CRow(look, "lh-track-$n", "Track ${lowerTrackNo(n, tracks.size)}: ${t.title.orEmpty()}", onClick = { c.actions.achievements(g) }) { ink ->
+                            CRow(look, "lh-track-$n", "Track ${lowerTrackNo(n, tracks.size)}: ${t.title.orEmpty()}", onClick = { c.actions.achievements(g) }) { ink, look ->
                                 Box(Modifier.width(34.dp)) { LowerText(lowerTrackNo(n, tracks.size), look.muted, 12.5f, look, bold = true) }
                                 Icon(if (t.earned()) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (t.earned()) look.accent else look.muted, modifier = Modifier.size(16.dp))
                                 Box(Modifier.weight(1f).padding(start = 6.dp)) { LowerText(t.title.orEmpty(), ink, 13.5f, look) }
@@ -382,7 +382,7 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                         }
                     }
                     // (a readout is a line; one that opens something is a key)
-                    if (l.run != null) CRow(look, l.id, "${l.label}: ${l.value}", onClick = l.run) { ink -> body(ink) }
+                    if (l.run != null) CRow(look, l.id, "${l.label}: ${l.value}", onClick = l.run) { ink, look -> body(ink) }
                     else Row(Modifier.fillMaxWidth().height(LOWER_ROW_DP.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { body(look.ink) }
                 }
             }

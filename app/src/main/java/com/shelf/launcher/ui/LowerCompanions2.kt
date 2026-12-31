@@ -125,7 +125,7 @@ internal fun CPages(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     Column(Modifier.fillMaxSize()) {
                         for (i in start until minOf(start + n, c.games.size)) {
                             val game = c.games[i]
-                            CRow(look, "lh-toc-$i", gameDisplayName(game.name), on = i == c.focus, onClick = { if (i == c.focus) c.actions.open() else c.actions.select(i) }) { ink ->
+                            CRow(look, "lh-toc-$i", gameDisplayName(game.name), on = i == c.focus, onClick = { if (i == c.focus) c.actions.open() else c.actions.select(i) }) { ink, look ->
                                 Box(Modifier.width(40.dp)) { LowerText((i + 1).toString().padStart(2, '0'), look.muted, 13f, look, bold = true) }
                                 Box(Modifier.weight(1f)) { LowerText(gameDisplayName(game.name), ink, 14f, look) }
                             }
@@ -221,7 +221,7 @@ internal fun CHistory(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     order[n].let { i ->
                         val game = c.games[i]
                         val at = c.state.lastPlayedAt[game.stableKey] ?: 0L
-                        CRow(look, "lh-hist-$n", "${lowerAgo(now - at)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink ->
+                        CRow(look, "lh-hist-$n", "${lowerAgo(now - at)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
                             // the line of the timeline with a dot on it
                             Box(Modifier.width(16.dp).fillMaxHeight().drawBehind {
                                 val x = size.width / 2f
@@ -393,7 +393,7 @@ internal fun CQuests(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 CList(quests.size, rowH, Modifier.fillMaxWidth().weight(1f)) { n ->
                     quests[n].let { q ->
                         CRow(look, "lh-quest-$n", "Quest: ${q.title}", rowHeight = rowH, // (842, D625: only "start this game once" starts it; the hours played open its details - a tap to read one started the game)
-                            onClick = { if (q.achievement) c.actions.achievements(g) else if (c.lastPlayed(g) == null) c.actions.play(g) else c.actions.open() }) { ink ->
+                            onClick = { if (q.achievement) c.actions.achievements(g) else if (c.lastPlayed(g) == null) c.actions.play(g) else c.actions.open() }) { ink, look ->
                             Icon(if (q.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (q.done) look.accent else look.muted, modifier = Modifier.size(18.dp))
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                                 LowerText(q.title, if (q.done) look.muted else ink, 13.5f, look, bold = !q.done)
