@@ -1,3 +1,11 @@
+# Update 915 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - every popup and page at the largest text (NOT in qa-911-3be2538)
+All 186 popups, pages and lower-screen pages looked at at 790x444 x1.6 and 640x427 x1.3. CLOUD RENDER; no handheld yet (HW-113).
+- **Music on the lower screen (and the full player): the play keys were squeezed to slivers at large text.** They keep their size now; where it's low, "PLAYING FROM" and the artist's empty second line go first (`playerInfoRoom`, `musicCardRoom`). Nothing changes where there's room; the designs stay as they are.
+- **Category pages:** at large text a console's long name that doesn't fit stands as its short name ("SNES") instead of sliding cut: Cinema, Stage, Constellation, Archive, Drawers, Vault, Channel menu, Arctic, Blades, Dashboard, Grid, Wall (`LookName`). A name you gave a category yourself stays. Stage's plate no longer cuts its letters, Archive's small labels stand still, Cinema's facts line is clear of the posters.
+- `FullTextOrShort`: looks at the height it has too; a centred label's short form is centred.
+- **Badge wall:** "18 % / 10 pts" on two lines at large text (all of them slid at once). **Lower screen, Add to dock:** app names whole ("RetroArc / h").
+- To copy: app/src/main/java/com/shelf/launcher/ui: FullMusicScreen, MusicPlayer, CategoryLooks, CategoryLooks462, PlatformBrowser, FitText, BadgeWall, SecondScreenHome. Tests: LargeText915RoboTest (new: the keys' size at five sizes, the short name), Dialogs837RoboTest, PlatformBrowserFullText678jTest.
+
 # Update 914 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the windows' own pages at the largest text (NOT in qa-911-3be2538)
 The Achievements, Details and Options pages of all 53 windows looked at. CLOUD RENDER; no handheld yet (HW-112).
 - **Achievements: the one you stand on is whole, its description too, in every window.** Before, about half cut it (Storage menu, Live tiles, Memory card, Arcade, Cardboard box, Terminal, Hub, Side menu, Twin, Cinema, Library, Airy, Disc station and more). In a low window with very large text (`LocalTightRows`) what is only for show gives way: "Not yet" under a locked one, the tally, the bar's margins, a badge is a little smaller. An earned one keeps its date. Storage and Twin never had 894's stepped-down letters; they have them now.

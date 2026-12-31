@@ -206,6 +206,10 @@ internal fun FullMusicScreen(
     } }
 }
 
+/** The room the player's writing, seek bar and keys want at [fontScale] (915), as [PlayerInfoColumn] lays them out without lyrics. Pure. */
+internal fun playerInfoRoom(fontScale: Float, compact: Boolean): Dp =
+    if (compact) (108f * fontScale + 90f).dp else (128f * fontScale + 106f).dp
+
 @Composable
 private fun PlayerInfoColumn(
     nowPlaying: NowPlaying,
@@ -220,15 +224,20 @@ private fun PlayerInfoColumn(
     compact: Boolean = false
 ) {
     com.shelf.launcher.Breadcrumbs.mark("PlayerInfoColumn")
-    Column(modifier) {
-        FullText(
+    // (915: the lower screen at the largest text - the title, the artist and the times took the room and the keys were squeezed to slivers. The keys
+    // are whole first; where it's low "PLAYING FROM" and the artist's empty second line go, and only then the writing itself gives way.)
+    BoxWithConstraints(modifier) {
+    val low = maxHeight < playerInfoRoom(androidx.compose.ui.platform.LocalDensity.current.fontScale, compact)
+    Column(Modifier.fillMaxWidth().then(if (constraints.hasBoundedHeight) Modifier.fillMaxHeight() else Modifier)) {
+      Column(Modifier.fillMaxWidth().then(if (showLyrics) Modifier else Modifier.weight(1f, fill = false))) {
+        if (!low) FullText(
             "PLAYING FROM ${appLabel.uppercase()}",
             color = Color.White.copy(alpha = 0.7f),
             fontSize = 10.sp, fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
             maxLines = 2
         )
-        Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
+        if (!low) Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
         FitText(
             nowPlaying.title ?: "Unknown track", Color.White,
             maxSize = if (compact) 19.sp else 24.sp, minSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true
@@ -236,7 +245,7 @@ private fun PlayerInfoColumn(
         FullText(
             listOfNotNull(nowPlaying.artist, nowPlaying.album).joinToString(" • ").ifEmpty { appLabel },
             color = Color.White.copy(alpha = 0.75f),
-            fontSize = if (compact) 12.sp else 14.sp, maxLines = 2
+            fontSize = if (compact) 12.sp else 14.sp, maxLines = 2, reserve = !low
         )
         Spacer(Modifier.height(if (compact) 8.dp else 14.dp))
         SeekBar(position, nowPlaying.durationMs, nowPlaying.canSeek, onSeek)
@@ -247,6 +256,7 @@ private fun PlayerInfoColumn(
                 Text(formatTrackTime(nowPlaying.durationMs), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
             }
         }
+      }
         Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         Row(
             Modifier.fillMaxWidth(),
@@ -279,6 +289,7 @@ private fun PlayerInfoColumn(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) { LyricsOrHint(nowPlaying, position, compact) }
         }
+    }
     }
 }
 

@@ -70,6 +70,9 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 import com.shelf.launcher.ui.theme.onDarkGround
 import kotlinx.coroutines.delay
 
+/** The height [MusicPlayer]'s card wants at [fontScale] with every line it keeps room for (915). Pure. */
+internal fun musicCardRoom(fontScale: Float): androidx.compose.ui.unit.Dp = (118f * fontScale + 134f).dp
+
 /**
  * Spotify-style player: album art, a background gradient pulled from the art's
  * colours, "playing from", a seekable progress bar and a big white play button.
@@ -91,8 +94,12 @@ internal fun MusicPlayer(
     val appLabel = rememberAppLabel(nowPlaying.packageName)
     val position = rememberPlaybackPosition(nowPlaying)
 
+    // (915: where a low screen at large text gives the card less than it wants, the writing gives way; the keys were squeezed to slivers.)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+    val bounded = constraints.hasBoundedHeight
+    val low = bounded && maxHeight < musicCardRoom(androidx.compose.ui.platform.LocalDensity.current.fontScale)
     Box(
-        modifier
+        Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(Brush.verticalGradient(listOf(artColor, ShelfTheme.colors.onDarkGround().surfaceRaised)))
@@ -105,18 +112,18 @@ internal fun MusicPlayer(
                 // (882: the room of two lines each stays - the card never changes its size - but as one: a short name stood a blank line away
                 // from its artist. The three stand together in the middle of that room.)
                 Column(
-                    Modifier.fillMaxWidth().heightIn(min = 6.dp + reservedLinesHeight(10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, lines = 2) +
+                    Modifier.then(if (low) Modifier.weight(1f, fill = false) else Modifier).fillMaxWidth().heightIn(min = if (low) 0.dp else 6.dp + reservedLinesHeight(10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, lines = 2) +
                         reservedLinesHeight(20.sp, fontWeight = FontWeight.Bold, lines = 2) + reservedLinesHeight(13.sp, lines = 2)),
                     verticalArrangement = Arrangement.Center
                 ) {
-                FullText(
+                if (!low) FullText(
                     "PLAYING FROM ${appLabel.uppercase()}",
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
                     maxLines = 2, reserve = false
                 )
-                Spacer(Modifier.height(6.dp))
+                if (!low) Spacer(Modifier.height(6.dp))
                 FullText(
                     nowPlaying.title ?: "Unknown track",
                     color = Color.White,
@@ -152,6 +159,7 @@ internal fun MusicPlayer(
                 }
             }
         }
+    }
     }
 }
 

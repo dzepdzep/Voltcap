@@ -90,7 +90,7 @@ internal fun WiiChannelLook(tiles: List<CategoryTile>, selected: Int, animate: B
                                 CategoryArt(t, CardShape.WIDE, Modifier.fillMaxSize())
                             }
                             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.White.copy(alpha = 0.88f)).padding(start = 8.dp, end = 8.dp, top = 3.dp, bottom = 7.dp)) {
-                                FullText(t.label, color = Color(0xFF3A3F45), fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                                LookName(t, color = Color(0xFF3A3F45), fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -129,6 +129,7 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
     val t0 = tiles.getOrNull(selected) ?: return
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF0B0B0D))) {
         val w = maxWidth
+        val nameSp = if (bigPageText() && maxHeight < 420.dp) 26.sp else 34.sp // (915: two lines at large text pushed the facts under the posters)
         // The title card: the art on the right, faded into the dark, the name and count on the left.
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.62f).tapPick(selected, selected, onFocus, onPick)) {
             LookCrossfade(t0, animate) { t ->
@@ -144,7 +145,7 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xFF0B0B0D))))
                     Column(Modifier.align(Alignment.CenterStart).padding(start = 32.dp, top = 56.dp).width(w * 0.46f)) {
                         FullText("CATEGORY", color = red, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        FullText(t.label, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black, maxLines = 2)
+                        FullText(t.label, color = Color.White, fontSize = nameSp, fontWeight = FontWeight.Black, maxLines = 2)
                         Spacer(Modifier.height(6.dp))
                         FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 13.sp)
                     }
@@ -167,7 +168,7 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                 ) {
                     CategoryArt(t, CardShape.TALL, Modifier.fillMaxSize())
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().nameScrim(end = 0.85f, fade = 8.dp).padding(4.dp)) {
-                        FullText(t.label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
+                        LookName(t, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -215,7 +216,7 @@ internal fun ArcticLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                 ) {
                     Box(Modifier.width(4.dp).height(26.dp).clip(RoundedCornerShape(2.dp)).background(if (lit) ice else lookHue(t, 0.5f, 0.45f)))
                     Spacer(Modifier.width(10.dp))
-                    FullText(t.label, color = if (lit) Color.White else Color.White.copy(alpha = 0.72f), fontSize = 15.sp, fontWeight = if (lit) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
+                    LookName(t, color = if (lit) Color.White else Color.White.copy(alpha = 0.72f), fontSize = 15.sp, fontWeight = if (lit) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
                     FullText(t.count.toString(), color = if (lit) ice else Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
                 }
             }

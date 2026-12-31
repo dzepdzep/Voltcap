@@ -270,6 +270,28 @@ internal fun lookWindow(selected: Int, pos: Animatable<Float, *>, reach: Int, la
 private fun Modifier.lookTap(index: Int, selected: Int, onFocus: (Int) -> Unit, onPick: (Int) -> Unit): Modifier =
     pointerInput(index, selected) { detectTapGestures { if (index == selected) onPick(index) else onFocus(index) } }
 
+/**
+ * 915 (every category page at the largest text): a console's name as [FullText]; with large text, where it doesn't fit whole, the console's
+ * short name ("SNES") stands still instead of a slice of the long one sliding. A name you gave the category yourself stays yours.
+ */
+@Composable
+internal fun LookName(
+    tile: CategoryTile, color: Color, fontSize: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier, maxLines: Int = 1, reserve: Boolean = true,
+    fontWeight: FontWeight? = null, fontFamily: FontFamily? = null, textAlign: TextAlign? = null,
+    lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current
+) {
+    val short = tile.platform?.takeIf { bigPageText() }?.let { lookShortName(tile.label, it) }
+    if (short == null) FullText(tile.label, color = color, fontSize = fontSize, modifier = modifier, maxLines = maxLines, reserve = reserve, fontWeight = fontWeight,
+        fontFamily = fontFamily, textAlign = textAlign, lineHeight = lineHeight, style = style)
+    else FullTextOrShort(tile.label, short, color = color, fontSize = fontSize, modifier = modifier, maxLines = maxLines, reserve = reserve, fontWeight = fontWeight,
+        textAlign = textAlign, lineHeight = lineHeight, style = if (fontFamily == null) style else style.copy(fontFamily = fontFamily))
+}
+
+/** The short name that may stand in for [label], the name [platform]'s category shows; null when the label isn't the console's own name. Pure. */
+internal fun lookShortName(label: String, platform: String): String? =
+    com.shelf.launcher.data.ConsoleNames.short(platform).takeIf { it != label && label == com.shelf.launcher.data.ConsoleNames.display(platform) }
+
 @Composable
 private fun LookTitle(tile: CategoryTile, size: Int, color: Color = Color.White, align: TextAlign = TextAlign.Start, weight: FontWeight = FontWeight.Black, family: FontFamily? = null) {
     // (R18: shown whole — wraps, shrinks readably, else slides; never "…".)
@@ -424,10 +446,11 @@ internal fun StageLook(tiles: List<CategoryTile>, selected: Int, animate: Boolea
                 ) {
                     // (Sprint 528, KONKR: on the narrow plate the facts slid on one line - a still showed "O · 1996"; the name and
                     // the facts wrap onto a second line first.)
-                    FullText(tile.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                    LookName(tile, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.height(3.dp))
                     FullText(
-                        listOfNotNull(lookFacts(tile)?.uppercase(), lookCount(tile)).joinToString("  ·  "), color = accent.copy(alpha = 0.9f), fontSize = 10.sp, letterSpacing = 1.sp,
+                        // (915: at large text the plate has room for one line of them; the count stands in the bar above)
+                        (if (bigPageText()) lookFacts(tile)?.uppercase() ?: lookCount(tile) else listOfNotNull(lookFacts(tile)?.uppercase(), lookCount(tile)).joinToString("  ·  ")), color = accent.copy(alpha = 0.9f), fontSize = 10.sp, letterSpacing = 1.sp,
                         maxLines = 2, reserve = false
                     )
                 }
@@ -512,8 +535,8 @@ internal fun BladesLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                 }
                 // Its edge (when it stands at the side): the name read bottom to top, as on a spine.
                 Box(Modifier.fillMaxHeight().width(edge).align(if (i < selected) Alignment.CenterEnd else Alignment.CenterStart).graphicsLayer { alpha = 1f - open() }) {
-                    FullText(
-                        tile.label, color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    LookName(
+                        tile, color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.align(Alignment.Center).requiredWidth(bladeH * 0.8f).graphicsLayer { rotationZ = -90f }, textAlign = TextAlign.Center
                     , reserve = false)
                 }
@@ -638,7 +661,7 @@ internal fun DrawersLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                                 // (Two lines before it shrinks or slides: on a narrow screen every label slid at once.)
                                 // (Sprint 528, KONKR: "Nintendo Entertainment System" needs three lines on a short drawer's card - it
                                 // slid slowly on one. A short drawer allows a third line and keeps no empty line room.)
-                                FullText(tile.label, color = Color(0xFF2B2016), fontSize = 11.sp, maxLines = if (tight) 3 else 2, reserve = !tight, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center,
+                                LookName(tile, color = Color(0xFF2B2016), fontSize = 11.sp, maxLines = if (tight) 3 else 2, reserve = !tight, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center,
                                     style = androidx.compose.ui.text.TextStyle(lineHeight = DRAWER_LINE_EM.em, platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)))
                             }
                             // Cup pull: a half-round brass shell with its shadow.
@@ -653,7 +676,7 @@ internal fun DrawersLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
         }
         tiles.getOrNull(selected)?.let { t ->
             Row(Modifier.align(Alignment.BottomStart).padding(start = cabX, end = cabX, bottom = 50.dp), verticalAlignment = Alignment.CenterVertically) {
-                FullText(t.label, color = Color(0xFFF2EAD6), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f, fill = false))
+                LookName(t, color = Color(0xFFF2EAD6), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(14.dp))
                 FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = Color(0xFFF2EAD6).copy(alpha = 0.65f), fontSize = 12.sp, modifier = Modifier.weight(1f, fill = false))
             }
@@ -872,6 +895,9 @@ internal fun WorldsLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
 // 5. Archive 1994 — a page of a hardware catalogue
 // ---------------------------------------------------------------------------------------------
 
+/** The table's labels where the whole one doesn't fit (915). */
+private val ARCHIVE_SHORT = mapOf("Manufacturer" to "MAKER", "First released" to "RELEASED", "In the collection" to "GAMES", "Last played" to "LAST")
+
 @Composable
 internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
     val pos = rememberLookGlide(selected, animate)
@@ -901,7 +927,7 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                     Row(Modifier.fillMaxWidth()) {
                         Text("Fig. %02d".format(i + 1), color = ink, fontSize = 11.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width(10.dp))
-                        FullText(t.label + (lookFacts(t)?.let { ", $it" } ?: ""), color = faint, fontSize = 11.sp, fontFamily = FontFamily.Serif, maxLines = if (narrow) 2 else 1)
+                        FullText(t.label + (lookFacts(t)?.let { ", $it" } ?: ""), color = faint, fontSize = 11.sp, fontFamily = FontFamily.Serif, maxLines = if (narrow || bigPageText()) 2 else 1)
                     }
                 }
                 Spacer(Modifier.width(if (narrow) 24.dp else 44.dp))
@@ -910,7 +936,8 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                     Spacer(Modifier.height(10.dp))
                     // (A fixed size, two lines at most: an auto size re-fitted while the page slid and the title flickered.)
                     // (R18: a name longer than two lines slides along one, never "…".)
-                    FullText(t.label, color = ink, fontSize = if (t.label.length > 22) 28.sp else 34.sp, fontFamily = FontFamily.Serif, lineHeight = 34.sp, maxLines = 2, autoFit = false)
+                    if (bigPageText()) LookName(t, color = ink, fontSize = if (t.label.length > 22) 28.sp else 34.sp, fontFamily = FontFamily.Serif, lineHeight = 34.sp, maxLines = 2)
+                    else FullText(t.label, color = ink, fontSize = if (t.label.length > 22) 28.sp else 34.sp, fontFamily = FontFamily.Serif, lineHeight = 34.sp, maxLines = 2, autoFit = false)
                     Spacer(Modifier.height(14.dp))
                     Box(Modifier.width(48.dp).height(3.dp).background(ink))
                     Spacer(Modifier.weight(1f))
@@ -928,7 +955,9 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { (k, v) ->
                                 Column(Modifier.weight(1f)) {
-                                    FullText(k.uppercase(), color = faint, fontSize = 9.sp, letterSpacing = if (narrow) 0.5.sp else 2.sp)
+                                    if (bigPageText()) FullTextOrShort(k.uppercase(), ARCHIVE_SHORT[k] ?: k.uppercase(), color = faint, fontSize = 9.sp,
+                                        style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 0.5.sp)) // (915: every label slid at large text)
+                                    else FullText(k.uppercase(), color = faint, fontSize = 9.sp, letterSpacing = if (narrow) 0.5.sp else 2.sp)
                                     Spacer(Modifier.height(2.dp))
                                     FullText(v, color = ink, fontSize = 14.sp, fontFamily = FontFamily.Serif)
                                 }
@@ -1350,7 +1379,7 @@ internal fun ConstellationLook(tiles: List<CategoryTile>, selected: Int, animate
                     .heightIn(max = constellationInfoRoom(h)).graphicsLayer { alpha = come.now() }
                     .lookTap(selected, selected, onFocus, onPick)
             ) {
-                FullText(t.label, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, maxLines = 2, reserve = false,
+                LookName(t, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, maxLines = 2, reserve = false,
                     modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.height(4.dp))
                 FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = accent, fontSize = 13.sp, maxLines = 2, reserve = false)
@@ -1481,7 +1510,7 @@ internal fun VaultLook(tiles: List<CategoryTile>, selected: Int, animate: Boolea
                     Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Color(0xFFE9E6DE)), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(6.dp).fillMaxHeight().background(lookHue(t, 0.48f, 0.6f)))
                         LookObject(t, Modifier.fillMaxHeight().width(modH * 1.25f).padding(4.dp))
-                        FullText(t.label, color = Color(0xFF22252A), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, lineHeight = 1.1.em, modifier = Modifier.weight(1f).padding(end = 6.dp))
+                        LookName(t, color = Color(0xFF22252A), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, lineHeight = 1.1.em, modifier = Modifier.weight(1f).padding(end = 6.dp))
                     }
                     Spacer(Modifier.width(6.dp))
                     // Grip ridges and the gold contacts at its far end.
@@ -1677,7 +1706,7 @@ private fun DashboardLower(tiles: List<CategoryTile>, selected: Int, onFocus: (I
                             contentAlignment = Alignment.Center
                         ) { LookObject(tile, Modifier.fillMaxSize().padding(13.dp)) }
                         Spacer(Modifier.height(5.dp))
-                        FullText(tile.label, color = if (on) ink else ink.copy(alpha = 0.6f), fontSize = 10.sp, maxLines = 2,
+                        LookName(tile, color = if (on) ink else ink.copy(alpha = 0.6f), fontSize = 10.sp, maxLines = 2,
                             textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 4.dp))
                     }
                 }

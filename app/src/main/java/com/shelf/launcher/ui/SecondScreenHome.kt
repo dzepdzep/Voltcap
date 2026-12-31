@@ -1207,7 +1207,7 @@ internal fun SecondScreenAppPicker(apps: List<Game>, onPick: (Game) -> Unit, onC
             Row(Modifier.fillMaxWidth().weight(1f)) {
                 LazyVerticalGrid(
                     state = gridState,
-                    columns = GridCells.Adaptive(76.dp),
+                    columns = GridCells.Adaptive(76.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.4f)), // (915: as wide as its letters)
                     modifier = Modifier.weight(1f).fillMaxHeight().padScrolls(gridState),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -1226,7 +1226,7 @@ internal fun SecondScreenAppPicker(apps: List<Game>, onPick: (Game) -> Unit, onC
                             Spacer(Modifier.height(4.dp))
                             FullText(
                                 app.name, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp,
-                                maxLines = 2
+                                maxLines = 2, wholeWords = true, textAlign = androidx.compose.ui.text.style.TextAlign.Center // (915: "RetroArc / h")
                             )
                         }
                     }

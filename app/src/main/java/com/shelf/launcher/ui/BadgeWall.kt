@@ -252,14 +252,16 @@ private fun BadgeTile(
         // Percentage (share of players) and the count / points line, each switchable.
         val pct = if (showPct) item.percent?.let { p -> if (p < 1f && p > 0f) "<1 %" else "${p.toInt()} %" } else null
         val count = if (showCount) item.points?.let { "$it pts" } ?: item.note else null
-        val sub = listOfNotNull(pct, count).joinToString(" · ").ifEmpty { null }
+        // (915: at large text the two on a line of their own - "18 % · 10 pts" slid under every badge at once)
+        val two = bigPageText() && pct != null && count != null
+        val sub = listOfNotNull(pct, count).joinToString(if (two) "\n" else " · ").ifEmpty { null }
         if (sub != null) {
             if (!showName) Spacer(Modifier.height(4.dp))
             // (757a, rule 11: shown whole - readable size, then a slow slide - instead of ending in "…".)
             FullText(
                 sub,
                 color = if (item.percent != null && item.percent < 5f && pct != null) GOLD else ShelfTheme.textMuted,
-                fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontFamily = style.font
+                fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontFamily = style.font, maxLines = if (two) 2 else 1
             )
         }
     }
