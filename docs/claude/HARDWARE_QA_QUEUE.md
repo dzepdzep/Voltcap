@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-107 Updates 900 to 906 (for the version after v0.7.2) - OPEN: Thor first (points 1 to 4), the rest on Thor or Flip 2 (needs a build with 904)
+### HW-107 Updates 900 to 906 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 2, 3, 4, 7, 8, 11, 12, 13 PASS; 1 PASS beside an app, with a game NOT TESTED; 5 and 9 PASS in part; 10 PASS but for D948; 6 NOT TESTED; 14 measured (D137). The Flip 2 was not connected: 5 to 14 stay OPEN for it
+Results: docs/qa-evidence/hw-20261231-904/RESULTS.md. New: D946 to D951.
 Level 1, QA app only. Put theme, layout, text size and the second screen's settings back afterwards.
 1. Thor, second screen, page Performance; open an ordinary app, then a game: Performance shows with all the other pages, not a screen of its own. Step through all of them, open the dock's shortcuts (D943).
 2. There: Games, a console, a game: Voltcap comes back with that game's window open. The cog: Voltcap comes back with Settings, Screens. A switch (Endless row) works without leaving the app.
@@ -382,7 +383,8 @@ Level 1, QA app only. Put theme, layout, text size and the second screen's setti
 13. Cardboard box with several consoles: go through the categories once, wait a second in each, then L2 / R2 quickly there and back, recorded: the box is never empty and its cases don't jump when the real ones take over (D829, 904).
 14. gfxinfo, 5 times each: opening Settings (first time after a start apart from the others, D165), Case stacks with Right held for 2 s (D137).
 
-### HW-106 Update 899 (for the version after v0.7.2) - OPEN: Thor or Flip 2, point 5 on the Flip 2, points 6 to 12 first (needs a build with 899)
+### HW-106 Update 899 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 3, 4, 6, 9 PASS; 1, 2, 8, 11, 12 in part; 7 and 10 NOT TESTED; 5 is for the Flip 2, which was not connected
+Results: docs/qa-evidence/hw-20261231-904/RESULTS.md.
 Level 1, QA app only. Put theme, layout and text size back afterwards.
 1. Themes Ember and Lobby, a game's window, its pages (R1) in Blades, Cardboard box, Panels, Airy, Artwork library, Storage boxes, Pocket ribbon and Rental shop: "Hide from library", locked achievements and the small labels are easy to read (D928).
 2. Library's and Custom's window, More open, go through the keys: you always see which one you are on, and only one (D929, D930).
@@ -397,7 +399,8 @@ Level 1, QA app only. Put theme, layout and text size back afterwards.
 11. The window of a game with many achievements, page Achievements, in six layouts (Bar, Camera, Discs, Pocket classic, Tiles, Terminal among them): the first achievement has the light; X goes all, locked, unlocked, next up, each time on the first one; Y opens the full list on the achievement you're on, B is back in the window (D939, D940).
 12. The same pages: nothing slides by itself (but in very low windows with large text), Up and Down go one by one without the list jumping back, held as well; the one you're on is bright and whole; A opens it: how many players have it (D941, D942).
 
-### HW-105 Update 898 (for the version after v0.7.2) - OPEN: Thor, points 4 to 6 on any handheld (needs a build with 898)
+### HW-105 Update 898 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 1, 2, 4, 6 PASS, 5 PASS but for D950; 3 NOT TESTED; the Flip 2 was not connected: 4 to 6 stay OPEN for it
+Results: docs/qa-evidence/hw-20261231-904/RESULTS.md.
 Level 1, QA app only. Put the theme back afterwards.
 1. Light theme (Lobby), second screen, both looks: go through all pages. Every word, bar and chip can be read; the icons in the dock and the top pills are light on dark.
 2. Games page, look "Logos", light theme: the console logos are dark on the light page.
@@ -406,7 +409,8 @@ Level 1, QA app only. Put the theme back afterwards.
 5. Choose a category: Down three rows, back Up to the first: the title and the buttons at the top are whole (D926).
 6. Storage boxes, a game's window, normal and largest text: the console tag stands above the picture, not on it (D927).
 
-### HW-104 Update 897 (for the version after v0.7.2) - OPEN: Thor only (needs a build with 897)
+### HW-104 Update 897 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 1 PASS beside an app, with a game NOT TESTED; 2 and 5 PASS; 3 NOT TESTED (the QA hook doesn't ask the switch); 4 is LEVEL 2 and waits
+Results: docs/qa-evidence/hw-20261231-904/RESULTS.md.
 Points 1 to 3 LEVEL 1, QA app; no system setting is touched. The QA app starts no app: with an empty file `qa_app_page` in its external files folder it only puts the page up. Delete the file at the end.
 1. Dock or app drawer, open any plain app: nothing starts, the page is put on the lower screen behind Voltcap's own. Then `am start -a android.settings.SETTINGS` on the main display (only looked at, nothing changed there): Voltcap stops, and the lower screen shows Voltcap's page, not Android's launcher (D920): the game that was selected, music, dock, no play timer, the "Voltcap" button level with the clock. Compare it with the lower screen before.
 2. Hands off for the dim time: it dims; one touch lights it and presses nothing; pages, dock and music react to touch. The "Voltcap" button brings Voltcap back on the main screen, the page goes, no second copy is left (`dumpsys activity activities`: no CompanionActivity after 4 s).
@@ -414,7 +418,8 @@ Points 1 to 3 LEVEL 1, QA app; no system setting is touched. The QA app starts n
 4. LEVEL 2, the owner's own Voltcap once it has 897 (they open the app, Claude only reads): a video app, a browser, Android's settings from Voltcap: the lower screen stays; the controller belongs to the app; an emulator opened as an app, DS / 3DS and Eden Duo: both screens are theirs. Closes HW-19 (b).
 5. Circuit board, largest text (font 1.6, parts 1.5): the lit chip keeps out of the category's box (D921).
 
-### HW-103 Update 896 (for the version after v0.7.2) - OPEN: Thor, points 1 and 4 on the Flip 2 too (needs a build with 896)
+### HW-103 Update 896 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 4 and 5 PASS, 3 PASS but for D947, 1 PASS but for Timeline's history (NOT TESTED), 2 PASS but for a two-line title at x1.3 (NOT TESTED); the Flip 2 was not connected: 1 and 4 stay OPEN for it
+Results: docs/qa-evidence/hw-20261231-904/RESULTS.md.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming; put theme, layout, text size and the second screen's look back at the end.
 1. **Grid** and **Library**, 20 games or more, normal and largest text (font 1.6, parts 1.5): Down and Up held for 3 s, filmed: the game you're on is on the screen in (nearly) every frame, no jump when you let go; single presses still glide; at the largest text it is whole (D915, D916). The same held once in TV room, Pocket Quest, Choose a category and Timeline's history.
 2. **Second screen:** Achievements by pad: Up on the first one reaches the filters, Left / Right goes through them, A picks (D918); at x1.3 a long name keeps off the count, a two-line title off its points (D914). Wall at the largest text: the console's name whole (D913). Theme Lobby, tabs-and-bar look, Details: contrast of the console's name (D904; was 2.7 to 3.1 : 1).
@@ -422,7 +427,8 @@ LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before 
 4. The largest text, homes, a category with a long console name: Spotlight, Cube menu (its games too), Icon bar, Tiles, Voltcap row, Hero (D917); Pocket camera, Night, Terminal, Circuit board, Magazine, Console stack, Cover details with a game that has achievements (D919): nothing covered, no number cut.
 5. The same homes at the normal size: nothing moved. 0 crashes.
 
-### HW-102 Update 895 (for the version after v0.7.2) - OPEN: Thor only (needs a build with 895)
+### HW-102 Update 895 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 1, 2, 4 PASS; 3 PASS but for D946, its fade to black NOT TESTED; 5 and 6 NOT TESTED
+Results: docs/qa-evidence/hw-20261231-904/RESULTS.md.
 LEVEL 1, QA app. Note the dim and screensaver settings first and put them back. No system setting is touched. From 895 on the main screen dims too after a minute without input: press something before a screenshot.
 1. Settings, Screens, "Dim the screens": 30 s, "Both screens together" on. Home, hands off: both go dark at the same moment and equally (photo or film of both; `dumpsys window` lists the window VoltcapDim on the main display). A D-pad press lights both; again, with a touch on the lower screen (D910).
 2. The same with Settings open, then with a game window open. Pressing every 10 s for a minute there: neither goes dark (D912).
@@ -432,6 +438,7 @@ LEVEL 1, QA app. Note the dim and screensaver settings first and put them back. 
 6. Hands off past Android's own screen timeout: do both go off together? (Only noted; Voltcap can't set it.)
 
 ### HW-101 Update 894 (for the version after v0.7.2) - PARTLY RUN 30 Dec 2026 on the Thor (qa-894-f44b47c, 0 crashes): 1 and 3 PASS, 7 PASS but for D913 and D914, 2 better (D904), 4 PASS but for Rental shop (Cube NOT TESTED), 5 PASS but for D917, 6 in part (Grid held: D915); the Flip 2 was not connected: 8, and 3 to 6 and 9 for it, stay OPEN
+31 Dec 2026, AYN Thor (qa-904-3e5b2cc, docs/qa-evidence/hw-20261231-904/RESULTS.md): D904, D907, D913, D915 to D918 verified (HW-103). The Flip 2 was not connected again: 3 to 6, 8 and 9 stay OPEN for it.
 Results: docs/qa-evidence/hw-20261230-894/RESULTS.md. New: D913, D914, D915, D916, D917, D918.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the second screen's look back at the end.
 1. **Thor, second screen by pad:** achievements of a game with many (120): hold and tap Down to the last one, Up back to the first, then Down once more reaches the bar only at the end; the same on Details and on Games with many folders (D905).
@@ -445,6 +452,7 @@ LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before 
 9. 0 crashes on both.
 
 ### HW-100 Update 893 (for the version after v0.7.2) - PARTLY RUN 30 Dec 2026 on the Thor (qa-893-00a60a9, 0 crashes): 5 PASS but for the Wall at large text (NOT TESTED); 6 in part, see there; 7 NOT TESTED; the Flip 2 was not connected: 1 to 4, 7 and 8 stay OPEN for it
+31 Dec 2026, AYN Thor (qa-904-3e5b2cc, docs/qa-evidence/hw-20261231-904/RESULTS.md): the Flip 2 was not connected again: 1, 2, 7 and 8 stay OPEN for it.
 30 Dec 2026, AYN Thor (qa-894-f44b47c, docs/qa-evidence/hw-20261230-894/RESULTS.md): 5, the Wall at font 1.6: count whole, PASS (D902). The Flip 2 was not connected again: 1 to 4, 7 and 8 stay OPEN for it.
 Results: docs/qa-evidence/hw-20261230-893/RESULTS.md. Tried on the Thor as an extra: 1 FAIL by touch in four homes (D906), 2 swipes PASS, 3 FAIL (D907), 4 FAIL (D908). New: D904, D905, D906, D907, D908.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.
@@ -564,6 +572,7 @@ LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (t
 7. Still open from before: HW-76.2 (held while covers are missing) and HW-48 (Endless with 2, 3 and 5 games).
 
 ### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
+31 Dec 2026, AYN Thor (qa-904-3e5b2cc, docs/qa-evidence/hw-20261231-904/RESULTS.md): 5 NOT TESTED: it needs a started game, which the QA app blocks.
 30 Dec 2026, AYN Thor (qa-894-f44b47c, docs/qa-evidence/hw-20261230-894/RESULTS.md): 5 NOT TESTED: it needs a started game, which the QA app blocks.
 30 Dec 2026, AYN Thor (qa-893-00a60a9, docs/qa-evidence/hw-20261230-893/RESULTS.md): 5 NOT TESTED: that page only comes with a started game (blocked in the QA app); the Performance page had every reading, so no "Why n/a?" to open.
 29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): nothing new; the song in the R1 panel needs a full build, 5 needs a Thor.
