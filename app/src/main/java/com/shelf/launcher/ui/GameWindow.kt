@@ -78,6 +78,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1001,6 +1002,35 @@ internal class LowerLook(
     val textKeys: Boolean,
     val details: String, val play: String, val mono: Boolean, val caps: Boolean, val stripes: Color?
 )
+
+/**
+ * 838 (owner: "every existing window, popup, dialog ... must inherit the active layout's visual identity"): what a GENERAL
+ * window (Settings, a dialog, the Save vault) borrows from [layout]'s game window - the ground its writing stands on, its
+ * inks, its accent, its frame colour and its corner. The general-window file turns it into a whole colour family (legible by
+ * construction: its token maths nudges the inks until they read).
+ */
+internal class LayoutWindowSeed(val surface: Color, val ink: Color, val muted: Color, val accent: Color, val edge: Color, val corner: Dp, val light: Boolean,
+    /** The layout writes in a typewriter face (the terminal, the circuit board...): its windows do too. */ val mono: Boolean = false)
+
+@Composable
+internal fun layoutWindowSeed(layout: HomeLayout): LayoutWindowSeed {
+    val l = lookFor(layout, false)
+    return androidx.compose.runtime.remember(l.paper, l.ink, l.muted, l.accent, l.frame, l.corner, l.mono) { layoutWindowSeedOf(l.paper, l.ink, l.muted, l.accent, l.frame, l.corner, l.mono) }
+}
+
+/**
+ * 838 (pure): dark ink = a pale look. The ground is the layout's own paper where it has one that suits its ink (a dark
+ * paper under dark ink is no ground for writing), else a plain ground in the look's tone with a breath of its accent.
+ */
+internal fun layoutWindowSeedOf(paper: Color?, ink: Color, muted: Color, accent: Color, frame: Color?, corner: Dp, mono: Boolean = false): LayoutWindowSeed {
+    val light = ink.luminance() < 0.5f
+    val ground = if (light) Color(0xFFF4F5F7) else Color(0xFF14171C)
+    val plain = androidx.compose.ui.graphics.lerp(ground, accent.copy(alpha = 1f), if (light) 0.04f else 0.08f)
+    val own = paper?.compositeOver(ground)
+    val surface = own?.takeIf { (it.luminance() > 0.4f) == light } ?: plain
+    val edge = frame?.compositeOver(surface) ?: androidx.compose.ui.graphics.lerp(surface, ink, 0.3f)
+    return LayoutWindowSeed(surface, ink, muted, accent.copy(alpha = 1f), edge, corner, light, mono)
+}
 
 /** 836: [layout]'s [LowerLook], from the same [lookFor] its game window uses ([resumed]: the game is open - "Continue"). */
 @Composable

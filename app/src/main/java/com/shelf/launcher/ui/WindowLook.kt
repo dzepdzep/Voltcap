@@ -34,7 +34,11 @@ internal object WindowLook {
      * frame families (Cross menu, [DESK], [SHELF]) keep the theme's content colours and only take the layout's corner and an
      * accent-tinted rim.
      */
-    enum class Style(val colored: Boolean = false) { OWN, CHANNEL(true), CROSS, ARCTIC(true), CINEMA(true), DESK, SHELF }
+    /**
+     * 838: [LAYOUT] - every other layout: a colour family made from that layout's own game window (its paper, inks, accent,
+     * frame colour and corner: [layoutWindowSeed]), so no layout is left with the plain window when following is on.
+     */
+    enum class Style(val colored: Boolean = false) { OWN, CHANNEL(true), CROSS, ARCTIC(true), CINEMA(true), DESK, SHELF, LAYOUT(true) }
 
     /** Which frame [layout] gives a window; [OWN] unless following is on and the layout has one. */
     fun styleFor(layout: HomeLayout, follow: Boolean): Style = if (!follow) Style.OWN else when (layout) {
@@ -45,15 +49,23 @@ internal object WindowLook {
         HomeLayout.TWIN_DESK, HomeLayout.TWIN_ICONS, HomeLayout.TWIN_SHOWCASE -> Style.DESK
         HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.CRATE, HomeLayout.BOX,
         HomeLayout.STORAGE, HomeLayout.COVERDETAILS, HomeLayout.SHOP -> Style.SHELF
-        else -> Style.OWN
+        // (Layout Studio is the owner's own arrangement: it has no look to hand on)
+        HomeLayout.CUSTOM -> Style.OWN
+        else -> Style.LAYOUT
     }
+
+    /** 838: the corner [LAYOUT] takes from the layout that is on (null for every other style). */
+    @Composable
+    fun layoutCorner(): Dp? = if (current() == Style.LAYOUT) layoutWindowSeed(MotionPrefs.layout).corner else null
 
     @Composable
     fun current(): Style = styleFor(MotionPrefs.layout, Features.windowsFollowLayout.state.value)
 
     /** The frame's corner: Channel grid rounder, Cross menu nearly square; [own] otherwise (also with square pixel corners). */
-    fun corner(style: Style, own: Dp, compact: Boolean, pixel: Boolean): Dp = when {
+    fun corner(style: Style, own: Dp, compact: Boolean, pixel: Boolean, layout: Dp? = null): Dp = when {
         pixel || style == Style.OWN -> own
+        // (838: the layout's own window corner, kept between a hair and the plain window's)
+        style == Style.LAYOUT -> (layout ?: own).coerceIn(2.dp, if (compact) 18.dp else 26.dp)
         style == Style.CHANNEL -> if (compact) 20.dp else 30.dp
         // (Update 497: the corners those layouts' own tiles / panels use.)
         style == Style.ARCTIC -> if (compact) 10.dp else 12.dp
@@ -86,6 +98,11 @@ internal fun Modifier.windowFrame(style: WindowLook.Style, shape: Shape): Modifi
         WindowLook.Style.ARCTIC, WindowLook.Style.CINEMA -> {
             val t = rememberWindowTokens(style)!!
             this.clip(shape).background(Brush.verticalGradient(listOf(t.frameTop, t.frameBottom))).border(1.dp, t.rim, shape)
+        }
+        // (838: every other layout - its own ground and a rim in its frame colour, a touch heavier: it is the layout's signature)
+        WindowLook.Style.LAYOUT -> {
+            val t = rememberWindowTokens(style)!!
+            this.clip(shape).background(Brush.verticalGradient(listOf(t.frameTop, t.frameBottom))).border(1.5.dp, t.rim, shape)
         }
         // (Update 497, 1D frame families: the theme's own panel, the layout's corner, a rim in the settled accent.)
         WindowLook.Style.DESK, WindowLook.Style.SHELF ->
@@ -200,7 +217,23 @@ internal fun rememberWindowTokens(style: WindowLook.Style): ChannelWindowTokens?
         val red = Features.cnAccent.state.value == Features.CnAccent.CINEMA
         androidx.compose.runtime.remember(acc, red) { cinemaWindowTokens(if (red) CINEMA_RED else acc) }
     }
+    // (838: any other layout - from its own game window's look; inside a window the look reads that window's colours, which settle)
+    WindowLook.Style.LAYOUT -> {
+        val seed = layoutWindowSeed(MotionPrefs.layout)
+        androidx.compose.runtime.remember(seed) { layoutWindowTokens(seed) }
+    }
     else -> null
+}
+
+/**
+ * 838 (pure): the colour family of a layout without one of its own, from its [LayoutWindowSeed]: the ground behind a touch
+ * deeper, raised panels a touch off the ground (darker on a pale look, lighter on a dark one), the frame colour as the edge.
+ */
+internal fun layoutWindowTokens(seed: LayoutWindowSeed): ChannelWindowTokens {
+    val s = seed.surface
+    val bg = if (seed.light) lerp(s, Color.Black, 0.05f) else lerp(s, Color.Black, 0.4f)
+    val raised = if (seed.light) lerp(s, Color.Black, 0.07f) else lerp(s, Color.White, 0.09f)
+    return windowTokens(seed.accent, bg, s, raised, seed.ink, seed.muted, seed.edge, seed.light)
 }
 
 /** Arctic hub's slate panels (StyleArctic: 0D141D / 1B2633 tiles, white focus edge). */
@@ -266,8 +299,24 @@ internal fun WindowColors(style: WindowLook.Style, content: @Composable () -> Un
         com.shelf.launcher.ui.theme.LocalShelfColorsLive provides live,
         androidx.compose.material3.LocalContentColor provides c.textPrimary
     ) {
-        androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = androidx.compose.material3.MaterialTheme.typography) { com.shelf.launcher.ui.theme.PlainTextLines(content) }
+        // (838: a layout that writes in a typewriter face - the terminal, the circuit board - does so in its windows too)
+        val type = androidx.compose.material3.MaterialTheme.typography
+        val mono = style == WindowLook.Style.LAYOUT && layoutWindowSeed(MotionPrefs.layout).mono
+        val face = if (mono) androidx.compose.runtime.remember(type) { type.inMono() } else type
+        androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = face) { com.shelf.launcher.ui.theme.PlainTextLines(content) }
     }
+}
+
+/** 838: the same type scale in the typewriter face (sizes, weights and line heights untouched: nothing grows). */
+internal fun androidx.compose.material3.Typography.inMono(): androidx.compose.material3.Typography {
+    val m = androidx.compose.ui.text.font.FontFamily.Monospace
+    return copy(
+        displayLarge = displayLarge.copy(fontFamily = m), displayMedium = displayMedium.copy(fontFamily = m), displaySmall = displaySmall.copy(fontFamily = m),
+        headlineLarge = headlineLarge.copy(fontFamily = m), headlineMedium = headlineMedium.copy(fontFamily = m), headlineSmall = headlineSmall.copy(fontFamily = m),
+        titleLarge = titleLarge.copy(fontFamily = m), titleMedium = titleMedium.copy(fontFamily = m), titleSmall = titleSmall.copy(fontFamily = m),
+        bodyLarge = bodyLarge.copy(fontFamily = m), bodyMedium = bodyMedium.copy(fontFamily = m), bodySmall = bodySmall.copy(fontFamily = m),
+        labelLarge = labelLarge.copy(fontFamily = m), labelMedium = labelMedium.copy(fontFamily = m), labelSmall = labelSmall.copy(fontFamily = m)
+    )
 }
 internal const val WINDOW_CROSS_ALPHA = 0.82f
 
@@ -283,6 +332,8 @@ internal val LocalWindowStyle = androidx.compose.runtime.staticCompositionLocalO
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun winTint(alpha: Float): Color =
     if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) ShelfTheme.colors.textPrimary.copy(alpha = (alpha * 1.8f).coerceAtMost(1f))
+    // (838: a layout's own family can be pale or dark - the line is its writing colour, stronger only on a pale ground)
+    else if (LocalWindowStyle.current == WindowLook.Style.LAYOUT) ShelfTheme.colors.let { c -> c.textPrimary.copy(alpha = (alpha * if (c.surface.luminance() > 0.5f) 1.8f else 1f).coerceAtMost(1f)) }
     else Color.White.copy(alpha = alpha)
 
 /**

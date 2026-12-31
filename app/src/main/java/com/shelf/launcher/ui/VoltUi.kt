@@ -110,7 +110,7 @@ internal fun Modifier.voltSurface(
     val top = lerpColor(base, Color.White, 0.05f).copy(alpha = base.alpha * alpha)
     val bottom = lerpColor(base, Color.Black, 0.18f).copy(alpha = base.alpha * alpha)
     // (Update 496: inside a Channel grid window the glass edge is drawn in its writing colour — a white hairline on a white card vanished.)
-    val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) winTint(0.09f) else VoltUi.hairline
+    val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL || LocalWindowStyle.current == WindowLook.Style.LAYOUT) winTint(0.09f) else VoltUi.hairline
     return this
         .clip(shape)
         .background(Brush.verticalGradient(listOf(top, bottom)))

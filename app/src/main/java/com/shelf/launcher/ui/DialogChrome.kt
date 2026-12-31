@@ -460,7 +460,7 @@ fun ShelfDialog(
             Modifier
                 .fillMaxWidth(widthFraction)
                 .heightIn(max = screen.height * 0.94f)
-                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value)))
+                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value, if (layoutAware) WindowLook.layoutCorner() else null)))
         ) { WindowColors(winStyle) {
             Column(Modifier.fillMaxWidth()) {
                 DialogHeader(icon = icon, title = title, subtitle = subtitle, onDismiss = onDismiss)

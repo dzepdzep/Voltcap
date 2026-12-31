@@ -395,6 +395,7 @@ Level 1, QA app, the AYN Thor on USB (it needs the second screen), x1.0, then x1
 6. **Popups from the lower screen:** Options, save sync, notifications, Settings, search, sort, the manual, the music player open on the upper screen and close back to the same companion; R26 `popclip.sh` for the ones 838 opens from a new place.
 7. **Power / performance:** `dumpsys gfxinfo` while idle on a companion for one minute (no frames drawn while nothing changes), and while stepping through games; battery drain idle 10 min companion vs dashboard.
 8. **Second-screen off / unplugged / single-screen device:** nothing of 838 shows or runs.
+9. **(839) Windows follow every layout:** Settings > Theme > Interface style > "Windows follow the home layout" ON; on at least Terminal, Arcade cabinets, Bubble home, Card binder, Pocket camera, Blades, TV room and Voltcap row open Settings, a confirm dialog, an achievement, the Save vault: the layout's ground / writing / accent / frame / corner (Terminal: typewriter face), every word readable, no white-on-white line, nothing cut at x1.0 and x1.3 (R26 `popclip.sh` + `popclip.py`); switch OFF: all windows exactly as before. Restore the switch.
 
 ### HW-59 Whole-UI review fixes (835, D607-D617, `claude/sleepy-darwin-fo12qy`) - OPEN
 Level 1, QA app, any handheld (Flip 2 or Thor), x1.0, then x1.3. Not release blocking.

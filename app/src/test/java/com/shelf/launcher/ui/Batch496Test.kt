@@ -52,7 +52,7 @@ class Batch496Test {
         assertTrue(w.contains("else Color.White.copy(alpha = alpha)"))
         val v = src("ui/VoltUi.kt")
         assertTrue(v.contains("val offTrack = winTint(0.10f * (1f - t))"))
-        assertTrue(v.contains("val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) winTint(0.09f) else VoltUi.hairline"))
+        assertTrue(v.contains("val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL || LocalWindowStyle.current == WindowLook.Style.LAYOUT) winTint(0.09f) else VoltUi.hairline"))
     }
 
     @Test fun saveVaultFrameOnlyAndDryViewWritesNothing() {

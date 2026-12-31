@@ -392,7 +392,7 @@ internal fun SaveExplorerDialog(
         val family = if (winStyle.colored) rememberWindowTokens(winStyle) else null
         val vaultColors = remember(baseColors, family) { vaultFamilyColors(baseColors, family) }
         androidx.compose.runtime.CompositionLocalProvider(com.shelf.launcher.ui.theme.LocalShelfColors provides vaultColors, LocalVaultFamily provides (family != null && !family.light)) {
-        val vaultShape = RoundedCornerShape(WindowLook.corner(winStyle, 20.dp, compact, false))
+        val vaultShape = RoundedCornerShape(WindowLook.corner(winStyle, 20.dp, compact, false, WindowLook.layoutCorner()))
         // (Update 497: the Channel rim in the layout's real tile-edge + accent colours, not a fixed blue.)
         val vaultRim = windowRimColor(winStyle)
         Box(

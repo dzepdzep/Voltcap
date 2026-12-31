@@ -420,7 +420,7 @@ fun SettingsDialog(
                 .fillMaxWidth(if (compact) 0.98f else 0.94f)
                 .fillMaxHeight(if (compact) 0.96f else 0.94f)
                 // (Update 493: the frame follows the home layout when that's switched on — WindowLook; as before otherwise.)
-                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (compact) 16.dp else 24.dp, compact, com.shelf.launcher.data.Features.pixelUi.value)))
+                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (compact) 16.dp else 24.dp, compact, com.shelf.launcher.data.Features.pixelUi.value, WindowLook.layoutCorner())))
         ) { WindowColors(winStyle) {
             Column(Modifier.fillMaxSize()) {
                 // Header: icon badge + title + subtitle, close button at the end.
