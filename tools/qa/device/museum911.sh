@@ -35,6 +35,9 @@ fg
 A --ei voltcap_test_museum $N; sleep 9; shot 1in
 log "opened: $(last) $(sheet)"
 [ -n "$(last)" ] || fail "the museum did not open"
+# (917: the first picture was one flat colour once and the run still passed. Nothing pressed, a few seconds on: the room must stand there by itself.)
+sleep 4; date +%T.%N > $OUT/opening.txt; shot 1still; logcat -d -v time -s VoltcapQA | grep museum | head -8 >> $OUT/opening.txt
+log "left alone: $(last)"
 s=$(wm size | tail -1 | sed 's/.*: //'); a=${s%x*}; b=${s#*x}; if [ $a -gt $b ]; then W=$a; H=$b; else W=$b; H=$a; fi
 fg; input swipe $((W * 6 / 10)) $((H / 2)) $((W * 4 / 10)) $((H / 2)) 900; sleep 1; shot 2turned
 for i in 1 2 3; do k BUTTON_R1 2.4; done; shot 3third
