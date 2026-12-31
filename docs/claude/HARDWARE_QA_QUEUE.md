@@ -371,11 +371,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 **The owner took Voltcap's bigger text sizes out (31 Dec 2026): "at the largest text" in HW-112, HW-113 and older points can't be set in Voltcap any more. Those points are closed as not needed, unless the handheld's own Android text size is already set large (never change it).**
 
 ### HW-113 Update 915, popups and pages at the largest text - NOT NEEDED since 916 (see HW-114)
+Run before 916 was known, 31 Dec 2026, AYN Thor (qa-915-9653854, docs/qa-evidence/hw-20261231-915/RESULTS.md): 2 Wall PASS, Cinema, Stage, Drawers, Vault, Constellation FAIL (D961), Channel menu NOT TESTED; 1 and 3 NOT TESTED. New: D963.
 1. Thor, largest text in Voltcap and Android as they are: lower screen, Music page with a song on: previous / play / next at full size and working by touch; the same in the full player on the main screen.
 2. Largest text: the category pages Cinema, Stage, Constellation, Drawers, Vault, Channel menu, Wall on a console with a long name: the short name stands still, nothing cut; at normal text as before.
 3. Lower screen, Add to dock: app names whole.
 
 ### HW-112 Updates 913 and 914, game windows at the largest text - NOT NEEDED since 916 (see HW-114)
+Run before 916 was known, 31 Dec 2026, AYN Thor (qa-915-9653854, docs/qa-evidence/hw-20261231-915/RESULTS.md): 1 PASS, 3 in part (Storage menu FAIL, D962), 4 Night PASS, the rest NOT TESTED.
 Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own setting; put back.
 1. Magazine: Play whole, the other keys reachable with the D-pad; Live tiles: the name whole, the picture under it; Case flow: name whole; Artwork library: a real picture, not a strip; Disc station's top line.
 2. The same five at normal text: as before.
@@ -383,7 +385,8 @@ Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own se
 4. (914) Details in Tiles, Channel grid, Game shelf, Night, Storage, Twin desk: opens on the console and the year; Down goes on to the story, Up back to the top.
 5. (914) Record crate, largest text: Details and Achievements show Play first, Down shows the other key.
 
-### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - OPEN
+### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - PARTLY RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): **D956 first, the museum doesn't open**; by way of the list 2, 5, 7 PASS, 1 PASS but for D957, 3 PASS but for the tap on the floor, 4 and 6 measured (D958), 8, 9, 11 in part, 10 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20261231-915/RESULTS.md. New: D956 to D959.
 Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test_museum 12` opens the museum with 12 made-up masteries (0 closes it and takes them away; nothing is saved). logcat VoltcapQA says every 2 s: room, pictures drawn, pace in ms, quality. Never call these masteries real.
 1. `tools/qa/device/museum911.sh run TAG` on whichever handheld is connected, then its restore; look at every picture: walls, floor, frames, covers, writing on the signs, Volt; anything black, torn, flickering or mirrored wrongly is a defect.
 2. By hand (or with a real controller): left stick, right stick, D-pad, L1 / R1, A, X, Y, B; walk against walls and cases: never through, never stuck; both sticks at once.
@@ -397,14 +400,16 @@ Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test
 10. Largest text: card, map, look: whole, readable, scrolls with the D-pad.
 11. Hero carousel, largest text (font 1.6, parts 1.5): a game's window, its pages by L1 / R1: the names of the pages in one line, the first achievement whole, readable over the picture. Put back.
 
-### HW-109 Update 910, Volt IQ (branch `claude/volt-iq-museum`) - OPEN
+### HW-109 Update 910, Volt IQ (branch `claude/volt-iq-museum`) - PARTLY RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): 1 PASS but for D960, 2 PASS, 4 in part, 3 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20261231-915/RESULTS.md. It is not in the L1 panel of a fresh app: open it from the round buttons (Tiles).
 Level 1, QA app only.
 1. "What should I play?" (L1 shortcuts): the first game is lit; L1 / R1 changes what you feel like, X how long, Y three others, A opens the game's window. Touch the same. Largest text too.
 2. Every line says why; no battery or time is claimed that was not measured or looked up (a fresh QA app has none: it must say nothing about them).
 3. Measuring: needs a real game for 20 minutes unplugged, so only with the owner; else NOT TESTED.
 4. Settings > Library > Volt IQ off: the plain three picks as before; Volt's words off: no Volt. Put back.
 
-### HW-110 Update 912 (for the version after v0.7.2) - OPEN
+### HW-110 Update 912 (for the version after v0.7.2) - RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): 4 PASS, 5 PASS but for D934, 2 only from the second pass on (D954), 1 measured (D137 not better), 3 to be measured again. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20261231-915/RESULTS.md.
 Level 1, QA app only. Put theme, layout and text size back afterwards.
 1. gfxinfo, Case stacks, category All, Right held 2 s, 5 times, app fresh for the first two; Super Nintendo alone twice (before: All 86 to 98 % janky, 85 to 93 ms; Super Nintendo 16 to 17 %, 22 ms) (D137). Then Case flow in All twice (before 10 to 13 %).
 2. The same, filmed: no case passes as an empty colour, neither the first time nor the third; for a moment a case may be softer (D954).
