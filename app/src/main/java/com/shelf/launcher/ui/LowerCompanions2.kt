@@ -80,7 +80,7 @@ internal fun lowerReview(meta: com.shelf.launcher.data.GameMetadata?): List<Trip
 }
 
 @Composable
-private fun CMeter(label: String, value: String, share: Float?, look: LowerLook) {
+internal fun CMeter(label: String, value: String, share: Float?, look: LowerLook) {
     Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         CFact(label, value, look)
         if (share != null) Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(look.muted.copy(alpha = 0.28f))) {

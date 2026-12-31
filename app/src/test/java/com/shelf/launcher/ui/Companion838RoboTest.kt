@@ -57,7 +57,7 @@ import java.time.Duration
  * For every layout that has one, at the AYN Thor's lower screen (553 x 482 dp) and a low 16:9 one, at x1.0 and the largest
  * text: the game's name is there, every key is whole on the screen, at least 24 dp to the finger (R26) and overlaps no other,
  * Play, the category keys and the Dashboard key are there; again with every part switched on and music playing (the least
- * room there is). The keys of each of the sixteen companions do what they say. The modes and your picks resolve as documented.
+ * room there is). The keys of each companion (sixteen in 838, seven more in 840) do what they say. The modes and your picks resolve as documented.
  *
  * VOLTCAP_COMPANION=1 (or a list of layouts) also writes the pictures to app/build/companion838/ - CLOUD RENDER (Robolectric),
  * not a second screen and not hardware evidence.
@@ -213,7 +213,7 @@ internal class Companion838RoboTest {
         // every layout with a lower half has one; the two-screen layouts and Layout Studio keep their own lower screen
         for (l in HomeLayout.entries) assertEquals("$l", l.lowerKind != null, l.companion != null)
         assertEquals(47, halves.size)
-        assertEquals("all sixteen are somebody's", LowerCompanion.entries.toSet(), halves.mapNotNull { it.companion }.toSet())
+        assertEquals("every companion is somebody's", LowerCompanion.entries.toSet(), halves.mapNotNull { it.companion }.toSet())
         // the owner's own examples
         assertEquals(LowerCompanion.REMOTE, HomeLayout.TV.companion); assertEquals(LowerCompanion.CASE, HomeLayout.SHELF.companion)
         assertEquals(LowerCompanion.DRIVE, HomeLayout.DISCS.companion); assertEquals(LowerCompanion.DECK, HomeLayout.ARCADE.companion)
@@ -398,6 +398,68 @@ internal class Companion838RoboTest {
         on(HomeLayout.ORBIT)
         tap("Longest ago"); did("select ${sorted.indexOfFirst { it.name == "Advance Wars" }}")
         tap("Surprise me"); assertEquals(1, log.size); assertTrue(log[0].startsWith("select ") && log[0] != "select $at")
+        log.clear()
+        // 840: the seven that layouts sharing a companion got
+        val chrono = sorted.indexOfFirst { it.name == "Chrono Trigger" }; val metroid = sorted.indexOfFirst { it.name == "Super Metroid" }
+        on(HomeLayout.COVERDETAILS)
+        assertTrue("the fact sheet: who made it, the critics, your story against its length, the achievements",
+            "fact sheet" in texts() && "studio north" in texts() && "91 of 100" in texts() && "3.3 h of about 24 h" in texts() && "8 of 12" in texts())
+        tap("Achievements"); did("achievements Golden Sun")
+        on(HomeLayout.STORAGE)
+        assertTrue("the storage shelf calls them boxes and counts what is in the open one", "boxes" in texts() && "4 of 12" in texts())
+        tap("Box: Game Boy Advance"); tap("Box: All"); tap("Search"); tap("Sort"); did("category 2", "search", "sort")
+        on(HomeLayout.CONSOLES); tap("System: Super Nintendo"); did("category 1")
+        on(HomeLayout.SHOP)
+        tap("1: Chrono Trigger"); did("select $chrono")
+        tap("Chart: Just returned"); tap("1: Super Metroid"); did("select $metroid")
+        tap("Chart: Staff picks"); assertEquals("the favorites, in the shelf's own order", 2, buttons().count { described(it).matches(Regex("\\d+: .*")) })
+        on(HomeLayout.NIGHT); tap("Chart: Most played"); tap("2: Super Metroid"); did("select $metroid")
+        on(HomeLayout.CRATE)
+        assertTrue("side A: the sleeve notes", "gather your party" in texts())
+        tap("Side B: track list"); assertTrue("side B counts the tracks", "track list - 8 of 12 played through" in texts())
+        tap("Track A1: Achievement 1"); tap("Side A: sleeve notes"); did("achievements Golden Sun")
+        assertTrue("back on side A", "gather your party" in texts())
+        assertEquals("no two keys with the same name", buttons().size, buttons().map { described(it) }.toSet().size)
+        on(HomeLayout.RESUME)
+        assertTrue("continue and not played yet", "continue" in texts() && "not played yet" in texts())
+        tap("Super Metroid"); did("select $metroid")
+        val fresh = sorted.indexOfFirst { it.name !in setOf("Golden Sun", "Chrono Trigger", "Super Metroid", "Advance Wars") }
+        tap(gameDisplayName(sorted[fresh].name)); did("select $fresh")
+        on(HomeLayout.CIRCUIT)
+        assertTrue("the readouts", "system status" in texts() && "battery" in texts() && "storage" in texts())
+        tap("Account: Not signed in"); tap("Cloud saves: Open the status"); tap("Notifications: None"); tap("Music: Nothing is playing"); tap("Settings: Open")
+        did("profile", "cloud", "notifications", "music", "settings")
+        on(HomeLayout.ARCTIC)
+        assertTrue("the trophy shelf and the next one to earn", "trophy shelf - 0 of 1 complete" in texts() && "next to earn" in texts() && "achievement 9" in texts())
+        tap("1: Golden Sun"); tap("All achievements"); did("select $at", "hub")
+    }
+
+    @Test fun whatTheNewCompanionsWorkOut() {
+        val meta = GameMetadata("T", "A story.", 2001, 91, 3, listOf("RPG", "Adventure"), "Dev", 10.0, 20.0, 40.0, metacritic = 80, publisher = "Pub")
+        val sheet = lowerSheet(meta, 5 * 3_600_000L, 3 to 12)
+        assertEquals(listOf("Released", "Genre", "Made by", "Published by", "Critics", "Metacritic", "Your story", "Achievements"), sheet.map { it.first })
+        assertEquals("5 h of about 20 h", sheet[6].second); assertEquals(0.25f, sheet[6].third!!, 0.001f); assertEquals(0.25f, sheet[7].third!!, 0.001f)
+        assertEquals("Not started - about 20 h", lowerSheet(meta, 0L, null).last().second)
+        assertEquals(1f, lowerSheet(meta, 90 * 3_600_000L, null).last().third!!, 0f) // (longer than the story: the meter is full, never past it)
+        assertTrue(lowerSheet(null, 0L, null).isEmpty())
+        assertEquals("Boxes" to "Box", lowerShelfWord(HomeLayout.STORAGE)); assertEquals("Systems" to "System", lowerShelfWord(HomeLayout.CONSOLES)); assertEquals("Collections" to "Collection", lowerShelfWord(HomeLayout.LIBRARY))
+        val keys = listOf("a", "b", "c", "d")
+        val count = lowerShelfCount(keys, mapOf("a" to 5L, "c" to 9L), setOf("c", "x"), mapOf("a" to 100L, "c" to 50L, "x" to 7L))
+        assertEquals(listOf(4, 2, 1), listOf(count.games, count.played, count.favorites)); assertEquals(150L, count.timeMs)
+        assertEquals(listOf(0, 2), lowerChart(LowerChart.MOST, keys, mapOf("a" to 100L, "c" to 50L), emptyMap(), emptySet()))
+        assertEquals(listOf(2, 0), lowerChart(LowerChart.RECENT, keys, emptyMap(), mapOf("a" to 5L, "c" to 9L), emptySet()))
+        assertEquals(listOf(1, 3), lowerChart(LowerChart.FAVORITE, keys, emptyMap(), emptyMap(), setOf("d", "b")))
+        assertEquals(listOf("A1", "A2", "A3", "B1", "B2"), (0 until 5).map { lowerTrackNo(it, 5) })
+        assertEquals(listOf(2, 0) to listOf(1, 3), lowerQueue(keys, mapOf("a" to 5L, "c" to 9L)))
+        assertEquals(0.75f, lowerStorage(32L shl 30, 128L shl 30)!!.second, 0.001f); assertTrue(lowerStorage(32L shl 30, 128L shl 30)!!.first.contains("free of")); assertEquals(null, lowerStorage(1L, 0L))
+        assertEquals(listOf(2, 0), lowerTrophies(listOf(1 to 4, null, 3 to 4, 0 to 0)))
+        fun ach(id: Int, earned: Boolean, pct: Float) = RaAchievementDetail(id, "A$id", "", 5, null, null, if (earned) "2026-01-01 10:00:00" else null, null, unlockPercent = pct, displayOrder = id)
+        assertEquals(3, lowerNextTrophy(listOf(ach(1, true, 90f), ach(2, false, 10f), ach(3, false, 60f)))!!.id); assertEquals(null, lowerNextTrophy(listOf(ach(1, true, 90f)))); assertEquals(null, lowerNextTrophy(null))
+        // each layout that got one of its own
+        assertEquals(LowerCompanion.SHEET, HomeLayout.SPOT.companion); assertEquals(LowerCompanion.CATALOGUE, HomeLayout.LIBRARY.companion); assertEquals(LowerCompanion.CHARTS, HomeLayout.SHOP.companion)
+        assertEquals(LowerCompanion.SLEEVE, HomeLayout.CRATE.companion); assertEquals(LowerCompanion.QUEUE, HomeLayout.RESUME.companion); assertEquals(LowerCompanion.STATUS, HomeLayout.CIRCUIT.companion)
+        assertEquals(LowerCompanion.TROPHIES, HomeLayout.ARCTIC.companion)
+        assertTrue("no companion is shared by more than four layouts", halves.groupBy { it.companion }.values.all { it.size <= 4 })
     }
 
     @Test fun yourPickStandsInAnyLayout() {
@@ -415,7 +477,7 @@ internal class Companion838RoboTest {
 
     @Test fun nothingHereMovesOrIsCut() {
         // rule 14 / rule 11 / battery: no entrance, fade, slide or clock of our own in the companions, and no ellipsis
-        for (file in listOf("LowerCompanions.kt", "LowerCompanions2.kt")) {
+        for (file in listOf("LowerCompanions.kt", "LowerCompanions2.kt", "LowerCompanions3.kt")) {
             val src = File("src/main/java/com/shelf/launcher/ui/$file").readText().substringAfter("*/")
             for (w in listOf("AnimatedContent", "AnimatedVisibility", "animateFloatAsState", "Animatable(", "Crossfade", "withFrameNanos", "rememberInfiniteTransition", "animateScrollTo", "TextOverflow.Ellipsis", "delay("))
                 assertFalse("$w in $file", w in src)

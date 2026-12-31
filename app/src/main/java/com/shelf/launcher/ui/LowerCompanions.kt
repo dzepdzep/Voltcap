@@ -116,28 +116,42 @@ internal enum class LowerCompanion(val label: String, val blurb: String) {
     SYSTEM("System menu", "Profile, notifications, search, sort, statistics, saves and Settings."),
     GALLERY("Art gallery", "The game's pictures one by one: cover, wide art, backdrop, logo."),
     INDEX("A to Z index", "Jump straight to a letter."),
-    DICE("Pick for me", "Voltcap picks: any game, one you never played, a favorite, the one longest ago.")
+    DICE("Pick for me", "Voltcap picks: any game, one you never played, a favorite, the one longest ago."),
+    // 840: seven more, for layouts that shared one
+    SHEET("Fact sheet", "Who made it, when, what the critics gave it, how far you are in its story and its achievements."),
+    CATALOGUE("Collections", "Your categories as a list: a tap opens one. What is in the one that is open, search and sort."),
+    CHARTS("Top charts", "Three charts of the category: most played, played lately, favorites."),
+    SLEEVE("Sleeve notes", "Side A: the notes on the sleeve. Side B: the track list - the achievements."),
+    QUEUE("Up next", "What to continue, and the games here you have not played yet."),
+    STATUS("System status", "Battery, storage, account, cloud saves, notifications, music: the handheld's readouts."),
+    TROPHIES("Trophy shelf", "The games here by how far their achievements are, and the next one to earn.")
 }
 
 /** 838: the companion [this] layout's lower screen has (null: a two-screen layout or Layout Studio - they have their own lower screen). */
 internal val HomeLayout.companion: LowerCompanion? get() = when (this) {
     HomeLayout.TWIN_DESK, HomeLayout.TWIN_ICONS, HomeLayout.TWIN_SHOWCASE, HomeLayout.POCKET_CLASSIC, HomeLayout.POCKET_RIBBON, HomeLayout.CUSTOM -> null
     HomeLayout.TV, HomeLayout.CHAN -> LowerCompanion.REMOTE
-    HomeLayout.SHELF, HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.COVERDETAILS, HomeLayout.BOX, HomeLayout.STORAGE, HomeLayout.SHOP,
-    HomeLayout.CRATE -> LowerCompanion.CASE
-    HomeLayout.DISCS, HomeLayout.CONSOLES -> LowerCompanion.DRIVE
+    HomeLayout.SHELF, HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.BOX -> LowerCompanion.CASE
+    HomeLayout.COVERDETAILS, HomeLayout.SPOT, HomeLayout.HERO -> LowerCompanion.SHEET
+    HomeLayout.STORAGE, HomeLayout.CONSOLES, HomeLayout.LIBRARY, HomeLayout.SIDE -> LowerCompanion.CATALOGUE
+    HomeLayout.SHOP, HomeLayout.NIGHT -> LowerCompanion.CHARTS
+    HomeLayout.CRATE -> LowerCompanion.SLEEVE
+    HomeLayout.RESUME, HomeLayout.HERO_TILES -> LowerCompanion.QUEUE
+    HomeLayout.CIRCUIT, HomeLayout.PANELS -> LowerCompanion.STATUS
+    HomeLayout.ARCTIC -> LowerCompanion.TROPHIES
+    HomeLayout.DISCS -> LowerCompanion.DRIVE
     HomeLayout.ARCADE -> LowerCompanion.DECK
-    HomeLayout.MEMCARD, HomeLayout.FILESELECT, HomeLayout.RESUME -> LowerCompanion.VAULT
+    HomeLayout.MEMCARD, HomeLayout.FILESELECT -> LowerCompanion.VAULT
     HomeLayout.MAGAZINE -> LowerCompanion.PAGES
     HomeLayout.CINEMA -> LowerCompanion.MEDIA
     HomeLayout.TIMELINE -> LowerCompanion.HISTORY
     HomeLayout.LIVE, HomeLayout.TILES, HomeLayout.DASH -> LowerCompanion.WIDGETS
     HomeLayout.POCKET -> LowerCompanion.QUESTS
     HomeLayout.CARDS -> LowerCompanion.BINDER
-    HomeLayout.TERMINAL, HomeLayout.CIRCUIT, HomeLayout.GREENCORE -> LowerCompanion.CONSOLE
-    HomeLayout.HUB, HomeLayout.PANELS, HomeLayout.BLADES, HomeLayout.CROSS, HomeLayout.SIDE, HomeLayout.BAR -> LowerCompanion.SYSTEM
-    HomeLayout.CAMERA, HomeLayout.ARTLIB, HomeLayout.SPOT, HomeLayout.HERO, HomeLayout.HERO_TILES, HomeLayout.AIRY -> LowerCompanion.GALLERY
-    HomeLayout.CLASSIC, HomeLayout.GRID, HomeLayout.NIGHT, HomeLayout.ARCTIC, HomeLayout.LIBRARY -> LowerCompanion.INDEX
+    HomeLayout.TERMINAL, HomeLayout.GREENCORE -> LowerCompanion.CONSOLE
+    HomeLayout.HUB, HomeLayout.BLADES, HomeLayout.CROSS, HomeLayout.BAR -> LowerCompanion.SYSTEM
+    HomeLayout.CAMERA, HomeLayout.ARTLIB, HomeLayout.AIRY -> LowerCompanion.GALLERY
+    HomeLayout.CLASSIC, HomeLayout.GRID -> LowerCompanion.INDEX
     HomeLayout.ORBIT, HomeLayout.CUBE, HomeLayout.BUBBLES -> LowerCompanion.DICE
 }
 
@@ -208,6 +222,13 @@ internal fun LowerCompanionBody(c: StyleCtx, g: Game, look: LowerLook, comp: Low
                 LowerCompanion.GALLERY -> CGallery(c, g, look, tall)
                 LowerCompanion.INDEX -> CIndex(c, g, look, tall)
                 LowerCompanion.DICE -> CDice(c, g, look, tall)
+                LowerCompanion.SHEET -> CSheet(c, g, look, tall)
+                LowerCompanion.CATALOGUE -> CCatalogue(c, g, look, tall)
+                LowerCompanion.CHARTS -> CCharts(c, g, look, tall)
+                LowerCompanion.SLEEVE -> CSleeve(c, g, look, tall)
+                LowerCompanion.QUEUE -> CQueue(c, g, look, tall)
+                LowerCompanion.STATUS -> CStatus(c, g, look, tall)
+                LowerCompanion.TROPHIES -> CTrophies(c, g, look, tall)
             }
         }
         if (music != null) { Spacer(Modifier.height(6.dp)); LowerMusicBar(c, music, look) }
