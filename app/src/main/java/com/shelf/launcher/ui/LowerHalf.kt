@@ -601,8 +601,11 @@ private fun LowerGrid(c: StyleCtx, g: Game, look: LowerLook) {
             val per = cols * rows
             val start = (c.focus / per) * per
             val pagePx = with(LocalDensity.current) { 64.dp.toPx() }
+            val layout = c.state.appearance.homeLayout
+            val shown = minOf(per, c.games.size - start)
             Column(
-                Modifier.fillMaxSize().pointerInput(per, pagePx) {
+                // (837: what this layout's wall stands on - the grid's marks, the channels' tiles, the icon bar - behind the covers)
+                Modifier.fillMaxSize().drawBehind { lowerWallDress(layout, look, lowerWallCells(this.size.height, cols, shown, cellW.toPx(), h.toPx(), gap.toPx()), cols, gap.toPx()) }.pointerInput(per, pagePx) {
                     var acc = 0f
                     detectVerticalDragGestures(onDragStart = { acc = 0f }) { change, dy ->
                         change.consume(); acc += dy

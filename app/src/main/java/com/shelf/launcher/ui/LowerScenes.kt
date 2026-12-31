@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.luminance
 import com.shelf.launcher.data.HomeLayout
 
@@ -537,6 +538,146 @@ private val StageBubble = LowerStage(
     }
 )
 
+/** The corner the picture itself is cut to on a stage (px). */
+private fun DrawScope.artRad(look: LowerLook) = minOf(look.mediaCorner.toPx(), 16 * density)
+
+/** Voltcap row: the card you're on - its lit rim and the glow round it. */
+private val StageRow = LowerStage(
+    wide = true, crop = true, slot = { s, d -> s.box().grown(-4 * d) },
+    behind = { r, look ->
+        val d = density; val rad = artRad(look)
+        rr(look.accent.copy(alpha = 0.26f), size.box(), rad + 4 * d)
+        rr(look.accent, r.grown(2 * d), rad + 2 * d)
+    }
+)
+
+/** Tile home: the tile you're on, rimmed, between the edges of the tiles beside it. */
+private val StageTiles = LowerStage(
+    wide = true, crop = true, slot = { s, d -> Rect(s.width * 0.065f, 3 * d, s.width * 0.935f, s.height - 3 * d) },
+    behind = { r, look ->
+        val d = density; val rad = artRad(look); val inset = size.height * 0.09f
+        clipRect(0f, 0f, size.width, size.height) {
+            for (x in listOf(-2 * rad to r.left - 7 * d, r.right + 7 * d to size.width + 2 * rad)) {
+                rr(look.ink.copy(alpha = 0.13f), Rect(x.first, inset, x.second, size.height - inset), rad)
+                rrLine(look.ink.copy(alpha = 0.16f), Rect(x.first, inset, x.second, size.height - inset), rad, 1f * d)
+            }
+        }
+        rr(look.accent, r.grown(2.5f * d), rad + 2.5f * d)
+    }
+)
+
+/** Hero carousel: the carousel's dots on the picture - this one lit, the others beside it. */
+private val StageHero = LowerStage(
+    wide = true, crop = true, slot = { s, _ -> s.box() },
+    over = { r, _ ->
+        val d = density; val n = 5; val step = 13 * d
+        val pill = Rect(r.right - 10 * d - (n - 1) * step - 22 * d, r.top + 9 * d, r.right - 10 * d, r.top + 31 * d)
+        rr(Color.Black.copy(alpha = 0.62f), pill, 11 * d)
+        for (k in 0 until n) drawCircle(if (k == n / 2) Color.White else Color.White.copy(alpha = 0.45f), (if (k == n / 2) 4.2f else 3f) * d, Offset(pill.left + 11 * d + k * step, pill.center.y))
+    }
+)
+
+/** Hero tiles: the hero's card on top of the tiles under it - their edges below it. */
+private val StageHeroCard = LowerStage(
+    wide = true, crop = true, slot = { s, d -> Rect(0f, 0f, s.width, s.height - 13 * d) },
+    behind = { r, look ->
+        val d = density; val rad = artRad(look)
+        for (k in 2 downTo 1) {
+            val p = Rect(r.left + 12 * d * k, r.bottom - rad - 2 * d, r.right - 12 * d * k, r.bottom + 6.5f * d * k)
+            rr(look.base, p, rad.coerceAtMost(8 * d)); rr(look.ink.copy(alpha = 0.42f - 0.13f * k), p, rad.coerceAtMost(8 * d))
+        }
+    }
+)
+
+/** Live tiles: the big tile and the two small ones beside it - flat, square. */
+private val StageLive = LowerStage(
+    wide = true, crop = true,
+    slot = { s, d -> Rect(0f, 0f, s.width - minOf((s.height - 4 * d) / 2f, s.width * 0.24f) - 4 * d, s.height) },
+    behind = { r, _ ->
+        val d = density; val x = r.right + 4 * d; val h = (size.height - 4 * d) / 2f
+        for (k in 0..1) {
+            val t = Rect(x, k * (h + 4 * d), size.width, k * (h + 4 * d) + h)
+            drawRect(if (k == 0) Color.White.copy(alpha = 0.24f) else Color.Black.copy(alpha = 0.2f), t.topLeft, t.size)
+            val g = minOf(t.width, t.height) * 0.17f
+            if (k == 0) drawCircle(Color.White.copy(alpha = 0.7f), g, t.center, style = Stroke(1.6f * d))
+            else drawRect(Color.White.copy(alpha = 0.7f), Offset(t.center.x - g, t.center.y - g), Size(2 * g, 2 * g), style = Stroke(1.6f * d))
+            drawRect(Color.White.copy(alpha = 0.6f), Offset(t.left + 6 * d, t.bottom - 8 * d), Size(t.width * 0.4f, 1.6f * d))
+        }
+    }
+)
+
+/** Side menu: the game on the side panel - the panel's edge lit beside it. */
+private val StageSide = LowerStage(
+    slot = { s, d -> Rect(12 * d, 8 * d, s.width - 8 * d, s.height - 8 * d) },
+    behind = { _, look ->
+        val d = density; val p = size.box()
+        rr(look.ink.copy(alpha = 0.06f), p, 8 * d)
+        rrLine(look.accent.copy(alpha = 0.4f), p.grown(-0.5f * d), 8 * d, 1f * d)
+        rr(look.accent, Rect(p.left + 3 * d, p.top + p.height * 0.2f, p.left + 6 * d, p.bottom - p.height * 0.2f), 1.5f * d)
+    }
+)
+
+/** Cross menu: the game where the row and the column cross - the row's other entries beside it. */
+private val StageCross = LowerStage(
+    slot = { s, _ -> s.box().frac(0.2f, 0.03f, 0.2f, 0.03f) },
+    behind = { r, look ->
+        val d = density; val cy = r.center.y; val line = look.ink.copy(alpha = 0.2f)
+        drawLine(line, Offset(0f, cy), Offset(size.width, cy), 1f * d)
+        drawLine(line, Offset(r.center.x, 0f), Offset(r.center.x, size.height), 1f * d)
+        val side = minOf(size.width * 0.08f, size.height * 0.22f)
+        for (k in 0..1) for (sx in listOf(0, 1)) {
+            val off = size.width * (0.145f - 0.09f * k)
+            val cx = if (sx == 0) off else size.width - off
+            val box = Rect(cx - side / 2f, cy - side / 2f, cx + side / 2f, cy + side / 2f)
+            rr(look.base, box, 3 * d); rr(look.ink.copy(alpha = 0.36f - 0.14f * k), box, 3 * d)
+        }
+    }
+)
+
+/** Night menu: the cover on its white card, leaning; the pointer from it to the list. */
+private val StageNight = LowerStage(
+    slot = { s, d -> s.box().frac(0.14f, 0f, 0.08f, 0f).grown(-8 * d).fitted(1f) },
+    behind = { r, look ->
+        val d = density; val p = r.grown(7 * d); val lean = 3.5f * d
+        poly(Color.Black.copy(alpha = 0.3f), P(p.left + lean + 3 * d, p.top + 3 * d), P(p.right + lean + 3 * d, p.top + 3 * d), P(p.right - lean + 3 * d, p.bottom + 3 * d), P(p.left - lean + 3 * d, p.bottom + 3 * d))
+        poly(Color.White.copy(alpha = 0.93f), P(p.left + lean, p.top), P(p.right + lean, p.top), P(p.right - lean, p.bottom), P(p.left - lean, p.bottom))
+        val t = minOf(8 * d, size.width * 0.045f); val x = p.left - lean - 6 * d
+        poly(look.accent, P(x, r.center.y - t), P(x, r.center.y + t), P(x - t * 1.3f, r.center.y))
+    }
+)
+
+/** Blades: the game on the glossy blade in front, the edges of the next blades beside it. */
+private val StageBlade = LowerStage(
+    slot = { s, d -> Rect(7 * d, 7 * d, s.width * 0.84f - 7 * d, s.height - 7 * d) },
+    behind = { _, _ ->
+        val d = density; val w = size.width; val h = size.height
+        for (k in 2 downTo 1) {
+            val x = w * (0.79f + 0.07f * k)
+            val t = Rect(x, h * 0.07f * k, x + w * 0.06f, h * (1f - 0.07f * k))
+            rr(Color.White.copy(alpha = 0.22f - 0.06f * k), t, 6 * d); rrLine(Color.White.copy(alpha = 0.3f), t, 6 * d, 1f * d)
+        }
+        val p = Rect(0f, 0f, w * 0.84f, h)
+        rr(vgrad(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.07f), p), p, 10 * d)
+        rr(Color.White.copy(alpha = 0.12f), Rect(p.left + 4 * d, p.top + 3 * d, p.right - 4 * d, p.top + p.height * 0.28f), 8 * d)
+        rrLine(Color.White.copy(alpha = 0.45f), p.grown(-0.5f * d), 10 * d, 1f * d)
+    }
+)
+
+/** Arctic hub: the game on a sheet of frosted glass - its rim, the light across it. */
+private val StageFrost = LowerStage(
+    slot = { s, d -> s.box().grown(-8 * d) },
+    behind = { _, _ ->
+        val d = density; val p = size.box()
+        rr(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.04f)), p.topLeft, p.bottomRight), p, 10 * d)
+        clipPath(Path().apply { addRoundRect(RoundRect(p, CornerRadius(10 * d, 10 * d))) }) {
+            for ((a, b) in listOf(0.14f to 0.3f, 0.38f to 0.44f))
+                poly(Color.White.copy(alpha = 0.06f), P(p.left + p.width * (a + 0.14f), p.top), P(p.left + p.width * (b + 0.14f), p.top), P(p.left + p.width * (b - 0.14f), p.bottom), P(p.left + p.width * (a - 0.14f), p.bottom))
+        }
+        rrLine(Color.White.copy(alpha = 0.26f), p.grown(-0.5f * d), 10 * d, 1f * d)
+        drawLine(Color.White.copy(alpha = 0.5f), Offset(p.left + 10 * d, p.top + 0.5f * d), Offset(p.right - 10 * d, p.top + 0.5f * d), 1f * d)
+    }
+)
+
 /** Terminal: the preview window - its rule and its title. */
 private val StageTerminal = LowerStage(
     slot = { s, _ -> s.box().frac(0.08f, 0.15f, 0.08f, 0.05f) },
@@ -651,6 +792,16 @@ internal fun lowerStage(layout: HomeLayout): LowerStage? = when (layout) {
     HomeLayout.POCKET -> StageQuest
     HomeLayout.GREENCORE -> StageCore
     HomeLayout.LIBRARY -> StageLibrary
+    HomeLayout.CLASSIC -> StageRow
+    HomeLayout.TILES -> StageTiles
+    HomeLayout.HERO -> StageHero
+    HomeLayout.HERO_TILES -> StageHeroCard
+    HomeLayout.LIVE -> StageLive
+    HomeLayout.SIDE -> StageSide
+    HomeLayout.CROSS -> StageCross
+    HomeLayout.NIGHT -> StageNight
+    HomeLayout.BLADES -> StageBlade
+    HomeLayout.ARCTIC -> StageFrost
     else -> null
 }
 
@@ -740,5 +891,51 @@ internal fun DrawScope.lowerBackdrop(layout: HomeLayout, look: LowerLook) {
         HomeLayout.PANELS -> poly(Color.White.copy(alpha = 0.06f), P(w * 0.45f, 0f), P(w * 0.8f, 0f), P(w * 0.4f, h), P(w * 0.05f, h))
         HomeLayout.MEMCARD -> drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.12f), Color.Transparent), Offset(w * 0.5f, h * 0.45f), w * 0.6f))
         else -> {}
+    }
+}
+
+// ---- the walls of covers --------------------------------------------------------------------------------------------
+
+/** 837 (pure, px): the places of a wall's [shown] covers - [cols] to a row, each [cellW] x [cellH], [gap] apart, the rows in the middle of a room [h] high. */
+internal fun lowerWallCells(h: Float, cols: Int, shown: Int, cellW: Float, cellH: Float, gap: Float): List<Rect> {
+    if (cols <= 0 || shown <= 0) return emptyList()
+    val rows = (shown + cols - 1) / cols
+    val top = (h - (rows * cellH + (rows - 1) * gap)) / 2f
+    return List(shown) { i -> val x = (i % cols) * (cellW + gap); val y = top + (i / cols) * (cellH + gap); Rect(x, y, x + cellW, y + cellH) }
+}
+
+/** The layouts whose wall of covers is dressed ([lowerWallDress]). */
+internal fun lowerWallDressed(layout: HomeLayout) = layout == HomeLayout.GRID || layout == HomeLayout.CHAN || layout == HomeLayout.BAR
+
+/**
+ * 837: what a wall of covers stands on, behind its covers ([cells], [lowerWallCells]) - Grid: the grid's marks where the covers meet
+ * and along its top and bottom; Channel grid: each game's white channel tile; Icon bar: the bar each row sits on.
+ */
+internal fun DrawScope.lowerWallDress(layout: HomeLayout, look: LowerLook, cells: List<Rect>, cols: Int, gap: Float) {
+    if (cells.isEmpty()) return
+    val d = density
+    val rows = cells.chunked(cols)
+    when (layout) {
+        HomeLayout.GRID -> {
+            val c = look.ink.copy(alpha = 0.34f); val arm = gap * 0.5f; val w = 1.2f * d
+            val xs = (1 until minOf(cols, cells.size)).map { rows[0][it].left - gap / 2f }
+            val ys = (1 until rows.size).map { rows[it][0].top - gap / 2f }
+            for (x in xs) {
+                for (y in ys) { drawLine(c, Offset(x - arm, y), Offset(x + arm, y), w); drawLine(c, Offset(x, y - arm), Offset(x, y + arm), w) }
+                drawLine(c, Offset(x, rows[0][0].top - 3 * d - 5 * d), Offset(x, rows[0][0].top - 3 * d), w)
+                drawLine(c, Offset(x, rows.last()[0].bottom + 3 * d), Offset(x, rows.last()[0].bottom + 8 * d), w)
+            }
+        }
+        HomeLayout.CHAN -> for (r in cells) {
+            val rad = minOf(look.mediaCorner.toPx(), 8 * d) + 2.5f * d; val p = r.grown(2.5f * d)
+            rr(Color.Black.copy(alpha = 0.1f), Rect(p.left, p.top + 1.5f * d, p.right, p.bottom + 1.5f * d), rad)
+            rr(Color.White, p, rad); rrLine(Color(0xFFAEB8C6), p, rad, 1f * d)
+        }
+        HomeLayout.BAR -> for (row in rows) {
+            val bar = Rect(0f, row[0].top - 2.5f * d, size.width, row[0].bottom + 2.5f * d)
+            rr(look.ink.copy(alpha = 0.08f), bar, 9 * d)
+            rrLine(look.ink.copy(alpha = 0.14f), bar.grown(-0.5f * d), 9 * d, 1f * d)
+        }
+        else -> Unit
     }
 }

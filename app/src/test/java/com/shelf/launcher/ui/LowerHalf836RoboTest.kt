@@ -263,7 +263,14 @@ internal class LowerHalf836RoboTest {
     /** 837: every layout's stage keeps its picture inside the box it is given, big enough to see and to tap, whatever the box. */
     @Test fun everyStageKeepsItsPictureInside() {
         val staged = halves.filter { lowerStage(it) != null }
-        assertTrue("the layouts with a scene of their own: ${staged.size}", staged.size >= 28)
+        // every half is dressed: a stage for its picture, or (the three walls of covers) what the wall stands on
+        for (l in halves) assertTrue("$l has a scene", lowerStage(l) != null || (l.lowerKind == LowerKind.GRID && lowerWallDressed(l)))
+        assertEquals(halves.size - 3, staged.size)
+        lowerWallCells(200f, 4, 6, 50f, 70f, 6f).let { cs ->
+            assertEquals(6, cs.size); assertEquals(Rect(0f, 27f, 50f, 97f), cs[0]); assertEquals(Rect(56f, 103f, 106f, 173f), cs[5])
+            assertTrue(cs.all { it.top >= 0f && it.bottom <= 200f })
+        }
+        assertTrue(lowerWallCells(200f, 0, 6, 50f, 70f, 6f).isEmpty()); assertTrue(lowerWallCells(200f, 4, 0, 50f, 70f, 6f).isEmpty())
         for (l in listOf(HomeLayout.TV, HomeLayout.CRATE, HomeLayout.ARCADE, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.CINEMA, HomeLayout.TERMINAL, HomeLayout.CIRCUIT))
             assertTrue("$l has a scene", lowerStage(l) != null)
         // the art's box in a tall half, a low one, a banner's and a list's - at 1 and 2.75 px to the dp
