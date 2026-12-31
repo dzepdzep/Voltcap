@@ -873,6 +873,9 @@ private fun PulledCase(c: StyleCtx, g: Game, side: Boolean, modifier: Modifier, 
     // Update 151: the shelf waits for the case (a plain case shape meanwhile), never the cover first (waitForCase).
     PulledOutCase(g, c.cover(g), c.state.physicalMedia[g.stableKey], side, modifier, detail, waitForCase = true)
 
+/** 919 (D969): how long the pulled-out case stands plain while the game's scans are still being looked up. */
+internal const val SCAN_WAIT_MS = 1200L
+
 /**
  * The game pulled out of a shelf of spines (Game shelf, TV room shelf; update 129: shared), as set in "Pulled out, it
  * shows" ([Features.shelfPulled]):
@@ -911,7 +914,11 @@ internal fun PulledOutCase(
     val ownSpine = if (original) BoxTexture.spine(phys, g.platform) else null
     // Update 151: not known yet → the plain case shape (only where a scan would win over the cover).
     // (819: nor for an Android app - it never has a scan, and its case stood blank until the look-up came back)
-    val waiting = waitForCase && phys == null && !androidOwnCase(g.platform) && ((side && box != null) || mode == Features.ShelfPulled.FRONT)
+    // (919, D969: no longer than a moment. With slow or no internet the look-up takes many seconds, and the game you are on stood as an
+    // empty dark box all that time; then its case with its cover shows, and a scan that is found after all fades in over that.)
+    var waitedLong by androidx.compose.runtime.remember(g.stableKey) { androidx.compose.runtime.mutableStateOf(false) }
+    if (waitForCase) androidx.compose.runtime.LaunchedEffect(g.stableKey, phys == null) { if (phys == null) { kotlinx.coroutines.delay(SCAN_WAIT_MS); waitedLong = true } }
+    val waiting = waitForCase && !waitedLong && phys == null && !androidOwnCase(g.platform) && ((side && box != null) || mode == Features.ShelfPulled.FRONT)
     // (Everything but the scan is complete as drawn: the plain case while scans are looked up is the shelf's own too.)
     val scanPath = !waiting && !(side && box != null) && mode == Features.ShelfPulled.FRONT && scan != null && !androidOwnCase(g.platform)
     if (onArtReady != null && !scanPath) androidx.compose.runtime.LaunchedEffect(Unit) { onArtReady() }
@@ -934,7 +941,7 @@ internal fun PulledOutCase(
     // (Update 202: never for an Android game — its case is Voltcap's own with the Android band, androidOwnCase.)
     if (mode == Features.ShelfPulled.FRONT && scan != null && !scanFailed && !androidOwnCase(g.platform)) {
         // (Update 151: on the shelf the scan fades in over the plain case, not over the cover.)
-        ScanCase(scan, cov?.frontAspect ?: realCaseMm(cp)?.let { it.first / it.second } ?: 0.7f, modifier, onFail = { scanFailed = true }, cover = if (waitForCase) null else cover,
+        ScanCase(scan, cov?.frontAspect ?: realCaseMm(cp)?.let { it.first / it.second } ?: 0.7f, modifier, onFail = { scanFailed = true }, cover = if (waitForCase && !waitedLong) null else cover,
             onShown = onArtReady)
         return
     }

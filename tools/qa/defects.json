@@ -12595,6 +12595,19 @@
     "app/src/test/java/com/shelf/launcher/ui/EarnedDay876Test.kt"
    ],
    "fix": "919: earnedClock / dayClock: the handheld's zone and its 12 or 24 hour writing."
+  },
+  {
+   "id": "D969",
+   "title": "Game shelf: the pulled-out game is an empty dark box for as long as the look-up of its scans takes",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in update 919, to be checked on hardware",
+   "found": "31 Dec 2026, cloud render at 640x480 (where the look-up never answers); on a handheld with an account and slow or no internet by reading the code",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/ShelfWait919RoboTest.kt"
+   ],
+   "fix": "919: PulledOutCase waits 1.2 s at most, then shows the game's case with its cover; a scan found later fades in over it."
   }
  ]
 }
