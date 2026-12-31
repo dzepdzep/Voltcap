@@ -12556,6 +12556,45 @@
     "docs/qa-evidence/hw-20261231-917/RESULTS.md"
    ],
    "fix": "918: the big fronts painted only for their small copy (up to 48 cases ahead, about 1.3 MB each) are given back at once instead of waiting for the garbage collector. Whether that was the 113 MB is not known: only a measurement can say."
+  },
+  {
+   "id": "D966",
+   "title": "What should I play? opens on the kind used last with that kind out of sight in the strip",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in update 919, to be checked on hardware",
+   "found": "31 Dec 2026, cloud render / simulator",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/VoltIqKeys910RoboTest.kt"
+   ],
+   "fix": "919: WholeChipRow keeps the chip the D-pad is on (it was put back at each redraw) and aims at its own chip again once the light has left the strip."
+  },
+  {
+   "id": "D967",
+   "title": "Popups end in a hard line above their buttons, letters and buttons cut in half",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in update 919, to be checked on hardware",
+   "found": "31 Dec 2026, cloud render / simulator",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/PopupEdge919RoboTest.kt"
+   ],
+   "fix": "919: sceneFadeEdges on the shared popup and menu bodies and four lists; ClearOfFade keeps the lit control clear of the fade."
+  },
+  {
+   "id": "D968",
+   "title": "Achievement timeline and overlay show UTC times; times always in 24 hours",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in update 919, to be checked on hardware",
+   "found": "31 Dec 2026, cloud render / simulator",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/EarnedDay876Test.kt"
+   ],
+   "fix": "919: earnedClock / dayClock: the handheld's zone and its 12 or 24 hour writing."
   }
  ]
 }
