@@ -73,7 +73,7 @@ internal fun PocketQuestSettings() {
         PqSwitch(Icons.Filled.Waves, "Animated scenery", "Clouds drift, motes, bubbles and lights move — slowly, behind everything. Off: a still picture.", Features.pqBgAnim)
         PercentSlider(
             "Parallax", Features.pqParallax.state.value, { Features.pqParallax.value = it.coerceIn(0, 100) },
-            valueText = { if (it == 0) "Off" else "$it%" }
+            valueText = { if (it == 0) "Off" else "$it %" }
         )
         Spacer(Modifier.height(10.dp))
     }
@@ -91,7 +91,7 @@ internal fun PocketQuestSettings() {
     if (Features.pqSounds.state.value) {
         PercentSlider(
             "Retro sound volume", Features.pqSoundVolume.state.value, { Features.pqSoundVolume.value = it.coerceIn(0, 100) },
-            valueText = { if (it == 0) "Muted" else "$it%" }
+            valueText = { if (it == 0) "Muted" else "$it %" }
         )
         Spacer(Modifier.height(6.dp))
         ChipFlow {

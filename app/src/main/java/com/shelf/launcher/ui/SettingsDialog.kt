@@ -189,6 +189,11 @@ internal val SETTINGS_GROUPS: List<Pair<String, String>> = listOf(
     "System & data" to "Sync"             // Sync, Permissions, Device, Diagnostics, Backup, Updates & downloads
 )
 
+/** 835 (D612): the smallest size the page's blurb in the Settings header steps down to (sp) before it takes a fifth line. */
+internal const val SETTINGS_BLURB_MIN_SP = 9.5f
+/** 835 (D612): the search field's width in the Settings header (dp) - narrower on a narrow window, so the blurb beside it has the room. Pure. */
+internal fun settingsSearchWidth(windowDp: Float): Float = if (windowDp < 760f) 200f else 280f
+
 /** Update 490: the group header a category sits under ([SETTINGS_GROUPS]); null before the first group starts. */
 internal fun settingsGroupOf(label: String, order: List<String> = SETTINGS_CATEGORY_NAMES): String? {
     val i = order.indexOf(label).takeIf { it >= 0 } ?: return null
@@ -396,6 +401,7 @@ fun SettingsDialog(
             contentAlignment = Alignment.Center
         ) {
         val compact = maxWidth < 640.dp || maxHeight < 440.dp
+        val windowW = maxWidth
         val winStyle = WindowLook.current()
         Box(
             Modifier
@@ -434,14 +440,14 @@ fun SettingsDialog(
                             fontWeight = FontWeight.Bold
                         )
                         if (!compact) {
-                            Text(
-                                category.blurb,
-                                color = ShelfTheme.textMuted,
-                                fontSize = 12.sp,
-                                lineHeight = 15.sp,
-                                // (Update 424, rule 11: the page's blurb wraps instead of ending in "…" — Home's "…where the games, n…"
-                                // on the Thor needs three lines beside the search field.)
-                                maxLines = 4
+                            // (Update 424, rule 11: the page's blurb wraps instead of ending in "…" — Home's "…where the games, n…"
+                            // on the Thor needs three lines beside the search field.)
+                            // (835, D612 - 640 dp wide, x1.3: four lines held 22 letters each and the blurb ended mid-sentence
+                            // ("... size and text, effects and"). It steps down to fit its four lines - a fifth where it must -
+                            // and the search field is narrower on a narrow window (settingsSearchWidth), so the words have the room.)
+                            FitText(
+                                category.blurb, color = ShelfTheme.textMuted, maxSize = 12.sp, minSize = SETTINGS_BLURB_MIN_SP.sp, maxLines = 4,
+                                lineHeightRatio = 1.25f, slideWhenCut = true, wholeWords = true
                             )
                         }
                     }
@@ -449,7 +455,7 @@ fun SettingsDialog(
                     if (!compact) {
                         ShelfTextField(
                             searchQuery, { searchQuery = it }, "Search settings",
-                            modifier = Modifier.width(280.dp), leadingIcon = Icons.Filled.Search
+                            modifier = Modifier.width(settingsSearchWidth(windowW.value).dp), leadingIcon = Icons.Filled.Search
                         )
                         Spacer(Modifier.width(12.dp))
                     }
@@ -3905,7 +3911,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
         // Update 488 (K1): Tile home's own room between the tiles (100 % = as before).
         if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.TILES) {
             PercentSlider("Game spacing", com.shelf.launcher.data.Features.tilesSpacing.state.value,
-                { com.shelf.launcher.data.Features.tilesSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+                { com.shelf.launcher.data.Features.tilesSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
             Spacer(Modifier.height(8.dp))
         }
         // The style homes (Dashboard, Live tiles, Side menu, Cross menu, Spotlight, Icon bar): each its own options (StyleHomeSettings.kt).
@@ -4021,7 +4027,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             // Update 488 (K1): the Voltcap row's own room between the games (100 % = as before).
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) PercentSlider(
                 "Game spacing", com.shelf.launcher.data.Features.rowSpacing.state.value,
-                { com.shelf.launcher.data.Features.rowSpacing.value = it.coerceIn(50, 300) }, min = 50, max = 300, valueText = { "$it%" }
+                { com.shelf.launcher.data.Features.rowSpacing.value = it.coerceIn(50, 300) }, min = 50, max = 300, valueText = { "$it %" }
             )
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) FormGap(6f)
             // "Wide for the first game only" makes sense only with the game you're on at the left end.
@@ -4065,7 +4071,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 // (Batch 520, K1: the Game grid's room between the cards, 100 % = as before.)
                 if (layout == com.shelf.launcher.data.HomeLayout.GRID) PercentSlider(
                     "Game spacing", com.shelf.launcher.data.Features.gridSpacing.state.value,
-                    { com.shelf.launcher.data.Features.gridSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" }
+                    { com.shelf.launcher.data.Features.gridSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" }
                 )
                 MutedNote(
                     if (now == 0) "Auto: as many as fit at the card size above."
@@ -4988,7 +4994,7 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
                 Spacer(Modifier.height(8.dp))
                 ChipFlow {
                     listOf(25, 50, 75, 100).forEach { v ->
-                        Chip("$v%", accent = appearance.soundVolume == v) { onChange(appearance.copy(soundVolume = v)) }
+                        Chip("$v %", accent = appearance.soundVolume == v) { onChange(appearance.copy(soundVolume = v)) }
                     }
                 }
             }
@@ -6083,7 +6089,7 @@ private fun CarouselTiltChoices() {
         ChipFlow { Chip((if (sp) "✓ " else "") + "Spines aside", accent = sp) { f.spineLook.value = !sp } }
     }
     Spacer(Modifier.height(6.dp))
-    PercentSlider("Spacing", f.carouselGap.state.value, { f.carouselGap.value = (it / 5) * 5 }, min = 60, max = 160, valueText = { "$it%" })
+    PercentSlider("Spacing", f.carouselGap.state.value, { f.carouselGap.value = (it / 5) * 5 }, min = 60, max = 160, valueText = { "$it %" })
     // Update 185: the gap set by hand alone, or wider for a short list.
     SwitchRow(
         Icons.Filled.ViewInAr, "Spread out a short list",
@@ -6437,7 +6443,7 @@ internal fun GameSizeSlider(a: AppearanceSettings, onChange: (AppearanceSettings
         if (GameSize.stepsOnly(a.homeLayout)) "Game size (fine)" else "Game size",
         GameSize.sliderPct(a).coerceIn(range),
         { GameSize.setSlider(a, (it / 5) * 5, onChange) },
-        min = range.first, max = range.last, valueText = { "$it%" }
+        min = range.first, max = range.last, valueText = { "$it %" }
     )
 }
 

@@ -288,10 +288,10 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
                 MutedNote("The fastest core's top speed. Lowering it trims heat spikes with little cost to most emulators.")
                 Spacer(Modifier.height(6.dp))
             }
-            PercentSlider("CPU floor", p.cpuFloor, { v -> onChange(p.copy(cpuFloor = v.coerceAtMost(90))) }, valueText = { if (it == 0) "Off" else "$it%" })
+            PercentSlider("CPU floor", p.cpuFloor, { v -> onChange(p.copy(cpuFloor = v.coerceAtMost(90))) }, valueText = { if (it == 0) "Off" else "$it %" })
             Spacer(Modifier.height(6.dp))
             if (h?.gpu != null || h == null) {
-                PercentSlider("GPU floor", p.gpuFloor, { v -> onChange(p.copy(gpuFloor = v.coerceAtMost(90))) }, valueText = { if (it == 0) "Off" else "$it%" })
+                PercentSlider("GPU floor", p.gpuFloor, { v -> onChange(p.copy(gpuFloor = v.coerceAtMost(90))) }, valueText = { if (it == 0) "Off" else "$it %" })
             }
             MutedNote("Floors stop clocks dropping too low between frames (fewer stutters, more power).")
             Spacer(Modifier.height(8.dp))

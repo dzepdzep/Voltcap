@@ -319,7 +319,7 @@ internal fun AiryHomeSettings() {
     StyleChoice("Tile size", Features.AhSize.values(), Features.ahSize.state.value, { it.label }) { Features.ahSize.value = it }
     StyleChoice("Accent colour", Features.AhAccent.values(), Features.ahAccent.state.value, { it.label }) { Features.ahAccent.value = it }
     PercentSlider("How much the row bows", Features.ahCurve.state.value, { Features.ahCurve.value = it.coerceIn(0, 60) }, min = 0, max = 60,
-        valueText = { if (it == 0) "Straight" else "$it%" })
+        valueText = { if (it == 0) "Straight" else "$it %" })
     Toggle(Icons.Filled.BubbleChart, "Drifting bubbles", "Soft bubbles drifting up behind the row. Off: just the pale screen.", Features.ahBubbles)
     Toggle(Icons.Filled.Memory, "Pixel display", "The small two-shade display top right showing the game you're on.", Features.ahLcd)
 }

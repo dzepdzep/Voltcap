@@ -2037,7 +2037,7 @@ private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
             LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
             Box(Modifier.focusRequester(first)) {
                 PercentSlider("Game spacing", sp.state.value, { sp.value = it.coerceIn(R1Spacing.minFor(l), R1Spacing.maxFor(l)) },
-                    min = R1Spacing.minFor(l), max = R1Spacing.maxFor(l), valueText = { "$it%" })
+                    min = R1Spacing.minFor(l), max = R1Spacing.maxFor(l), valueText = { "$it %" })
             }
             Spacer(Modifier.height(10.dp))
             Chip("Done", onClick = onDismiss)

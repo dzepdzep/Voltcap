@@ -446,7 +446,7 @@ internal fun CinemaSettings() {
     StyleChoice("Billboard", Features.CnHero.values(), Features.cnHero.state.value, { it.label }) { Features.cnHero.value = it }
     StyleChoice("Tiles", Features.CnTiles.values(), Features.cnTiles.state.value, { it.label }) { Features.cnTiles.value = it }
     // (Batch 520, K1: the room between the tiles of a row; 100 % = as before.)
-    PercentSlider("Game spacing", Features.cnSpacing.state.value, { Features.cnSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+    PercentSlider("Game spacing", Features.cnSpacing.state.value, { Features.cnSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
     StyleChoice("Highlight colour", Features.CnAccent.values(), Features.cnAccent.state.value, { it.label }) { Features.cnAccent.value = it }
     Toggle(Icons.Filled.Movie, "Gameplay previews", "Rest on a game and its clip fades in over the billboard (needs Video previews on).", Features.cnPreview)
     Toggle(Icons.Filled.Movie, "Logo on the billboard", "The game's logo instead of its name, when it has one.", Features.cnLogo)

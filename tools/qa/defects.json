@@ -7307,6 +7307,17 @@
     "app/src/main/java/com/shelf/launcher/ui/Carousel.kt",
     "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt"
    ]
+  },
+  {
+   "id": "D612",
+   "title": "Settings header at larger text on a small screen (640 dp wide, x1.3): the page's description beside the search field has four lines of some 22 letters and ends mid-sentence ('... size and text, effects and') on Home, Game look, Theme, Screensaver, Categories, Overlay, Updates & downloads",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER 640 x 2600 dp, x1.3: the blurb whole on Home, Theme, Categories, Updates & downloads)",
+   "found": "2026-12-31 whole-UI review, CLOUD RENDER of every Settings page at x1.3",
+   "evidence": "app/build/settings827/640x2600_x1.3 before / after; SettingsHeader835Test.kt",
+   "fix": "The blurb is a FitText (12 sp down to 9.5 sp, whole words, a fifth line, then a slide - never an end without the rest) and the search field is 200 dp instead of 280 dp on a window narrower than 760 dp (settingsSearchWidth). HW-59 step 5 on a handheld."
   }
  ]
 }

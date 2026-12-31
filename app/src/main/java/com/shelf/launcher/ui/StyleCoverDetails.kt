@@ -567,7 +567,7 @@ internal fun CoverDetailsSettings() {
     )
     Spacer(Modifier.height(8.dp))
     // Update 487 (K1): this layout's own room between the spines (100 % = packed, as before).
-    PercentSlider("Game spacing", Features.cdSpacing.state.value, { Features.cdSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+    PercentSlider("Game spacing", Features.cdSpacing.state.value, { Features.cdSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
 }
 
 /**

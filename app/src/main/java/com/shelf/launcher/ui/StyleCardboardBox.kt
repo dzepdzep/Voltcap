@@ -1077,7 +1077,7 @@ internal fun CardboardBoxSettings() {
     )
     Spacer(Modifier.height(10.dp))
     StyleChoice("Case size", Features.BoxCaseSize.values(), Features.boxCaseSize.state.value, { it.label }) { Features.boxCaseSize.value = it }
-    PercentSlider("Spacing", Features.boxSpacing.state.value, { Features.boxSpacing.value = it.coerceIn(70, 150) }, min = 70, max = 150, valueText = { "$it%" })
+    PercentSlider("Spacing", Features.boxSpacing.state.value, { Features.boxSpacing.value = it.coerceIn(70, 150) }, min = 70, max = 150, valueText = { "$it %" })
     StyleChoice("Rows", Features.BoxRowsPref.values(), Features.boxRows.state.value, { it.label }) { Features.boxRows.value = it }
     MutedNote("Auto: three rows for compact cases (DS, 3DS, Game Boy Advance boxes) when a category fills more than two and they stay readable on this screen, otherwise two. " +
         "A forced 3 that the cases or the screen can't take shows two and says so; 1 gives a single long row.")
@@ -1088,7 +1088,7 @@ internal fun CardboardBoxSettings() {
     MutedNote("Neat: straight and evenly packed. Messy: a little crooked and uneven, as after a rummage.")
     PercentSlider("Camera angle", Features.boxTilt.state.value, { Features.boxTilt.value = it.coerceIn(0, 32) }, min = 0, max = 32,
         valueText = { if (it == 0) "Straight down" else "$it°" })
-    PercentSlider("How far it comes out", Features.boxLift.state.value, { Features.boxLift.value = it.coerceIn(40, 160) }, min = 40, max = 160, valueText = { "$it%" })
+    PercentSlider("How far it comes out", Features.boxLift.state.value, { Features.boxLift.value = it.coerceIn(40, 160) }, min = 40, max = 160, valueText = { "$it %" })
     StyleChoice("Speed", Features.BoxSpeed.values(), Features.boxSpeed.state.value, { it.label }) { Features.boxSpeed.value = it }
     StyleChoice("Box label", Features.BoxLabel.values(), Features.boxLabel.state.value, { it.label }) { Features.boxLabel.value = it }
     StyleChoice("Past a box's side", Features.BoxSwitch.values(), Features.boxSwitch.state.value, { it.label }) { Features.boxSwitch.value = it }

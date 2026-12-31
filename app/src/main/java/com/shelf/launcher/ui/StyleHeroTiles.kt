@@ -470,12 +470,12 @@ internal fun HeroTilesSettings() {
     StyleChoice("Rows of tiles", arrayOf(1, 2), Features.heroTilesRows.state.value, { if (it == 1) "One row" else "Two rows" }) { Features.heroTilesRows.value = it }
     PercentSlider(
         "Tile size", Features.heroTilesSize.state.value, { Features.heroTilesSize.value = it.coerceIn(50, 100) },
-        min = 50, max = 100, valueText = { "$it%" }
+        min = 50, max = 100, valueText = { "$it %" }
     )
     // (Batch 520, K1: the room between the tiles — separate from their size; 100 % = as before.)
     PercentSlider(
         "Game spacing", Features.heroTilesSpacing.state.value, { Features.heroTilesSpacing.value = it.coerceIn(50, 250) },
-        min = 50, max = 250, valueText = { "$it%" }
+        min = 50, max = 250, valueText = { "$it %" }
     )
     Spacer(Modifier.height(6.dp))
     SwitchRow(

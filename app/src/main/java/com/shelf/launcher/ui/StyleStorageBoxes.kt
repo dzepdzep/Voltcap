@@ -488,7 +488,7 @@ internal fun StorageBoxesSettings() {
     )
     Spacer(Modifier.height(10.dp))
     StyleChoice("Box size", Features.StSize.values(), Features.stSize.state.value, { it.label }) { Features.stSize.value = it }
-    PercentSlider("Room round the icons", Features.stSpacing.state.value, { Features.stSpacing.value = it.coerceIn(60, 150) }, min = 60, max = 150, valueText = { "$it%" })
+    PercentSlider("Room round the icons", Features.stSpacing.state.value, { Features.stSpacing.value = it.coerceIn(60, 150) }, min = 60, max = 150, valueText = { "$it %" })
     StyleChoice("Wallpapers", Features.StWallpaper.values(), Features.stWallpaper.state.value, { it.label }) { Features.stWallpaper.value = it }
     StyleChoice("Preview", Features.StPreview.values(), Features.stPreview.state.value, { it.label }) { Features.stPreview.value = it }
     StyleChoice("Motion", Features.StMotion.values(), Features.stMotion.state.value, { it.label }) { Features.stMotion.value = it }

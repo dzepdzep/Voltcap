@@ -315,9 +315,9 @@ internal fun CaseFlowSettings() {
     Spacer(Modifier.height(10.dp))
     StyleChoice("Cases either side show", Features.CfSide.values(), Features.cfSide.state.value, { it.label }) { Features.cfSide.value = it }
     PercentSlider("Curve", Features.cfCurve.state.value, { Features.cfCurve.value = it.coerceIn(0, 100) }, min = 0, max = 100,
-        valueText = { if (it == 0) "Straight" else "$it%" })
-    PercentSlider("Spacing", Features.cfSpacing.state.value, { Features.cfSpacing.value = it.coerceIn(60, 160) }, min = 60, max = 160, valueText = { "$it%" })
-    PercentSlider("Case size", Features.cfSize.state.value, { Features.cfSize.value = it.coerceIn(70, 120) }, min = 70, max = 120, valueText = { "$it%" })
+        valueText = { if (it == 0) "Straight" else "$it %" })
+    PercentSlider("Spacing", Features.cfSpacing.state.value, { Features.cfSpacing.value = it.coerceIn(60, 160) }, min = 60, max = 160, valueText = { "$it %" })
+    PercentSlider("Case size", Features.cfSize.state.value, { Features.cfSize.value = it.coerceIn(70, 120) }, min = 70, max = 120, valueText = { "$it %" })
     PercentSlider("Turn of the cases either side", Features.cfAngle.state.value, { Features.cfAngle.value = it.coerceIn(25, 80) }, min = 25, max = 80, valueText = { "$it°" })
     PercentSlider("Looking down on them", Features.cfPitch.state.value, { Features.cfPitch.value = it.coerceIn(0, 14) }, min = 0, max = 14,
         valueText = { if (it == 0) "Level" else "$it°" })
