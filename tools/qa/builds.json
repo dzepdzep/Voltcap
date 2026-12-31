@@ -2442,6 +2442,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 3e5b2cc1",
    "tree_hash": "claude/beautiful-edison-au83l0 3e5b2cc1",
    "note": "qa-899-7f7b2d4 + updates 900 to 906 (simple settings, Easy to see, the same buttons everywhere, a better first start, Cardboard box full at once, the power control gone, the second screen complete beside apps); full check run 52865335007 green; rollback qa-899-7f7b2d4; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-909-25ab030",
+   "apk_sha256": "c5c1b0f448f30c90884507d9ca3b17a2b0d17f07dcc2176b37d0818750010dea",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52944061996)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 25ab0302",
+   "tree_hash": "claude/beautiful-edison-au83l0 25ab0302",
+   "note": "qa-904-3e5b2cc + updates 907 to 909 (the Thor's findings D946 to D951, Case stacks' pictures off the screen's thread, long achievements, Pocket Quest's story); full check run 52944061927 green; rollback qa-904-3e5b2cc; artifact of the run (14 days)"
   }
  ]
 }
