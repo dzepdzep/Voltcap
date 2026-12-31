@@ -2289,6 +2289,54 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     var secondHoverCategory by remember { mutableStateOf<GamesFolder?>(null) }
     // Update 200: "Change icon…" on a Games page folder opens Android's picture picker from here (the main screen's activity).
     FolderIconPickerHost()
+    // 836: a game (or its console) with its own second-screen page set in its profile keeps that page - the dashboard shows it.
+    @Composable
+    fun lowerPageOverridden(game: com.shelf.launcher.data.Game?): Boolean {
+        val profileVersion by viewModel.profileVersion.collectAsState()
+        val key = game?.stableKey
+        return remember(profileVersion, key) {
+            game?.let { viewModel.effectiveProfile(it) }?.secondScreenPage?.source?.let { it != com.shelf.launcher.data.ProfileSource.GLOBAL } == true
+        }
+    }
+    // 836: what a layout's lower half (LowerHalf.kt) reads: the games on screen, the one you're on, their art, and what its keys do -
+    // the same things the layout's own buttons do on the main screen.
+    @Composable
+    fun lowerCtx(): StyleCtx {
+        val layout = state.appearance.homeLayout
+        val titles = LocalTitleOptions.current
+        val games = state.visibleGames
+        val stops = remember(state.categoryOrder, state.availablePlatforms, state.collections, state.specialFilter, state.platformFilter, titles,
+            com.shelf.launcher.data.CategoryTileOrder.version.value) { styleStops(state, titles) }
+        val fresh = StyleActions(
+            select = { viewModel.setFocus(it); sounds?.play(UiSound.MOVE) },
+            open = { sounds?.play(UiSound.SELECT); openGame() },
+            play = { g -> sounds?.play(UiSound.SELECT); startGame(g) },
+            category = { steps ->
+                viewModel.jumpCategory(steps)
+                CategorySlide.step(if (steps > 0) 1 else -1)
+                sounds?.play(UiSound.MOVE)
+            },
+            achievements = { g ->
+                if (g.raGameId != null) viewingAchievementsForGame = g else if (g.hasAchievements) steamAchFor = g else hubScreen = HubScreen.ACHIEVEMENTS
+            },
+            favorite = { g -> viewModel.toggleFavorite(g); sounds?.play(UiSound.SELECT) },
+            needPhysical = { viewModel.loadPhysicalMedia(it) },
+            needMedia = { viewModel.loadMedia(it) }
+        )
+        val latest = rememberUpdatedState(fresh)
+        val actions = remember {
+            StyleActions(
+                select = { latest.value.select(it) }, open = { latest.value.open() }, play = { latest.value.play(it) },
+                category = { latest.value.category(it) }, achievements = { latest.value.achievements(it) },
+                favorite = { latest.value.favorite(it) }, needPhysical = { latest.value.needPhysical(it) }, needMedia = { latest.value.needMedia(it) }
+            )
+        }
+        return StyleCtx(
+            state, games, state.focusedIndex.coerceIn(0, (games.size - 1).coerceAtLeast(0)), displayArt, emptyList(), actions,
+            state.appearance.cardArtFor(layout), remember(games) { mixedConsoles(games) }, stops.first, stops.second,
+            state.specialFilter?.label ?: state.platformFilter?.let { titles.console(it) } ?: "All"
+        )
+    }
     // What the second screen shows.
     @Composable
     fun SecondScreenContent() {
@@ -2330,6 +2378,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Update 158: Twin desk / Twin icons put their bottom half here (TwinScreens.kt); the game window still
             // comes here when it's set to.
             TwinScreens.ctx?.let { TwinSecondScreen(it) }
+        } else if (lowerHalfOn(state.appearance.homeLayout) && SecondScreenShown.value && !TwinScreens.dashboard &&
+            !(showDetails && state.appearance.secondDetails) && !lowerPageOverridden(game)) {
+            // 836: every other layout's own lower half (LowerHalf.kt), in the look of the game window that layout opens.
+            LowerHalfScreen(lowerCtx())
         } else {
             val key = game?.stableKey
             val profileVersion by viewModel.profileVersion.collectAsState()
@@ -2623,7 +2675,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 },
                 onShortcut = dockShortcut,
                 // v0.6.67: the way back to a two-screen layout sits in the header row (it used to be a wide pill over the dock).
-                headerEnd = if (state.appearance.homeLayout.isTwin && TwinScreens.dashboard) {
+                headerEnd = if ((state.appearance.homeLayout.isTwin || lowerHalfOn(state.appearance.homeLayout)) && TwinScreens.dashboard) { // (836: the lower halves too)
                     { TwinBackButton(state.appearance.homeLayout.label, state.appearance.homeLayout) }
                 } else null,
                 options = SecondScreenOptions(
@@ -2685,7 +2737,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             SecondScreenContent()
             // (Update 180's way back to the layout is in the dashboard's header now: SecondScreenHome(headerEnd = TwinBackButton).)
             // (A look's own second screen shows instead of the dashboard: the same small button in its top corner.)
-            if (state.appearance.homeLayout.isTwin && TwinScreens.dashboard && !screensaverOn &&
+            if ((state.appearance.homeLayout.isTwin || lowerHalfOn(state.appearance.homeLayout)) && TwinScreens.dashboard && !screensaverOn &&
                 LookSecondScreen.content != null && !(showDetails && state.appearance.secondDetails)
             ) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 6.dp)) {
                 TwinBackButton(state.appearance.homeLayout.label, state.appearance.homeLayout)

@@ -44,6 +44,8 @@ Voltcap tells you when a new version is out and can update itself (Settings › 
 ### Second screen
 - On dual-screen handhelds: art, video, details with the case to open, achievements, a music page with synced lyrics
   and visualizers, your games as folders, and a dock with your own shortcuts.
+- Every layout draws its own lower half there, in its own look: the game you're on, Play, its facts and the games beside it
+  (or the pages above, one tap away).
 
 ### Your handheld
 - Performance tiers, AutoTDP, underclocking per CPU cluster and GPU, fan curves and per-game profiles.

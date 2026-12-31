@@ -273,6 +273,9 @@ internal fun r1TileFit(id: String, x: R1Ctx): R1Fit {
             // normal second screen, opened from the layout (TwinScreens.dashboard), shows it.)
             l.isTwin && !TwinScreens.dashboard ->
                 R1Fit.Grey("${l.label} uses the second screen for its lower half. Open Voltcap's normal second screen from the layout (Layout options › Open normal second screen) to see the Magnifier there.")
+            // (836: every other layout's own lower half - its Dashboard key opens the pages.)
+            lowerHalfOn(l) && !TwinScreens.dashboard ->
+                R1Fit.Grey("${l.label} uses the second screen for its lower half. Its Dashboard key opens Voltcap's normal second screen, where the Magnifier is.")
             else -> R1Fit.Show
         }
         // Background (art + videos / art / animation / still): every layout whose background shows — not Green Core or

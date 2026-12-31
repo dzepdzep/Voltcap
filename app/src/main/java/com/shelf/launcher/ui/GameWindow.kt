@@ -988,6 +988,46 @@ private fun lookFor(layout: HomeLayout, resumed: Boolean): WinLook {
 }
 
 /**
+ * 836: what a layout's second-screen half (LowerHalf.kt) takes from its game window's look - the panel, the frame, the picture's
+ * edge, the inks, the keys and the words - so the lower screen is drawn in the same hand as the window the layout opens.
+ */
+internal class LowerLook(
+    /** The colour under [panel] (a see-through panel or veil needs one on a screen of its own). */
+    val base: Color, val panel: Brush, val frame: Color?, val frameW: Dp, val corner: Dp,
+    val mediaCorner: Dp, val mediaFrame: Color?, val mediaFrameW: Dp,
+    val ink: Color, val muted: Color, val accent: Color,
+    val btnFill: Brush, val btnInk: Color, val btnOnFill: Brush, val btnOnInk: Color, val btnBorder: Color?, val btnShape: Shape,
+    /** The key is only its word (the Cross menu). */
+    val textKeys: Boolean,
+    val details: String, val play: String, val mono: Boolean, val caps: Boolean, val stripes: Color?
+)
+
+/** 836: [layout]'s [LowerLook], from the same [lookFor] its game window uses ([resumed]: the game is open - "Continue"). */
+@Composable
+internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
+    val l = lookFor(layout, resumed)
+    // (dark ink = a pale look: its see-through panel stands on white, a dark look's on near-black)
+    val pale = l.ink.luminance() < 0.5f
+    val shape: Shape = when (l.btn) {
+        Btn.PILL -> RoundedCornerShape(50)
+        Btn.ROUNDED -> RoundedCornerShape(10.dp)
+        Btn.SQUARE -> RoundedCornerShape(0.dp)
+        Btn.LCD -> RoundedCornerShape(6.dp)
+        Btn.TEXT -> RoundedCornerShape(4.dp)
+        Btn.TAB -> RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomEnd = 4.dp, bottomStart = 4.dp)
+    }
+    return LowerLook(
+        base = if (pale) Color(0xFFF4F5F7) else Color(0xFF0B0D11),
+        // (a panel with a header band at a fixed share of its height - Storage's blue strip - is for a window: the plain paper here)
+        panel = (if (l.bandedPanel) l.paper?.let { solid(it) } else null) ?: l.panel ?: l.paper?.let { solid(it) } ?: l.veil, frame = l.frame, frameW = l.frameW, corner = l.corner,
+        mediaCorner = l.mediaCorner, mediaFrame = l.mediaFrame, mediaFrameW = l.mediaFrameW,
+        ink = l.ink, muted = l.muted, accent = l.accent,
+        btnFill = l.btnFill, btnInk = l.btnInk, btnOnFill = l.btnOnFill, btnOnInk = l.btnOnInk, btnBorder = l.btnBorder, btnShape = shape,
+        textKeys = l.btn == Btn.TEXT, details = l.details, play = l.play, mono = l.mono, caps = l.caps, stripes = l.stripes
+    )
+}
+
+/**
  * The game window for [layout]: [onPlay] starts [g], [onFullDetails] opens the big details window, [onClose] closes
  * this one. Drawn in its own window over the main screen.
  */

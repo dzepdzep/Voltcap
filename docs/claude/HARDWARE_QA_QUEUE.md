@@ -365,6 +365,22 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-60 Every layout's own second-screen half (836, `claude/sleepy-darwin-fo12qy`) - OPEN
+Level 1, QA app, the AYN Thor on USB (it needs the second screen), x1.0, then x1.3. **Release blocking for 836** (nothing of it has run on a second screen). Scripts that expect the dashboard on the lower screen
+(dock, pages) must first open it: `voltcap_test_twindash on`, or Settings > Screens > "Second screen matches the layout" off (put back on afterwards).
+1. **It comes up:** Settings > Screens > Use the second screen on. On TV room, Game shelf, Record crate, Arcade cabinets, Hero carousel, Cinema, Dashboard, Side menu, Terminal, Memory card, Grid, Channel grid: the lower screen
+   shows that layout's half (its colours, key shapes and words), the game selected above, its picture, facts and keys. Screenshot each (both screens). Then walk every other layout once (47 in all; Layout Studio and the five
+   two-screen layouts keep what they had): nothing cut, nothing overlapping, no empty half.
+2. **It follows:** move through the games above: the half's game, picture and lit game in the strip / list / wall change with it, no flash, no blank frame; L2 / R2: the category name and games swap in place, nothing replays (rule 14; `device/catswitch.sh` with the lower screen in the recording).
+3. **Touch:** Play starts the game; Details opens the layout's game window above; Achievements opens that game's list; the star toggles the favorite (and is absent while the game is open in the background); a tap on a game beside
+   selects it above, a tap on the lit one opens its window; drag the strip / the list / the wall: the selection steps one game (one page) at a time; ◀ ▶ change the category.
+4. **Controller:** ▼ past the last row above comes down (one press, the accent ring on a key); ◀ ▶ ▲ ▼ reach every key and game, first and last; A presses; B and ▲ past the top go back up; nothing needs two presses (R23).
+5. **Game window open above:** the half dims; a tap on it closes the window; no game can be started under it. With Settings > Screens > "Game window on the second screen" on: the window shows below instead, the half returns when it closes.
+6. **Dashboard and back:** the Dashboard key opens the pages and the dock; the arrow in its header returns to the half; changing the layout returns to the half. Layout options > "Open normal second screen" off: no Dashboard key.
+   A game whose profile sets its own second-screen page: the dashboard with that page shows for it. The R1 Magnifier tile: greyed with its reason while a half is up.
+7. **Off:** "Second screen matches the layout" off: the dashboard on every layout, exactly as before; the five two-screen layouts unchanged either way.
+8. **Popup geometry gate (R26) on the lower screen** for one layout of each arrangement at x1.3: every key whole, >= 24 dp, none overlapping.
+
 ### HW-59 Whole-UI review fixes (835, D607-D617, `claude/sleepy-darwin-fo12qy`) - OPEN
 Level 1, QA app, any handheld (Flip 2 or Thor), x1.0, then x1.3. Not release blocking.
 1. **A picture that can't be loaded (D607):** in the QA app pick two games with covers, rename their cover files away with the app closed (or pull the card they are on), open Voltcap row, Grid, Airy, Bubbles, Blades,

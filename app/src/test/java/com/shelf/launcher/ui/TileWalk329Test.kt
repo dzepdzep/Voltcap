@@ -79,7 +79,15 @@ class TileWalk329Test {
         withFeature(Features.secondMagnifier, true) {
             for (l in HomeLayout.values()) {
                 val f = r1TileFit("magnifier", ctx(AppearanceSettings(homeLayout = l, useSecondScreen = true)))
-                if (l.isTwin) assertTrue("magnifier on $l", f is R1Fit.Grey) else assertEquals("magnifier on $l", R1Fit.Show, f)
+                // (836: and every layout that draws its own lower half there - all but Layout Studio)
+                if (l.isTwin || l.lowerKind != null) assertTrue("magnifier on $l", f is R1Fit.Grey) else assertEquals("magnifier on $l", R1Fit.Show, f)
+            }
+            // Settings > Screens > "Second screen matches the layout" off: the pages show again, the Magnifier with them
+            withFeature(Features.secondOwnHalf, false) {
+                for (l in HomeLayout.values()) {
+                    val f = r1TileFit("magnifier", ctx(AppearanceSettings(homeLayout = l, useSecondScreen = true)))
+                    if (l.isTwin) assertTrue("magnifier on $l", f is R1Fit.Grey) else assertEquals("magnifier on $l", R1Fit.Show, f)
+                }
             }
         }
     }

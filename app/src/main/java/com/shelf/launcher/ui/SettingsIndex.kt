@@ -533,6 +533,7 @@ internal object SettingsIndex {
         E("Sync notifications", "Sync", null, null, null),
         E("Save folders", "Sync", null, null, null),
         E("Use the second screen", "Screens", null, null, null),
+        E("Second screen matches the layout", "Screens", null, null, null),
         E("While you're in Voltcap", "Screens", null, null, null),
         E("The second screen shows", "Screens", null, null, null),
         E("Arrows between pages (only the current page at the top)", "Screens", null, null, null),

@@ -1450,6 +1450,11 @@ object Features {
     val twinDashboardAccess = BoolPref("twin_dashboard_access", true)
     /** Update 310: optionally show standard selectable categories above the twin layout\'s lower screen. */
     val twinSharedCategories = BoolPref("twin_shared_categories", false)
+    /**
+     * 836: every layout without a two-screen design of its own draws a lower half in its own look on the second screen
+     * (ui/LowerHalf.kt) instead of the dashboard's pages; off = the dashboard, as before 836.
+     */
+    val secondOwnHalf = BoolPref("second_own_half", true)
     // ---- Update 181: the two Pocket layouts (PocketClassic.kt, PocketRibbon.kt) ----
     enum class PocketAnim(val label: String) { NORMAL("Normal"), FAST("Fast"), OFF("Off") }
     enum class PocketArrange(val label: String) { AUTO("Two screens when there are"), STACKED("One above the other"), SIDE("Side by side") }

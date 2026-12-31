@@ -400,6 +400,15 @@ private fun SecondHomeSettings(
     val slots = docked + ""
 
     SettingsHeading("While you're in Voltcap")
+    // 836: every layout's own lower half (LowerHalf.kt).
+    SwitchRow(
+        icon = Icons.Filled.ViewCarousel,
+        title = "Second screen matches the layout",
+        subtitle = "Each layout draws its own lower half there, in its own look: the game you're on, Play, Details, Achievements and the games beside it. Its Dashboard key opens the pages below. Off: always the pages below. The two-screen layouts (Twin, Pocket classic / ribbon) keep their own.",
+        checked = com.shelf.launcher.data.Features.secondOwnHalf.state.value,
+        onChange = { com.shelf.launcher.data.Features.secondOwnHalf.value = it }
+    )
+    Spacer(Modifier.height(10.dp))
     ShelfCard {
         SectionLabel("The second screen shows")
         MutedNote("For the game you're on. You can also switch with the tabs on the second screen itself.")

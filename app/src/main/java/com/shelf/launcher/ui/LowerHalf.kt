@@ -1,0 +1,597 @@
+package com.shelf.launcher.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.HomeLayout
+
+/*
+ * 836 (owner, 31 Dec 2026: "The 2nd screen on devices like the AYN Thor already has fitting styles with some layouts - which can we
+ * expand on?" - "Do many more than just those"): EVERY layout that had none gets its own second-screen half.
+ *
+ * Five layouts were built for two screens (TwinScreens.kt: Twin desk / icons / showcase, Pocket classic / ribbon); the other 47 showed
+ * the general dashboard (SecondScreenHome), whatever the layout looked like. Now each of them draws a lower half for the game you're on
+ * - its picture, name and facts, Play / Details / Achievements / Favorite, the games beside it to tap or flick through, and the
+ * category - in the SAME hand as the game window that layout opens: its panel, frame, inks, keys, type and words (GameWindow's
+ * lookFor, through [lowerLookFor]). Four arrangements ([LowerKind]), by what the layout is: a case in your hand, a wide picture, a
+ * list of names, a wall of covers.
+ *
+ * - Touch: every key and game is a tap; a sideways (list: up / down) drag steps through the games.
+ * - Controller: SecondPad (▼ past the main screen's last row comes here; ◀ ▶ ▲ ▼, A, B back up) - every key is a padTarget.
+ * - Nothing scrolls and nothing is cut: the games shown are a window round the one you're on, as many as fit whole; facts that
+ *   have no room are left out whole (the window has them all).
+ * - Rule 14: a category change swaps the games in place - there is no entrance, fade or slide anywhere in this file.
+ * - The dashboard stays one tap away (the Dashboard key; the arrow in its header comes back), and Settings › Screens ›
+ *   "Second screen matches the layout" turns the halves off altogether.
+ */
+
+/** How a layout's lower half is arranged. */
+internal enum class LowerKind {
+    /** The thing in your hand: the cover upright on the left, its facts and keys beside it. */
+    SPLIT,
+    /** A wide picture across the screen, the name on it, the keys under it. */
+    BANNER,
+    /** The games as a list of names in the layout's type, the picture and keys beside it. */
+    LIST,
+    /** A wall of covers to tap, the game you're on along the bottom. */
+    GRID
+}
+
+/** 836: the arrangement of [this] layout's lower half; null = it has its own two-screen design, or none (Layout Studio is yours to build). */
+internal val HomeLayout.lowerKind: LowerKind? get() = when (this) {
+    HomeLayout.TWIN_DESK, HomeLayout.TWIN_ICONS, HomeLayout.TWIN_SHOWCASE, HomeLayout.POCKET_CLASSIC, HomeLayout.POCKET_RIBBON,
+    HomeLayout.CUSTOM -> null
+    // cases, boxes, discs, cabinets: something you hold
+    HomeLayout.TV, HomeLayout.SHELF, HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.BOX, HomeLayout.STORAGE, HomeLayout.SHOP,
+    HomeLayout.DISCS, HomeLayout.CONSOLES, HomeLayout.CRATE, HomeLayout.CARDS, HomeLayout.COVERDETAILS, HomeLayout.ARCADE,
+    HomeLayout.CUBE, HomeLayout.HUB, HomeLayout.ORBIT -> LowerKind.SPLIT
+    // layouts led by a wide picture
+    HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.HERO, HomeLayout.HERO_TILES, HomeLayout.SPOT, HomeLayout.CINEMA, HomeLayout.DASH,
+    HomeLayout.LIVE, HomeLayout.RESUME, HomeLayout.MAGAZINE, HomeLayout.ARTLIB, HomeLayout.AIRY, HomeLayout.BUBBLES,
+    HomeLayout.TIMELINE, HomeLayout.PANELS -> LowerKind.BANNER
+    // menus and lists
+    HomeLayout.SIDE, HomeLayout.CROSS, HomeLayout.TERMINAL, HomeLayout.FILESELECT, HomeLayout.MEMCARD, HomeLayout.LIBRARY,
+    HomeLayout.NIGHT, HomeLayout.BLADES, HomeLayout.GREENCORE, HomeLayout.POCKET, HomeLayout.CAMERA, HomeLayout.ARCTIC,
+    HomeLayout.CIRCUIT -> LowerKind.LIST
+    // grids of icons
+    HomeLayout.GRID, HomeLayout.CHAN, HomeLayout.BAR -> LowerKind.GRID
+}
+
+/** 836: [layout] draws its own lower half on the second screen now (it has one and Settings › Screens leaves it on). */
+internal fun lowerHalfOn(layout: HomeLayout): Boolean = layout.lowerKind != null && Features.secondOwnHalf.state.value
+
+/** The smallest a key or a game is to the finger (dp): R26 asks 24, a handheld's lower screen deserves more. */
+internal const val LOWER_KEY_DP = 44f
+
+/**
+ * 836 (pure): the games a strip, list or wall shows - [count] of them in a row round [focus], kept inside 0 until [size]
+ * (the first index; the window never runs past either end, and is the whole list when it is shorter than [count]).
+ */
+internal fun lowerWindowStart(focus: Int, size: Int, count: Int): Int =
+    if (size <= count || count <= 0) 0 else (focus - count / 2).coerceIn(0, size - count)
+
+/** 836 (pure): how many items [item] wide fit whole in [room] with [gap] between them (at least 1). */
+internal fun lowerFit(room: Float, item: Float, gap: Float): Int =
+    if (item <= 0f) 1 else ((room + gap) / (item + gap)).toInt().coerceAtLeast(1)
+
+/** The layout's own second-screen half for the game [c] is on. Fills the second screen. */
+@Composable
+internal fun LowerHalfScreen(c: StyleCtx, modifier: Modifier = Modifier) {
+    val layout = c.state.appearance.homeLayout
+    val kind = layout.lowerKind ?: return
+    val g = c.game
+    val look = lowerLookFor(layout, resumed = g != null && g.stableKey in com.shelf.launcher.data.RunningGames.keys)
+    Box(modifier.fillMaxSize().background(look.base).background(look.panel).lowerStripes(look)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
+            LowerHeader(c, look)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                if (g == null) LowerEmpty(look) else when (kind) {
+                    LowerKind.SPLIT -> LowerSplit(c, g, look)
+                    LowerKind.BANNER -> LowerBanner(c, g, look)
+                    LowerKind.LIST -> LowerList(c, g, look)
+                    LowerKind.GRID -> LowerGrid(c, g, look)
+                }
+            }
+        }
+        // The layout's frame runs round the whole lower screen, as it does round its window.
+        if (look.frame != null && look.frameW > 0.dp) Box(
+            Modifier.fillMaxSize().padding(3.dp).border(look.frameW, look.frame, RoundedCornerShape(look.corner.coerceAtMost(18.dp)))
+                .semantics { this[QaClip.Decor] = true }
+        )
+        // The game window is open on the main screen: this one steps back and a tap closes the window (as Twin layouts do, update 507),
+        // so a game can't be started under it.
+        if (GamePopup.game != null) Box(
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).pointerInput(Unit) {
+                detectTapGestures { GamePopup.requestClose?.invoke() }
+            }
+        )
+    }
+}
+
+/** Pocket classic's pinstripes, where the layout's window has them. */
+private fun Modifier.lowerStripes(look: LowerLook): Modifier {
+    val stripe = look.stripes ?: return this
+    return drawBehind {
+        val step = 4.dp.toPx()
+        var x = 0f
+        while (x < size.width) { drawLine(stripe, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
+    }
+}
+
+private fun LowerLook.say(s: String): String = if (caps) s.uppercase() else s
+private fun LowerLook.type(): TextStyle = TextStyle(fontFamily = if (mono) FontFamily.Monospace else null)
+
+/** One line of the half's text, whole: it steps down to a readable size, then slides (rule 11). */
+@Composable
+private fun LowerText(text: String, color: Color, size: Float, look: LowerLook, modifier: Modifier = Modifier, lines: Int = 1, bold: Boolean = false) {
+    FitText(
+        look.say(text), color = color, maxSize = size.sp, minSize = (size * 0.72f).coerceAtLeast(9.5f).sp, maxLines = lines, modifier = modifier,
+        fontWeight = if (bold) FontWeight.SemiBold else null, style = look.type(), slideWhenCut = true, wholeWords = true
+    )
+}
+
+/** The category (◀ name ▶, as L2 / R2) and the way to the dashboard. */
+@Composable
+private fun LowerHeader(c: StyleCtx, look: LowerLook) {
+    Row(Modifier.fillMaxWidth().height(LOWER_KEY_DP.dp), verticalAlignment = Alignment.CenterVertically) {
+        val steps = c.stops.size > 1 && c.stop >= 0
+        if (steps) {
+            LowerIconKey(look, "lh-cat-prev", Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous category") { c.actions.category(-1) }
+            Spacer(Modifier.width(6.dp))
+            LowerIconKey(look, "lh-cat-next", Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next category") { c.actions.category(1) }
+        }
+        Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
+            LowerText(c.categoryLabel, look.ink, 17f, look, bold = true)
+        }
+        // (Layout options > "Open normal second screen", as on the two-screen layouts: the way to the pages and the dock)
+        if (Features.twinDashboardAccess.state.value)
+            LowerKey(look, "lh-dash", "Dashboard", Modifier.width(132.dp), icon = Icons.Filled.Dashboard) { TwinScreens.dashboard = true }
+    }
+}
+
+/** A square key with a picture on it (its name is read out). */
+@Composable
+private fun LowerIconKey(look: LowerLook, id: String, icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
+    val lit = SecondPad.active && SecondPad.focused == id
+    Box(
+        Modifier.size(LOWER_KEY_DP.dp).clip(look.btnShape).background(if (lit || on) look.btnOnFill else look.btnFill)
+            .then(if (look.btnBorder != null) Modifier.border(1.5.dp, if (lit) look.accent else look.btnBorder, look.btnShape) else Modifier)
+            .padTarget(id) { onClick() }.tapOnly { onClick() }
+            .semantics { contentDescription = label; role = Role.Button },
+        contentAlignment = Alignment.Center
+    ) { Icon(icon, null, tint = if (lit || on) look.btnOnInk else look.btnInk, modifier = Modifier.size(22.dp)) }
+}
+
+/** A key with its word, in the layout's key shape; [primary] is the lit one (Play). */
+@Composable
+private fun LowerKey(look: LowerLook, id: String, label: String, modifier: Modifier = Modifier, primary: Boolean = false, icon: ImageVector? = null, onClick: () -> Unit) {
+    val lit = SecondPad.active && SecondPad.focused == id
+    val on = primary || lit
+    Row(
+        modifier.height(LOWER_KEY_DP.dp).clip(look.btnShape).background(if (on) look.btnOnFill else look.btnFill)
+            .then(if (on && look.textKeys) Modifier.background(look.ink.copy(alpha = LOWER_TEXT_LIT)) else Modifier)
+            .then(if (look.btnBorder != null && !look.textKeys) Modifier.border(1.5.dp, if (on) look.accent else look.btnBorder, look.btnShape) else Modifier)
+            .padTarget(id) { onClick() }.tapOnly { onClick() }
+            .semantics { contentDescription = label; role = Role.Button }
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) { Icon(icon, null, tint = if (on) look.btnOnInk else look.btnInk, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+        Box(Modifier.weight(1f, fill = false)) { LowerText(label, if (on) look.btnOnInk else look.btnInk, 15f, look, bold = true) }
+    }
+}
+
+/** How strongly a words-only look (the Cross menu: no key fills) plates the key or the name that is lit. */
+internal const val LOWER_TEXT_LIT = 0.14f
+
+/** 836 (pure): a key's share of a row of keys - by the length of its word, so "Catalogue card" isn't squeezed beside "Play". */
+internal fun lowerKeyWeight(label: String): Float = (label.length.coerceIn(4, 16) + 4).toFloat()
+
+/** Play, Details, Achievements and Favorite for [g]: Play on its own line where there is room ([stacked]), else all in one. */
+@Composable
+private fun LowerKeys(c: StyleCtx, g: Game, look: LowerLook, stacked: Boolean, modifier: Modifier = Modifier) {
+    val fav = g.stableKey in c.state.favorites
+    val running = g.stableKey in com.shelf.launcher.data.RunningGames.keys
+    @Composable
+    fun Star() {
+        // (X on a game closes it while it is open in the background - the star is for a game that isn't.)
+        if (!running) LowerIconKey(look, "lh-fav", if (fav) Icons.Filled.Star else Icons.Filled.StarBorder,
+            if (fav) "Remove from favorites" else "Add to favorites", on = fav) { c.actions.favorite(g) }
+    }
+    if (stacked) Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LowerKey(look, "lh-play", look.play, Modifier.weight(1f), primary = true) { c.actions.play(g) }
+            Star()
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            LowerKey(look, "lh-details", look.details, Modifier.weight(lowerKeyWeight(look.details))) { c.actions.open() }
+            LowerKey(look, "lh-ach", "Achievements", Modifier.weight(lowerKeyWeight("Achievements"))) { c.actions.achievements(g) }
+        }
+    } else Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        LowerKey(look, "lh-play", look.play, Modifier.weight(lowerKeyWeight(look.play) + 2f), primary = true) { c.actions.play(g) }
+        LowerKey(look, "lh-details", look.details, Modifier.weight(lowerKeyWeight(look.details))) { c.actions.open() }
+        LowerKey(look, "lh-ach", "Achievements", Modifier.weight(lowerKeyWeight("Achievements"))) { c.actions.achievements(g) }
+        Star()
+    }
+}
+
+/** What is known about [g], most telling first: console and year, time played, when, achievements. */
+@Composable
+private fun lowerFacts(c: StyleCtx, g: Game): List<Pair<String, String>> {
+    val titles = LocalTitleOptions.current
+    val year = c.state.metadata[g.stableKey]?.releaseYear
+    val last = c.lastPlayed(g)
+    val now = remember(g.stableKey, last) { System.currentTimeMillis() }
+    return buildList {
+        add("System" to titles.console(g.platform) + (year?.let { " · $it" } ?: ""))
+        add("Played" to stylePlaytime(c.playtime(g), played = last != null))
+        if (last != null) add("Last time" to lowerAgo(now - last))
+        c.progress(g)?.let { (e, t) -> add("Achievements" to "$e of $t") }
+    }
+}
+
+/** 836 (pure): "Today", "Yesterday", "5 days ago", "3 weeks ago", "4 months ago", "2 years ago" for [ms] since then. */
+internal fun lowerAgo(ms: Long): String {
+    val days = (ms / 86_400_000L).toInt()
+    return when {
+        days <= 0 -> "Today"
+        days == 1 -> "Yesterday"
+        days < 14 -> "$days days ago"
+        days < 60 -> "${days / 7} weeks ago"
+        days < 730 -> "${days / 30} months ago"
+        else -> "${days / 365} years ago"
+    }
+}
+
+/** The facts one under the other; the ones that have no room are left out whole (never half a line). */
+@Composable
+private fun LowerFacts(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier = Modifier) {
+    val facts = lowerFacts(c, g)
+    val labelW = (98f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+    val progress = c.progress(g)
+    LowerWholeRows(modifier) {
+        for ((k, v) in facts) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(labelW).padding(end = 8.dp)) { LowerText(k, look.muted, 12f, look) }
+            Box(Modifier.weight(1f)) { LowerText(v, look.ink, 14f, look) }
+        }
+        // (how far along the achievements are, where there is room for the bar)
+        if (progress != null) Box(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp).height(6.dp).clip(RoundedCornerShape(50)).background(look.muted.copy(alpha = 0.28f))) {
+            Box(Modifier.fillMaxWidth(progress.first.toFloat() / progress.second.coerceAtLeast(1)).fillMaxHeight().background(look.accent))
+        }
+    }
+}
+
+/** A column that places only the children that fit whole in its height, in order. */
+@Composable
+private fun LowerWholeRows(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        var y = 0
+        val placed = ArrayList<androidx.compose.ui.layout.Placeable>()
+        for (m in measurables) {
+            val room = if (constraints.hasBoundedHeight) constraints.maxHeight - y else Int.MAX_VALUE
+            if (room <= 0) break
+            val p = m.measure(loose.copy(maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight else loose.maxHeight))
+            if (p.height > room) break
+            placed += p; y += p.height
+        }
+        val w = if (constraints.hasBoundedWidth) constraints.maxWidth else (placed.maxOfOrNull { it.width } ?: 0)
+        layout(w, if (constraints.hasBoundedHeight) constraints.maxHeight else y) {
+            var top = 0
+            for (p in placed) { p.placeRelative(0, top); top += p.height }
+        }
+    }
+}
+
+/** The game's picture ([wide]: its wide art), in the layout's frame; with none, its name on a plate (835's "no picture" look). A tap opens its window. */
+@Composable
+private fun LowerArt(c: StyleCtx, g: Game, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier, crop: Boolean = wide) {
+    val url = if (wide) c.wide(g) else c.cover(g) ?: c.wide(g)
+    val shape = RoundedCornerShape(look.mediaCorner.coerceAtMost(16.dp))
+    Box(
+        modifier.clip(shape)
+            .then(if (url == null || crop) Modifier.background(Color.Black.copy(alpha = 0.28f)) else Modifier)
+            .then(if ((url == null || crop) && look.mediaFrame != null && look.mediaFrameW > 0.dp) Modifier.border(look.mediaFrameW.coerceAtMost(3.dp), look.mediaFrame, shape) else Modifier)
+            .padTarget("lh-art") { c.actions.open() }.tapOnly { c.actions.open() }
+            .semantics { contentDescription = "${gameDisplayName(g.name)}: details"; role = Role.Button },
+        contentAlignment = Alignment.Center
+    ) {
+        if (url == null) StyleNamePlate(gameDisplayName(g.name), lane = null)
+        else SlotImage(url, null, Modifier.fillMaxSize(), contentScale = if (crop) ContentScale.Crop else ContentScale.Fit)
+    }
+}
+
+/** SPLIT: the cover upright on the left; the name, the facts and the keys beside it; the games beside it along the bottom. */
+@Composable
+private fun LowerSplit(c: StyleCtx, g: Game, look: LowerLook) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val roomH = maxHeight
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().weight(1f)) {
+            LowerArt(c, g, look, wide = false, modifier = Modifier.weight(0.4f).fillMaxHeight())
+            Spacer(Modifier.width(12.dp))
+            BoxWithConstraints(Modifier.weight(0.6f).fillMaxHeight()) {
+                // (Play on its own line wherever the column is tall enough for two lines of keys under the name - on a low screen
+                // at the largest text one line squeezed "Catalogue card" beside "Achievements"; the facts take what is left)
+                val roomy = maxHeight >= 150.dp
+                Column(Modifier.fillMaxSize()) {
+                    LowerText(gameDisplayName(g.name), look.ink, 21f, look, lines = 2, bold = true)
+                    Spacer(Modifier.height(4.dp))
+                    LowerFacts(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                    Spacer(Modifier.height(6.dp))
+                    LowerKeys(c, g, look, stacked = roomy, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        LowerStrip(c, look, wide = false, modifier = Modifier.fillMaxWidth().height(lowerStripHeight(roomH.value).dp))
+    }
+}
+
+/** BANNER: the wide picture with the name on it, the keys in a row, the games beside it as wide thumbnails. */
+@Composable
+private fun LowerBanner(c: StyleCtx, g: Game, look: LowerLook) {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            LowerArt(c, g, look, wide = true, modifier = Modifier.fillMaxSize())
+            // (the name stands on the picture: white on a shade, whatever the layout's own inks are)
+            Column(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))))
+                    .padding(start = 12.dp, end = 12.dp, top = 22.dp, bottom = 8.dp)
+            ) {
+                LowerText(gameDisplayName(g.name), Color.White, 21f, look, bold = true)
+                LowerText(lowerFacts(c, g).joinToString("  ·  ") { it.second }, Color.White.copy(alpha = 0.86f), 13f, look)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        LowerKeys(c, g, look, stacked = false, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        LowerStrip(c, look, wide = true, modifier = Modifier.fillMaxWidth().height(LOWER_STRIP_DP.dp))
+    }
+}
+
+/** 836 (pure, dp): the strip of games under a cover - [LOWER_STRIP_DP], a third taller where the half is [roomH] high or more. */
+internal fun lowerStripHeight(roomH: Float): Float = if (roomH >= 380f) LOWER_STRIP_DP * 4f / 3f else LOWER_STRIP_DP
+
+/** The height of the strip of games along the bottom (dp). */
+internal const val LOWER_STRIP_DP = 78f
+
+/**
+ * The games beside the one you're on: as many as fit whole, the one you're on lit. A tap goes to a game (on the lit one: its
+ * window); a sideways drag steps through them, one game for every game's width.
+ */
+@Composable
+private fun LowerStrip(c: StyleCtx, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier) {
+    val focus by rememberUpdatedState(c.focus)
+    val size by rememberUpdatedState(c.games.size)
+    val select by rememberUpdatedState(c.actions.select)
+    BoxWithConstraints(modifier) {
+        val gap = 6.dp
+        val itemW = maxHeight * (if (wide) 1.6f else 0.72f)
+        val n = lowerFit(maxWidth.value, itemW.value, gap.value)
+        val start = lowerWindowStart(c.focus, c.games.size, n)
+        val stepPx = with(LocalDensity.current) { (itemW + gap).toPx() }
+        Row(
+            Modifier.fillMaxSize().pointerInput(stepPx) {
+                var acc = 0f
+                detectHorizontalDragGestures(onDragStart = { acc = 0f }) { change, dx ->
+                    change.consume(); acc += dx
+                    while (acc <= -stepPx) { acc += stepPx; if (focus < size - 1) select(focus + 1) }
+                    while (acc >= stepPx) { acc -= stepPx; if (focus > 0) select(focus - 1) }
+                }
+            },
+            horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)
+        ) {
+            for (i in start until minOf(start + n, c.games.size)) LowerTile(c, look, i, wide, Modifier.width(itemW).fillMaxHeight())
+        }
+    }
+}
+
+/** One game of a strip or wall: its picture (its name on a plate without one), an accent edge on the one you're on. */
+@Composable
+private fun LowerTile(c: StyleCtx, look: LowerLook, i: Int, wide: Boolean, modifier: Modifier) {
+    val game = c.games[i]
+    val on = i == c.focus
+    val url = if (wide) c.wide(game) else c.cover(game) ?: c.wide(game)
+    val shape = RoundedCornerShape(look.mediaCorner.coerceAtMost(8.dp))
+    val name = gameDisplayName(game.name)
+    Box(
+        modifier.clip(shape).background(Color.Black.copy(alpha = 0.3f))
+            .then(if (on) Modifier.border(2.5.dp, look.accent, shape) else Modifier)
+            .padTarget("lh-g-$i") { if (on) c.actions.open() else c.actions.select(i) }
+            .tapOnly { if (on) c.actions.open() else c.actions.select(i) }
+            .semantics { contentDescription = name; role = Role.Button },
+        contentAlignment = Alignment.Center
+    ) {
+        if (url == null) StyleNamePlate(name, lane = null)
+        else SlotImage(url, null, Modifier.fillMaxSize().alpha(if (on) 1f else 0.78f), contentScale = ContentScale.Crop)
+    }
+}
+
+/** LIST: the games as a list of names in the layout's type; the picture, the facts and the keys of the one you're on beside it. */
+@Composable
+private fun LowerList(c: StyleCtx, g: Game, look: LowerLook) {
+    Row(Modifier.fillMaxSize()) {
+        LowerNames(c, look, Modifier.weight(0.5f).fillMaxHeight())
+        Spacer(Modifier.width(12.dp))
+        BoxWithConstraints(Modifier.weight(0.5f).fillMaxHeight()) {
+            // (the facts' room: all four and the bar on a tall half, two on a middling one, none on a low one - the picture keeps the rest)
+            val factsH = (if (maxHeight >= 370.dp) 104f else if (maxHeight >= 300.dp) 48f else 0f) * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+            Column(Modifier.fillMaxSize()) {
+                LowerArt(c, g, look, wide = false, modifier = Modifier.fillMaxWidth().weight(1f))
+                Spacer(Modifier.height(6.dp))
+                if (factsH > 0f) LowerFacts(c, g, look, Modifier.fillMaxWidth().height(factsH.dp))
+                Spacer(Modifier.height(6.dp))
+                LowerKeys(c, g, look, stacked = true, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+/** The height of one name in the list (dp at the default text size). */
+internal const val LOWER_ROW_DP = 38f
+
+/** The list of names: as many rows as fit whole round the one you're on; a tap goes to a game, an up / down drag steps through. */
+@Composable
+private fun LowerNames(c: StyleCtx, look: LowerLook, modifier: Modifier) {
+    val focus by rememberUpdatedState(c.focus)
+    val size by rememberUpdatedState(c.games.size)
+    val select by rememberUpdatedState(c.actions.select)
+    BoxWithConstraints(modifier) {
+        val rowH = (LOWER_ROW_DP * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+        val n = lowerFit(maxHeight.value, rowH.value, 0f)
+        val start = lowerWindowStart(c.focus, c.games.size, n)
+        val stepPx = with(LocalDensity.current) { rowH.toPx() }
+        Column(
+            Modifier.fillMaxSize().pointerInput(stepPx) {
+                var acc = 0f
+                detectVerticalDragGestures(onDragStart = { acc = 0f }) { change, dy ->
+                    change.consume(); acc += dy
+                    while (acc <= -stepPx) { acc += stepPx; if (focus < size - 1) select(focus + 1) }
+                    while (acc >= stepPx) { acc -= stepPx; if (focus > 0) select(focus - 1) }
+                }
+            }
+        ) {
+            for (i in start until minOf(start + n, c.games.size)) {
+                val on = i == c.focus
+                val name = gameDisplayName(c.games[i].name)
+                Row(
+                    Modifier.fillMaxWidth().height(rowH).clip(look.btnShape)
+                        .then(if (on) Modifier.background(look.btnOnFill) else Modifier)
+                        .then(if (on && look.textKeys) Modifier.background(look.ink.copy(alpha = LOWER_TEXT_LIT)) else Modifier)
+                        .padTarget("lh-g-$i") { if (on) c.actions.open() else c.actions.select(i) }
+                        .tapOnly { if (on) c.actions.open() else c.actions.select(i) }
+                        .semantics { contentDescription = name; role = Role.Button }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (look.mono) {
+                        Box(Modifier.width(34.dp)) { LowerText("%02d".format(i + 1), if (on) look.btnOnInk else look.muted, 12f, look) }
+                    }
+                    Box(Modifier.weight(1f)) { LowerText(name, if (on) look.btnOnInk else look.ink, 15f, look, bold = on) }
+                }
+            }
+        }
+    }
+}
+
+/** GRID: a wall of covers, a page of it at a time (the page the game you're on is on); that game's name and keys along the bottom. */
+@Composable
+private fun LowerGrid(c: StyleCtx, g: Game, look: LowerLook) {
+    val focus by rememberUpdatedState(c.focus)
+    val size by rememberUpdatedState(c.games.size)
+    val select by rememberUpdatedState(c.actions.select)
+    Column(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val gap = 6.dp
+            val (cols, rows) = lowerWall(maxWidth.value, maxHeight.value, gap.value, c.games.size)
+            val cellW = (maxWidth - gap * (cols - 1)) / cols
+            val cellH = cellW / LOWER_COVER
+            // (a very low screen: one row of covers as tall as it allows)
+            val h = if (cellH > maxHeight) maxHeight else cellH
+            val per = cols * rows
+            val start = (c.focus / per) * per
+            val pagePx = with(LocalDensity.current) { 64.dp.toPx() }
+            Column(
+                Modifier.fillMaxSize().pointerInput(per, pagePx) {
+                    var acc = 0f
+                    detectVerticalDragGestures(onDragStart = { acc = 0f }) { change, dy ->
+                        change.consume(); acc += dy
+                        // (a pull of a finger's width turns the page: the same place on the next / the page before)
+                        if (acc <= -pagePx) { acc = 0f; if (focus / per < (size - 1) / per) select(minOf(focus + per, size - 1)) }
+                        if (acc >= pagePx) { acc = 0f; if (focus >= per) select(focus - per) }
+                    }
+                },
+                verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically)
+            ) {
+                for (r in 0 until rows) {
+                    val from = start + r * cols
+                    if (from >= c.games.size) break
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        for (i in from until minOf(from + cols, c.games.size)) LowerTile(c, look, i, wide = false, modifier = Modifier.width(cellW).height(h))
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        LowerText(gameDisplayName(g.name), look.ink, 18f, look, bold = true)
+        Spacer(Modifier.height(6.dp))
+        LowerKeys(c, g, look, stacked = false, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** A cover's width over its height. */
+internal const val LOWER_COVER = 0.72f
+
+/**
+ * 836 (pure, dp): the wall of covers in a room [roomW] x [roomH] - columns and rows of the biggest covers (110 dp wide down to
+ * 56) that show all [size] games on one page; a category too big for that gets covers about 74 dp wide, a page at a time.
+ */
+internal fun lowerWall(roomW: Float, roomH: Float, gap: Float, size: Int): Pair<Int, Int> {
+    fun rowsFor(cols: Int): Int = lowerFit(roomH, ((roomW - gap * (cols - 1)) / cols) / LOWER_COVER, gap)
+    for (cols in lowerFit(roomW, 110f, gap)..lowerFit(roomW, 56f, gap)) if (cols * rowsFor(cols) >= size) return cols to rowsFor(cols)
+    val cols = lowerFit(roomW, 74f, gap)
+    return cols to rowsFor(cols)
+}
+
+/** A category with no games in it. */
+@Composable
+private fun LowerEmpty(look: LowerLook) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LowerText("No games here yet", look.muted, 16f, look) }
+}
+
+/** The room a key needs (dp), for the tests. */
+internal val LOWER_KEY: Dp = LOWER_KEY_DP.dp
