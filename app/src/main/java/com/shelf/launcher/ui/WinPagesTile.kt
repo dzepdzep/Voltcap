@@ -117,7 +117,7 @@ private fun TileAchievements(ctx: WinSceneCtx, live: Boolean, ink: Color, muted:
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 44.dp, top = 2.dp))
-                                    else WinFullText(d, color = muted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 44.dp, top = 1.dp))
+                                    else WinFullText(d, color = muted, fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 44.dp, top = 1.dp))
                                 }
                             }
                         }

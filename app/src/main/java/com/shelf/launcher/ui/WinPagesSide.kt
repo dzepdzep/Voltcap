@@ -140,7 +140,7 @@ private fun SideAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
-                                    else WinFullText(d, color = SIDE_MUTED, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
+                                    else WinFullText(d, color = SIDE_MUTED, fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                                 }
                             }
                         }

@@ -131,7 +131,14 @@ internal class Rest835RoboTest {
         val pages = ui.listFiles { f -> f.name.startsWith("WinPages") && f.name.endsWith(".kt") }!!.sortedBy { it.name }
         val left = pages.filter { it.name != "WinPagesTerm.kt" && one.containsMatchIn(it.readText()) }.map { it.name } // (the terminal prints one line per entry)
         assertTrue("a description on one line that ends at the panel's edge (D614): $left", left.isEmpty())
-        assertTrue("the pages use the shared number", pages.count { "WIN_ACH_REST_LINES" in it.readText() } >= 30)
+        assertTrue("the pages use the shared number", pages.count { "maxLines = winAchRestLines()" in it.readText() } >= 30)
+        // 835b (CI, AchFirstRowRoboTest - 529r): the second line only where the list has the room for a two-line row whole; the
+        // smallest handheld at the largest text (640 x 427 dp, x1.3 at density 1.15) has lists 71 to 106 px high - one line there.
+        for (room in listOf(71, 79, 85, 86, 87, 106)) assertEquals("a list $room px high at x1.3", 1, winAchRestLinesFor(room, 1.15f, 1.3f))
+        assertEquals(2, winAchRestLinesFor(134, 1.15f, 1.3f)); assertEquals(2, winAchRestLinesFor(104, 1f, 1f)); assertEquals(1, winAchRestLinesFor(103, 1f, 1f))
+        assertEquals("a list with no limit", 2, winAchRestLinesFor(Int.MAX_VALUE, 2.75f, 1.3f))
+        val kit = src("NativePageKit.kt")
+        assertTrue("the list's room is known before its rows are built", "ctl.room = if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE" in kit)
     }
 
     @Test fun theSideMenusLongestEntryKeepsOneLine() {

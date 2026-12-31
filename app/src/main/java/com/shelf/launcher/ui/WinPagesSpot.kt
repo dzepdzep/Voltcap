@@ -166,7 +166,7 @@ private fun SpotCredits(ctx: WinSceneCtx, live: Boolean, light: Color, modifier:
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 3.dp))
-                                else WinFullText(d, color = SPOT_DIM, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
+                                else WinFullText(d, color = SPOT_DIM, fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
                             }
                             if (opened) {
                                 val facts = listOfNotNull(

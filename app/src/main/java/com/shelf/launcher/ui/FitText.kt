@@ -621,6 +621,28 @@ internal data class StableFitAutoSize(val max: Float, val min: Float, val lines:
 internal const val WIN_ACH_REST_LINES = 2
 
 /**
+ * 835b (CI, `AchFirstRowRoboTest` - the 529r P0 "the first achievement row appearing as a thin strip is unacceptable"): two lines
+ * made a closed row about 18 dp taller at the largest text, and on the smallest handheld (640 x 427 dp at x1.3) the list of ten
+ * windows (Side menu, Timeline, Memory card, Cardboard box, Airy home, Cube menu, Live tiles, Disc station, Layout Studio, Pocket
+ * classic) is lower than that row: the first achievement opened cut at the list's edge. The second line is for a list with the
+ * room for a two-line row ([winAchRestLinesFor]); a lower list keeps one line, which slides when the row is lit - as before 835.
+ */
+internal const val WIN_ACH_ROOM_BASE_DP = 64f
+internal const val WIN_ACH_ROOM_TEXT_DP = 40f
+
+/** 835b (pure): the description's lines in a list [roomPx] high - [WIN_ACH_REST_LINES] where a two-line row has room whole, else one. */
+internal fun winAchRestLinesFor(roomPx: Int, density: Float, fontScale: Float): Int =
+    if (roomPx >= (WIN_ACH_ROOM_BASE_DP + WIN_ACH_ROOM_TEXT_DP * fontScale) * density) WIN_ACH_REST_LINES else 1
+
+/** 835b: [winAchRestLinesFor] for the [NativeRows] list this row is in (its room is known before its rows are built). */
+@Composable
+internal fun winAchRestLines(): Int {
+    val rows = LocalNativeRows.current ?: return WIN_ACH_REST_LINES
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    return winAchRestLinesFor(rows.room, d.density, d.fontScale)
+}
+
+/**
  * Update 478 (D271): a window's name or line — [StableFullText] without the reserved height, so a short name takes one line
  * and the window's other parts keep their room (the Blades guide's Back was pushed under its edge by a reserved 2nd line).
  */

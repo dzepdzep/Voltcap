@@ -176,7 +176,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = silk.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, fontFamily = CHIP_MONO,
                                     modifier = Modifier.padding(start = 56.dp, top = 2.dp))
-                                else WinFullText(d, color = silk.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
+                                else WinFullText(d, color = silk.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
                             }
                             if (opened) listOfNotNull(ach.dateEarned?.let { "LATCHED  $it".trim() }, ach.unlockPercent?.let { "YIELD  %.1f %% of players".format(it) }).forEach { l ->
                                 Text(l, color = trace.copy(alpha = 0.85f), fontSize = 10.sp, fontFamily = CHIP_MONO, modifier = Modifier.padding(start = 56.dp, top = 1.dp))

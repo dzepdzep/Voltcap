@@ -204,7 +204,7 @@ private fun TimeMilestones(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = TIME_INK.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 34.dp, top = 2.dp))
-                                    else WinFullText(d, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 34.dp, top = 1.dp))
+                                    else WinFullText(d, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 34.dp, top = 1.dp))
                                 }
                                 if (opened) ach.unlockPercent?.let { pc ->
                                     Text("%.1f %% of players reached this".format(pc), color = a.copy(alpha = 0.9f), fontSize = 10.sp,

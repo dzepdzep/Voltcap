@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -465,7 +466,14 @@ internal fun NativeRows(
             val more = dir != null && (queued[0] > 0 ||
                 (if (dir == androidx.compose.ui.focus.FocusDirection.Down) state.canScrollForward else state.canScrollBackward))
             if (more && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) { queued[0]++; moves.trySend(dir!!); true } else false
-        }.nativeLazyCue(state, ink), state = state,
+        }.nativeLazyCue(state, ink)
+            // (835b: the list's room, known before its rows are built - they are composed inside this measure - so a row
+            // can keep its description to one line where a two-line row would not fit whole: winAchRestLines)
+            .layout { m, c ->
+                ctl.room = if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE
+                val p = m.measure(c)
+                layout(p.width, p.height) { p.place(0, 0) }
+            }, state = state,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(end = if (barRoom) 7.dp else 0.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing), content = content
     )
@@ -477,7 +485,11 @@ internal fun NativeRows(
 internal val LocalNativeLive = androidx.compose.runtime.compositionLocalOf { true }
 
 /** 682aq7: which row of a [NativeRows] list has the focus (its index; -1 none) - kept by [nativeItems]' rows. */
-internal class NativeRowsCtl { var focused = -1; var focusedKey: Any? = null }
+internal class NativeRowsCtl {
+    var focused = -1; var focusedKey: Any? = null
+    /** 835b: the list's height at most, px (its room on the page) - a state, so the rows follow a window that is resized. */
+    var room by androidx.compose.runtime.mutableIntStateOf(Int.MAX_VALUE)
+}
 internal val LocalNativeRows = androidx.compose.runtime.staticCompositionLocalOf<NativeRowsCtl?> { null }
 
 /** 682aq7: a native page's rows in a [NativeRows] list - each row tells the list when it has the focus. */

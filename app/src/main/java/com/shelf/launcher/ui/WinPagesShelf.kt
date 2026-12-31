@@ -159,7 +159,7 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = ink.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
-                                    else WinFullText(d, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
+                                    else WinFullText(d, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                                 }
                             }
                         }

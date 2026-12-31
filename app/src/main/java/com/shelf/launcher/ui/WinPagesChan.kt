@@ -172,7 +172,7 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) pal.ink else pal.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                     ach.description?.let { d ->
                                         if (opened) Text(d, color = pal.ink, fontSize = 12.sp, lineHeight = 16.sp)
-                                        else WinFullText(d, color = pal.muted, fontSize = 12.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 15.sp)
+                                        else WinFullText(d, color = pal.muted, fontSize = 12.sp, maxLines = winAchRestLines(), lineHeight = 15.sp)
                                     }
                                 }
                                 Spacer(Modifier.width(6.dp))

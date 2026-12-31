@@ -198,7 +198,7 @@ private fun PanelAchievements(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modi
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 3.dp))
-                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
+                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players have it".format(pc), color = if (on) Color.White else PdWarn, fontSize = 11.sp,

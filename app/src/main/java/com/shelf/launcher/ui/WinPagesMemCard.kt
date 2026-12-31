@@ -219,7 +219,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = MC_INK.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 16.sp, style = MC_TYPE,
                                     modifier = Modifier.padding(start = 38.dp, top = 3.dp))
-                                else WinFullText(d, color = MC_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp,
+                                else WinFullText(d, color = MC_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

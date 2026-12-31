@@ -7373,6 +7373,17 @@
    "found": "2026-12-31 whole-UI review (page sheets)",
    "evidence": "Rest835RoboTest.theCratesTrackListMeasuresAWholeRow",
    "fix": "The list's view ends on a whole row (674g), but the row was measured inside its 2 + 2 dp padding - 4 dp short. Measured with its padding."
+  },
+  {
+   "id": "D618",
+   "title": "Regression from D614 (835): at the largest text on the smallest handheld the first achievement of a game window opens cut at the list's edge (ten layouts)",
+   "rule": "R26",
+   "severity": "high",
+   "release_blocking": true,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (836) - cloud verified (AchFirstRowRoboTest 313, AchFirstRowRpc682rRoboTest)",
+   "found": "2026-12-31 GitHub CI run 52971087566 on ebc3242b: AchFirstRowRoboTest, 28 cases at x1.3 (Side menu, Timeline, Memory card, Cardboard box, Airy home, Cube menu, Live tiles, Disc station, Layout Studio, Pocket classic). Not caught before the push: the 835 run in the cloud did not include this test.",
+   "evidence": "AchFirstRowRoboTest; Rest835RoboTest.aClosedAchievementRowHasTwoLinesForItsDescription (winAchRestLinesFor)",
+   "fix": "The description's second line (D614) is given only by a list with the room for a two-line row whole: NativeRows records its room before its rows are built (NativeRowsCtl.room), the rows ask winAchRestLines(). A lower list keeps one line that slides when the row is lit, as before 835."
   }
  ]
 }

@@ -237,7 +237,7 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 62.dp, top = 3.dp))
-                                else WinFullText(d, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp,
+                                else WinFullText(d, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = winAchRestLines(), lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 62.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

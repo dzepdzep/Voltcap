@@ -1022,7 +1022,10 @@ internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
         panel = (if (l.bandedPanel) l.paper?.let { solid(it) } else null) ?: l.panel ?: l.paper?.let { solid(it) } ?: l.veil, frame = l.frame, frameW = l.frameW, corner = l.corner,
         mediaCorner = l.mediaCorner, mediaFrame = l.mediaFrame, mediaFrameW = l.mediaFrameW,
         ink = l.ink, muted = l.muted, accent = l.accent,
-        btnFill = l.btnFill, btnInk = l.btnInk, btnOnFill = l.btnOnFill, btnOnInk = l.btnOnInk, btnBorder = l.btnBorder, btnShape = shape,
+        // (Live tiles on a dark accent: its lit key is white with the accent's words - Play is always lit here, and a mid
+        // accent on white was hard to read at a key's size: near-black words on the white key)
+        btnFill = l.btnFill, btnInk = l.btnInk, btnOnFill = l.btnOnFill,
+        btnOnInk = if (layout == HomeLayout.LIVE && l.ink == Color.White) Color(0xFF111111) else l.btnOnInk, btnBorder = l.btnBorder, btnShape = shape,
         textKeys = l.btn == Btn.TEXT, details = l.details, play = l.play, mono = l.mono, caps = l.caps, stripes = l.stripes
     )
 }
