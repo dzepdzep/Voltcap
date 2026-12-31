@@ -47,6 +47,13 @@ class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
 
     fun next(room: Int): List<Int> = doors.mapNotNull { if (it.south == room) it.north else if (it.north == room) it.south else null }
 
+    /** The rooms up to [reach] doors away, yours first, the nearer ones before the others. */
+    fun around(room: Int, reach: Int): List<Int> {
+        val out = arrayListOf(room); var edge = listOf(room)
+        repeat(reach) { edge = edge.flatMap(::next).filter { it !in out }.distinct(); out += edge }
+        return out
+    }
+
     companion object {
         const val STAND = 2.25f
         const val PLINTH_OFF = 1.28f

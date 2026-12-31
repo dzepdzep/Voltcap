@@ -145,6 +145,8 @@ internal object TestHooks {
     val motionProbe = mutableStateOf(0)
     /** 911: `--ei voltcap_test_museum N` - Volt Museum opens with N made-up masteries (0: closed, the real ones again); nothing is saved (QA). */
     val museum = androidx.compose.runtime.mutableIntStateOf(0)
+    /** `--es voltcap_test_museum_quality FULL|LIGHT|AUTO|off`: how it is drawn, for this session only (QA). */
+    val museumQuality = mutableStateOf<com.shelf.launcher.data.Features.MuseumQuality?>(null)
     /** Update 481 (A5): `--es voltcap_test_catname "name"|off` — every console / collection label replaced this session (QA). */
     val catName = mutableStateOf<String?>(null)
     /** Update 456: `--ez voltcap_test_panelhold true|false` — the background held under the drawer / Settings (on by default; session only, for A/B runs). */
@@ -611,6 +613,7 @@ internal object TestHooks {
             panelHold.value = intent.getBooleanExtra("voltcap_test_panelhold", true)
             android.util.Log.e("VoltcapQA", "panelhold=${panelHold.value}")
         }
+        intent?.getStringExtra("voltcap_test_museum_quality")?.let { v -> if (enabled(context)) museumQuality.value = com.shelf.launcher.data.Features.MuseumQuality.values().firstOrNull { it.name == v } }
         if (intent?.hasExtra("voltcap_test_museum") == true && enabled(context)) {
             museum.intValue = intent.getIntExtra("voltcap_test_museum", 0).coerceIn(0, 200)
             if (museum.intValue > 0) MuseumDoor.ask = true else MuseumDoor.shut = true

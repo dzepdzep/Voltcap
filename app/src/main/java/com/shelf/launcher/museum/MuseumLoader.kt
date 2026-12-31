@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 class PictureFrom(val address: Any, val small: Boolean)
 
 /**
- * 911: makes the room you are in and the ones next door, and lets the others go: a hundred masteries take as much memory as twenty.
+ * 911: makes the room you are in, the ones next door, and what shows through the door after that, and lets the others go: a hundred masteries take as much memory as twenty.
  * The covers kept on the handheld come at once; what has to be fetched hangs a name sheet until it is there.
  */
 class MuseumLoader(
@@ -26,7 +26,8 @@ class MuseumLoader(
     private val picture: suspend (Exhibit, near: Boolean) -> Cover?,
     private val send: (Any) -> Unit
 ) {
-    private val have = HashSet<Int>()
+    /** Room to: made with everything (false = seen from far off only, through two doors: small pictures). */
+    private val have = HashMap<Int, Boolean>()
     private val covers = HashMap<Int, Map<String, Cover>>()
 
     /** Runs as long as the museum is open; [here] = the room you are in. */
@@ -34,9 +35,11 @@ class MuseumLoader(
         send(withContext(Dispatchers.Default) { MuseumPack.materials(style, full) })
         here.distinctUntilChanged().collectLatest { r ->
             val want = (listOf(r) + plan.next(r)).filter { it in plan.rooms.indices }
-            val gone = have - want.toSet()
+            val far = plan.around(r, 2) - want.toSet()
+            val gone = have.keys - want.toSet() - far.toSet()
             if (gone.isNotEmpty()) { have -= gone; covers -= gone; send(gone) }
-            want.forEach { if (it !in have) { covers[it] = read(it, true); make(it) } }
+            want.forEach { if (have[it] != true) { covers[it] = read(it, true); make(it) } }
+            far.forEach { if (it !in have) make(it, read(it, true)) }
             want.forEach { id ->
                 val got = covers[id].orEmpty()
                 val missing = plan.rooms[id].slots.filter { it.exhibit.key !in got }
@@ -52,9 +55,9 @@ class MuseumLoader(
         what.map { e -> async(Dispatchers.IO) { picture(e, near)?.let { e.key to it } } }.awaitAll().filterNotNull().toMap()
     }
 
-    private suspend fun make(id: Int) {
-        val pack = withContext(Dispatchers.Default) { MuseumPack.room(plan, plan.rooms[id], style, full, volt, nothing, covers[id].orEmpty()) }
-        have += id
+    private suspend fun make(id: Int, far: Map<String, Cover>? = null) {
+        val pack = withContext(Dispatchers.Default) { MuseumPack.room(plan, plan.rooms[id], style, full && far == null, volt, nothing, far ?: covers[id].orEmpty()) }
+        have[id] = far == null
         send(pack)
     }
 

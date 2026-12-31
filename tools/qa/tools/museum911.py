@@ -13,6 +13,15 @@ def grade(log: str, shots: set) -> list:
         m = re.search(r"STOP .*", log); add("run", False, m.group(0) if m else "no DONE")
     else: add("run", True, "to its end")
     m = re.search(r"opened: (room=.*)", log); add("opened", bool(m) and "ready=true" in m.group(1), m.group(1) if m else "no line")
+    # (Its first run passed with an empty museum: nothing hung there, so nothing had been tried.)
+    n = re.search(r"opened: .*exhibits=(\d+)", log); add("exhibits hang", bool(n) and int(n.group(1)) > 0, n.group(1) if n else "no line")
+    spot = lambda what: (lambda k: k and (k.group(1), k.group(2), k.group(3)))(re.search(what + r": room=(\d+) .*?x=(\S+) z=(\S+)", log))
+    a, b, c, d = spot("opened"), spot("after three R1"), spot("moving"), spot("D-pad up held")
+    add("R1 walks to exhibits", bool(a and b) and a != b and b[0] != "0", f"{a} -> {b}")
+    add("D-pad walks", bool(c and d) and c != d, f"{c} -> {d}")
+    add("A opens the card", "A: sheet=card" in log, "sheet"); add("X opens the map", "X: sheet=guide0" in log, "sheet")
+    for q, want in (("LIGHT", "full=false"), ("FULL", "full=true")):
+        k = re.search(rf"\b{q}: (room=.*)", log); add(f"drawn on {q}", bool(k) and want in k.group(1) and "ready=true" in k.group(1), k.group(1) if k else "no line")
     m = re.search(r"rest: drawn (\d+) -> (\d+)", log)
     add("nothing drawn at rest", "NOT TESTED" if not m else int(m.group(2)) - int(m.group(1)) <= 2, m.group(0) if m else "no line")
     m = re.search(r"closed: lines (\d+) -> (\d+)", log)
@@ -20,7 +29,7 @@ def grade(log: str, shots: set) -> list:
     m = re.search(r"back from Home: (room=.*)?", log)
     add("comes back from Home", "NOT TESTED" if not m else bool(m.group(1)) and "ready=true" in m.group(1), m.group(0) if m else "emulator only")
     m = re.search(r"fatal=(\d+)", log); add("no crash", bool(m) and m.group(1) == "0", m.group(0) if m else "no line")
-    want = {"1in", "2turned", "3third", "4card", "5volt", "6map", "8closed"}
+    want = {"1in", "2turned", "3third", "4card", "5volt", "6map", "8closed", "9LIGHT", "9FULL"}
     add("pictures", want <= shots, "missing: " + ", ".join(sorted(want - shots)) if want - shots else "all there, to be looked at")
     return out
 

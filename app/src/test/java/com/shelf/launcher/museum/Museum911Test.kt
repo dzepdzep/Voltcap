@@ -168,6 +168,28 @@ class Museum911Test {
         assertEquals(listOf("at 2", "ready", "lost", "no"), heard)
     }
 
+    @Test fun onlyWhatYouCanSeeIsDrawn() {
+        val plan = MuseumPlan.of(MuseumContent911.some(40))
+        val w = MuseumWalk(plan)
+        fun shown() = Camera.of(w, 1.78f).rooms(plan, plan.roomAt(w.x, w.z)!!.id)
+        assertEquals("from the entrance through two doors", listOf(0, 1, 2), shown())
+        w.goTo(plan.rooms[2].slots[2], at = true)
+        assertEquals("at a picture on the wall: this room only", listOf(2), shown())
+        w.jump(3); assertEquals("just inside a door, looking on", listOf(3, 2, 4, 5).sorted(), shown().sorted().let { if (5 in plan.rooms.indices) it else it + 5 })
+        // Whatever hangs in a room and shows on the screen belongs to a room that is drawn.
+        val rnd = java.util.Random(911)
+        repeat(4000) {
+            val r = plan.rooms[rnd.nextInt(plan.rooms.size)].floor
+            val c = Camera(r.x0 + 0.4f + rnd.nextFloat() * (r.x1 - r.x0 - 0.8f), 1.6f, r.z0 + 0.4f + rnd.nextFloat() * (r.z1 - r.z0 - 0.8f), rnd.nextFloat() * 6.28f - 3.14f, rnd.nextFloat() * 1.3f - 0.7f, Camera.WIDE, 1.78f, if (rnd.nextBoolean()) 0.42f else 0f)
+            val here = plan.roomAt(c.x, c.z)!!.id
+            val drawn = c.rooms(plan, here)
+            plan.doors.filter { it.south == here || it.north == here }.forEach { d ->
+                val inDoor = listOf(-1.1f, 0f, 1.1f).any { dx -> listOf(0.1f, 1.5f, 2.9f).any { y -> c.onScreen(d.x + dx, y, d.z)?.let { (u, v) -> kotlin.math.abs(u) <= 1f && kotlin.math.abs(v) <= 1f } == true } }
+                if (inDoor) assertTrue("door ${d.south}-${d.north}", (if (d.south == here) d.north else d.south) in drawn)
+            }
+        }
+    }
+
     @Test fun picturesKeepTheScreensOwnBeat() {
         fun ms(rate: Float, full: Boolean) = MuseumSurface.every(rate, full) / 1e6f
         fun shown(rate: Float, full: Boolean): Float { val beat = 1000f / rate; return rate / kotlin.math.ceil(ms(rate, full) / beat) }

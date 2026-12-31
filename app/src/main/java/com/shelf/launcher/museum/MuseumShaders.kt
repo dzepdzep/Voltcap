@@ -48,10 +48,12 @@ void main() { gl_FragColor = vec4(mix(texture2D(uTex, vTex).rgb * vTone, uMist, 
 }
 
 /** Where the picture is taken from: plain matrices (column by column, as OpenGL wants them). */
-class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float, wide: Float, private val aspect: Float, aside: Float = 0f) {
+class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, pitch: Float, wide: Float, private val aspect: Float, aside: Float = 0f) {
     /** Turns the world so you look along -z. */
     val look = FloatArray(16)
     val see: FloatArray
+    /** How far to the left and right (radians) anything on the screen can be. */
+    private val reach: Float
 
     init {
         val cy = kotlin.math.cos(yaw); val sy = kotlin.math.sin(yaw); val cp = kotlin.math.cos(pitch); val sp = kotlin.math.sin(pitch)
@@ -69,6 +71,31 @@ class Camera(val x: Float, val y: Float, val z: Float, yaw: Float, pitch: Float,
         val p = FloatArray(16)
         p[0] = 1f / (half * aspect); p[5] = 1f / half; p[10] = -(far + near) / (far - near); p[11] = -1f; p[14] = -2f * far * near / (far - near); p[8] = aside
         see = times(p, look)
+        // (Looking up or down the corners of the screen reach further round.)
+        val front = cp - half * kotlin.math.abs(sp)
+        reach = if (front <= 0.05f) kotlin.math.PI.toFloat() else kotlin.math.atan2(half * aspect * (1f + kotlin.math.abs(aside)), front)
+    }
+
+    /** Can you look through this door? What lies behind you, or round a corner, isn't drawn at all. */
+    fun through(d: Door): Boolean {
+        val z0 = d.z - MuseumPlan.WALL; val w = MuseumPlan.DOOR_W / 2
+        if (kotlin.math.abs(x - d.x) < w + 1.6f && z > z0 - 1.6f && z < d.z + 1.6f) return true
+        fun side(px: Float, pz: Float) = MuseumWalk.wrap(kotlin.math.atan2(px - x, -(pz - z)) - yaw)
+        val mid = side(d.x, (d.z + z0) / 2)
+        val wide = floatArrayOf(-w, w).maxOf { dx -> maxOf(kotlin.math.abs(MuseumWalk.wrap(side(d.x + dx, d.z) - mid)), kotlin.math.abs(MuseumWalk.wrap(side(d.x + dx, z0) - mid))) }
+        return kotlin.math.abs(mid) - wide <= reach
+    }
+
+    /** The rooms in the picture: the one you are in, and up to two doors on, as far as you can see through them. */
+    fun rooms(plan: MuseumPlan, here: Int): List<Int> {
+        val out = arrayListOf(here); var edge = listOf(here)
+        // (From behind Volt the eye may still be in the room before.)
+        plan.roomAt(x, z)?.id?.let { if (it != here) { out += it; edge = listOf(here, it) } }
+        repeat(2) {
+            edge = edge.flatMap { r -> plan.doors.filter { (it.south == r || it.north == r) && through(it) }.map { if (it.south == r) it.north else it.south } }.filter { it !in out }.distinct()
+            out += edge
+        }
+        return out
     }
 
     /** Where a point is on the screen: -1..1 to the right and up; null = behind you. */

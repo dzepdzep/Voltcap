@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -185,6 +186,9 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
         wake[0]()
     }
     LaunchedEffect(Unit) { sounds?.play(UiSound.OPEN) }
+    if (TestHooks.museum.intValue > 0) LaunchedEffect(sheet) {
+        android.util.Log.e("VoltcapQA", "museum sheet=" + when (val s = sheet) { is MuseumSheet.Card -> "card"; is MuseumSheet.Guide -> "guide${s.tab}"; null -> "none" } + " exhibits=${show.exhibits.size} list=$asList")
+    }
     // The first lines about the buttons go once you have found your way.
     LaunchedEffect(Unit) { snapshotFlow { room to facing }.collect { if (room > 0 && facing != null) { kotlinx.coroutines.delay(9_000); hints = false } } }
     DisposableEffect(Unit) { onDispose { pad.release(); walk.asideTo = 0f; MuseumPlace.leftAt = android.os.SystemClock.elapsedRealtime() } }
@@ -242,7 +246,7 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
     val context = LocalContext.current
     val style = Features.museumStyle.state.value
     val volt = Features.museumVolt.state.value
-    val quality = Features.museumQuality.state.value
+    val quality = TestHooks.museumQuality.value ?: Features.museumQuality.state.value
     val full = when (quality) {
         Features.MuseumQuality.FULL -> true
         Features.MuseumQuality.LIGHT -> false
@@ -397,7 +401,7 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, hints: Boolean
         Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             facing?.let { s ->
                 Row(
-                    Modifier.widthIn(max = 460.dp).clip(uiRounded(18.dp)).background(back)
+                    Modifier.widthIn(max = 460.dp).clip(uiRounded(18.dp)).background(back).fingerOnly()
                         .shelfClickable(uiRounded(18.dp)) { act(MuseumAct.LOOK) }.padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -431,9 +435,12 @@ private fun MuseumKeys(keys: List<Pair<String, String>>) {
     }
 }
 
+/** The controller never rests on it: while you walk it has its own keys, a lit button would only promise that A presses it. */
+private fun Modifier.fingerOnly() = focusProperties { canFocus = false }
+
 @Composable
 private fun HudButton(icon: ImageVector, label: String, back: Color, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clip(CircleShape).background(back).shelfClickable(CircleShape) { onClick() }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(40.dp).clip(CircleShape).background(back).fingerOnly().shelfClickable(CircleShape) { onClick() }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }

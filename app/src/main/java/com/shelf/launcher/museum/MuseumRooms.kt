@@ -232,7 +232,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             shiny(book.of(Look.METAL, "gold"), light, x - 0.43f, 0.80f, z - 0.43f, x + 0.43f, 0.82f, z + 0.43f)
             // (Nothing mastered: the stand waits empty.)
             if (plan.slots.isNotEmpty()) trophy(book, x, 0.86f, z, 1.02f, light, along = true)
-            letters(book, "end", f.cx, 3.35f, f.z0 + 0.012f, 0f, 1f, 6.4f, 0.8f)
+            letters(book, "end", f.cx, 3.35f, f.z0 + 0.012f, 0f, 1f, 4.0f, 0.5f)
         }
     }
 

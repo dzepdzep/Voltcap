@@ -77,7 +77,7 @@ class MuseumShot911RoboTest {
             val c = Camera.of(w, aspect)
             val here = plan.roomAt(w.x, w.z)!!.id
             if (views.isNotEmpty()) views.append(",")
-            views.append("""{"name":"$name","aspect":$aspect,"see":[${c.see.joinToString()}],"look":[${c.look.joinToString()}],"eye":[${c.x},${c.y},${c.z}],"rooms":[${(listOf(here) + plan.next(here)).joinToString()}],"me":${if (w.behind > 0.45f) "[" + Camera.standing(w.x, w.z, w.heading).joinToString() + "]" else "null"}}""")
+            views.append("""{"name":"$name","aspect":$aspect,"see":[${c.see.joinToString()}],"look":[${c.look.joinToString()}],"eye":[${c.x},${c.y},${c.z}],"rooms":[${c.rooms(plan, here).joinToString()}],"me":${if (w.behind > 0.45f) "[" + Camera.standing(w.x, w.z, w.heading).joinToString() + "]" else "null"}}""")
         }
         fun MuseumWalk.go(steps: Int) { repeat(steps) { step(1f / 60f) } }
         view("enter", 1.778f) { }

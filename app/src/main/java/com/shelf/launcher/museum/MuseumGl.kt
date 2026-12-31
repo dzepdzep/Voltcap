@@ -28,7 +28,7 @@ interface MuseumNews {
 }
 
 /**
- * 911: draws the museum with OpenGL ES 2.0: only the rooms that are loaded (yours and the ones next door), nothing while nothing moves.
+ * 911: draws the museum with OpenGL ES 2.0: only the rooms you can see from where you stand (up to two doors on), nothing while nothing moves.
  */
 class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumStyle, private val full: Boolean, private val volt: Boolean, private val news: MuseumNews) : GLSurfaceView.Renderer {
     private class Piece(val look: Look, val tex: String, val corners: Int, val index: Int, val count: Int)
@@ -97,7 +97,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         val cam = Camera.of(walk, aspect)
         val here = walk.plan.roomAt(walk.x, walk.z)?.id ?: 0
-        val shown = (listOf(here) + walk.plan.next(here)).mapNotNull { rooms[it] }
+        val shown = cam.rooms(walk.plan, here).mapNotNull { rooms[it] }
         if (shown.isNotEmpty() && materials.isNotEmpty()) {
             GLES20.glEnable(GLES20.GL_DEPTH_TEST); GLES20.glEnable(GLES20.GL_CULL_FACE); GLES20.glDisable(GLES20.GL_BLEND)
             stride += walk.speed * dt * 4.2f

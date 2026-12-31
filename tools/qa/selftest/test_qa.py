@@ -4290,9 +4290,9 @@ class TestReleaseCi821(unittest.TestCase):
 
 class TestMuseum911(unittest.TestCase):
     """911: the museum run's grader never turns a missing step into a PASS."""
-    GOOD = ("x opened: room=0 drawn=40 pace=16.0 mirror=true full=true ready=true x=1 z=1\nx rest: drawn 90 -> 90 in 6 s\n"
+    GOOD = ("x opened: room=0 drawn=40 pace=16.0 mirror=true full=true ready=true x=1 z=1 sheet=none exhibits=12 list=false\nx after three R1: room=1 drawn=50 ready=true x=2 z=-5\nx A: sheet=card exhibits=12 list=false\nx X: sheet=guide0 exhibits=12\nx moving: room=1 drawn=70 ready=true x=2 z=-9\nx D-pad up held: room=1 drawn=90 ready=true x=2 z=-10\nx LIGHT: room=1 pace=30.1 full=false ready=true\nx FULL: room=1 pace=16.1 full=true ready=true\nx rest: drawn 90 -> 90 in 6 s\n"
             "x back from Home: room=1 drawn=9 ready=true x=1\nx closed: lines 12 -> 12\nx run done fatal=0\nDONE\n")
-    SHOTS = {"1in", "2turned", "3third", "4card", "5volt", "6map", "8closed"}
+    SHOTS = {"1in", "2turned", "3third", "4card", "5volt", "6map", "8closed", "9LIGHT", "9FULL"}
 
     def setUp(self):
         import museum911
@@ -4309,6 +4309,9 @@ class TestMuseum911(unittest.TestCase):
         self.assertEqual("FAIL", self.g(self.GOOD, {"1in"})["pictures"])
         self.assertEqual("NOT TESTED", self.g(re.sub("x back.*\n", "", self.GOOD))["comes back from Home"])
         self.assertEqual("FAIL", self.g("")["run"])
+        empty = self.GOOD.replace("exhibits=12", "exhibits=0").replace("after three R1: room=1 drawn=50 ready=true x=2 z=-5", "after three R1: room=0 drawn=50 ready=true x=1 z=1").replace("A: sheet=card", "A: sheet=none")
+        for n in ("exhibits hang", "R1 walks to exhibits", "A opens the card"): self.assertEqual("FAIL", self.g(empty)[n])
+        self.assertEqual("FAIL", self.g(self.GOOD.replace("x=2 z=-10", "x=2 z=-9"))["D-pad walks"])
 
 
 if __name__ == "__main__":

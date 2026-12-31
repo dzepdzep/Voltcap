@@ -9,7 +9,7 @@ D=$(dirname "$0")
 A() { am start -n $P/com.shelf.launcher.MainActivity "$@" > /dev/null 2>&1; }
 log() { echo "$(date +%T) $*" >> $L; }
 if [ "$MODE" = restore ]; then
-  A --ei voltcap_test_museum 0; sleep 1; A --ez voltcap_test_preview false; sleep 1
+  A --ei voltcap_test_museum 0 --es voltcap_test_museum_quality off; sleep 1; A --es voltcap_test_fixture off --es voltcap_test_artfix off; sleep 1; A --ez voltcap_test_preview false; sleep 1
   A --es voltcap_test_snapshot restore; sleep 3
   log "restore verify: $(cut -c1-60 $F/voltcap_test_snapshot_verify.txt 2>/dev/null)"; exit 0
 fi
@@ -20,26 +20,37 @@ fg() { for w in 1 2 3 4; do case "$(dumpsys window | grep mCurrentFocus | tail -
 k() { fg; input keyevent KEYCODE_$1; sleep ${2:-0.35}; }
 shot() { screencap -p $OUT/$1.png; }
 last() { logcat -d -s VoltcapQA | grep "museum room=" | tail -1 | sed 's/.*museum room/room/'; }
+sheet() { logcat -d -s VoltcapQA | grep "museum sheet=" | tail -1 | sed 's/.*museum sheet/sheet/'; }
 drawn() { last | sed 's/.*drawn=\([0-9]*\).*/\1/'; }
 dumpsys power | grep -q "mWakefulness=Awake" || fail "asleep - not woken"
 pm path $P > /dev/null 2>&1 || fail "$P not installed"
 touch $F/qa_nolaunch $F/voltcap_test_hooks
-A --ez voltcap_test_nolaunch true; sleep 1
+si=$(sh $D/standins.sh); log "$si"
+A --ez voltcap_test_fixture_roms true --ez voltcap_test_nolaunch true; sleep 6
 A --es voltcap_test_snapshot save; sleep 2
+A --es voltcap_test_artfix "delay=0"; sleep 2
+A --es voltcap_test_fixture "names=real,art=${QA_ART:-covers},meta=real"; sleep 2
 A --ez voltcap_test_preview true; sleep 1
 fg
 A --ei voltcap_test_museum $N; sleep 9; shot 1in
-log "opened: $(last)"
+log "opened: $(last) $(sheet)"
 [ -n "$(last)" ] || fail "the museum did not open"
 s=$(wm size | tail -1 | sed 's/.*: //'); a=${s%x*}; b=${s#*x}; if [ $a -gt $b ]; then W=$a; H=$b; else W=$b; H=$a; fi
 fg; input swipe $((W * 6 / 10)) $((H / 2)) $((W * 4 / 10)) $((H / 2)) 900; sleep 1; shot 2turned
 for i in 1 2 3; do k BUTTON_R1 2.4; done; shot 3third
 log "after three R1: $(last)"
-k BUTTON_A 1.6; shot 4card; k BUTTON_B 1.4
+k BUTTON_A 1.6; shot 4card; log "A: $(sheet)"; k BUTTON_B 1.4
 k BUTTON_Y 1.6; shot 5volt; k BUTTON_Y 1
-k BUTTON_X 1.4; shot 6map; k BUTTON_B 1.2
+k BUTTON_X 1.4; shot 6map; log "X: $(sheet)"; k BUTTON_B 1.2
 i=0; while [ $i -lt 5 ]; do k BUTTON_R1 1.1; i=$((i + 1)); done
 log "moving: $(last)"
+fg; input keyevent --longpress KEYCODE_DPAD_UP; sleep 2.2; log "D-pad up held: $(last)"
+for q in LIGHT FULL; do
+  A --es voltcap_test_museum_quality $q; sleep 5; shot 9$q
+  i=0; while [ $i -lt 4 ]; do k BUTTON_L1 1.2; i=$((i + 1)); done; log "$q: $(last)"
+  i=0; while [ $i -lt 4 ]; do k BUTTON_R1 1.2; i=$((i + 1)); done
+done
+A --es voltcap_test_museum_quality off; sleep 4
 sleep 4; r1=$(drawn); sleep 6; r2=$(drawn); log "rest: drawn $r1 -> $r2 in 6 s"
 if [ "$(getprop ro.kernel.qemu)" = 1 ] || [ "$(getprop ro.boot.qemu)" = 1 ]; then
   fg; input keyevent KEYCODE_HOME; sleep 3; A; sleep 4; shot 7back; log "back from Home: $(last)"

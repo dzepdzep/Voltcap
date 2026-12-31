@@ -205,6 +205,10 @@ esac
 # (911: review_layouts "MUSEUM" - Volt Museum with made-up masteries, its rooms really drawn by the emulator's OpenGL ES: tools/qa/device/museum911.sh)
 if [ "${QA_REVIEW_LAYOUTS:-}" = MUSEUM ]; then
   adb push tools/qa/device/museum911.sh /data/local/tmp/ > /dev/null
+  python3 tools/qa/tools/fetch_realart.py --standins qa_covers | tail -1 | tee -a "$S"
+  adb push qa_covers /data/local/tmp/ > /dev/null 2>&1; adb shell chmod -R a+rX /data/local/tmp/qa_covers
+  adb shell "mkdir -p /sdcard/Android/data/$P/files/qa_covers && cp /data/local/tmp/qa_covers/* /sdcard/Android/data/$P/files/qa_covers/" 2>/dev/null \
+    || adb shell "run-as $P sh -c 'mkdir -p /sdcard/Android/data/$P/files/qa_covers && cp /data/local/tmp/qa_covers/* /sdcard/Android/data/$P/files/qa_covers/'"
   precheck mu911 || finish
   timeout 60 adb shell "cd /data/local/tmp && setsid sh museum911.sh run mu911 > /dev/null 2>&1 < /dev/null &"
   if waitdone /sdcard/pc/mu911 mu911 400; then note "museum: run finished"; else note "museum: DID NOT FINISH (NOT TESTED)"; fi
