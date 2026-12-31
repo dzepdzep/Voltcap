@@ -6,6 +6,7 @@ Results taken in: docs/qa-evidence/hw-20261231-842 (QA device, 0 crashes, all 47
 - **Not changed:** the home draws at rest (step 7 of HW-61; with the old dashboard too, D18).
 - **Files:** `ui/DialogChrome.kt`, `ui/AchievementViews.kt`, `ui/GameWindow.kt` (lowerLookFor, lowerKeyInk, litInk), `ui/LowerCompanions.kt`, `2`, `3`, `ui/LowerHalf.kt`, `ui/LauncherScreen.kt`; tests `ThorFixes843RoboTest` (new), `LowerFixes842RoboTest` (Live tiles' limit raised). Nothing to copy (edited in `app/`).
 - **Checked - CLOUD RENDER / simulator only:** colours measured in every layout, pictures of the menus, achievements and missing covers looked at; the companion, window, half, second-pad and achievement tests; strict static checks.
+- **Build:** qa-843-2f0baf8 (tools/qa/builds.json); full check on GitHub green.
 - **NOT TESTED:** everything of this on hardware (HW-61 step 12); D630 has no automatic test.
 
 # Update 842 (31 Dec 2026, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - review of the dual-screen work (838 - 840): eight defects found and fixed, D619 - D626
