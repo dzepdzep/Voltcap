@@ -219,7 +219,9 @@ fun SecondScreenHome(
      * Update 193: a Voltcap shortcut in the dock that isn't a page here (a switch, an Android panel): does it and returns
      * what to say in the note on this screen (null: nothing to say). Null: no Voltcap shortcuts in this dock.
      */
-    onShortcut: ((String) -> String?)? = null
+    onShortcut: ((String) -> String?)? = null,
+    /** 907: all apps or "Add to dock" is open over the page (true) or closed again. */
+    onSheet: ((Boolean) -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("SecondScreenHome")
     // Without a Games page (the companion), a saved "Games" choice shows the Art page.
@@ -324,6 +326,7 @@ fun SecondScreenHome(
         } else onLaunchApp(app)
     }
     val latestOverlay by rememberUpdatedState({ drawerOpen || pickerOpen || menuFor != null })
+    onSheet?.let { tell -> val open = drawerOpen || pickerOpen; androidx.compose.runtime.SideEffect { tell(open) } }
     val latestCloseOverlay by rememberUpdatedState({ drawerOpen = false; pickerOpen = false; menuFor = null })
     androidx.compose.runtime.DisposableEffect(Unit) {
         val back: () -> Unit = {
@@ -579,7 +582,7 @@ fun SecondScreenHome(
         dockNote?.let { note ->
             Box(Modifier.fillMaxSize().padding(top = 58.dp), contentAlignment = Alignment.TopCenter) {
                 FullText(
-                    note, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                    note, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false, // (907, D949)
                     modifier = Modifier.widthIn(max = 520.dp).clip(RoundedCornerShape(50))
                         .background(Color.Black.copy(alpha = 0.72f)).padding(horizontal = 16.dp, vertical = 8.dp)
                 )

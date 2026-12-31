@@ -106,6 +106,19 @@ internal open class FirstStart903RoboTest {
         key(KeyEvent.KEYCODE_BUTTON_L1); assertEquals("Step 4 of 5", step())
     }
 
+    /** 907 (D948, Thor): a tap on an empty spot, then R1 - nothing had the focus, the window never got the button. */
+    @Test fun theShoulderKeysWorkAfterATouch() {
+        open(); val w = win()
+        fun first(v: android.view.View): android.view.View? = when (v) { is androidx.compose.ui.platform.ViewRootForTest -> v
+            is android.view.ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { first(v.getChildAt(it)) }; else -> null }
+        val cv = first(w)!!
+        // (what a touch leaves behind: touch mode, and no view with the focus)
+        org.robolectric.util.ReflectionHelpers.setField(org.robolectric.util.ReflectionHelpers.getField<Any>(cv, "mAttachInfo"), "mInTouchMode", true)
+        cv.clearFocus(); frames(6)
+        assertTrue("as after a touch", cv.isInTouchMode && !cv.hasFocus() && focused() == null)
+        key(KeyEvent.KEYCODE_BUTTON_R1); assertEquals("Step 2 of 5", step()); assertNotNull("something is lit again", focused())
+    }
+
     @Test fun aLookAtItWhileItLands() {
         open(); repeat(4) { press("Next") }
         press("Spotlight"); press("Have a look"); assertEquals(HomeLayout.SPOT, a.homeLayout)

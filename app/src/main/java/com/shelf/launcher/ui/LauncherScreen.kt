@@ -2335,12 +2335,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     SideEffect { CompanionBridge.platformTiles = categoryTiles }
     // 906 (owner: "the second screen opens before I have chosen the player"): it waits for the choice.
     val secondWaits = whoDeciding || whoPending || showFirstRun || (whoAsk && whoAtStart)
-    // What the second screen shows.
+    // The screensaver on the second screen.
     @Composable
-    fun SecondScreenContent() {
-        val game = focusedGame
-        if (secondWaits) SecondWaiting()
-        else if (screensaverOn && secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.BLACK) {
+    fun SecondSaver() {
+        // (Its slides are gone the moment it is dismissed; it still fades for a quarter of a second.)
+        val held = remember { mutableStateOf(secondSaverSlides) }
+        if (screensaverOn && held.value !== secondSaverSlides) held.value = secondSaverSlides
+        if (secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.BLACK) {
             androidx.compose.foundation.layout.Box(
                 Modifier
                     .fillMaxSize()
@@ -2349,9 +2350,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         detectTapGestures { screensaverOn = false }
                     }
             )
-        } else if (screensaverOn && secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.KEEP) {
+        } else {
             ScreenSaver(
-                slides = secondSaverSlides,
+                slides = held.value,
                 nowPlaying = state.nowPlaying,
                 showMusic = when (secondSaverMode) {
                     com.shelf.launcher.data.SecondScreenSaver.MUSIC,
@@ -2373,7 +2374,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 albumBlur = state.appearance.secondMusicBlurArt,
                 albumBlurPercent = state.appearance.secondMusicBlur
             )
-        } else if (LookSecondScreen.content != null && !(showDetails && state.appearance.secondDetails)) {
+        }
+    }
+    // The page the second screen shows.
+    @Composable
+    fun SecondPageContent() {
+        val game = focusedGame
+        if (LookSecondScreen.content != null && !(showDetails && state.appearance.secondDetails)) {
             // Pass 5: a category look that uses the lower screen (Pocket Dashboard's grid of systems) while it's open.
             LookSecondScreen.content?.invoke()
         } else if (TwinScreens.ctx != null && state.appearance.homeLayout.isTwin && SecondScreenShown.value &&
@@ -2558,6 +2565,18 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onCloseGameWindow = { showDetails = false }
             )
             }
+        }
+    }
+    // What the second screen shows. 907 (D946): the screensaver fades in over the page as it does on the main screen (it was there at once,
+    // while the other one took a second), and the page is only taken away once it is covered.
+    @Composable
+    fun SecondScreenContent() {
+        if (secondWaits) { SecondWaiting(); return }
+        val saver = remember { androidx.compose.animation.core.MutableTransitionState(false) }
+        saver.targetState = screensaverOn && secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.KEEP
+        Box(Modifier.fillMaxSize()) {
+            if (!(saver.isIdle && saver.currentState)) SecondPageContent()
+            AnimatedVisibility(saver, enter = fadeIn(tween(1200)), exit = fadeOut(tween(250))) { SecondSaver() }
         }
     }
     // Update 326 (R1 audit): the Disc / Case / Spine picked for every game apply only where their R1 tiles do (LookStyles).

@@ -76,6 +76,13 @@ internal fun CategoryWarmup(state: LauncherUiState) {
         delay(300)
         warmCaseFaces(context, lists.take(2).flatMap { it.drop(1) }.map(::warm))
     }
+    // 908: your consoles' logos read once, quietly after the start: in "All" each new console read its logo on the screen's thread as you came to it.
+    LaunchedEffect(state.games.size) {
+        delay(2500)
+        if (com.shelf.launcher.device.MemoryBudget.small(context)) return@LaunchedEffect
+        val names = withContext(Dispatchers.Default) { state.games.mapTo(LinkedHashSet()) { it.platform }.take(40) }
+        withContext(Dispatchers.IO) { for (p in names) { runCatching { PlatformLogos.baked(context, p); PlatformLogos.plain(context, p) }; delay(15) } }
+    }
     LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, coverPx) {
         // Update 205: this category's games were seen — their scans are saved on the device with the rest of the art.
         delay(600)

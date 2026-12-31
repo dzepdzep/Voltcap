@@ -1,0 +1,105 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.shelf.launcher.LauncherUiState
+import com.shelf.launcher.data.AppearanceSettings
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.HomeLayout
+import com.shelf.launcher.data.SourceType
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/**
+ * 908 (D137, Thor 31 Dec: Case stacks with Right held, "All" 91-99 % of the frames late, one console 18 %): what the screen's own thread spends
+ * per step with many consoles against one. CLOUD, not hardware evidence.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w790dp-h444dp-land-xhdpi")
+class ManyConsoles908RoboTest {
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    private var focus by mutableIntStateOf(0)
+    private var many by mutableStateOf(false)
+    private val consoles = listOf("SNES", "PS1", "GBA", "N64", "Dreamcast", "GameCube", "PS2", "NES", "Genesis", "PSP", "Saturn", "Wii", "3DS", "NDS", "Switch", "GB")
+    private fun lib(all: Boolean) = (0 until 64).map { val p = if (all) consoles[it % consoles.size] else "SNES"; Game("Game number $it", p, it, SourceType.ROM, romPath = "/$all/$it.rom") }
+    private val libs = mapOf(false to lib(false), true to lib(true))
+    private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
+    private fun cpu() = java.lang.management.ManagementFactory.getThreadMXBean().currentThreadCpuTime / 1e6
+
+    private fun held(layout: HomeLayout, all: Boolean): Pair<List<Double>, Int> {
+        compose.runOnUiThread { focus = 0; many = all }; frames(60); Thread.sleep(300); frames(20)
+        val before = MainThreadPictures.made
+        val out = ArrayList<Double>()
+        // (VOLTCAP_PROF=1: where the screen's thread is, sampled -> app/build/prof908_*.txt)
+        val main = Thread.currentThread(); var on = System.getenv("VOLTCAP_PROF") != null; val inc = HashMap<String, Int>(); var n = 0
+        val sampler = if (on) kotlin.concurrent.thread { while (on) { Thread.sleep(1); val st = main.stackTrace; if (st.none { "shelf.launcher.ui.ManyConsoles908RoboTest" in it.className && it.methodName == "frames" }) continue; n++
+            st.map { it.className.substringAfterLast('.') + "." + it.methodName + (if ("shelf" in it.className) ":" + it.lineNumber else "") }.toSet().forEach { k -> inc.merge(k, 1, Int::plus) } } } else null
+        repeat(40) { compose.runOnUiThread { StepPace.mark(); focus++ }; repeat(3) { val t = cpu(); frames(1); out += cpu() - t; Thread.sleep(8) } }
+        on = false; sampler?.join(); if (n > 0) java.io.File("build/prof908_${layout}_$all.txt").writeText("$n\n" + inc.entries.sortedByDescending { it.value }.take(400).joinToString("\n") { "${it.value * 100 / n}% ${it.key}" })
+        println("908 $layout ${if (all) "all" else "one"}: mean ${"%.1f".format(out.average())} p90 ${"%.1f".format(out.sorted()[108])} max ${"%.1f".format(out.max())} ms; pictures on the screen's thread ${MainThreadPictures.made - before}")
+        return out to MainThreadPictures.made - before
+    }
+
+    @Test fun manyConsolesMakeNoPicturesOnTheScreensThread() {
+        com.shelf.launcher.data.Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        var layout by mutableStateOf(HomeLayout.STACKS)
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        val media = libs.values.flatten().associate { it.stableKey to emptyList<Pair<String, String>>() }
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.fillMaxSize()) {
+            StyleHome(layout, LauncherUiState(games = libs.getValue(many), focusedIndex = focus, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = layout)), emptyMap(), emptyList(), actions)
+        } } }
+        val bad = ArrayList<String>()
+        for (l in listOf(HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.SHOP)) {
+            compose.runOnUiThread { layout = l }
+            for (all in listOf(false, true)) held(l, all).let { if (it.second > 0) bad += "$l ${if (all) "all" else "one"}: ${it.second}" }
+        }
+        assertTrue("made on the screen's thread: $bad", bad.isEmpty())
+    }
+
+    /** Every home, many consoles: what reads or scales a picture on the screen's thread while you go along. VOLTCAP_PICS=1 -> app/build/pics908.txt */
+    @Test fun survey() {
+        org.junit.Assume.assumeTrue(System.getenv("VOLTCAP_PICS") != null)
+        com.shelf.launcher.data.Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        var layout by mutableStateOf(HomeLayout.STACKS); many = true
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        val media = libs.values.flatten().associate { it.stableKey to emptyList<Pair<String, String>>() }
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.fillMaxSize()) {
+            val st = LauncherUiState(games = libs.getValue(true), focusedIndex = focus, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = layout))
+            if (layout == HomeLayout.CLASSIC) GameDock(games = st.games, art = emptyMap(), focusedIndex = focus, lastPlayedAt = emptyMap(), raProgress = emptyMap(), onFocus = {}, onLaunch = {}, onOpenOptions = {},
+                onViewAchievements = {}, awards = emptyMap(), favorites = emptySet(), onToggleFavorite = {}, artOverrides = emptyMap(), badgeMode = com.shelf.launcher.AchievementBadgeMode.PROGRESS,
+                badgeNextToTitle = false, recentUnlocks = emptyList(), onCycleBadgeMode = {}, loopTick = 0, loopStep = 0, cardArtType = com.shelf.launcher.data.CardArtType.COVER)
+            else StyleHome(layout, st, emptyMap(), emptyList(), actions)
+        } } }
+        val out = java.io.File("build/pics908.txt"); out.writeText("")
+        val main = Thread.currentThread()
+        for (l in HomeLayout.pickable.filter { it !in listOf(HomeLayout.TILES, HomeLayout.HERO, HomeLayout.GRID, HomeLayout.TV) }) {
+            compose.runOnUiThread { layout = l; focus = 0 }; frames(50); Thread.sleep(150); frames(10)
+            var on = true; val hits = HashMap<String, Int>(); var n = 0
+            val t = kotlin.concurrent.thread { while (on) { Thread.sleep(1); val st = main.stackTrace; if (st.none { it.methodName == "frames" }) continue; n++
+                if (st.take(12).any { e -> listOf("BitmapFactory", "AssetManager", "ImageDecoder", "FileInputStream", "android.graphics.Bitmap", "BitmapNatives", "SharedPreferences").any { it in e.className } })
+                    hits.merge(st.filter { "shelf.launcher" in it.className && "908" !in it.className }.take(2).joinToString(" < ") { it.className.substringAfterLast('.') + ":" + it.lineNumber }, 1, Int::plus) } }
+            val c = cpu(); repeat(20) { compose.runOnUiThread { StepPace.mark(); focus++ }; repeat(3) { frames(1); Thread.sleep(3) } }; val per = (cpu() - c) / 60
+            on = false; t.join()
+            out.appendText("$l ${"%.1f".format(per)} ms a frame, pictures ${hits.values.sum() * 100 / n.coerceAtLeast(1)}% " + hits.entries.sortedByDescending { it.value }.take(4).joinToString("; ") { "${it.value} ${it.key}" } + "\n")
+        }
+    }
+}

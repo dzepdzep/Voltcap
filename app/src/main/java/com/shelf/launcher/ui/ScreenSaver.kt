@@ -355,6 +355,8 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
     val follow = role == SaverRole.FOLLOW
     val slides = if (follow) SaverSync.slides else remember(given) { heroSlides(outerContext, given) }
     if (role == SaverRole.LEAD) androidx.compose.runtime.SideEffect { if (SaverSync.slides !== slides) SaverSync.slides = slides }
+    // (907, D946: the last run's slides stayed, and the second screen came up with one of them.)
+    if (role == SaverRole.LEAD) androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SaverSync.slides = emptyList(); SaverSync.index.value = 0 } }
     // (Update 238, #87: its heroes may play while the home sleeps behind it — AnimatedArt.Gate.)
     if (!follow) androidx.compose.runtime.DisposableEffect(Unit) {
         com.shelf.launcher.data.AnimatedArt.setSaverShowing(true)

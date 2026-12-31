@@ -611,14 +611,18 @@ internal fun reservedLinesHeight(
     val measurer = rememberTextMeasurer(cacheSize = 4)
     val density = androidx.compose.ui.platform.LocalDensity.current
     return remember(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, lines, density, sign) {
+        // (908: kept for the whole app - every new card and panel measured the same two letters again, a tenth of a step in Case stacks.)
+        val asked = listOf(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, lines, density.density, density.fontScale, sign)
+        lineHeights.get(asked)?.let { return@remember it }
         val probe = List(lines.coerceAtLeast(1)) { "Ag$sign" }.joinToString("\n")
         val r = measurer.measure(
             probe, style.merge(TextStyle(fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing)),
             maxLines = lines.coerceAtLeast(1), softWrap = false
         )
-        with(density) { r.size.height.toDp() }
+        with(density) { r.size.height.toDp() }.also { lineHeights.put(asked, it) }
     }
 }
+private val lineHeights = android.util.LruCache<List<Any?>, androidx.compose.ui.unit.Dp>(400)
 
 /**
  * Update 363 (Cinema / Arctic hub, Thor): [FullText] whose size that fits is worked out in the same layout pass as the room it

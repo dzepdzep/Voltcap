@@ -49,7 +49,7 @@ internal class Fix886RoboTest {
     private var host: android.view.View? = null
     private var shown by mutableStateOf<Pair<Game, String?>?>(null)
 
-    @org.junit.Before fun start() { Features.warmUiStores(); TestHooks.previewOnly = true; StyleArtFailed.clear(); DerivedArt.clear(); CaseBands.cache.evictAll()
+    @org.junit.Before fun start() { Features.warmUiStores(); TestHooks.previewOnly = true; StyleArtFailed.clear(); DerivedArt.clear(); CaseBands.clear()
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>() // (the app's own cutter of whole wraps)
         coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).components { add(BoxCropInterceptor()) }.build())
     }

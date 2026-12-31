@@ -28,12 +28,25 @@ internal fun ScaledDialog(onDismissRequest: () -> Unit, properties: DialogProper
 @Composable
 private fun WindowInputWatch() {
     val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window ?: return
+    val inside = androidx.compose.ui.platform.LocalView.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     androidx.compose.runtime.DisposableEffect(window) {
         val original = window.callback
         if (original == null) return@DisposableEffect onDispose {}
         fun used() { SecondDim.poke(); HomeIdle.touchedElsewhere() }
         val wrapped = object : android.view.Window.Callback by original {
-            override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { used(); return original.dispatchKeyEvent(event) }
+            private var eaten = 0
+            override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+                used()
+                if (event.keyCode == eaten && eaten != 0) { if (event.action == android.view.KeyEvent.ACTION_UP) eaten = 0; return true }
+                val lit = inside.hasFocus()
+                if (wakesFocus(event.action, event.keyCode, event.repeatCount, inside.isInTouchMode || !lit) && !typing(inside)) {
+                    runCatching { inside.requestFocusFromTouch() }
+                    val moved = runCatching { focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)
+                    if ((!lit || moved) && event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_A) { eaten = event.keyCode; return true }
+                }
+                return original.dispatchKeyEvent(event)
+            }
             override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean { used(); return original.dispatchTouchEvent(event) }
             override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { used(); return original.dispatchGenericMotionEvent(event) }
             // (Java default methods, which "by" leaves out)
@@ -45,6 +58,24 @@ private fun WindowInputWatch() {
         onDispose { if (window.callback === wrapped) window.callback = original }
     }
 }
+
+/**
+ * 907 (D948: after a touch L1 / R1 did nothing in the first setup until a direction was pressed): a touch takes the light off a window's
+ * controls, and with nothing lit no button reaches the window. The first gamepad button after a touch puts it back first; A only does that,
+ * it presses nothing you didn't see lit.
+ */
+internal fun wakesFocus(action: Int, keyCode: Int, repeat: Int, dark: Boolean): Boolean =
+    dark && action == android.view.KeyEvent.ACTION_DOWN && repeat == 0 && keyCode in PAD_BUTTONS
+
+private val PAD_BUTTONS = setOf(
+    android.view.KeyEvent.KEYCODE_BUTTON_A, android.view.KeyEvent.KEYCODE_BUTTON_X, android.view.KeyEvent.KEYCODE_BUTTON_Y,
+    android.view.KeyEvent.KEYCODE_BUTTON_L1, android.view.KeyEvent.KEYCODE_BUTTON_R1, android.view.KeyEvent.KEYCODE_BUTTON_L2,
+    android.view.KeyEvent.KEYCODE_BUTTON_R2, android.view.KeyEvent.KEYCODE_BUTTON_START, android.view.KeyEvent.KEYCODE_BUTTON_SELECT
+)
+
+/** The on-screen keyboard is up: the field keeps the focus. */
+private fun typing(v: android.view.View): Boolean =
+    androidx.core.view.ViewCompat.getRootWindowInsets(v)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
 
 /** 895: neither screen dims while this is on ([SecondDim.watch]). */
 @Composable

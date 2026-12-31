@@ -129,6 +129,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
     // dock's Voltcap shortcuts, its settings. What opens on the main screen brings Voltcap back first.
     fun ask(what: String): String? { CompanionBridge.asked = what; onBack(); return null }
     var libraryPicked by remember { mutableStateOf(false) }
+    var sheetOpen by remember { mutableStateOf(false) }
     var pillWidthPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
         // (906: whatever runs - something that isn't in the library had its name here and nothing to press.)
@@ -247,12 +248,14 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                     }
                 },
                 // The timer pill sits top right: the page tabs / clock keep clear of it.
+                onSheet = { sheetOpen = it },
                 headerEndInset = with(androidx.compose.ui.platform.LocalDensity.current) { pillWidthPx.toDp() }
             )
         }
 
         // Session timer + back, small, top right (out of the way of the page tabs).
-        Row(
+        // (907, D949: not over the close cross of all apps / "Add to dock".)
+        if (!sheetOpen) Row(
             Modifier
                 .align(Alignment.TopEnd)
                 // Its width (padding included) is kept free at the end of the page header.

@@ -144,6 +144,13 @@ private fun LittleCube(lit: Boolean, a: Color, modifier: Modifier) {
     }
 }
 
+/** 907 (pure): how big the wall's cubes are to leave the list its room: [most] where that fits, down to 6 dp; 0: no wall. */
+internal fun cubeSize(total: Int, width: Float, room: Float, most: Float): Float =
+    generateSequence(most) { it - 1f }.takeWhile { it >= 6f }.firstOrNull { c ->
+        val fit = ((width + 3f) / (c + 3f)).toInt().coerceAtLeast(1)
+        ((total + fit - 1) / fit) * (c + 3f) - 3f <= room
+    } ?: 0f
+
 /** 876 (pure): how many of [total] cubes stand in a row where [fit] have room: as few rows as before, all of one length. */
 internal fun cubesInARow(total: Int, fit: Int): Int {
     val most = fit.coerceAtLeast(1)
@@ -157,7 +164,11 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
     val t = rememberNativeTrophies(ctx)
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
-    Column(modifier) {
+    // (907, D947: at the largest text 120 cubes took the whole page and no achievement was left: the wall only gets what the first one doesn't
+    // need - smaller cubes, else none; how many are lit stands above it.)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val wallRoom = maxHeight - with(androidx.compose.ui.platform.LocalDensity.current) { 88.sp.toDp() } - 26.dp
+    Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // (682r, AchFirstRow x1.3: "CUBES LIT" broke onto a second line beside the order key - the wall's count is the
             // lit cubes over the face's cubes, the face's name already says CUBES)
@@ -176,10 +187,11 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
         Spacer(Modifier.height(4.dp))
         // The wall: one little cube per achievement in the list's order (682r: smaller cubes for a big set - three rows of
         // them took the first achievement's room at x1.3).
-        val cube = if (t.total > 16 || LocalTightRows.current) 9.dp else 12.dp
+        val most = if (t.total > 16 || LocalTightRows.current) 9f else 12f
         // (876: rows of the same length - 24 cubes stood as 20 and a lonely 4.)
         if (t.total > 0) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(3.dp),
+            val cube = cubeSize(t.total, maxWidth.value, wallRoom.value, most).dp
+            if (cube > 0.dp) FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(3.dp),
                 maxItemsInEachRow = cubesInARow(t.total, ((maxWidth + 3.dp) / (cube + 3.dp)).toInt())) {
                 t.full.forEach { LittleCube(it.isUnlocked, a, Modifier.size(cube)) }
             }
@@ -230,6 +242,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
             Text("No cubes on this face - the game has no achievements.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
             }
         }
+    }
     }
 }
 

@@ -357,13 +357,14 @@ fun CategoryScreen(
                     scaleX = k; scaleY = k
                     alpha = if (reorder && !heldHere && CategoryReorder.held) 0.75f else 1f
                 }) {
+                val lit = index == selectedIndex && CategoryHeader.focus < 0 // (907, D950: one light at a time - not beside the button you are on)
                 val pick: () -> Unit = { CategoryHeader.leave(); if (reorder) { onSelect(index); CategoryReorder.held = !CategoryReorder.held || selectedIndex != index } else onPick(index) }
                 if (style == com.shelf.launcher.data.CategoryTileStyle.TILES) {
-                    TileLookTile(tile, art, selected = index == selectedIndex, onClick = pick)
+                    TileLookTile(tile, art, selected = lit, onClick = pick)
                 } else if (style == com.shelf.launcher.data.CategoryTileStyle.COMPACT) {
-                    CompactTile(tile, art, selected = index == selectedIndex, onClick = pick)
+                    CompactTile(tile, art, selected = lit, onClick = pick)
                 } else {
-                    Tile(tile, art, selected = index == selectedIndex, onClick = pick, modifier = Modifier)
+                    Tile(tile, art, selected = lit, onClick = pick, modifier = Modifier)
                 }
                 // (Update 212: while reordering, each tile's drag handle.)
                 if (reorder) DragHandleBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))

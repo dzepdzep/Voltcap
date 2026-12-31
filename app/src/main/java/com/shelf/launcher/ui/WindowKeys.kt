@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -96,7 +95,7 @@ internal fun KeyHints(vararg hints: Pair<String, String>, modifier: Modifier = M
                 GlyphPill(key, panelInk())
                 if (what.isNotEmpty()) {
                     Spacer(Modifier.width(5.dp))
-                    Text(what, color = ShelfTheme.textMuted, fontSize = 11.sp)
+                    WholeWordsText(what, color = ShelfTheme.textMuted, fontSize = 11.sp) // (907, D951: "Pag" / "e" at the largest text)
                 }
             }
         }
