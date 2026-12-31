@@ -538,7 +538,7 @@ internal object SettingsIndex {
         E("Universal dashboard", "Screens", null, null, null),
         E("Custom companion", "Screens", null, null, null),
         E("On the lower screen", "Screens", null, null, null),
-        // (841: its three switches)
+        // (842: its three switches)
         E("Clock and battery (on the lower screen)", "Screens", null, null, null),
         E("Music strip (on the lower screen)", "Screens", null, null, null),
         E("Games beside it (on the lower screen)", "Screens", null, null, null),

@@ -7391,9 +7391,9 @@
    "rule": "PERF",
    "severity": "high",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841RoboTest.onlyTheGameYouRestOnIsAskedAbout (840: Game 02 to Game 10 all asked for)",
+   "evidence": "LowerFixes842RoboTest.onlyTheGameYouRestOnIsAskedAbout (840: Game 02 to Game 10 all asked for)",
    "fix": "LowerNeeds (LowerHalf.kt): asked once you rest 0.3 s on a game, as the layouts on the upper screen do; a list that is here already is not asked for again."
   },
   {
@@ -7402,9 +7402,9 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841RoboTest.aNewStoryStartsAtItsTop (840: 529 px down)",
+   "evidence": "LowerFixes842RoboTest.aNewStoryStartsAtItsTop (840: 529 px down)",
    "fix": "LowerRead keeps its scroll position per text: a new text starts at its top."
   },
   {
@@ -7413,9 +7413,9 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841RoboTest.aSteamAchievementHasNoPointsToShow",
+   "evidence": "LowerFixes842RoboTest.aSteamAchievementHasNoPointsToShow",
    "fix": "lowerPoints: no points, nothing written."
   },
   {
@@ -7424,9 +7424,9 @@
    "rule": "other",
    "severity": "high",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841RoboTest.aListThatIsNotHereYetIsNotAFinishedOne",
+   "evidence": "LowerFixes842RoboTest.aListThatIsNotHereYetIsNotAFinishedOne",
    "fix": "\"Every one is earned\" only when earned = all; else lowerNoAchievements: loading / not here yet / none known."
   },
   {
@@ -7435,9 +7435,9 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841Test.theSizeIsTheGamesOwnFile",
+   "evidence": "LowerFixes842Test.theSizeIsTheGamesOwnFile",
    "fix": "lowerFileSize: no size line for a folder or a sheet."
   },
   {
@@ -7446,9 +7446,9 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841Test.theWords",
+   "evidence": "LowerFixes842Test.theWords",
    "fix": "lowerAccounts names both."
   },
   {
@@ -7457,9 +7457,9 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841RoboTest.onlyTheFirstQuestStartsTheGame",
+   "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame",
    "fix": "Only \"Start this game once\" starts it; the others open its details."
   },
   {
@@ -7468,9 +7468,9 @@
    "rule": "VISUAL",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes841RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png",
+   "evidence": "LowerFixes842RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png",
    "fix": "The plate is deepened exactly as the layout's own tiles on the upper screen (liveTileBg, 4.5 : 1); the small words 0.92 instead of 0.78."
   }
  ]

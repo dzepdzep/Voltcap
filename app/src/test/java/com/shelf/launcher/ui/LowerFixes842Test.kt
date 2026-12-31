@@ -6,10 +6,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** 841: the pure halves of the lower screen's fixes (D621 - D624) and the Settings search entries. */
-class LowerFixes841Test {
+/** 842: the pure halves of the lower screen's fixes (D621 - D624) and the Settings search entries. */
+class LowerFixes842Test {
     @Test fun theSizeIsTheGamesOwnFile() {
-        val dir = File("build/size841").apply { mkdirs() }
+        val dir = File("build/size842").apply { mkdirs() }
         val rom = File(dir, "game.sfc").apply { writeBytes(ByteArray(5000)) }
         assertEquals(5000L, lowerFileSize(rom))
         // a folder's own entry and a sheet that names the disc files are not the game's size: no line instead of "4 KB"

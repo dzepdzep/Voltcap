@@ -231,8 +231,9 @@ internal fun rememberWindowTokens(style: WindowLook.Style): ChannelWindowTokens?
  */
 internal fun layoutWindowTokens(seed: LayoutWindowSeed): ChannelWindowTokens {
     val s = seed.surface
-    val bg = if (seed.light) lerp(s, Color.Black, 0.05f) else lerp(s, Color.Black, 0.4f)
-    val raised = if (seed.light) lerp(s, Color.Black, 0.07f) else lerp(s, Color.White, 0.09f)
+    // (841: a layout that wears the theme keeps the theme's own grounds)
+    val bg = seed.bg ?: if (seed.light) lerp(s, Color.Black, 0.05f) else lerp(s, Color.Black, 0.4f)
+    val raised = seed.raised ?: if (seed.light) lerp(s, Color.Black, 0.07f) else lerp(s, Color.White, 0.09f)
     return windowTokens(seed.accent, bg, s, raised, seed.ink, seed.muted, seed.edge, seed.light)
 }
 

@@ -392,7 +392,7 @@ internal fun CQuests(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 val rowH = (4f + 40f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
                 CList(quests.size, rowH, Modifier.fillMaxWidth().weight(1f)) { n ->
                     quests[n].let { q ->
-                        CRow(look, "lh-quest-$n", "Quest: ${q.title}", rowHeight = rowH, // (841, D625: only "start this game once" starts it; the hours played open its details - a tap to read one started the game)
+                        CRow(look, "lh-quest-$n", "Quest: ${q.title}", rowHeight = rowH, // (842, D625: only "start this game once" starts it; the hours played open its details - a tap to read one started the game)
                             onClick = { if (q.achievement) c.actions.achievements(g) else if (c.lastPlayed(g) == null) c.actions.play(g) else c.actions.open() }) { ink ->
                             Icon(if (q.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (q.done) look.accent else look.muted, modifier = Modifier.size(18.dp))
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {

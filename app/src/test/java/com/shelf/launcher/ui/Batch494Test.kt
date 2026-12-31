@@ -81,7 +81,7 @@ class Batch494Test {
         assertEquals(WindowLook.Style.OWN, WindowLook.styleFor(HomeLayout.CLASSIC, false))
         assertEquals(24.dp, WindowLook.corner(WindowLook.Style.OWN, 24.dp, false, false))
         assertEquals(0.dp, WindowLook.corner(WindowLook.Style.CHANNEL, 0.dp, false, true))
-        assertEquals(false, com.shelf.launcher.data.Features.windowsFollowLayout.default)
+        assertEquals(true, com.shelf.launcher.data.Features.windowsFollowLayout.default) // (841: on by default - the owner's decision; off before)
         // OWN draws exactly the old frame; only Settings and Achievements ask.
         assertTrue(src("ui/WindowLook.kt").contains("WindowLook.Style.OWN -> this.voltSurface(shape, base = surface).border(1.dp, Color.White.copy(alpha = 0.08f), shape)"))
         assertTrue(src("ui/AchievementListDialog.kt").contains("layoutAware = true"))

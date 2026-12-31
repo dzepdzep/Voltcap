@@ -47,13 +47,13 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 
 /**
- * 841: what the review of the lower-screen companions (838 - 840) found, seen on the screen itself. Each of these failed on 840's
- * code. CLOUD (Robolectric), not a second screen and not hardware evidence. The pure halves of it: [LowerFixes841Test].
+ * 842: what the review of the lower-screen companions (838 - 840) found, seen on the screen itself. Each of these failed on 840's
+ * code. CLOUD (Robolectric), not a second screen and not hardware evidence. The pure halves of it: [LowerFixes842Test].
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w960dp-h600dp-land-mdpi")
-internal class LowerFixes841RoboTest {
+internal class LowerFixes842RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
@@ -179,5 +179,30 @@ internal class LowerFixes841RoboTest {
         show(HomeLayout.POCKET, 0) { copy(lastPlayedAt = mapOf(games[0].stableKey to 5L), playtime = mapOf(games[0].stableKey to 60_000L)) }
         log.clear(); tap("Quest: One hour in"); assertEquals(listOf("open"), log.toList())
         show(HomeLayout.POCKET, 1); log.clear(); tap("Quest: First steps"); assertEquals(listOf("play"), log.toList())
+    }
+
+    /** 842: "Windows follow the home layout" is on for everyone since 841 - on the layouts that wear the theme it must read in EVERY theme. */
+    @Test fun theWindowsOfTheThemesOwnLayoutsReadInEveryTheme() {
+        var theme by mutableStateOf(AppTheme.entries.first()); var l by mutableStateOf(HomeLayout.CLASSIC)
+        var t: ChannelWindowTokens? = null
+        compose.mainClock.autoAdvance = false
+        Features.windowsFollowLayout.value = true
+        try {
+            compose.setContent { androidx.compose.runtime.key(theme, l) { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = theme) {
+                MotionPrefs.layout = l; t = rememberWindowTokens(WindowLook.Style.LAYOUT); Box(Modifier.size(4.dp))
+            } } }
+            val bad = ArrayList<String>()
+            for (x in AppTheme.entries) for (y in listOf(HomeLayout.CLASSIC, HomeLayout.GRID, HomeLayout.TV, HomeLayout.TILES, HomeLayout.HUB)) {
+                MotionPrefs.layout = y; theme = x; l = y; frames(3)
+                val c = t!!.colors
+                fun need(what: String, a: androidx.compose.ui.graphics.Color, b: androidx.compose.ui.graphics.Color, min: Float) {
+                    val r = com.shelf.launcher.ui.theme.contrastRatio(a, b); if (r < min - 0.05f) bad += "$x on $y: $what ${"%.2f".format(r)} (needs $min)"
+                }
+                need("writing", c.textPrimary, c.surface, 7f); need("writing on a raised panel", c.textPrimary, c.surfaceRaised, 4.5f)
+                need("small writing", c.textMuted, c.surface, 4.5f); need("small writing on a raised panel", c.textMuted, c.surfaceRaised, 4.5f)
+                need("writing behind", c.textPrimary, c.background, 4.5f); need("accent", c.accent, c.surface, 3f); need("words on the accent", t!!.onAccent, c.accent, 4.5f)
+            }
+            assertTrue("${bad.size}: " + bad.take(40).joinToString("\n"), bad.isEmpty())
+        } finally { Features.windowsFollowLayout.value = Features.windowsFollowLayout.default; MotionPrefs.layout = HomeLayout.CLASSIC }
     }
 }

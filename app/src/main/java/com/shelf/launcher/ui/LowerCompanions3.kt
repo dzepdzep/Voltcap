@@ -241,10 +241,10 @@ internal fun CCharts(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
 // SLEEVE - Record crate: the sleeve notes on side A, the track list (the achievements) on side B
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** 841 (D621, pure): "10 pts"; nothing for an achievement without points (Steam's have none: it read "null pts"). */
+/** 842 (D621, pure): "10 pts"; nothing for an achievement without points (Steam's have none: it read "null pts"). */
 internal fun lowerPoints(a: RaAchievementDetail, word: String): String = a.points?.takeIf { it > 0 }?.let { "$it $word" }.orEmpty()
 
-/** 841 (D624, pure): the accounts you are signed in to ([ra]: the RetroAchievements name). */
+/** 842 (D624, pure): the accounts you are signed in to ([ra]: the RetroAchievements name). */
 internal fun lowerAccounts(ra: String?, steam: Boolean): String = when {
     ra != null && steam -> "RetroAchievements: $ra, Steam"
     ra != null -> "RetroAchievements: $ra"
@@ -425,7 +425,7 @@ internal fun CTrophies(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 next.description?.takeIf { it.isNotBlank() }?.let { LowerText(it, look.muted, 12f, look, lines = 4) }
                 lowerPoints(next, "points").takeIf { it.isNotEmpty() }?.let { CFact("Worth", it, look) }
             } else CCaption(
-                // (841, D622: "every one is earned" only when that is known - before its list had come it was said of any game)
+                // (842, D622: "every one is earned" only when that is known - before its list had come it was said of any game)
                 if (c.progress(g)?.let { (e, t) -> e >= t } == true) "Every achievement here is earned."
                 else lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look
             )

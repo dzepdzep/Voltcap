@@ -361,7 +361,7 @@ internal fun CSplit(
  */
 @Composable
 internal fun LowerRead(text: String, look: LowerLook, modifier: Modifier = Modifier, id: String = "lh-read") {
-    // (841, D620: a new text starts at its top - the next game's story opened where the last one had been scrolled to)
+    // (842, D620: a new text starts at its top - the next game's story opened where the last one had been scrolled to)
     val scroll = androidx.compose.runtime.key(text) { rememberScrollState() }
     val scope = rememberCoroutineScope()
     val lit = SecondPad.active && SecondPad.focused == id
@@ -565,7 +565,7 @@ private fun CCase(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 /**
- * 841 (D623): the size of the game's own file; 0 (no line) where the path isn't the game itself: a folder (its entry's own few
+ * 842 (D623): the size of the game's own file; 0 (no line) where the path isn't the game itself: a folder (its entry's own few
  * KB), or a sheet that only names the disc files beside it (cue, m3u ...).
  */
 internal fun lowerFileSize(file: java.io.File): Long =

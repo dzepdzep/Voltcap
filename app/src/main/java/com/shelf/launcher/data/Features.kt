@@ -542,7 +542,8 @@ object Features {
      * Update 493 (Layout-aware windows, phase 1): Settings and Achievements take a window frame matching the home layout
      * where one exists (Channel grid, Cross menu); every other layout and window as before. Off by default.
      */
-    val windowsFollowLayout = BoolPref("windows_follow_layout", false)
+    // (841, owner: "if we made it we should make it default" - on unless you turned it off; a saved choice is kept.)
+    val windowsFollowLayout = BoolPref("windows_follow_layout", true)
     /**
      * The interface font (Appearance › Interface style › Font). Normal: the 32-bit font only where it fits — the
      * headings, with the 32-bit console style. 32-bit everywhere: every text in it, game names, categories and
