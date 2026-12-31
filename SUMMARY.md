@@ -4,7 +4,7 @@ Results taken in: docs/qa-evidence/hw-20261231-917 (Thor only, 0 crashes): **the
 - **Case stacks' memory (D965):** big pictures that were only made for a small copy are given back at once. Not proven to be the cause: to be measured.
 - **Case stacks' speed with All held (D137): not better, nothing new tried here.**
 - **Files:** `ui/WholeChipRow.kt`, `ui/RealMedia.kt`, `ui/Case3D.kt`; test `VoltIqKeys910RoboTest` (five new cases). Nothing to copy (edited in `app/`).
-- **Checked (simulator):** the new test fails on 917 at four screen sizes and passes now; the strip, chip, case and stacks tests; strict static checks. **NOT TESTED:** on hardware (HW-116).
+- **Checked (simulator):** the new test fails on 917 at four screen sizes and passes now; the strip, chip, case and stacks tests; strict static checks. **NOT TESTED:** on hardware (HW-116). In qa-918-fb8aefb.
 
 # Update 917 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the Thor's findings of qa-915-9653854, and things that looked off at the normal text size
 Results taken in: docs/qa-evidence/hw-20261231-915 (Thor only, 0 crashes). In qa-917-9236b5b. No handheld yet for what follows: HW-115.

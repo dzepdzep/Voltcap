@@ -2486,6 +2486,17 @@
    "base_commit": "claude/volt-iq-museum 9236b5bb",
    "tree_hash": "claude/volt-iq-museum 9236b5bb",
    "note": "qa-915-9653854 + updates 916 (no bigger text sizes) and 917 (the Thor's findings D954, D956 to D960; the normal text size looked through); rollback qa-915-9653854; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-918-fb8aefb",
+   "apk_sha256": "932f0f083dc5c4f09286a72c1c6a22782b93ad44b3c3a943f395f4c21c5cd622",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53035899130)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum fb8aefbc",
+   "tree_hash": "claude/volt-iq-museum fb8aefbc",
+   "note": "qa-917-9236b5b + update 918 (the Thor's findings D964, D965; HW-116); rollback qa-917-9236b5b; the full check of the same commit is run 53035899213; artifact of the run (14 days)"
   }
  ]
 }
