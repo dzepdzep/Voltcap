@@ -105,6 +105,8 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
                 val q = androidx.compose.ui.geometry.Rect(n.positionInRoot.x, n.positionInRoot.y, n.positionInRoot.x + n.size.width, n.positionInRoot.y + n.size.height); val v = n.boundsInRoot
                 var p = n.parent; var scrolls = false
                 while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null || p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) scrolls = true; p = p.parent }
+                // (913: the key you start on whole, also where the keys scroll - Magazine at the largest text: a red sliver)
+                if (!what.startsWith("page") && n.config.getOrNull(SemanticsProperties.Focused) == true && q.height - v.height > 3f) bad += "$what LIT KEY CUT '${said(n).take(30)}' $q shown $v"
                 if (!scrolls && v.width > 0f && (q.left < -2f || q.top < -2f || q.right > w + 2f || q.bottom > h + 2f || q.height - v.height > 3f || q.width - v.width > 3f)) bad += "$what KEY '${said(n).take(30)}' $q shown $v"
             }
             if (n.config.isClearingSemantics) return

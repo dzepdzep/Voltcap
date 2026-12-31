@@ -878,7 +878,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
         }.background(themeDark(Color(0xFF1A1D23))).border(1.dp, a.copy(alpha = 0.45f), RoundedCornerShape(10.dp)).padding(14.dp)) {
             Row(Modifier.weight(1f, fill = onPage), verticalAlignment = Alignment.Top) {
                 val aw = if (compact) 64.dp else 86.dp
-                Box(Modifier.width(aw).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(4.dp))) { SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color.Black, consoleNamedBeside = ctx.console.isNotBlank()) }
+                Box(Modifier.widthIn(max = aw).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(4.dp))) { SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color.Black, consoleNamedBeside = ctx.console.isNotBlank()) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)

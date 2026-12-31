@@ -2453,6 +2453,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 25ab0302",
    "tree_hash": "claude/beautiful-edison-au83l0 25ab0302",
    "note": "qa-904-3e5b2cc + updates 907 to 909 (the Thor's findings D946 to D951, Case stacks' pictures off the screen's thread, long achievements, Pocket Quest's story); full check run 52944061927 green; rollback qa-904-3e5b2cc; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-911-3be2538",
+   "apk_sha256": "4dae688462d330a27ad9f119310d54ed5eb5cf6d568617b8c546e5735b3e285b",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52973568080)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum 3be25389",
+   "tree_hash": "claude/volt-iq-museum 3be25389",
+   "note": "qa-909-25ab030 + updates 910 (Volt IQ), 911 (Volt Museum) and 912 (the Thor's findings D947, D954, D955); museum on the emulator PASS (run 52973576838); one unit test still expected the line before the museum (Batch478Test, fixed after the build, no app code); rollback qa-909-25ab030; artifact of the run (14 days)"
   }
  ]
 }

@@ -1019,8 +1019,8 @@ internal fun DiscPlayerPanel(ctx: WinSceneCtx) {
                 Column(Modifier.fillMaxWidth().then(if (p == WinPage.MAIN) Modifier else Modifier.fillMaxHeight()).padding(10.dp)) {
                     if (p == WinPage.MAIN) Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(labels.second, color = lcd.copy(alpha = 0.7f), fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp)
-                        Spacer(Modifier.weight(1f))
-                        Text(ctx.played.uppercase(), color = lcd, fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp)
+                        Spacer(Modifier.width(8.dp)) // (913: "TRACK 01NEVER PLAYED" at large text)
+                        Text(ctx.played.uppercase(), color = lcd, fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.weight(1f))
                     } else DiscTrackLine(discTrackLabel(p, tracks), discPageName(p).uppercase(), tracks, p, discInk)
                     if (p == WinPage.MAIN) {
                         StableFullText(ctx.name.uppercase(), color = lcd, fontSize = 18.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, letterSpacing = 1.sp, reserve = false)
@@ -1231,7 +1231,9 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
         val onPage = ctx.page != WinPage.MAIN
         val short = ctx.maxH < 380.dp || (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f && ctx.maxH < 480.dp)
         // The work itself, whole, in a dark frame with a mat — never stretched.
-        Box(Modifier.weight(1f).fillMaxWidth().background(sceneDark(wall, 0.02f)).border(1.dp, lit.copy(alpha = 0.35f)).padding(6.dp).background(Color(0xFFF7F5F0)).padding(if (onPage && short) 6.dp else 10.dp)) {
+        // (913: on a low wall with large text the work was a thin strip - the placard says less there, the mat is narrower.)
+        val tight = !onPage && short && bigPageText()
+        Box(Modifier.weight(1f).fillMaxWidth().background(sceneDark(wall, 0.02f)).border(1.dp, lit.copy(alpha = 0.35f)).padding(if (tight) 4.dp else 6.dp).background(Color(0xFFF7F5F0)).padding(if (tight) 5.dp else if (onPage && short) 6.dp else 10.dp)) {
             if (ctx.page == WinPage.MAIN) {
                 val art = ctx.backdrop ?: ctx.wide ?: ctx.cover
                 // (Batch 523: the work in a frame of ITS shape - the mat hugs it instead of a whole picture floating in a wide mat.)
@@ -1254,10 +1256,10 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
         // Catalogue, the count on the Collection - so the page above keeps its room.)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).background(Color.White).border(1.dp, ink.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = if (onPage && short) 4.dp else 6.dp)) {
-                StableFullText(ctx.name, color = ink, fontSize = if (onPage && short) 13.sp else 15.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
+                StableFullText(ctx.name, color = ink, fontSize = if (short && (onPage || tight)) 13.sp else 15.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                 if (!(onPage && short)) {
-                    Text(listOfNotNull(ctx.developer.known(), ctx.year.known(), ctx.console).joinToString(", "), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
-                    Text(ctx.played + (if (ctx.total > 0) "  ·  ${ctx.earned} / ${ctx.total} trophies" else ""), color = ink.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = FontFamily.Serif)
+                    Text(listOfNotNull(ctx.developer.known(), ctx.year.known(), if (tight) com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform) else ctx.console).joinToString(", "), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
+                    if (!tight) Text(ctx.played + (if (ctx.total > 0) "  ·  ${ctx.earned} / ${ctx.total} trophies" else ""), color = ink.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = FontFamily.Serif)
                 }
             }
         }

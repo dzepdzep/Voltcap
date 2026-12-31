@@ -844,6 +844,9 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
     val w = minOf(ctx.maxW, 720.dp)
     val h = minOf(ctx.maxH, 500.dp)
     val compact = h < 380.dp
+    // (913, Thor at the largest text: headline, facts and the line at the foot left the starburst Play a red sliver, the callouts nothing. There
+    // the headline is smaller, the console says its short name and the foot line gives way - Details and Achievements have it.)
+    val tight = compact && bigPageText()
     Box(
         // (Update 470, QA only: the page settles turned 2° — its rows' straight boxes cross by a few px though the turned rows
         // don't (k470f: laid-out boxes 2 px apart). Marked like the rental tag; the tap test checks the crossing strip.)
@@ -903,12 +906,12 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                 // (682n: on its own pages the headline steps down, so the page has the room)
                 val onPage = headPage != WinPage.MAIN
                 WinFullText(ctx.name.uppercase(), color = st.ink, fontFamily = st.head, fontWeight = st.headWeight,
-                    fontSize = if (onPage) 16.sp else if (compact) 20.sp else 26.sp, lineHeight = if (onPage) 18.sp else if (compact) 22.sp else 28.sp,
-                    maxLines = if (onPage) ctx.nameLines(2) else 3, style = androidx.compose.material3.LocalTextStyle.current.copy(
+                    fontSize = if (onPage) 16.sp else if (tight) 14.sp else if (compact) 20.sp else 26.sp, lineHeight = if (onPage) 18.sp else if (tight) 16.sp else if (compact) 22.sp else 28.sp,
+                    maxLines = if (onPage) ctx.nameLines(2) else if (tight) 2 else 3, style = androidx.compose.material3.LocalTextStyle.current.copy(
                         fontStyle = if (st.italicHead) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal))
                 // (682r, KONKR x1.3: on its own pages the facts line steps out - THE REVIEW's FACT FILE carries them - and the rule
                 // tightens; with it there the CHECKLIST had no room left for a single achievement row.)
-                if (!onPage) Text(listOfNotNull(ctx.console, ctx.headYear, ctx.headDeveloper).joinToString("  ·  "), color = st.muted, fontFamily = st.body, fontSize = 11.sp, maxLines = 2)
+                if (!onPage) Text(listOfNotNull(if (tight) com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform) else ctx.console, ctx.headYear, ctx.headDeveloper.takeIf { !tight }).joinToString("  ·  "), color = st.muted, fontFamily = st.body, fontSize = 11.sp, maxLines = 2)
                 Box(Modifier.padding(vertical = if (onPage) 4.dp else 6.dp).fillMaxWidth().height(2.dp).background(st.ink))
                 // (682n, P2 batch 2: the magazine's own pages - WinPagesMag.kt; the feature itself is the first page.)
                 NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "magPage", move = ::magMove) { pg, pageLive ->
@@ -981,7 +984,7 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                         }
                         }
                     }
-                    Text(listOfNotNull(if (ctx.playtime == null && ctx.lastPlayed == null) "NOT PLAYED YET" else "PLAYED " + ctx.played.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null).joinToString("   "),
+                    if (!tight) Text(listOfNotNull(if (ctx.playtime == null && ctx.lastPlayed == null) "NOT PLAYED YET" else "PLAYED " + ctx.played.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null).joinToString("   "),
                         color = st.muted, fontFamily = st.head, fontSize = 10.sp, letterSpacing = 1.sp, maxLines = 2)
                 } else {
                     MagPage(ctx, st, pg, pageLive, Modifier.weight(1f).fillMaxWidth())

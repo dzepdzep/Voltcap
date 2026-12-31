@@ -218,12 +218,13 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
         flatTextFor3d()
     }.background(Color(0xFF111111).copy(alpha = 0.94f)).padding(16.dp)) {
         Text(ctx.headConsole.lowercase(), color = a, fontSize = 13.sp, fontWeight = FontWeight.Light)
-        if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = 30.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light, lineHeight = 32.sp, reserve = false)
+        if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 22.sp else 30.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light, lineHeight = if (short) 24.sp else 32.sp, reserve = false)
         else StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 18.sp else 22.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light,
             lineHeight = if (short) 21.sp else 26.sp, reserve = false)
         Spacer(Modifier.height(if (main || !short) 8.dp else 4.dp))
         if (main) Row(Modifier.weight(1f, fill = false)) {
-            Box(Modifier.width(minOf(w * 0.3f, 160.dp)).aspectRatio(1f).winCoverShape(ctx).background(a)) {
+            // (913: never taller than the row - on a low window with large text it stood over the name above it)
+            Box(Modifier.widthIn(max = minOf(w * 0.3f, 160.dp)).aspectRatio(1f).winCoverShape(ctx).background(a)) {
                 (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) } ?: SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))
@@ -852,7 +853,7 @@ internal fun VoltPanel(ctx: WinSceneCtx) {
             // of the window's maximum height and cut off on the RP Classic, Achievements to Max unreachable.)
             NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN).fillMaxWidth(), label = "voltPage", move = ::voltMove) { pg, pageLive ->
             if (pg == WinPage.MAIN) Row(verticalAlignment = Alignment.Top) {
-                Box(Modifier.width(minOf(w * 0.24f, 150.dp)).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(6.dp)).background(Color.Black)) {
+                Box(Modifier.widthIn(max = minOf(w * 0.24f, 150.dp)).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(6.dp)).background(Color.Black)) {
                     SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> SceneNoArt(ctx, m) })
                 }
                 Spacer(Modifier.width(12.dp))

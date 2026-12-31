@@ -1455,10 +1455,11 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
         // (733a, P2 class C: on its pages the picture's glass well shows the case's own pages - DETAILS / EXTRAS / SETUP,
         // WinPagesCase.kt - under a heading that names the page after the old one has gone; Info as before.)
         if (ctx.page != WinPage.MAIN) CaseFlowPageArea(ctx, accent, Modifier.weight(1f, fill = false))
-        else Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        else { val infoScroll = rememberScrollState(); Column(Modifier.weight(1f, fill = false).sceneFadeEdges(infoScroll).verticalScroll(infoScroll)) {
         // (Update 467: the picture gives way first — it leaves ~270 dp for the screenshots, facts, story and the action row —
         // so on a short screen the story still shows rather than scrolling away; on a tall one it's as before.)
-        val mediaH = minOf(ctx.maxH * 0.42f, ctx.maxH - 270.dp).coerceIn(110.dp, 300.dp)
+        // (913: with large text on a low window the picture gives way further - the name under it was cut through its second line)
+        val mediaH = minOf(ctx.maxH * 0.42f, ctx.maxH - 270.dp).coerceIn(if (bigPageText() && ctx.maxH < 440.dp) 64.dp else 110.dp, 300.dp)
         // (Update 506, owner review of the 505 visual report: the name sat on the picture and fought with the words printed in
         // it — "Mario Kart 64" over "synthetic fixture" on the GT78. The picture now carries no writing; the name has its own
         // band under it. A game with nothing to show there gets a short case-shaped placeholder band, not a black void.)
@@ -1517,8 +1518,9 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                 Box(Modifier.width(3.dp).height(34.dp).clip(RoundedCornerShape(2.dp)).background(accent))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    WinFullText(ctx.name, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = ctx.nameLines(3))
-                    Text(listOfNotNull(ctx.headConsole, ctx.year.known(), ctx.developer.known()).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
+                    WinFullText(ctx.name, color = Color.White, fontSize = if (bigPageText() && ctx.maxH < 440.dp) 16.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = ctx.nameLines(3))
+                    // (913: a game without a picture has its console's name on the band above already)
+                    Text(listOfNotNull(ctx.headConsole.takeIf { artHere || !bigPageText() }, ctx.year.known(), ctx.developer.known()).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
                 }
             }
         }
@@ -1557,7 +1559,7 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                 StoryPreview(it, 3, Color(0xFFB9BEC9), keep = ctx.held)
             }
         }
-        }
+        } }
         Spacer(Modifier.height(12.dp))
         // Glossy pills, each with its reflection on the stage's floor.
         // (673g, owner brief 15 Nov: the pills one row of identical pills (UniformKeyRow) - Play shown by its accent gloss, not its

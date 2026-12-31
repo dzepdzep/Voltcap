@@ -1,3 +1,13 @@
+# Update 913 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - game windows at the largest text (NOT in qa-911-3be2538)
+All 53 windows looked at on the Thor's screen with text and parts at their largest. CLOUD RENDER; no handheld yet (HW-112).
+- **Magazine:** Play was a red sliver and the other keys were out of sight; the headline and facts step down, the foot line gives way (`tight`).
+- **Live tiles:** the picture stood over the name's second line; it is never taller than its row now (the same pattern in Hero-like / Timeline windows too), the name steps down on a low window.
+- **Case flow:** the name was cut through its second line; the empty picture's band is lower, the rest fades out where it scrolls.
+- **Artwork library:** the picture was a thin strip; the placard says less there. **Disc station:** "TRACK 01NEVER PLAYED" apart.
+- `WindowSweep893RoboTest`: new rule, the key you start on stands whole, also where keys scroll (fails on the old Magazine).
+- Seen, left: Cube, Crate, Cinema, Library, Memory card, Arctic, Airy and Night slide a very long name there (whole words don't fit).
+- To copy: app/src/main/java/com/shelf/launcher/ui: WinScenes, WinScenesConsole, WinScenesHomes2, WinSceneFamilies, WinScenesMore. Tests: WindowSweep893RoboTest, Batch478Test (the museum also pauses the home's clip). Checked: the sweep (53 windows), 61 test classes that read these files, static checks.
+
 # Update 911 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - Volt Museum, the first walkable part (prototype)
 - **A real 3D place, not a list:** an entrance hall and the Hall of Mastery, room after room. Every game you truly mastered (RetroAchievements "mastered", Steam 100 %) hangs there as a framed exhibit with its real date; "completed" is not shown as mastered. Nothing is made up: without an account, or without a mastery, the hall says so and shows what is closest.
 - **Walking:** left stick or D-pad, right stick looks, L1 / R1 the next exhibit, A opens it, Y first / third person (Volt walks in front), X the map with every room and exhibit, B leaves. Touch: drag to look, tap to walk or open. The card of an exhibit has the real facts and opens the game's window (play, achievements, inspect).

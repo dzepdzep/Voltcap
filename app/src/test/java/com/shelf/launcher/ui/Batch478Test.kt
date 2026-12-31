@@ -81,7 +81,7 @@ class Batch478Test {
     // B2: the backdrop clip pauses (keeps its place) under an opaque full-screen page, not under panels with edges.
     @Test fun backdropClipPausesOnlyUnderOpaquePages() {
         val s = src("LauncherScreen.kt")
-        assertTrue(s.contains("val clipCovered = categoryScreenOpen || guideForGame != null || manualFor != null || artViewer != null || viewingShots != null"))
+        assertTrue(s.contains("val clipCovered = categoryScreenOpen || showMuseum || guideForGame != null || manualFor != null || artViewer != null || viewingShots != null"))
         assertFalse(Regex("val clipCovered = [^\\n]*(showSettings|showAppDrawer|showMenu)").containsMatchIn(s))
     }
 
