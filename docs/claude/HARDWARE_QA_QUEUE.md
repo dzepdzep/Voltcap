@@ -365,12 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-113 Update 915, popups and pages at the largest text (needs a build with 915; LEVEL 1, QA app)
+### HW-113 Update 915, popups and pages at the largest text (in qa-915-9653854; LEVEL 1, QA app)
 1. Thor, largest text in Voltcap and Android as they are: lower screen, Music page with a song on: previous / play / next at full size and working by touch; the same in the full player on the main screen.
 2. Largest text: the category pages Cinema, Stage, Constellation, Drawers, Vault, Channel menu, Wall on a console with a long name: the short name stands still, nothing cut; at normal text as before.
 3. Lower screen, Add to dock: app names whole.
 
-### HW-112 Updates 913 and 914, game windows at the largest text (needs a build after qa-911-3be2538) - OPEN
+### HW-112 Updates 913 and 914, game windows at the largest text (in qa-915-9653854) - OPEN
 Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own setting; put back.
 1. Magazine: Play whole, the other keys reachable with the D-pad; Live tiles: the name whole, the picture under it; Case flow: name whole; Artwork library: a real picture, not a strip; Disc station's top line.
 2. The same five at normal text: as before.

@@ -2464,6 +2464,17 @@
    "base_commit": "claude/volt-iq-museum 3be25389",
    "tree_hash": "claude/volt-iq-museum 3be25389",
    "note": "qa-909-25ab030 + updates 910 (Volt IQ), 911 (Volt Museum) and 912 (the Thor's findings D947, D954, D955); museum on the emulator PASS (run 52973576838); one unit test still expected the line before the museum (Batch478Test, fixed after the build, no app code); rollback qa-909-25ab030; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-915-9653854",
+   "apk_sha256": "3d9f1d1a0fda41a5b6a6e4db1117e9e775feffbe46f0d67c3543ba1f017c92b2",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52985763955)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum 9653854b",
+   "tree_hash": "claude/volt-iq-museum 9653854b",
+   "note": "qa-911-3be2538 + updates 913 to 915 (game windows, popups, category pages and the lower screen's play keys at the largest text); the full check of the same commit is run 52985764062; rollback qa-911-3be2538; artifact of the run (14 days)"
   }
  ]
 }

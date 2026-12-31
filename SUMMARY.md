@@ -1,4 +1,4 @@
-# Update 915 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - every popup and page at the largest text (NOT in qa-911-3be2538)
+# Update 915 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - every popup and page at the largest text (in qa-915-9653854)
 All 186 popups, pages and lower-screen pages looked at at 790x444 x1.6 and 640x427 x1.3. CLOUD RENDER; no handheld yet (HW-113).
 - **Music on the lower screen (and the full player): the play keys were squeezed to slivers at large text.** They keep their size now; where it's low, "PLAYING FROM" and the artist's empty second line go first (`playerInfoRoom`, `musicCardRoom`). Nothing changes where there's room; the designs stay as they are.
 - **Category pages:** at large text a console's long name that doesn't fit stands as its short name ("SNES") instead of sliding cut: Cinema, Stage, Constellation, Archive, Drawers, Vault, Channel menu, Arctic, Blades, Dashboard, Grid, Wall (`LookName`). A name you gave a category yourself stays. Stage's plate no longer cuts its letters, Archive's small labels stand still, Cinema's facts line is clear of the posters.
