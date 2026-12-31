@@ -6,6 +6,7 @@
 - **After 841 was merged in:** the windows of the layouts that wear the theme (Voltcap row, Grid, TV room, Tile home, Console hub) read in every theme there is (`LowerFixes842RoboTest.theWindowsOfTheThemesOwnLayoutsReadInEveryTheme`) - 841 had only the test theme.
 - **Not a defect, said for the record:** with "Windows follow the home layout" on (the default since 841), the older 17 layouts keep their earlier window families, so Rental shop, Record crate, Cardboard box, Storage boxes and Case stacks still open plain dark windows, not yellow / cream ones. A companion's list shows the rows that fit (no scrolling): the rest is in its window.
 - **Numbers:** this branch left `main` at v0.7.2. The other line (`claude/volt-iq-museum`, updates to 917, defects to D963) uses the same update and defect numbers for OTHER things; joining the two needs its own work and the owner's yes.
+- **Build:** qa-842-b28664d (tools/qa/builds.json); full check of b28664da on GitHub green.
 - **NOT TESTED:** everything on hardware (HW-61, steps 1 to 11).
 
 # Update 841 (31 Dec 2026, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released - for the owner's review) - "Windows follow the home layout" is ON by default (owner: "if we made it we should make it default")
