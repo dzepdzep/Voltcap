@@ -6,6 +6,15 @@
 - Files: data: PlayMeasure, PlayReady (new), PlaySuggest, BatteryWatch, BiosManager, Features, SettingsScopes; ui: VoltBuddy, VoltIqSource (new), WhatToPlayDialog, LauncherScreen, SettingsDialog, SettingsIndex; LauncherViewModel. Tests: VoltIq910Test (new), Dialogs837RoboTest.
 - Checked in the cloud. The measuring needs a real battery: not tested on a device (HW-109).
 
+# Update 912 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Thor check of qa-909 found (D137, D954, D955, D947, D934); for the version after v0.7.2
+- **Case stacks with a direction held (D137, D954):** the fronts and sides of the cases shared one store that was too small for "All": a run over 64 games painted 350 pictures, each run back 290 again, on every core beside the movement. The sides have a store of their own, nothing is painted twice, at most three are painted at a time, and the next cases are made ready ahead as in Case flow. A run back paints about 110 now.
+- **No blank cases:** a small copy of every front is kept (100 KB each); it stands in until the sharp one is ready. The names of games without a cover are made ahead for 48 games either side once you stand still (16 on small devices).
+- **Second screen, Achievements (D955):** the details of an achievement you tap scroll into view and never take more than the list has room for; its name is no longer said twice.
+- **Cube menu's window (D947) and Pocket Quest's (D934), largest text:** the first achievement stands whole with its description.
+- Memory: up to 94 MB for the cases' pictures on a big device (was 48), by the size of the device; it goes first when memory runs short.
+- Files: ui: Case3D, CaseSpines, BoxSides, RealMedia, StyleCaseStacks, SecondScreenVolt, WinPagesCube, WinPagesPocket. Tests: ManyConsoles908RoboTest, SecondPadList894RoboTest, CubeWall907RoboTest.
+- Checked in the cloud (pictures counted, not frames). Not tested on a device: how smooth it is has to be measured on the Thor (HW-110). 910 and 911 are on `claude/volt-iq-museum`.
+
 # Update 909 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish (owner: "improve anything else you can as well pls"); for the version after v0.7.2
 - **Very long achievements (D952):** opened in a game window whose list is shorter than the text, Down first reads on to its end, then goes to the next one; Up the same way back.
 - **Pocket Quest (D953):** a longer story stands in whole lines and turns its pages ("1/2"); it slid past as one line.

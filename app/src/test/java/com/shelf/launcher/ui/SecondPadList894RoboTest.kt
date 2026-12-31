@@ -15,6 +15,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.RaAchievementDetail
@@ -87,6 +89,22 @@ internal class SecondPadList894RoboTest {
         for (n in 0 until 1500) { SecondPad.focused?.removePrefix("ach-")?.toIntOrNull()?.let { if (seen.lastOrNull() != it) seen += it }; if (SecondPad.focused == "bar") break; press(AKey.KEYCODE_DPAD_DOWN, 3) }
         assertEquals("bar", SecondPad.focused)
         assertEquals("one after the other", (1..120).toList(), seen)
+    }
+
+    /** 912 (D955, Thor): the third achievement tapped - its details opened under the list's lower edge and stayed there. */
+    @Test fun detailsOfATappedAchievementComeIntoView() {
+        show { VoltAchievementBoard(Game("ActRaiser", "SNES", 1, SourceType.ROM, romPath = "/r/a.sfc"), 0, 120, null, list) }
+        for (n in listOf(3)) {
+            compose.onNodeWithText(list[n - 1].title!!, useUnmergedTree = true).performSemanticsActionOnParent(); frames(60)
+            val locked = compose.onAllNodesWithText("Locked", useUnmergedTree = true).fetchSemanticsNodes()
+            assertEquals("the details are open", 1, locked.size)
+            assertTrue("$n: whole on the page: ${locked[0].boundsInRoot} of ${locked[0].size}", locked[0].boundsInRoot.height >= locked[0].size.height - 1)
+        }
+    }
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.performSemanticsActionOnParent() {
+        var node: androidx.compose.ui.semantics.SemanticsNode? = fetchSemanticsNode()
+        while (node != null && !node.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) node = node.parent
+        compose.runOnUiThread { node!!.config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action!!.invoke() }
     }
 
     /** 896 (D918): the filters over the list are stops too, ◀ ▶ go along all of them - also those out of view - and A picks one. */

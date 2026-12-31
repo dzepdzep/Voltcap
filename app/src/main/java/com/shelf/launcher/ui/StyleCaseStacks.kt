@@ -127,6 +127,9 @@ internal fun StyleCaseStacks(c: StyleCtx, modifier: Modifier = Modifier) {
     androidx.compose.runtime.SideEffect { if (QaTrace.on) QaTrace.count("StkRoot") } // (Update 492, D137: rebuilds per move)
     if (QaTrace.on) { QaProbe("StkPRoot", 0); QaLocals("Root") } // (Update 493, D137 probe)
     val g0 = c.game
+    // (912, D137 / D954: the finished fronts of the next cases, not the pictures they are made from: each was made when it was two steps away,
+    // which a held direction passes sooner than it takes.)
+    if (stacksCaseLook(c.type) && Features.stacks3d.state.value) WarmCaseNeighbours(c, rememberLoopFocus(c), if (com.shelf.launcher.device.MemoryBudget.small(androidx.compose.ui.platform.LocalContext.current)) 3 else WARM_REACH_MAX, loopRowOn(c), realFront = false, pictures = false)
     // (Update 461, D137: no decoding ahead here — measured on the KONKR (A/B, same build, cold start, 2 x 3 runs each) it held
     // 25-35 MB more for no smoother scrolling and no fewer bare cases: Case stacks shows one 3D case, the stacks are spines.)
     // A button bar hidden in Edit Home (or switched off) drops out of the D-pad's way: ▼ then reaches what lies below.

@@ -197,6 +197,11 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
             }
         }
         Spacer(Modifier.height(4.dp))
+        // (912, D947 on the Thor: at the largest text the first title stood on three lines beside its two marks, its description under the edge:
+        // a narrow face shows the badge alone - in grey while it is locked - and the description starts at the row's edge.)
+        val slim = this@BoxWithConstraints.maxWidth < with(androidx.compose.ui.platform.LocalDensity.current) { 210.sp.toDp() }
+        val under = if (slim) 0.dp else 54.dp
+        fun told(ach: com.shelf.launcher.data.RaAchievementDetail, d: String) = if (slim) listOf(achWorth(ach), d).filter { it.isNotBlank() }.joinToString("  ·  ") else d
         NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
@@ -206,8 +211,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(if (on) a.copy(alpha = 0.18f) else Color.Black.copy(alpha = 0.18f))
                             .border(1.dp, if (on) a else Color.Transparent, RoundedCornerShape(3.dp)).padding(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                LittleCube(earned, a, Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
+                                if (!slim) { LittleCube(earned, a, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
                                 Box(Modifier.size(26.dp).clip(RoundedCornerShape(3.dp)).background(Color.Black)) {
                                     NativeBadgeMark(ach.title, earned)
                                     AsyncImage(com.shelf.launcher.data.RaBadges.url(ach.badgeName), ach.title, contentScale = ContentScale.Crop,
@@ -217,13 +221,13 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                                 Spacer(Modifier.width(6.dp))
                                 Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned || on) 1f else 0.72f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                     lineHeight = 15.sp, modifier = Modifier.weight(1f))
-                                Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 11.sp,
+                                if (!slim) Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 11.sp,
                                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
-                                if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 54.dp, top = 2.dp))
+                                if (opened) Text(told(ach, d), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = under, top = 2.dp))
                                 // (682r: one sliding line while closed - A opens the whole text, as the TV's rows (681v))
-                                else WinRowText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 54.dp, top = 2.dp))
+                                else WinRowText(told(ach, d), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = under, top = 2.dp))
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
@@ -232,7 +236,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )
                                 if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(start = 54.dp, top = 2.dp))
+                                    modifier = Modifier.padding(start = under, top = 2.dp))
                             }
                         }
                     }
