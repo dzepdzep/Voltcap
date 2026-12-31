@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -291,6 +292,32 @@ internal fun LowerKeys(c: StyleCtx, g: Game, look: LowerLook, stacked: Boolean, 
         LowerKey(look, "lh-ach", "Achievements", Modifier.weight(lowerKeyWeight("Achievements"))) { c.actions.achievements(g) }
         Star()
     }
+}
+
+/** 841 (D619): how long you rest on a game before its companion asks for what it doesn't have yet (ms), as the layouts' own screens wait. */
+internal const val LOWER_REST_MS = 300L
+
+/**
+ * 841 (D619): what a companion shows of [g] that may have to be fetched - its story ([story]), its achievements ([achievements]).
+ * Asked for once you REST on the game: a direction held through forty games asked the servers forty times. A list that is here
+ * already isn't asked for again (the achievements window fetches it afresh).
+ */
+@Composable
+internal fun LowerNeeds(c: StyleCtx, g: Game, story: Boolean = false, achievements: Boolean = false) {
+    val ctx by rememberUpdatedState(c)
+    LaunchedEffect(g.stableKey, story, achievements) {
+        if (!story && !achievements) return@LaunchedEffect
+        kotlinx.coroutines.delay(LOWER_REST_MS)
+        if (story) ctx.actions.needMetadata(g)
+        if (achievements && ctx.state.raAchievementDetails[g.stableKey].isNullOrEmpty()) ctx.actions.needAchievements(g)
+    }
+}
+
+/** 841 (D622, pure): what stands where a list of achievements would be: on its way, not here, or none known ([progress]: earned to all, when known). */
+internal fun lowerNoAchievements(progress: Pair<Int, Int>?, loading: Boolean): String = when {
+    loading -> "Loading the achievements"
+    progress != null -> "The list isn't here yet. Achievements opens it."
+    else -> "No achievements are known for this game."
 }
 
 /** What is known about [g], most telling first: console and year, time played, when, achievements. */

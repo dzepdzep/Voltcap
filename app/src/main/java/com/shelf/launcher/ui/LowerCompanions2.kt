@@ -93,7 +93,7 @@ internal fun CMeter(label: String, value: String, share: Float?, look: LowerLook
 internal fun CPages(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     var page by remember { mutableIntStateOf(0) }
     val names = listOf("Cover story", "Review", "Contents")
-    if (page < 2) LaunchedEffect(g.stableKey) { c.actions.needMetadata(g) }
+    LowerNeeds(c, g, story = page < 2)
     val meta = c.state.metadata[g.stableKey]
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
@@ -379,7 +379,7 @@ internal fun lowerQuests(playMs: Long, played: Boolean, achievements: List<RaAch
 
 @Composable
 internal fun CQuests(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    LaunchedEffect(g.stableKey) { c.actions.needAchievements(g) }
+    LowerNeeds(c, g, achievements = true)
     val list = c.state.raAchievementDetails[g.stableKey]
     val quests = remember(g.stableKey, list, c.state.playtime[g.stableKey], c.lastPlayed(g)) { lowerQuests(c.playtime(g) ?: 0L, c.lastPlayed(g) != null, list) }
     val done = quests.count { it.done }
@@ -392,7 +392,8 @@ internal fun CQuests(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 val rowH = (4f + 40f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
                 CList(quests.size, rowH, Modifier.fillMaxWidth().weight(1f)) { n ->
                     quests[n].let { q ->
-                        CRow(look, "lh-quest-$n", "Quest: ${q.title}", rowHeight = rowH, onClick = { if (q.achievement) c.actions.achievements(g) else c.actions.play(g) }) { ink ->
+                        CRow(look, "lh-quest-$n", "Quest: ${q.title}", rowHeight = rowH, // (841, D625: only "start this game once" starts it; the hours played open its details - a tap to read one started the game)
+                            onClick = { if (q.achievement) c.actions.achievements(g) else if (c.lastPlayed(g) == null) c.actions.play(g) else c.actions.open() }) { ink ->
                             Icon(if (q.done) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (q.done) look.accent else look.muted, modifier = Modifier.size(18.dp))
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                                 LowerText(q.title, if (q.done) look.muted else ink, 13.5f, look, bold = !q.done)
@@ -421,7 +422,7 @@ internal fun CQuests(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
 
 @Composable
 internal fun CBinder(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    LaunchedEffect(g.stableKey) { c.actions.needAchievements(g) }
+    LowerNeeds(c, g, achievements = true)
     val list = c.state.raAchievementDetails[g.stableKey].orEmpty()
     // (the cards you have first, newest set order; the ones still in the pack face down after them)
     val cards = remember(list) { list.sortedWith(compareByDescending<RaAchievementDetail> { it.earned() }.thenBy { it.displayOrder ?: Int.MAX_VALUE }.thenBy { it.id }) }
@@ -432,7 +433,7 @@ internal fun CBinder(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.68f).fillMaxHeight()) {
                 CName(g, look, lines = 1)
-                CCaption(if (cards.isEmpty()) "No achievement cards for this game" else "Collected $have of ${cards.size} cards", look)
+                CCaption(if (cards.isEmpty()) lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading) else "Collected $have of ${cards.size} cards", look)
                 Spacer(Modifier.height(4.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val gap = 6f

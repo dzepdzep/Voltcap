@@ -122,7 +122,7 @@ internal fun lowerSheet(meta: GameMetadata?, playMs: Long, progress: Pair<Int, I
 
 @Composable
 internal fun CSheet(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    LaunchedEffect(g.stableKey) { c.actions.needMetadata(g) }
+    LowerNeeds(c, g, story = true)
     val meta = c.state.metadata[g.stableKey]
     val progress = c.progress(g)
     val lines = remember(g.stableKey, meta, c.state.playtime[g.stableKey], progress) { lowerSheet(meta, c.playtime(g) ?: 0L, progress) }
@@ -241,6 +241,17 @@ internal fun CCharts(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
 // SLEEVE - Record crate: the sleeve notes on side A, the track list (the achievements) on side B
 // ---------------------------------------------------------------------------------------------------------------------
 
+/** 841 (D621, pure): "10 pts"; nothing for an achievement without points (Steam's have none: it read "null pts"). */
+internal fun lowerPoints(a: RaAchievementDetail, word: String): String = a.points?.takeIf { it > 0 }?.let { "$it $word" }.orEmpty()
+
+/** 841 (D624, pure): the accounts you are signed in to ([ra]: the RetroAchievements name). */
+internal fun lowerAccounts(ra: String?, steam: Boolean): String = when {
+    ra != null && steam -> "RetroAchievements: $ra, Steam"
+    ra != null -> "RetroAchievements: $ra"
+    steam -> "Steam: connected"
+    else -> "Not signed in"
+}
+
 /** 840 (pure): a track's number on its side - A1, A2 ... on the first half of the list, B1 ... on the second. */
 internal fun lowerTrackNo(i: Int, total: Int): String {
     val half = (total + 1) / 2
@@ -250,7 +261,7 @@ internal fun lowerTrackNo(i: Int, total: Int): String {
 @Composable
 internal fun CSleeve(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     var side by remember { mutableIntStateOf(0) }
-    LaunchedEffect(g.stableKey) { c.actions.needMetadata(g); c.actions.needAchievements(g) }
+    LowerNeeds(c, g, story = side == 0, achievements = true)
     val tracks = remember(g.stableKey, c.state.raAchievementDetails[g.stableKey]) { c.state.raAchievementDetails[g.stableKey].orEmpty().sortedBy { it.displayOrder } }
     // (the crate's own Details key already says "Sleeve notes": the sides are named as on a record)
     val sides = listOf("Side A" to "sleeve notes", "Side B" to "track list").mapIndexed { i, (word, what) -> CKey("lh-side-$i", word, picked = side == i, desc = "$word: $what") { side = i } }
@@ -265,14 +276,14 @@ internal fun CSleeve(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 if (side == 0) LowerRead(lowerBackText(c.state.metadata[g.stableKey]), look, Modifier.fillMaxWidth().weight(1f))
                 else Column(Modifier.fillMaxWidth().weight(1f).cPlate(look).padding(6.dp)) {
                     CCaption(if (tracks.isEmpty()) "Track list" else "Track list - ${tracks.count { it.earned() }} of ${tracks.size} played through", look, Modifier.padding(horizontal = 8.dp))
-                    if (tracks.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText("No achievements are known for this game.", look.muted, 13f, look, lines = 2) }
+                    if (tracks.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText(lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look.muted, 13f, look, lines = 2) }
                     else CList(tracks.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
                         tracks[n].let { t ->
                             CRow(look, "lh-track-$n", "Track ${lowerTrackNo(n, tracks.size)}: ${t.title.orEmpty()}", onClick = { c.actions.achievements(g) }) { ink ->
                                 Box(Modifier.width(34.dp)) { LowerText(lowerTrackNo(n, tracks.size), look.muted, 12.5f, look, bold = true) }
                                 Icon(if (t.earned()) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (t.earned()) look.accent else look.muted, modifier = Modifier.size(16.dp))
                                 Box(Modifier.weight(1f).padding(start = 6.dp)) { LowerText(t.title.orEmpty(), ink, 13.5f, look) }
-                                Box(Modifier.width(pointsW), contentAlignment = Alignment.CenterEnd) { LowerText("${t.points} pts", look.muted, 11.5f, look) }
+                                Box(Modifier.width(pointsW), contentAlignment = Alignment.CenterEnd) { LowerText(lowerPoints(t, "pts"), look.muted, 11.5f, look) }
                             }
                         }
                     }
@@ -347,7 +358,7 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val lines = listOf(
         Line("lh-st-battery", "Battery", "${battery.percent}%" + if (battery.charging) " - charging" else "", battery.percent / 100f),
         Line("lh-st-storage", "Storage", storage?.first ?: "Reading", storage?.second),
-        Line("lh-st-account", "Account", user?.let { "RetroAchievements: $it" } ?: "Not signed in") { c.actions.profile() },
+        Line("lh-st-account", "Account", lowerAccounts(user, SteamAccountState.connected)) { c.actions.profile() },
         Line("lh-st-cloud", "Cloud saves", "Open the status") { c.actions.cloud() },
         Line("lh-st-notes", "Notifications", if (notes == 0) "None" else "$notes waiting") { c.actions.notifications() },
         Line("lh-st-music", "Music", np?.title?.takeIf { it.isNotBlank() }?.let { if (np.isPlaying) "Playing: $it" else "Paused: $it" } ?: "Nothing is playing") { c.actions.music() },
@@ -393,8 +404,8 @@ internal fun lowerNextTrophy(list: List<RaAchievementDetail>?): RaAchievementDet
 
 @Composable
 internal fun CTrophies(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    LaunchedEffect(g.stableKey) { c.actions.needAchievements(g) }
-    val all = c.games.map { c.progress(it) }
+    LowerNeeds(c, g, achievements = true)
+    val all = remember(c.games, c.state.raProgress, c.state.raAchievementDetails) { c.games.map { c.progress(it) } }
     val order = remember(all) { lowerTrophies(all) }
     val done = order.count { all[it]!!.first == all[it]!!.second }
     val next = remember(g.stableKey, c.state.raAchievementDetails[g.stableKey]) { lowerNextTrophy(c.state.raAchievementDetails[g.stableKey]) }
@@ -412,8 +423,12 @@ internal fun CTrophies(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 CCaption("Next to earn", look)
                 LowerText(next.title.orEmpty(), look.ink, 14f, look, lines = 2, bold = true)
                 next.description?.takeIf { it.isNotBlank() }?.let { LowerText(it, look.muted, 12f, look, lines = 4) }
-                CFact("Worth", "${next.points} points", look)
-            } else CCaption(if (c.progress(g) == null) "No achievements are known for this game." else "Every achievement here is earned.", look)
+                lowerPoints(next, "points").takeIf { it.isNotEmpty() }?.let { CFact("Worth", it, look) }
+            } else CCaption(
+                // (841, D622: "every one is earned" only when that is known - before its list had come it was said of any game)
+                if (c.progress(g)?.let { (e, t) -> e >= t } == true) "Every achievement here is earned."
+                else lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look
+            )
         }
     }
 }

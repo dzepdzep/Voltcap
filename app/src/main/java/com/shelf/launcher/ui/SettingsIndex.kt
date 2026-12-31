@@ -538,6 +538,10 @@ internal object SettingsIndex {
         E("Universal dashboard", "Screens", null, null, null),
         E("Custom companion", "Screens", null, null, null),
         E("On the lower screen", "Screens", null, null, null),
+        // (841: its three switches)
+        E("Clock and battery (on the lower screen)", "Screens", null, null, null),
+        E("Music strip (on the lower screen)", "Screens", null, null, null),
+        E("Games beside it (on the lower screen)", "Screens", null, null, null),
         E("While you're in Voltcap", "Screens", null, null, null),
         E("The second screen shows", "Screens", null, null, null),
         E("Arrows between pages (only the current page at the top)", "Screens", null, null, null),

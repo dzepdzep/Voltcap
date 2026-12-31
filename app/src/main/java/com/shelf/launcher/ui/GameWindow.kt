@@ -1046,12 +1046,15 @@ internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
         Btn.TEXT -> RoundedCornerShape(4.dp)
         Btn.TAB -> RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomEnd = 4.dp, bottomStart = 4.dp)
     }
+    // (841, D626: Live tiles' lower screen is one plate in the accent colour with every word in white on it - on an orange that was
+    // 2 to 1. The plate is deepened as the layout's own tiles are on the upper screen, 770a: liveTileBg.)
+    val livePlate = if (layout == HomeLayout.LIVE && l.ink == Color.White) liveTileBg(ShelfTheme.accent) else null
     return LowerLook(
         base = if (pale) Color(0xFFF4F5F7) else Color(0xFF0B0D11),
         // (a panel with a header band at a fixed share of its height - Storage's blue strip - is for a window: the plain paper here)
-        panel = (if (l.bandedPanel) l.paper?.let { solid(it) } else null) ?: l.panel ?: l.paper?.let { solid(it) } ?: l.veil, frame = l.frame, frameW = l.frameW, corner = l.corner,
+        panel = livePlate?.let { solid(it) } ?: (if (l.bandedPanel) l.paper?.let { solid(it) } else null) ?: l.panel ?: l.paper?.let { solid(it) } ?: l.veil, frame = l.frame, frameW = l.frameW, corner = l.corner,
         mediaCorner = l.mediaCorner, mediaFrame = l.mediaFrame, mediaFrameW = l.mediaFrameW,
-        ink = l.ink, muted = l.muted, accent = l.accent,
+        ink = l.ink, muted = if (livePlate != null) l.ink.copy(alpha = 0.92f) else l.muted, accent = l.accent,
         // (Live tiles on a dark accent: its lit key is white with the accent's words - Play is always lit here, and a mid
         // accent on white was hard to read at a key's size: near-black words on the white key)
         btnFill = l.btnFill, btnInk = l.btnInk, btnOnFill = l.btnOnFill,

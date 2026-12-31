@@ -361,7 +361,8 @@ internal fun CSplit(
  */
 @Composable
 internal fun LowerRead(text: String, look: LowerLook, modifier: Modifier = Modifier, id: String = "lh-read") {
-    val scroll = rememberScrollState()
+    // (841, D620: a new text starts at its top - the next game's story opened where the last one had been scrolled to)
+    val scroll = androidx.compose.runtime.key(text) { rememberScrollState() }
     val scope = rememberCoroutineScope()
     val lit = SecondPad.active && SecondPad.focused == id
     val step = with(LocalDensity.current) { 96.dp.toPx() }
@@ -511,7 +512,7 @@ internal fun lowerHours(h: Double): String = if (h >= 10.0 || h == Math.floor(h)
 private fun CCase(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     var side by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
-    if (side == 1) LaunchedEffect(g.stableKey) { c.actions.needMetadata(g) }
+    LowerNeeds(c, g, story = side == 1)
     // (the page is tagged with its game: the one of the game before is never shown on this one, not for a frame)
     val loaded by produceState<Pair<String, android.graphics.Bitmap?>?>(null, g.stableKey, side) {
         value = if (side != 2) null else g.stableKey to withContext(Dispatchers.IO) { runCatching { com.shelf.launcher.data.ManualLinks.firstPage(context, g) }.getOrNull() }
@@ -563,12 +564,20 @@ private fun CCase(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
 // DRIVE - the disc station, the consoles: the game as media
 // ---------------------------------------------------------------------------------------------------------------------
 
+/**
+ * 841 (D623): the size of the game's own file; 0 (no line) where the path isn't the game itself: a folder (its entry's own few
+ * KB), or a sheet that only names the disc files beside it (cue, m3u ...).
+ */
+internal fun lowerFileSize(file: java.io.File): Long =
+    if (!file.isFile || file.extension.lowercase() in LOWER_SHEETS) 0L else file.length()
+private val LOWER_SHEETS = setOf("cue", "gdi", "ccd", "mds", "m3u", "m3u8")
+
 @Composable
 private fun CDrive(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val titles = LocalTitleOptions.current
     val path = g.romPath
     // (tagged with its file, so the size of the game before is never read as this one's)
-    val sized by produceState<Pair<String?, Long>>(null to 0L, path) { value = path to if (path == null) 0L else withContext(Dispatchers.IO) { runCatching { java.io.File(path).length() }.getOrDefault(0L) } }
+    val sized by produceState<Pair<String?, Long>>(null to 0L, path) { value = path to if (path == null) 0L else withContext(Dispatchers.IO) { runCatching { lowerFileSize(java.io.File(path)) }.getOrDefault(0L) } }
     val bytes = sized.takeIf { it.first == path }?.second ?: 0L
     val running = g.stableKey in com.shelf.launcher.data.RunningGames.keys
     val last = c.lastPlayed(g)

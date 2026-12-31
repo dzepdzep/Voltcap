@@ -7384,6 +7384,94 @@
    "found": "2026-12-31 GitHub CI run 52971087566 on ebc3242b: AchFirstRowRoboTest, 28 cases at x1.3 (Side menu, Timeline, Memory card, Cardboard box, Airy home, Cube menu, Live tiles, Disc station, Layout Studio, Pocket classic). Not caught before the push: the 835 run in the cloud did not include this test.",
    "evidence": "AchFirstRowRoboTest; Rest835RoboTest.aClosedAchievementRowHasTwoLinesForItsDescription (winAchRestLinesFor)",
    "fix": "The description's second line (D614) is given only by a list with the room for a two-line row whole: NativeRows records its room before its rows are built (NativeRowsCtl.room), the rows ask winAchRestLines(). A lower list keeps one line that slides when the row is lit, as before 835."
+  },
+  {
+   "id": "D619",
+   "title": "Lower screen: holding a direction asks RetroAchievements, Steam and the game databases about EVERY game you pass (nine requests for nine games), in the eight companions that show a story or achievements",
+   "rule": "PERF",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841RoboTest.onlyTheGameYouRestOnIsAskedAbout (840: Game 02 to Game 10 all asked for)",
+   "fix": "LowerNeeds (LowerHalf.kt): asked once you rest 0.3 s on a game, as the layouts on the upper screen do; a list that is here already is not asked for again."
+  },
+  {
+   "id": "D620",
+   "title": "Lower screen: the next game's story opens where the last one had been scrolled to (Back of the case, Cover story, Sleeve notes)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841RoboTest.aNewStoryStartsAtItsTop (840: 529 px down)",
+   "fix": "LowerRead keeps its scroll position per text: a new text starts at its top."
+  },
+  {
+   "id": "D621",
+   "title": "Lower screen: a Steam achievement says \"null pts\" (track list) and \"null points\" (next to earn)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841RoboTest.aSteamAchievementHasNoPointsToShow",
+   "fix": "lowerPoints: no points, nothing written."
+  },
+  {
+   "id": "D622",
+   "title": "Trophy shelf says \"Every achievement here is earned\" for a game with 3 of 40 while its list is not here yet (also offline); the card binder and the track list said \"none known\"",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841RoboTest.aListThatIsNotHereYetIsNotAFinishedOne",
+   "fix": "\"Every one is earned\" only when earned = all; else lowerNoAchievements: loading / not here yet / none known."
+  },
+  {
+   "id": "D623",
+   "title": "Disc station's lower screen: \"Size\" of a game that is a folder or a cue / m3u sheet is the size of the folder entry or the sheet (4 KB, 90 bytes)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841Test.theSizeIsTheGamesOwnFile",
+   "fix": "lowerFileSize: no size line for a folder or a sheet."
+  },
+  {
+   "id": "D624",
+   "title": "System status says \"Not signed in\" when only Steam is connected",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841Test.theWords",
+   "fix": "lowerAccounts names both."
+  },
+  {
+   "id": "D625",
+   "title": "Pocket Quest's quest log: a tap on \"One hour in\" or \"Seasoned\" (hours played, done or not) starts the game",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841RoboTest.onlyTheFirstQuestStartsTheGame",
+   "fix": "Only \"Start this game once\" starts it; the others open its details."
+  },
+  {
+   "id": "D626",
+   "title": "Live tiles' lower screen: white words on the theme colour, 2.1 : 1 on Voltcap orange",
+   "rule": "VISUAL",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (841) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes841RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png",
+   "fix": "The plate is deepened exactly as the layout's own tiles on the upper screen (liveTileBg, 4.5 : 1); the small words 0.92 instead of 0.78."
   }
  ]
 }

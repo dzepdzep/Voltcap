@@ -382,7 +382,7 @@ internal class Companion838RoboTest {
         did("play Super Metroid", "playpause", "achievements Golden Sun", "notifications", "cloud", "search")
         on(HomeLayout.POCKET)
         assertTrue("the quest log counts what is done", "quest log - 10 of 15 done" in texts())
-        tap("Quest: Achievement 9"); tap("Quest: Seasoned"); did("achievements Golden Sun", "play Golden Sun")
+        tap("Quest: Achievement 9"); tap("Quest: Seasoned"); did("achievements Golden Sun", "open") // (841, D625: reading how many hours you played no longer starts the game)
         on(HomeLayout.CARDS)
         assertTrue("collected 8 of 12 cards" in texts()); tap("Card: Achievement 1"); did("achievements Golden Sun")
         on(HomeLayout.TERMINAL)
