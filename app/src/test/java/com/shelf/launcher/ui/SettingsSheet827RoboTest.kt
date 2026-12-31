@@ -262,7 +262,10 @@ class SettingsSheet827RoboTest {
             for (e in SettingsIndex.all) if (e.section == s && e.subpage == sub && e.label.lowercase() !in seen.keys && SettingsJump.bestFor(e.label) == null) lost += "$s | $sub | ${e.foldTitle} | ${e.label}"
             // (Titles that carry the layout's, theme's or category's name change with it; "Save changes for" stands on every Home page.)
             val moving = Regex("voltcap|save changes for|this category:|^added \\(")
-            fun strangers() = seen.keys.map { it as String }.sorted().filter { t -> !moving.containsMatchIn(t) && known.none { t in it } }
+            // (914: Achievements' own page is walked too since the museum's entries: its "Elsewhere" rows lead to settings the search has where they live.)
+            val elsewhere = if (s == "Achievements" && sub == null) setOf("elsewhere", "achievements over a game", "flash the lights on an unlock") else emptySet()
+            for (l in elsewhere - "elsewhere") assertTrue(l, SettingsIndex.all.any { it.label.lowercase() == l })
+            fun strangers() = seen.keys.map { it as String }.sorted().filter { t -> !moving.containsMatchIn(t) && t !in elsewhere && known.none { t in it } }
             // (868: the page before may still be leaving - a row of it that came in late stood in the list on a slow computer. What stays is missing.)
             var wait = 0; while (strangers().isNotEmpty() && wait++ < 20) { Thread.sleep(15); frames(10) }
             for (t in strangers()) missing += "$s | $sub | $t"

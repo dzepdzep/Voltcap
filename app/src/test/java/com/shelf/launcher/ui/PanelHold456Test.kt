@@ -22,7 +22,7 @@ class PanelHold456Test {
         // Every home clip pauses (keeps its place) rather than being removed.
         // (Update 478, B2: the backdrop clip also pauses under an opaque full-screen page — clipCovered.)
         assertEquals(2, Regex("HomeIdle.rest \\|\\| panelHold( \\|\\| clipCovered)? \\|\\| \\(com.shelf.launcher.data.Features.clipIdlePause").findAll(s).count())
-        assertTrue(s.contains("val clipCovered = categoryScreenOpen || guideForGame != null || manualFor != null || artViewer != null || viewingShots != null"))
+        assertTrue(s.contains("val clipCovered = categoryScreenOpen || showMuseum || guideForGame != null || manualFor != null || artViewer != null || viewingShots != null"))
     }
 
     @Test fun showcaseMonitorClipPausedNotDropped() {

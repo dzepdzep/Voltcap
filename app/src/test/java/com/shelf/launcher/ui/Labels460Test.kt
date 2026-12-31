@@ -75,7 +75,8 @@ class Labels460Test {
 
     @Test fun caseLayoutsDecodeAhead() {
         for (f in listOf("StyleCaseFlow.kt", "StyleRentalShop.kt")) assertTrue(f, src(f).contains("WarmCaseNeighbours("))
-        // (Update 461, D137: not in Case stacks — measured, no gain for its memory.)
-        assertTrue(!src("StyleCaseStacks.kt").contains("WarmCaseNeighbours("))
+        // (Update 461, D137: not in Case stacks — measured, no gain for its memory. 912, D954: there now too, but the finished fronts, not the
+        // pictures they are made from: a held direction passed them before they were made, as empty cases.)
+        assertTrue(src("StyleCaseStacks.kt").contains("if (stacksCaseLook(c.type) && Features.stacks3d.state.value) WarmCaseNeighbours("))
     }
 }

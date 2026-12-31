@@ -1,5 +1,6 @@
 package com.shelf.launcher.museum
 
+import com.shelf.launcher.ui.isHardwareBitmap
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -193,7 +194,7 @@ object MuseumArt {
 
     /** A cover (or the small icon) on a square sheet of [px]: the renderer wants sides of 2^n, the frame stretches it back to its own shape. */
     fun square(src: Bitmap, px: Int): Bitmap {
-        val soft = if (src.config == Bitmap.Config.HARDWARE) src.copy(Bitmap.Config.ARGB_8888, false) else src
+        val soft = if (src.isHardwareBitmap()) src.copy(Bitmap.Config.ARGB_8888, false) else src
         val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val c = Canvas(b); c.drawColor(Color.rgb(14, 16, 22))
         // (Halved step by step first: a big cover read straight down to 256 flickers.)
