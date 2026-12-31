@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,6 +30,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -243,13 +248,24 @@ internal fun VoltProgressBar(fraction: Float, modifier: Modifier = Modifier) {
 private fun BoardList(shown: List<RaAchievementDetail>, pickedId: Int?, onPick: (Int) -> Unit, modifier: Modifier, inlineDetail: Boolean = false) {
     if (shown.isEmpty()) { Box(modifier) { Placeholder2("Nothing in this filter.") }; return }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // (912, D955: the details open under the row that was tapped - low in the list that was under its edge, and nothing moved.)
+    if (inlineDetail) LaunchedEffect(pickedId) {
+        val at = shown.indexOfFirst { it.id == pickedId }.takeIf { it >= 0 } ?: return@LaunchedEffect
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        val info = listState.layoutInfo
+        val row = info.visibleItemsInfo.firstOrNull { it.index == at } ?: return@LaunchedEffect
+        val over = row.offset + row.size - info.viewportEndOffset
+        // (Never past the row's own top.)
+        if (over > 0) listState.animateScrollBy(minOf(over, row.offset - info.viewportStartOffset).coerceAtLeast(0).toFloat())
+    }
     LazyColumn(modifier.padScrolls(listState), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(shown, key = { it.id }) { a ->
             val on = a.id == pickedId
             val shape = uiRounded(12.dp)
+            var rowH by remember { mutableIntStateOf(0) }
             Column(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth()
+                Modifier.fillMaxWidth().then(if (inlineDetail && on) Modifier.onSizeChanged { rowH = it.height } else Modifier)
                     .padTarget("ach-" + a.id) { onPick(a.id) }
                     .voltSurface(shape, alpha = if (a.isUnlocked) 1f else 0.7f)
                     .border(if (on) 1.5.dp else 0.dp, if (on) ShelfTheme.accent else Color.Transparent, shape)
@@ -270,7 +286,9 @@ private fun BoardList(shown: List<RaAchievementDetail>, pickedId: Int?, onPick: 
             if (inlineDetail && on) {
                 Spacer(Modifier.height(4.dp))
                 // Bounded height: the detail scrolls inside it (a list item can't hold an endless scroller).
-                Box(Modifier.fillMaxWidth().heightIn(max = 240.dp).voltSurface(uiRounded(12.dp))) {
+                // (912, D955: and never more than the list shows under its row.)
+                val room = with(androidx.compose.ui.platform.LocalDensity.current) { (remember { derivedStateOf { listState.layoutInfo.viewportSize.height } }.value - rowH).toDp() } - 4.dp
+                Box(Modifier.fillMaxWidth().heightIn(max = room.coerceIn(72.dp, 240.dp)).voltSurface(uiRounded(12.dp))) {
                     AchievementDetail(a, Modifier.fillMaxWidth(), compact = true)
                 }
             }
@@ -292,10 +310,15 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
         }
     }
     val facts = @Composable {
-        FullText(a.title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 3, reserve = false)
-        Spacer(Modifier.height(2.dp))
-        Text(a.description.orEmpty(), color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
-        Spacer(Modifier.height(8.dp))
+        // (912: under its row the name stands just above already; the text again only when it is long.)
+        if (!compact) {
+            FullText(a.title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 3, reserve = false)
+            Spacer(Modifier.height(2.dp))
+        }
+        if (!compact || a.description.orEmpty().length > 70) {
+            Text(a.description.orEmpty(), color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
+            Spacer(Modifier.height(8.dp))
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             a.points?.let { Text("$it pts", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold); Spacer(Modifier.width(8.dp)) }
             if (a.isMissable) Text("MISSABLE", color = com.shelf.launcher.ui.theme.Ds.warning, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)

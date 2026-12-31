@@ -551,6 +551,9 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
     val text = if (earned || on) k.ink else k.muted
     val sub = if (earned) k.accent else k.muted
     val pixel = if (k.face == PocketFace.CLASSIC) k.font else null
+    // (912, D934 on the Thor: at the largest text the log has room for one row, and a title of two lines with OPEN under it left its description
+    // under the edge: the word starts the description's line then.)
+    val short = !opened && !ach.description.isNullOrBlank() && LocalNativeRows.current?.let { rowsLow(it.room, 11f) } == true
     val shape: Shape = when (k.face) { PocketFace.QUEST -> CutCornerShape(6.dp); else -> RectangleShape }
     val bg = when (k.face) {
         PocketFace.CLASSIC -> if (on) k.tint else Color.Transparent
@@ -562,7 +565,7 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
         else -> Color.Transparent
     }
     Column(Modifier.fillMaxWidth().background(bg, shape).border(if (on && k.face == PocketFace.QUEST) 2.dp else 1.dp, edge, shape)) {
-        Row(Modifier.padding(start = 4.dp, end = 8.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 4.dp, end = 8.dp, top = if (short) 3.dp else 5.dp, bottom = if (short) 0.dp else 5.dp), verticalAlignment = Alignment.CenterVertically) {
             when (k.face) {
                 PocketFace.CLASSIC -> ClassicCursor(on, k.accent)
                 PocketFace.RIBBON -> Box(Modifier.width(3.dp).height(34.dp).background(if (on) k.accent else Color.Transparent))
@@ -581,7 +584,7 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
                 // (770a, cloud render KONKR x1.0 / x1.3: the pixel title's descenders ran into "GOT <date>" under it - the font
                 // has no descent; its room is given here.)
                 if (pixel != null) Spacer(Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { (13.sp * PIXEL_DESCENT_EM).toDp() }))
-                Text(pocketAwardLine(k.face, earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp, fontFamily = pixel,
+                if (!short) Text(pocketAwardLine(k.face, earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp, fontFamily = pixel,
                     fontWeight = if (k.face == PocketFace.QUEST) FontWeight.Bold else null, letterSpacing = if (k.face == PocketFace.QUEST) 1.sp else androidx.compose.ui.unit.TextUnit.Unspecified)
             }
             ach.points?.let { pts ->
@@ -597,7 +600,7 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
         val indent = when (k.face) { PocketFace.QUEST -> 54.dp; PocketFace.RIBBON -> 57.dp; PocketFace.CLASSIC -> 68.dp }
         ach.description?.let { d ->
             if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
-            else WinRowText(d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
+            else WinRowText(if (short) pocketAwardLine(k.face, earned, ach.dateEarned) + "  ·  " + d else d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
         }
         if (opened) ach.unlockPercent?.let { p ->
             Text("%.1f %% of players have it".format(p), color = sub, fontSize = 11.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, bottom = 4.dp))

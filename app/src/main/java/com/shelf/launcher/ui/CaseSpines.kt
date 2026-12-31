@@ -529,7 +529,7 @@ internal fun rememberCaseSide(g: Game, title: String, aspect: Float, wanted: Boo
         // (Made without a picture that is still missing: shown, but not kept under the full key.)
         if (here) { PartsMissing.note(coverUrl, coverLoad); PartsMissing.note(logoUrl, logoLoad) }
         val k = if (here) caseSideKey(g, region, title, w, coverUrl.takeIf { cover != null }, logoUrl.takeIf { logo != null }) else "$key|${cover != null}|${logo != null}"
-        val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        val b = kotlinx.coroutines.withContext(CasePaint) {
             runCatching { DerivedArt.named(k) { CaseSpines.paint(ctx, g.platform, region, title, w, cover, logo)!! } }.getOrNull()
         }
         if (b != null) made = b else failed = true

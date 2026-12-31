@@ -34,8 +34,8 @@ class CubeWall907RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
-    private fun page(big: Boolean, total: Int) {
-        val l = (1..total).map { i -> RaAchievementDetail(-1000 - i, "Trial %03d".format(i), "Reach the Ramparts.", null, null, null, if (i % 4 != 0) null else "2026-11-01 10:00:00", null, unlockPercent = 50f, displayOrder = i) }
+    private fun page(big: Boolean, total: Int, long: Boolean = false) {
+        val l = (1..total).map { i -> RaAchievementDetail(-1000 - i, if (long) "QA achievement $i of game 26, Trial" else "Trial %03d".format(i), if (long) "Synthetic fixture (QA app)." else "Reach the Ramparts.", null, null, null, if (i % 4 != 0) null else "2026-11-01 10:00:00", null, unlockPercent = 50f, displayOrder = i) }
         val game = Game("Dead Cells", "Steam", 1, SourceType.ROM, romPath = "/r/x.droiddeck", steamAppId = 588650)
         org.robolectric.RuntimeEnvironment.setFontScale(if (big) 1.6f else 1f)
         compose.mainClock.autoAdvance = false
@@ -50,12 +50,14 @@ class CubeWall907RoboTest {
         compose.runOnUiThread { first(d.window!!.decorView)!!.let { it.isFocusable = true; it.requestFocusFromTouch(); it.dispatchWindowFocusChanged(true) } }; frames(4)
         var tries = 0
         while (rows().isEmpty() && tries++ < 6) { d.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BUTTON_R1)); d.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BUTTON_R1)); frames(50) }
-        if (System.getenv("VOLTCAP_SHOT907") != null) java.io.FileOutputStream(java.io.File(java.io.File("build/cube907").apply { mkdirs() }, "${if (big) "big" else "std"}_$total.png")).use { hardwareShot(d.window!!.decorView).compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+        if (System.getenv("VOLTCAP_SHOT907") != null) java.io.FileOutputStream(java.io.File(java.io.File("build/cube907").apply { mkdirs() }, "${if (big) "big" else "std"}_$total${if (long) "_long" else ""}.png")).use { hardwareShot(d.window!!.decorView).compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
         val whole = rows().map { it.boundsInRoot.height to it.size.height }
         println("907 cube big=$big $total: $whole")
         assertTrue("one whole achievement at least: $whole", whole.any { (shown, own) -> own > 24 && shown >= own - 1 })
     }
     @Config(qualifiers = "w526dp-h296dp-land-hdpi") @Test fun largest() = page(true, 120)
     @Config(qualifiers = "w526dp-h296dp-land-hdpi") @Test fun largestFew() = page(true, 30)
+    /** 912 (D947 on the Thor): a title of several words, with its description. */
+    @Config(qualifiers = "w526dp-h296dp-land-hdpi") @Test fun largestLong() = page(true, 120, long = true)
     @Test fun standard() = page(false, 120)
 }

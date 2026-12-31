@@ -68,5 +68,6 @@ object MemoryBudget {
         }
         if (full) runCatching { com.shelf.launcher.ui.MusicTheme.trim() }
         if (full) com.shelf.launcher.ui.BoxReady.pieces.evictAll() // (904: the Cardboard box's kept cases)
+        if (full) com.shelf.launcher.ui.DerivedArt.clear() // (912: the finished fronts and sides of the cases; those on the screen stay where they are)
     }
 }

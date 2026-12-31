@@ -74,6 +74,36 @@ class ManyConsoles908RoboTest {
         assertTrue("made on the screen's thread: $bad", bad.isEmpty())
     }
 
+    /** 912 (D137 / D954): going over the same games again and again, what is painted anew. VOLTCAP_AGAIN=1 prints it. */
+    @Test fun goingOverTheSameGamesAgainPaintsNothingAgain() {
+        com.shelf.launcher.data.Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        many = true
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        val media = libs.values.flatten().associate { it.stableKey to emptyList<Pair<String, String>>() }
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.fillMaxSize()) {
+            StyleHome(HomeLayout.STACKS, LauncherUiState(games = libs.getValue(true), focusedIndex = focus, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = HomeLayout.STACKS)), emptyMap(), emptyList(), actions)
+        } } }
+        val row = libs.getValue(true).sortedBy { it.name } // (as the home sorts them)
+        fun ready(i: Int) = row[i].let { SmallFronts.peek(SmallFronts.key(it, com.shelf.launcher.ui.gameDisplayName(it.name), null)) != null }
+        frames(40)
+        // (Standing still a moment: the names along the row are made ready.)
+        for (n in 0 until 100) { frames(5); Thread.sleep(30); if ((1..16).all(::ready)) break }
+        assertTrue("not ready ahead: ${(1..16).filterNot(::ready)}", (1..16).all(::ready))
+        val os = java.lang.management.ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean
+        val made = ArrayList<Int>(); val blank = ArrayList<Int>()
+        for (pass in 1..3) {
+            val m = DerivedArt.misses; val c0 = os.processCpuTime; val t0 = cpu()
+            repeat(63) { compose.runOnUiThread { StepPace.mark(); focus = if (pass % 2 == 1) focus + 1 else focus - 1 }; repeat(3) { frames(1); Thread.sleep(8) }; if (!ready(focus)) blank += focus }
+            made += DerivedArt.misses - m
+            println("912 pass $pass: made ${made.last()}, screen's thread ${"%.0f".format(cpu() - t0)} ms, everything ${(os.processCpuTime - c0) / 1000000} ms")
+            frames(20); Thread.sleep(300)
+        }
+        assertTrue("passed as empty cases: $blank", blank.isEmpty())
+        // (Before 912: 350, 299 and 286 - the case sides and the drawn fronts pushed each other out of one store.)
+        assertTrue("painted again on every pass: $made", made[1] < 150 && made[2] < 150)
+    }
+
     /** Every home, many consoles: what reads or scales a picture on the screen's thread while you go along. VOLTCAP_PICS=1 -> app/build/pics908.txt */
     @Test fun survey() {
         org.junit.Assume.assumeTrue(System.getenv("VOLTCAP_PICS") != null)

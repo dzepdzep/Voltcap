@@ -328,12 +328,6 @@ internal fun Case3D(
     val (consolePic, consolePicDone) = if (consoleFront) rememberConsoleBitmap(g.platform) else null to true
     // (the console's own printed case edge stays round it: the front is made for the window in it)
     val frontShape = drawnFrontShape(tplFront, fit, spec, aspect)
-    // (886, D872: not before its console's picture has been read - it was drawn with the logo first, then again with the picture.)
-    // (908, D137: painted away from the screen's thread.)
-    val noCover = rememberMade(
-        if (!noArt || !consolePicDone) null else if (consoleFront) drawnFrontKey(title, g.platform, consolePic != null, frontShape)
-        else "plain|${g.hue}|${System.identityHashCode(appIcon)}|$title"
-    ) { if (consoleFront) drawnConsoleFront(ctx, title, g.platform, consolePic, frontShape) else plainFront(title, g.hue, appIcon?.asAndroidBitmap()) }
     // Update 188: a scanned front (or a box scan used as the cover) keeps its own shape — the case takes it, within a
     // quarter of the console's case shape — instead of being cut to the template's shape: a PlayStation case lost the
     // right side of its cover (the publisher's logo) that way.
@@ -343,7 +337,16 @@ internal fun Case3D(
     // (886, D867: kept by the front picture's address too, and made ahead for the category L2 / R2 goes to next - the case has it in its first frame.)
     val faceModel = if (!noArt) frontModel else if (consoleFront && consolePicDone) drawnFrontKey(title, g.platform, consolePic != null, frontShape)
         else if (appIcon != null) appFrontKey(title, g.packageName, g.hue, AppIconCache.version) else null // (887, D876: an app's front by its name too)
-    val face = rememberDerived((front ?: noCover).takeIf { bandDone }, faceKind, alias = faceModel != null, model = faceModel) { f -> makeCaseFace(f, shape, band, tplFront, fit, spec, noArt) }
+    // (886, D872: not before its console's picture has been read - it was drawn with the logo first, then again with the picture.)
+    // (908, D137: painted away from the screen's thread.)
+    // (912: nor when the finished front is kept already: it was painted again for nothing on every pass.)
+    val faceKept = remember(faceModel, faceKind) { faceModel != null && DerivedArt.peekModel<android.graphics.Bitmap>(faceModel, faceKind) != null }
+    val noCover = rememberMade(
+        if (!noArt || !consolePicDone || faceKept) null else if (consoleFront) drawnFrontKey(title, g.platform, consolePic != null, frontShape)
+        else "plain|${g.hue}|${System.identityHashCode(appIcon)}|$title"
+    ) { if (consoleFront) drawnConsoleFront(ctx, title, g.platform, consolePic, frontShape) else plainFront(title, g.hue, appIcon?.asAndroidBitmap()) }
+    val smallKey = SmallFronts.key(g, title, (ownFront ?: cover) as? String)
+    val face = rememberDerived((front ?: noCover).takeIf { bandDone }, faceKind, alias = faceModel != null, model = faceModel) { f -> makeCaseFace(f, shape, band, tplFront, fit, spec, noArt).also { m -> SmallFronts.note(smallKey, m) } }
     // (886, D872: the front it had stays while the next one is made - its scans arrived, its cover was changed - never an empty case in between.)
     val lastFace = remember(g.stableKey) { arrayOfNulls<android.graphics.Bitmap>(1) }
     if (face != null) lastFace[0] = face
@@ -394,6 +397,8 @@ internal fun Case3D(
     // carousel of 3D cases showed dark fronts for a moment).
     // (886: a game without a cover: its console's own two tones, which its drawn front has too.)
     val loading = remember(g.hue, consoleFront, g.platform) { if (consoleFront) consoleColor(g.platform).toArgb().let { c -> DerivedArt.named("tones|$c") { toneFront(c) } } else DerivedArt.named("hue|${g.hue}") { hueFront(g.hue) } }
+    // (912, D954: its own front, small, when it was made before - never an empty colour then.)
+    val smallFront = if (faceNow != null || !faces) loading else remember(smallKey) { SmallFronts.peek(smallKey) } ?: loading
     val frameArgb = frameColor.toArgb()
     // Update 186: what the case is made of, so it looks like the real one (a clear jewel case, a cardboard box, a keep case).
     val style = caseStyleOf(g.platform)
@@ -465,7 +470,7 @@ internal fun Case3D(
             val w2 = w * k; val h2 = h * k; val d2 = d * k
             CaseOpenDraw.draw(
                 canvas.nativeCanvas, size.width / 2f + w2 * 0.5f * openNow, size.height / 2f, w2, h2, d2, yawNow, pitch + 8f * openNow,
-                openNow, faceNow ?: loading, spine, backFace, trayBmp, lidBmp, itemBmp, itemRect,
+                openNow, faceNow ?: smallFront, spine, backFace, trayBmp, lidBmp, itemBmp, itemRect,
                 showItemOf?.invoke() ?: true, plastic, (1f - shadeNow).coerceIn(0f, 1f), itemOnLid,
                 // (Update 193: the lid's own thickness and its rim's colour, so the halves part at the seam.)
                 look.seam, look.edge, leafBmp
@@ -473,7 +478,7 @@ internal fun Case3D(
         } else drawIntoCanvas { canvas ->
             CaseDraw.draw(
                 canvas.nativeCanvas, size.width / 2f, size.height / 2f, w, h, d, yawNow, pitch,
-                faceNow ?: loading, spine, (1f - shadeNow).coerceIn(0f, 1f), reflect,
+                faceNow ?: smallFront, spine, (1f - shadeNow).coerceIn(0f, 1f), reflect,
                 if (frame) frameArgb else 0, (if (EasySee.on) 4f else 2.5f) * density, backFace, look,
                 if (flapOpen) (openOf?.invoke() ?: 0f) else 0f, boxSides
             )
@@ -748,7 +753,7 @@ internal fun rememberMade(key: String?, make: () -> android.graphics.Bitmap): an
     if (key == null) return null
     val got = remember(key) { androidx.compose.runtime.mutableStateOf(DerivedArt.peekNamed<android.graphics.Bitmap>(key)) }
     androidx.compose.runtime.LaunchedEffect(key) {
-        if (got.value == null) got.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { runCatching { DerivedArt.named(key, make) }.getOrNull() }
+        if (got.value == null) got.value = kotlinx.coroutines.withContext(CasePaint) { runCatching { DerivedArt.named(key, make) }.getOrNull() }
     }
     return got.value
 }
@@ -864,14 +869,28 @@ internal object SpineTrace {
 internal object DerivedArt {
     private class Entry(val src: java.lang.ref.WeakReference<Any>?, val value: Any, val bytes: Int)
 
-    private val cache = object : android.util.LruCache<String, Entry>(
-        (Runtime.getRuntime().maxMemory() / 12).coerceIn(8L * 1024 * 1024, 48L * 1024 * 1024).toInt()
+    private class Store(part: Int, minMb: Long, maxMb: Long) : android.util.LruCache<String, Entry>(
+        (Runtime.getRuntime().maxMemory() / part).coerceIn(minMb * 1024 * 1024, maxMb * 1024 * 1024).toInt()
     ) {
         override fun sizeOf(key: String, value: Entry): Int = value.bytes
     }
 
+    /**
+     * 912 (D137, D954 - Case stacks in All with a direction held): one store held everything, and the big fronts (1.2 MB each) pushed the
+     * forty-odd case sides on the screen out of it: they were all painted again on every pass, on every core, beside the glide. The sides
+     * have a store of their own now, and a drawn front - only what a case's finished front is made from - no longer takes a finished one's place.
+     */
+    private val fronts = Store(16, 8, 36)
+    private val sides = Store(16, 6, 40)
+    private val passing = Store(80, 4, 6)
+    private fun storeOf(key: String): Store = when {
+        key.startsWith("n|caseSide|") || key.startsWith("n|consoleSpine|") -> sides
+        key.startsWith("n|drawn|") || key.startsWith("n|app|") || key.startsWith("n|plain|") -> passing
+        else -> fronts
+    }
+
     /** 886: everything made is forgotten (Clear saved artwork). */
-    fun clear() = cache.evictAll()
+    fun clear() { fronts.evictAll(); sides.evictAll(); passing.evictAll(); SmallFronts.clear() }
 
     @Volatile var hits = 0
         private set
@@ -886,7 +905,7 @@ internal object DerivedArt {
      * counted) under its own kind.
      */
     fun alias(src: android.graphics.Bitmap, kind: String, value: Any) {
-        cache.put("${System.identityHashCode(src)}|${src.width}x${src.height}|$kind", Entry(java.lang.ref.WeakReference(src), if (value === src) SAME else value, 64))
+        fronts.put("${System.identityHashCode(src)}|${src.width}x${src.height}|$kind", Entry(java.lang.ref.WeakReference(src), if (value === src) SAME else value, 64))
     }
 
     /**
@@ -905,26 +924,26 @@ internal object DerivedArt {
     /** [make] for [src] (a picture), made once while [src] lives. */
     fun <T : Any> of(src: android.graphics.Bitmap, kind: String, make: () -> T): T {
         val key = "${System.identityHashCode(src)}|${src.width}x${src.height}|$kind"
-        val hit = cache.get(key)
+        val hit = fronts.get(key)
         val known = if (hit != null && hit.src?.get() === src) valueOf<T>(hit, src) else null
         if (known != null) { hits++; return known }
         misses++
         val v = make()
         // (Never one holding its own picture: the same picture back is kept as the marker — Update 342.)
-        cache.put(key, Entry(java.lang.ref.WeakReference(src), if (v === src) SAME else v, bytesOf(v, src)))
+        fronts.put(key, Entry(java.lang.ref.WeakReference(src), if (v === src) SAME else v, bytesOf(v, src)))
         return v
     }
 
     /** Update 316: [of]'s picture for [src] when it's already made, else null (nothing is made). */
     fun <T : Any> peek(src: android.graphics.Bitmap, kind: String): T? {
-        val hit = cache.get("${System.identityHashCode(src)}|${src.width}x${src.height}|$kind") ?: return null
+        val hit = fronts.get("${System.identityHashCode(src)}|${src.width}x${src.height}|$kind") ?: return null
         return if (hit.src?.get() === src) valueOf<T>(hit, src) else null
     }
 
     /** Update 316: [named]'s picture for [key] when it's already made, else null. */
     fun <T : Any> peekNamed(key: String): T? {
         @Suppress("UNCHECKED_CAST")
-        return cache.get("n|$key")?.value?.takeUnless { it is android.graphics.Bitmap && it.isRecycled } as? T
+        return storeOf("n|$key").get("n|$key")?.value?.takeUnless { it is android.graphics.Bitmap && it.isRecycled } as? T
     }
 
     /**
@@ -940,12 +959,12 @@ internal object DerivedArt {
             is List<*> -> value.sumOf { (it as? android.graphics.Bitmap)?.let { b -> runCatching { b.allocationByteCount }.getOrDefault(64) } ?: 64 }
             else -> 64
         }.coerceAtLeast(64)
-        cache.put("m|$kind|$model", Entry(null, value, bytes))
+        fronts.put("m|$kind|$model", Entry(null, value, bytes))
     }
 
     /** [putModel]'s entry for [model] / [kind], or null; never a recycled picture. */
     fun <T : Any> peekModel(model: String, kind: String): T? {
-        val v = cache.get("m|$kind|$model")?.value ?: return null
+        val v = fronts.get("m|$kind|$model")?.value ?: return null
         val gone = when (v) {
             is android.graphics.Bitmap -> v.isRecycled
             is List<*> -> v.any { (it as? android.graphics.Bitmap)?.isRecycled == true }
@@ -957,15 +976,68 @@ internal object DerivedArt {
 
     /** [make] for a [key] that says everything it's made from (a hue, a name). */
     fun <T : Any> named(key: String, make: () -> T): T {
-        @Suppress("UNCHECKED_CAST")
-        val known = cache.get("n|$key")?.value?.takeUnless { it is android.graphics.Bitmap && it.isRecycled } as? T
-        if (known != null) { hits++; return known }
+        peekNamed<T>(key)?.let { hits++; return it }
+        // (The screen's thread never waits for another one.)
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return makeNamed(key, make)
+        // 912: a case coming in and the one making it ahead both painted it: the second one waits for the first and takes its picture.
+        val mine = Any(); val lock = making.putIfAbsent(key, mine) ?: mine
+        try { synchronized(lock) { peekNamed<T>(key)?.let { hits++; return it }; return makeNamed(key, make) } } finally { making.remove(key, lock) }
+    }
+
+    private val making = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+    private fun <T : Any> makeNamed(key: String, make: () -> T): T {
         misses++
         if (key.startsWith("drawn|") || key.startsWith("app|")) MainThreadPictures.note()
         val v = make()
-        cache.put("n|$key", Entry(null, v, bytesOf(v, null)))
+        storeOf("n|$key").put("n|$key", Entry(null, v, bytesOf(v, null)))
         return v
     }
+}
+
+/**
+ * 912 (D954, Thor: with a direction held in Case stacks games went by as blank coloured cases): a small copy of every case front that was made,
+ * by the game and what its front is made from. A whole library's fronts don't fit in [DerivedArt]; these do (about 100 KB each), so a case whose
+ * finished front has to be made again shows this one meanwhile - never an empty colour.
+ */
+internal object SmallFronts {
+    private const val W = 200
+    private val map = object : android.util.LruCache<String, android.graphics.Bitmap>((Runtime.getRuntime().maxMemory() / 48).coerceIn(3L * 1024 * 1024, 12L * 1024 * 1024).toInt()) {
+        override fun sizeOf(key: String, value: android.graphics.Bitmap): Int = runCatching { value.allocationByteCount }.getOrDefault(64).coerceAtLeast(64)
+    }
+    /** [url]: the picture its front is made from (null: none, a front with its name). The settings a front depends on are in it. */
+    fun key(g: Game, title: String, url: String?): String =
+        "${g.stableKey}|$title|$url|${LookStyles.caseForAll()}|${LookStyles.spineForAll()}|${Features.coverTemplates.state.value}|${Features.caseConsoleFront.state.value}"
+    fun peek(key: String): android.graphics.Bitmap? = map.get(key)?.takeUnless { it.isRecycled }
+    /** Keeps [face] small (away from the screen's thread). */
+    fun note(key: String, face: android.graphics.Bitmap) {
+        if (map.get(key) != null || face.width <= 0 || face.height <= 0) return
+        runCatching {
+            val w = minOf(W, face.width); val h = (w.toFloat() * face.height / face.width).toInt().coerceAtLeast(1)
+            // (Half first, so it is not grainy.)
+            val half = if (face.width >= w * 3) android.graphics.Bitmap.createScaledBitmap(face, w * 2, h * 2, true) else face
+            val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            android.graphics.Canvas(b).drawBitmap(half, null, android.graphics.Rect(0, 0, w, h), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+            if (half !== face) half.recycle()
+            // (Half the room for one without a see-through edge - a jewel case has one -: twice as many games.)
+            val px = IntArray(w * h).also { b.getPixels(it, 0, w, 0, 0, w, h) }
+            val plain = if (px.all { it ushr 24 == 255 }) android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.RGB_565).also { r ->
+                android.graphics.Canvas(r).drawBitmap(b, 0f, 0f, android.graphics.Paint(android.graphics.Paint.DITHER_FLAG)); b.recycle() } else b
+            map.put(key, plain); prepareSoft(plain)
+        }
+    }
+    fun clear() = map.evictAll()
+    /** How many are kept, and their room in KB of what there is (tests). */
+    fun held(): String = "${map.snapshot().size}, ${map.size() / 1024} / ${map.maxSize() / 1024} KB, let go ${map.evictionCount()}"
+}
+
+/**
+ * 912 (D137): where cases' pictures are painted: a few at a time. Each new case paints a front, its band and a side; on every core at once they
+ * took the time the glide needed.
+ */
+internal val CasePaint: kotlinx.coroutines.CoroutineDispatcher by lazy {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    kotlinx.coroutines.Dispatchers.Default.limitedParallelism((Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3))
 }
 
 /**
@@ -990,8 +1062,9 @@ internal fun <T : Any> rememberDerived(
     val made = remember(src, kind) { androidx.compose.runtime.mutableStateOf<T?>(null) }
     androidx.compose.runtime.LaunchedEffect(src, kind) {
         if (src == null || known != null) return@LaunchedEffect
-        val v = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching {
+        val v = kotlinx.coroutines.withContext(CasePaint) {
+            // (912: made ahead meanwhile?)
+            model?.let { DerivedArt.peekModel<T>(it, kind) } ?: runCatching {
                 make(src)?.let { m -> if (alias) { DerivedArt.alias(src, kind, m); m } else DerivedArt.of(src, kind) { m } }
             }.getOrNull()
         }
@@ -1224,7 +1297,7 @@ private fun rememberConsoleSpine(wanted: Boolean, platform: String?, title: Stri
     val made = remember(key) { androidx.compose.runtime.mutableStateOf<android.graphics.Bitmap?>(null) }
     androidx.compose.runtime.LaunchedEffect(wanted, key) {
         if (!wanted || known != null) return@LaunchedEffect
-        made.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        made.value = kotlinx.coroutines.withContext(CasePaint) {
             runCatching { consoleSpine(ctx, platform, title, aspect) }.getOrNull()
         }
     }

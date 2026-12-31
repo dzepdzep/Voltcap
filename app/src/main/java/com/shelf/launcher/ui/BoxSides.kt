@@ -355,7 +355,7 @@ internal fun rememberBoxSides(
     val colorSides = com.shelf.launcher.data.Features.boxSideColors.state.value
     val made by produceKeyed<Array<Bitmap?>?>(null, title to platform, mode, b0, b1, b2, look.edge, look.top, shape, depth, front, title, platform, provVersion, colorSides, twin) {
         if (plain && (colorSides.isEmpty() || front == null)) { value = null; return@produceKeyed }
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        value = kotlinx.coroutines.withContext(CasePaint) {
             runCatching {
                 val accent = front?.let { f -> DerivedArt.of(f, "accent") { CollectorBacks.accentOf(f) ?: 0 } }?.takeIf { it != 0 }
                 arrayOf(b0, b1, b2).mapIndexed { i, b ->

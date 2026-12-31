@@ -462,17 +462,17 @@ internal class CaseWarm(val g: com.shelf.launcher.data.Game, val cover: String?,
  * makes them and kept by the same names ([DerivedArt.putModel]). Only the pictures were read ahead ([warmCase3d]): a category still opened on an
  * empty case for the frames its front took to make. Two at a time, away from the screen's thread; stops with its caller.
  */
-internal suspend fun warmCaseFaces(context: android.content.Context, cases: List<CaseWarm>) {
+internal suspend fun warmCaseFaces(context: android.content.Context, cases: List<CaseWarm>, smallOnly: Boolean = false) {
     if (cases.isEmpty() || TestHooks.warmMode == "off") return
     for (pair in cases.distinctBy { it.g.stableKey }.chunked(2)) kotlinx.coroutines.coroutineScope {
         for (w in pair) launch(kotlinx.coroutines.Dispatchers.IO) {
-            try { warmCaseFace(context, w) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { } catch (_: OutOfMemoryError) { }
+            try { warmCaseFace(context, w, smallOnly) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { } catch (_: OutOfMemoryError) { }
         }
     }
 }
 
-/** One of [warmCaseFaces]. Keep in step with Case3D's front. */
-private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm) {
+/** One of [warmCaseFaces]. Keep in step with Case3D's front. [smallOnly] (912): only its small copy is kept ([SmallFronts]), for a game far along the row. */
+private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm, smallOnly: Boolean) {
     val g = w.g
     val scans = w.scans ?: HomeScans.map[g.stableKey]
     val spec = CaseCatalog.forGame(g)
@@ -482,6 +482,8 @@ private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm) 
     if (!w.realFront && cover != null && CoverAspects.rawOf(cover) == null) softPicture(context, cover, 480, true)?.let { CoverAspects.note(cover, it.width.toFloat(), it.height.toFloat()) }
     val url = case3dModels(g, cover, scans, w.realFront).first
     val ownFront = url != null && url != cover
+    val smallKey = SmallFronts.key(g, gameDisplayName(g.name), url)
+    if (smallOnly && SmallFronts.peek(smallKey) != null) return
     val userFront = com.shelf.launcher.data.PhysicalOverrides.inUse(g.stableKey).keys.any { it == "Box" || it == BoxTexture.LABEL }
     val tpl = caseTemplateOf(g.platform, spec).takeIf { !ownFront && !userFront }
     val fit = tpl?.takeIf { it.isOwn() && com.shelf.launcher.data.Features.ownCaseFit.state.value }?.fitTo(SGDB_COVER_ASPECT)
@@ -490,9 +492,9 @@ private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm) 
     suspend fun keep(model: String, ratio: Float?, noArt: Boolean, picture: suspend () -> android.graphics.Bitmap?) {
         val shape = caseFrontShape(spec, used, ratio, aspect)
         val kind = caseFaceKind(shape, used, fit, spec)
-        if (DerivedArt.peekModel<android.graphics.Bitmap>(model, kind) != null) return
+        DerivedArt.peekModel<android.graphics.Bitmap>(model, kind)?.let { SmallFronts.note(smallKey, it); return }
         val f = picture() ?: return
-        makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let { DerivedArt.putModel(model, kind, it); prepareSoft(it) }
+        kotlinx.coroutines.withContext(CasePaint) { makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let { if (!smallOnly) { DerivedArt.putModel(model, kind, it); prepareSoft(it) }; SmallFronts.note(smallKey, it) } }
     }
     if (url == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) {
         // (887, D876: an app has its icon, no picture: its case stood empty for the frames its front took.)
@@ -539,7 +541,7 @@ internal fun warmCase3d(context: android.content.Context, models: List<Triple<St
  * a moment after the move so the move's own frame comes first.
  */
 @androidx.compose.runtime.Composable
-internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boolean, realFront: Boolean) {
+internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boolean, realFront: Boolean, /** 912: the pictures they are made from too, or only the finished fronts (Case stacks: one case at a time, KONKR's memory, D137). */ pictures: Boolean = true) {
     val context = LocalContext.current
     val games = c.games
     // (Update 461, D137: 460's decoding ahead held ~90-110 MB more than the RC on the KONKR with no lasting gain. Now:
@@ -582,6 +584,7 @@ internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boole
         }
         val at = near.sortedBy { g -> val i = games.indexOf(g); val d = kotlin.math.abs(i - focus.mod(games.size)); if (loop) minOf(d, games.size - d) else d }
         launch { warmCaseFaces(context, at.map { g -> CaseWarm(g, c.cover(g), c.state.physicalMedia[g.stableKey], realFront && c.state.artOverrides[g.stableKey]?.cover == null) }) }
+        if (!pictures) return@LaunchedEffect
         warmCase3d(context, models.map { it.second }, backs = false, prepare = TestHooks.warmMode != "noprepare")
         val loader = coil.Coil.imageLoader(context)
         for ((k, m) in models) window.remember(k, listOfNotNull(m.first?.let { softKey(480, it, true) }, m.second?.let { softKey(600, it, false) }))
@@ -589,7 +592,21 @@ internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boole
         val keep = window.keepKeys(focus, reach.coerceAtMost(WARM_REACH_MAX) * 3 + 2, games, loop)
         for (key in window.release(keep)) loader.memoryCache?.remove(coil.memory.MemoryCache.Key(key))
     }
+    // 912 (D954): once you stand still, the fronts with a name of the games further along the row, small: with a direction held the games come
+    // faster than their fronts are painted, and those without a cover went by as empty coloured cases.
+    val far = if (com.shelf.launcher.device.MemoryBudget.small(context)) SMALL_AHEAD / 3 else SMALL_AHEAD
+    androidx.compose.runtime.LaunchedEffect(focus, games) {
+        if (games.isEmpty() || TestHooks.warmMode == "off") return@LaunchedEffect
+        kotlinx.coroutines.delay(700)
+        val near = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            (1..far).flatMap { listOf(focus + it, focus - it) }.mapNotNull { i -> games.getOrNull(if (loop) i.mod(games.size) else i) }.distinctBy { it.stableKey }
+        }
+        warmCaseFaces(context, near.filter { c.cover(it) == null }.map { g -> CaseWarm(g, null, c.state.physicalMedia[g.stableKey], realFront) }, smallOnly = true)
+    }
 }
+
+/** 912: how far along the row the small fronts of games without a cover are made. */
+internal const val SMALL_AHEAD = 48
 
 /** Update 461 (D137): the largest number of cases decoded ahead of the one in focus. */
 internal const val WARM_REACH_MAX = 6
