@@ -541,7 +541,7 @@ private fun SystemStatsWidget(size: WidgetSize = WidgetSize.NORMAL) {
                 val free = fs.availableBlocksLong * fs.blockSizeLong
                 storageFraction = 1f - free.toFloat() / total
                 storage = "%.0f GB free of %.0f".format(java.util.Locale.US, free / 1e9, total / 1e9)
-                clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                clock = dayClock(java.util.Date())
             }
             kotlinx.coroutines.delay(2_000)
         }

@@ -39,8 +39,8 @@ private fun VersionCard() {
     var auto by remember { mutableStateOf(AppUpdates.autoCheck(context)) }
     ShelfCard {
         Text("Voltcap $name", color = ShelfTheme.colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        val date = if (updated > 0) java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(updated)) else "?"
-        Text("Build $code · installed $date", color = ShelfTheme.textMuted, fontSize = 12.sp)
+        val date = if (updated > 0) java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(updated)) else ""
+        Text("Build $code" + (if (date.isEmpty()) "" else " · installed $date"), color = ShelfTheme.textMuted, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         when (st) {
             is AppUpdates.State.Idle -> MutedNote("New versions come from Voltcap's releases on GitHub (${AppUpdates.REPO}).")
@@ -48,9 +48,9 @@ private fun VersionCard() {
             is AppUpdates.State.UpToDate -> Text("✓ Up to date (newest on GitHub: ${st.latest})", color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             is AppUpdates.State.Available -> {
                 Text("New version: ${st.release.name}", color = ShelfTheme.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                val mb = if (st.release.apkBytes > 0) " · ${st.release.apkBytes / 1_000_000} MB" else ""
-                Text("Released ${st.release.published}$mb", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                if (st.release.notes.isNotBlank()) { Spacer(Modifier.height(4.dp)); MutedNote(st.release.notes.take(800)) }
+                val mb = if (st.release.apkBytes > 0) "${st.release.apkBytes / 1_000_000} MB" else ""
+                Text(listOfNotNull(st.release.published.takeIf { it.isNotBlank() }?.let { "Released " + plainDayText(it) }, mb.takeIf { it.isNotEmpty() }).joinToString(" · "), color = ShelfTheme.textMuted, fontSize = 12.sp)
+                if (st.release.notes.isNotBlank()) { Spacer(Modifier.height(4.dp)); MutedNote(remember(st.release.notes) { releaseNotesText(st.release.notes) }) /* (919: whole; it stopped after 800 letters, with the marks in it) */ }
                 if (st.release.apkUrl == null) MutedNote("That release has no APK attached yet.")
                 // Update 202: a skipped version still shows (and installs) here; the home screen just doesn't ask about it.
                 if (AppUpdates.isSkipped(st.release.tag)) MutedNote("You skipped this version: the home screen doesn't ask about it.")

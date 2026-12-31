@@ -448,7 +448,7 @@ internal fun Modifier.sceneReadable(state: androidx.compose.foundation.ScrollSta
  * Update 346: a scene's scrolling list says when there's more — its edge fades out where rows run on (the brief: "no
  * clipped text"; a row cut in half by the window's edge read as a bug). Put it before verticalScroll(state).
  */
-internal fun Modifier.sceneFadeEdges(state: androidx.compose.foundation.ScrollState, edge: Dp = 26.dp): Modifier =
+internal fun Modifier.sceneFadeEdges(state: androidx.compose.foundation.gestures.ScrollableState, edge: Dp = 26.dp): Modifier =
     this.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()

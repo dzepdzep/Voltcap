@@ -129,7 +129,7 @@ internal fun UpdatePromptDialog(release: AppUpdates.Release) {
     ShelfDialog(
         icon = Icons.Filled.SystemUpdate,
         title = "Voltcap $version is out",
-        subtitle = "You have $installedName" + (if (release.published.isNotBlank()) " · released ${release.published}" else ""),
+        subtitle = "You have $installedName" + (if (release.published.isNotBlank()) " · released ${plainDayText(release.published)}" else ""),
         onDismiss = later,
         widthFraction = 0.7f,
         footer = {
@@ -154,11 +154,7 @@ internal fun UpdatePromptDialog(release: AppUpdates.Release) {
     ) {
         Column(Modifier.fillMaxWidth().then(bIsLater)) {
             // What's new: the release notes, a few lines high, scrolling on their own (▲ ▼ while they have focus).
-            val notes = remember(release.notes) {
-                release.notes.trim().lines().joinToString("\n") {
-                    it.trimStart('#', ' ').replace("**", "").replace(Regex("^[-*] "), "•  ")
-                }
-            }
+            val notes = remember(release.notes) { releaseNotesText(release.notes) }
             if (notes.isNotBlank()) {
                 SectionLabel("What's new")
                 NotesBox(notes)
@@ -197,6 +193,11 @@ internal fun UpdatePromptDialog(release: AppUpdates.Release) {
     }
 }
 
+/** The release notes without GitHub's formatting marks. */
+internal fun releaseNotesText(raw: String): String = raw.trim().lines().joinToString("\n") {
+    it.trimStart('#', ' ').replace("**", "").replace("`", "").replace(Regex("^[-*] "), "•  ").replace(Regex("\\[([^\\]]+)]\\((https?://[^)]+)\\)"), "$1")
+}
+
 /** The release notes: a few lines high, reachable with the D-pad, ▲ ▼ scroll them (and move on at either end). */
 @Composable
 private fun NotesBox(notes: String) {
@@ -215,6 +216,7 @@ private fun NotesBox(notes: String) {
                 }
             }
             .shelfFocusable()
+            .sceneFadeEdges(scroll, POPUP_FADE)
             .verticalScroll(scroll)
     ) {
         Text(notes, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 19.sp)

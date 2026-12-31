@@ -217,6 +217,7 @@ internal fun ArcticLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                     Box(Modifier.width(4.dp).height(26.dp).clip(RoundedCornerShape(2.dp)).background(if (lit) ice else lookHue(t, 0.5f, 0.45f)))
                     Spacer(Modifier.width(10.dp))
                     LookName(t, color = if (lit) Color.White else Color.White.copy(alpha = 0.72f), fontSize = 15.sp, fontWeight = if (lit) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(10.dp)) // (919: "Nintendo Entertainment System2")
                     FullText(t.count.toString(), color = if (lit) ice else Color.White.copy(alpha = 0.5f), fontSize = 13.sp)
                 }
             }

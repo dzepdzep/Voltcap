@@ -365,6 +365,10 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-117 Update 919 (LEVEL 1, QA app; NOT in qa-918-fb8aefb, needs the next build) - OPEN
+1. What should I play?: pick Travel with R1, close, open again: Travel stands whole in the strip, a game is lit (D966). The same with a late tab in Settings and in a home's category strip: up into the strip and down again, the chosen tab is back in view, nothing jumps or trembles.
+2. A long popup (Steam games, Emulators, Sort games, a game's Options menu) by D-pad to its last line and back: the edge fades, the lit line is whole and clear of it, nothing trembles (D967). popclip on two of them.
+3. Achievements, Timeline: times fit the handheld's clock, 12 or 24 hours as Android is set (look only, don't change it) (D968).
 ### HW-116 Update 918 (LEVEL 1, QA app) - OPEN
 1. What should I play?, R1 one by one to the last kind and L1 back, then quickly: the lit kind always stands whole, never under the fade (D964). The same in Settings' and two homes' category strips with many consoles: nothing jumps.
 2. Case stacks, All, app fresh: `dumpsys meminfo` TOTAL PSS, Native Heap and Graphics after the start, straight after Right held 2 s five times, and one minute later (D965; qa-917: 171, then 619 MB TOTAL). Pictures as before: no empty case, none torn or black.

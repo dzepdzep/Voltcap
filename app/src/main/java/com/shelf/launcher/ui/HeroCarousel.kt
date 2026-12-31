@@ -912,13 +912,13 @@ private fun HistoryPage(info: HeroInfo) {
         if (sessions.isEmpty() && journey.isEmpty()) {
             PageText("No sessions recorded yet.", muted = true)
         } else {
-        val fmt = remember { java.text.SimpleDateFormat("EEE d MMM · HH:mm", java.util.Locale.getDefault()) }
+        val fmt = remember { java.text.SimpleDateFormat("EEE d MMM · ", java.util.Locale.getDefault()) }
         if (sessions.isNotEmpty()) {
             PageText("${sessions.size} session${if (sessions.size == 1) "" else "s"} · ${PlaytimeStore.format(info.playtimeMs)} in total", size = 14)
             Spacer(Modifier.height(6.dp))
             sessions.take(if (journey.isEmpty()) 5 else 3).forEach { s ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(fmt.format(java.util.Date(s.start)), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text(java.util.Date(s.start).let { fmt.format(it) + dayClock(it) }, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                     Spacer(Modifier.width(14.dp))
                     Text(PlaytimeStore.format(s.ms), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 72.dp)) // (838: "12 h 35 min" was cut with large text)
                 }

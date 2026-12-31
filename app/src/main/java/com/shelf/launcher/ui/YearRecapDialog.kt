@@ -369,7 +369,7 @@ private fun RecapNothing(p: YearRecap.Period) {
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.SportsEsports, null, tint = ShelfTheme.accent, modifier = Modifier.size(32.dp))
         }
         Spacer(Modifier.height(Ds.s3))
-        Text(if (p.offset < 0) "Nothing played in that ${recapNoun(p)}" else "Nothing played in this ${recapNoun(p)} yet", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(if (p.offset < 0) "Nothing played that ${recapNoun(p)}" else "Nothing played this ${recapNoun(p)} yet", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(RECAP_KEYS, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }

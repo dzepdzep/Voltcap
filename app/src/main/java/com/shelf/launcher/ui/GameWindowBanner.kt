@@ -745,7 +745,7 @@ internal fun BannerGameWindow(
 
 /** "Mon 3 Oct · 14:20" (in the phone's language). */
 private fun bannerDate(at: Long): String =
-    runCatching { java.text.SimpleDateFormat("EEE d MMM · HH:mm", java.util.Locale.getDefault()).format(java.util.Date(at)) }.getOrDefault("")
+    runCatching { java.util.Date(at).let { java.text.SimpleDateFormat("EEE d MMM · ", java.util.Locale.getDefault()).format(it) + dayClock(it) } }.getOrDefault("")
 
 /** The Game info tab's facts, label over value. */
 private fun bannerFacts(meta: com.shelf.launcher.data.GameMetadata?, console: String): List<Pair<String, String>> {

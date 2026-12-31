@@ -23,7 +23,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.stopScroll
 
 /*
  * 810 (D475 / D472 / D462 / D466, owner 2 Dec: "remove the '+N' hidden-category counters; one shared smoothly scrolling strip -
@@ -142,7 +145,10 @@ internal fun WholeChipRow(
     // The chip kept whole: the one that changed last - the row's own ([focused]) or the one holding real D-pad focus.
     val keep = remember { mutableIntStateOf(focused) }
     val keptW = remember { mutableIntStateOf(0) } // (815, D498: the kept chip's width - it re-aims the strip when the chip grows)
-    if (focused >= 0 && keep.intValue != focused) keep.intValue = focused // (812, D488: the same frame, not one effect later)
+    // (919: only when the row's own chip has changed. It was put back at every redraw, so a chip the D-pad was on was never the kept
+    // one: it stood where Android had scrolled it to, half under the fade, and the strip never came back to its own chip.)
+    val own = remember { intArrayOf(focused) }
+    if (own[0] != focused) { own[0] = focused; if (focused >= 0) keep.intValue = focused } // (812, D488: the same frame, not one effect later)
     val density = LocalDensity.current
     val fade56 = with(density) { GlidingChips.FADE_DP.dp.toPx() }
     val ring = with(density) { StripScroll.RING.roundToPx() }
@@ -155,6 +161,8 @@ internal fun WholeChipRow(
     // stopped the strip's own glide for good. When something else took the strip - not your finger - it aims again once that has stopped.
     val dragged = remember { booleanArrayOf(false) }
     androidx.compose.runtime.LaunchedEffect(scroll) { scroll.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) dragged[0] = true } }
+    val lit = remember { booleanArrayOf(false) }
+    val back = remember { mutableIntStateOf(0) } // (919: counted up when the light leaves the strip - lit and left within one frame, [keep] is the same as before)
     androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count) {
         val f = keep.intValue
         if (f !in 0 until count || viewW.intValue <= 0) return@LaunchedEffect
@@ -181,6 +189,8 @@ internal fun WholeChipRow(
                 }
             }
         }
+        // (919: the light left the strip: Android's own scroll to the chip it had lit is still on its way - it ends, and the strip aims)
+        launch { androidx.compose.runtime.snapshotFlow { back.intValue }.drop(1).collect { if (!dragged[0]) scroll.stopScroll(); aim() } }
         aim()
         first[0] = false
         androidx.compose.runtime.snapshotFlow { keptW.intValue }.collect { aim() } // (sequential: waits for the glide above)
@@ -223,7 +233,10 @@ internal fun WholeChipRow(
         val maxChip = with(density) { (constraints.maxWidth - 2 * StripScroll.fadePx(fade56, constraints.maxWidth)).toInt().coerceAtLeast(1).toDp() }
         val maxKept = with(density) { constraints.maxWidth.coerceAtLeast(1).toDp() }
         androidx.compose.foundation.layout.Row(
-            Modifier.horizontalScroll(scroll).padding(start = startPadding, end = endPadding),
+            // (919: opening a window lights one of its first chips for a moment; the strip went there and stayed, the chip you're on out of
+            // sight - "What should I play?" opened on Travel. Once the light has left the strip, it is that chip again.)
+            Modifier.onFocusChanged { if (it.hasFocus) lit[0] = true else if (lit[0]) { lit[0] = false; if (focused in 0 until count) { keep.intValue = focused; back.intValue++ } } }
+                .horizontalScroll(scroll).padding(start = startPadding, end = endPadding),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing, align),
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -518,7 +518,7 @@ internal class RaOverlayView(
         }
         if (unlocked) item.earned?.let { e ->
             texts.addView(TextView(context).apply {
-                text = "✓ " + e.take(16); setTextColor(0xFF5BD68A.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+                text = "✓ " + earnedDayAndTime(e); setTextColor(0xFF5BD68A.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             })
         }
         line.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

@@ -108,4 +108,25 @@ class VoltIqKeys910RoboTest {
         for (i in modes.size - 2 downTo 0) { press(KeyEvent.KEYCODE_BUTTON_L1, wait); if (wait > 30) whole(modes[i]) }
         frames(60); whole(modes.first())
     }
+
+    /** 919: opened on the kind you used last, that kind stands in view at once. */
+    @Test @Config(sdk = [34], qualifiers = "w640dp-h427dp-land-hdpi") fun theLastKindIsInViewWhenItOpens() {
+        back(); KeyInput.lastWasKey = true
+        compose.mainClock.autoAdvance = false
+        for (m in PlaySuggest.Mode.values().reversed()) {
+            com.shelf.launcher.data.Features.iqMode.value = m
+            if (m == PlaySuggest.Mode.values().last()) compose.setContent {
+                androidx.compose.runtime.key(generation.value) { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) { WhatToPlayDialog({ emptyList() }, {}, {}, iq = VoltIq({ _, _ -> picksFor }, battery = 60)) } }
+            } else compose.runOnUiThread { generation.value++ }
+            frames(60)
+            val s = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("the strip") { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange) }, useUnmergedTree = true).fetchSemanticsNodes().first()
+            val at = s.config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange]
+            val n = compose.onAllNodesWithText(m.label, useUnmergedTree = true).fetchSemanticsNodes().first()
+            val l = n.positionInRoot.x; val r = l + n.size.width
+            println("OPEN ${m.label} $l..$r in ${s.positionInRoot.x}+${s.size.width} scroll ${at.value()} / ${at.maxValue()}")
+            assertTrue("${m.label} is $l..$r", l >= s.positionInRoot.x && r <= s.positionInRoot.x + s.size.width)
+        }
+    }
+    private val generation = androidx.compose.runtime.mutableStateOf(0)
+    private val picksFor = (1..3).map { PlaySuggest.Pick(com.shelf.launcher.data.Game("Sample Game $it", "PS2", it, com.shelf.launcher.data.SourceType.ROM, romPath = "/r/$it.iso"), "Last played 4 days ago", emptyList(), emptyList(), null) }
 }

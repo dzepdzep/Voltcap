@@ -20,13 +20,37 @@ class EarnedDay876Test {
     @Test fun aStampIsADay() {
         assertEquals("Dec 1, 2026", earnedDay("2026-12-01 10:00:00"))
         assertEquals("Dec 1, 2026", earnedDay(" 2026-12-01T10:00:00+00:00 "))
-        assertEquals("Dec 1, 2026 10:00", earnedDayAndTime("2026-12-01 10:00:00"))
+        assertEquals("Dec 1, 2026 10:00 AM", earnedDayAndTime("2026-12-01 10:00:00"))
     }
 
     @Test fun theDayIsTheHandheldsOwn() {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Zagreb"))
         assertEquals("Dec 2, 2026", earnedDay("2026-12-01 23:30:00"))
         assertEquals("2026-12-02", earnedDayKey("2026-12-01 23:30:00"))
+    }
+
+    /** 919: times are the handheld's too, and in its own way of writing them. */
+    @Test fun theTimeIsTheHandheldsOwn() {
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Zagreb"))
+        assertEquals("12:30 AM", earnedClock("2026-12-01 23:30:00"))
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("00:30", earnedClock("2026-12-01 23:30:00"))
+        assertEquals("", earnedClock("")); assertEquals("", earnedClock("2026-12-01"))
+    }
+
+    /** 919: a release's day is a calendar day: west of Greenwich it isn't the day before. */
+    @Test fun aReleaseDayStaysThatDay() {
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
+        assertEquals("Dec 31, 2026", plainDayText("2026-12-31"))
+        assertEquals("Dec 31, 2026", plainDayText("2026-12-31T08:00:00Z"))
+        listOf("", "soon", "2026-13-41").forEach { assertEquals(it, plainDayText(it)) }
+    }
+
+    /** 919: release notes are read whole and without the site's marks. */
+    @Test fun releaseNotesReadAsWords() {
+        val t = releaseNotesText("## What's new\n\n- **Museum** opens\n- `Volt IQ`, [read more](https://example.org/x)\n" + "word ".repeat(300) + "end")
+        assertTrue(t, "**" !in t && "##" !in t && "`" !in t)
+        assertTrue(t.contains("Museum opens")); assertTrue(t, t.contains("Volt IQ, read more\n")); assertTrue(t.trimEnd().endsWith("end"))
     }
 
     @Test fun otherTextStaysAsGiven() {

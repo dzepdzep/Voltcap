@@ -56,10 +56,10 @@ internal enum class DsCaseVariant(val label: String, val detail: String, val reg
 internal enum class DsCaseStatus(val label: String) {
     PICKED("Your choice"),
     VERIFIED("Verified"),
-    REPORTED("Reported by collectors — not verified"),
-    DEFAULT("Default for its region and year — not verified"),
+    REPORTED("Reported by collectors, not checked"),
+    DEFAULT("The usual one for its region and year"),
     /** Update 296: nothing found for this game in this region — no GBA holder is drawn (the plain case). */
-    UNKNOWN("Unknown — no evidence for this game and region, so no GBA holder is drawn"),
+    UNKNOWN("Not known for this game, so it is drawn without a GBA holder"),
 }
 
 /**
@@ -233,7 +233,7 @@ internal object DsCases {
 
 /**
  * Update 287: the game's menu › DS case…: the case it's drawn in — as it is now and how sure that is (with the evidence
- * and its sources), and each case to pick for it; "As found" goes back to the evidence / the default.
+ * and its sources), and each case to pick for it; "Choose for me" goes back to the evidence / the default.
  */
 @androidx.compose.runtime.Composable
 internal fun DsCasePicker(game: Game, onDismiss: () -> Unit) {
@@ -247,8 +247,8 @@ internal fun DsCasePicker(game: Game, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
         icon = androidx.compose.material.icons.Icons.Filled.ViewInAr
     ) {
-        MutedNote("Now: ${now.label} — ${status.label}." + (e?.let { "\nFound: ${it.note}" + (if (it.urls.isNotEmpty()) "\n" + it.urls.joinToString("\n") else "") } ?: ""))
-        MenuRow(androidx.compose.material.icons.Icons.Filled.Refresh, "As found", "The evidence for this game, else ${DsCases.defaultFor(game, region).label} (its region's default)") {
+        MutedNote("Now: ${now.label}. ${status.label}." + (e?.let { "\nFound: ${it.note}" + (if (it.urls.isNotEmpty()) "\n" + it.urls.joinToString("\n") else "") } ?: ""))
+        MenuRow(androidx.compose.material.icons.Icons.Filled.Refresh, "Choose for me", "What is known about this game, or else the usual one: ${DsCases.defaultFor(game, region).label}") {
             DsCases.setPicked(game.stableKey, null); tick++
         }
         DsCaseVariant.values().forEach { v ->

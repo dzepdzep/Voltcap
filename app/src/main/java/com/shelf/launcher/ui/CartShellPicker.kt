@@ -166,8 +166,9 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
             }
         }
         val shells: @Composable (Modifier, Boolean) -> Unit = { mod, withFilters ->
-        LazyVerticalGrid(
-            GridCells.Adaptive(118.dp), mod,
+        val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        ClearOfFade { _ -> LazyVerticalGrid(
+            GridCells.Adaptive(118.dp), mod.sceneFadeEdges(gridState, POPUP_FADE), gridState,
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
         ) {
@@ -200,7 +201,7 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
             item(key = "note", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                 MutedNote("★ is this game's own console's shell. Sizes and shapes come from measurements where they were found; \"Estimated\" and \"Placeholder\" ones are drawn from photos and memory (CARTRIDGES.md lists them).")
             }
-        }
+        } }
         }
         if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)) {
             val side = rememberScrollState()

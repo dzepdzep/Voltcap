@@ -71,7 +71,8 @@ fun AppsLibraryDialog(
         val apps = installedApps
             .filter { it.packageName != null && (query.isBlank() || it.name.contains(query, ignoreCase = true)) }
             .sortedBy { it.name.lowercase() }
-        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState() // (919: its lower edge fades, as in every popup)
+        ClearOfFade { _ -> LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).sceneFadeEdges(listState, POPUP_FADE), listState) {
         item { ShelfCard {
             SectionLabel("Which apps show in the dock")
             ChipFlow {
@@ -138,7 +139,7 @@ fun AppsLibraryDialog(
             Spacer(Modifier.height(8.dp))
             }
         }
-        }
+        } }
     }
 }
 

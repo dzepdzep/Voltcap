@@ -27,8 +27,19 @@ internal fun earnedDay(raw: String, caps: Boolean = false): String =
 
 /** [earnedDay] with the time ("Dec 1, 2026 10:00"). */
 internal fun earnedDayAndTime(raw: String): String = stampOf(raw)?.let {
-    DateFormat.getDateInstance(DateFormat.MEDIUM).format(it) + " " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(it)
+    DateFormat.getDateInstance(DateFormat.MEDIUM).format(it) + " " + dayClock(it)
 } ?: raw.trim()
+
+/** 919: only the time of it ("10:00"), in the handheld's own time: the timeline's days were already the handheld's, its times the site's. Empty without one. */
+internal fun earnedClock(raw: String): String = stampOf(raw)?.let(::dayClock) ?: ""
+
+/** 919: a time of day as the handheld writes it, 12 or 24 hours (these places always wrote 24). */
+internal fun dayClock(at: java.util.Date): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(at).replace('\u202F', ' ')
 
 /** The same day as "yyyy-MM-dd" (a list grouped by day). */
 internal fun earnedDayKey(raw: String): String = stampOf(raw)?.let { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(it) } ?: raw.trim().take(10)
+
+/** 919: a plain calendar day ("2026-12-31", e.g. a release's) in words, "31 Dec 2026"; no time zone in it, so it never moves to the day before. */
+internal fun plainDayText(iso: String): String = runCatching {
+    DateFormat.getDateInstance(DateFormat.MEDIUM).format(SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }.parse(iso.trim().take(10))!!)
+}.getOrDefault(iso.trim())

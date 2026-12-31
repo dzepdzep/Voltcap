@@ -101,16 +101,9 @@ private fun pctText(p: Float): String = when {
     else -> String.format(java.util.Locale.US, "%.1f%%", p)
 }
 
-/** "2026-05-18 10:11:00" → "18/5/2026  10:11". */
-private fun earnedText(a: RaAchievementDetail): String? {
-    val raw = (a.dateEarnedHardcore ?: a.dateEarned)?.takeIf { it.isNotBlank() } ?: return null // (831: Steam doesn't date every unlock)
-    return runCatching {
-        // Update 144: RetroAchievements dates are UTC; shown in the handheld's own time, like the detail view.
-        val d = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
-            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(raw.trim()) ?: return raw
-        java.text.SimpleDateFormat("d/M/yyyy  HH:mm", java.util.Locale.getDefault()).format(d)
-    }.getOrDefault(raw)
-}
+/** The moment it was unlocked, written as in its details ([achMoment]; 919: it was "18/5/2026" here and "18 May 2026" there). */
+private fun earnedText(a: RaAchievementDetail): String? =
+    achMoment((a.dateEarnedHardcore ?: a.dateEarned)?.takeIf { it.isNotBlank() }) // (831: Steam doesn't date every unlock)
 
 /** Grey for achievements not unlocked yet — used everywhere a badge is drawn. */
 internal val GreyMatrix = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })

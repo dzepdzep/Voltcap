@@ -91,16 +91,17 @@ internal fun AppDrawer(
                     .then(if (look.panelShape != null) Modifier.padding(8.dp) else Modifier)
             ) {
                 val perRow = maxOf(1, (maxWidth / 96.dp).toInt())
-                LazyVerticalGrid(
+                val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+                ClearOfFade { _ -> LazyVerticalGrid(
                     columns = GridCells.Fixed(perRow),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().sceneFadeEdges(gridState, POPUP_FADE), state = gridState,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     items(sorted) { app ->
                         // (Update 453, Thor: the drawer opened with nothing lit — the first ▼ only lit the first app. It starts on it.)
                         DrawerTile(app, look, Modifier.fillMaxWidth().then(if (app === sorted.first()) Modifier.initialFocus() else Modifier), onMenu = { menuFor = app }) { onLaunch(app) }
                     }
-                }
+                } }
             }
         }
     }

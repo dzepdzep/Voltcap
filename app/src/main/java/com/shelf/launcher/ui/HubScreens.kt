@@ -195,7 +195,7 @@ internal fun AchievementsHub(
                     when (hubView) {
                         com.shelf.launcher.data.Features.AchHubView.SCORECARD -> {
                             val month = java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US).format(java.util.Date())
-                            val thisMonth = recent.filter { it.Date?.startsWith(month) == true }
+                            val thisMonth = recent.filter { it.Date?.let(::earnedDayKey)?.startsWith(month) == true }
                             ScorecardSummary(
                                 mastered = linked.count { (it.second.NumAwarded ?: 0) >= it.third }, unlocked = done,
                                 monthCount = thisMonth.size, monthPoints = thisMonth.sumOf { it.Points ?: 0 }
@@ -307,7 +307,7 @@ private fun TimelineRow(a: RaRecentAchievement, modifier: Modifier = Modifier, o
             FullText(a.Title ?: "Achievement", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
             FullText(listOfNotNull(a.GameTitle, a.ConsoleName).joinToString(" · "), color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
         }
-        Text(a.Date?.drop(11)?.take(5) ?: "", color = ShelfTheme.textMuted, fontSize = 11.sp)
+        Text(a.Date?.let(::earnedClock) ?: "", color = ShelfTheme.textMuted, fontSize = 11.sp)
         a.Points?.let { Spacer(Modifier.width(10.dp)); Text("$it pts", color = ShelfTheme.textMuted, fontSize = 11.sp) }
     }
 }

@@ -486,15 +486,15 @@ fun ShelfDialog(
                 if (head != null) head() else DialogHeader(icon = icon, title = title, subtitle = subtitle, onDismiss = onDismiss)
                 HeaderDivider()
                 val bodyScroll = rememberScrollState()
-                Column(
+                ClearOfFade(scrollable) { inside -> Column(
                     Modifier
                         .weight(1f, fill = head != null)
                         .then(pad.first)
                         .fillMaxWidth()
                         .then(if (head != null) Modifier else Modifier.heightIn(max = screen.height * maxContentHeightFraction.coerceAtLeast(0.7f)))
-                        .then(if (scrollable) Modifier.dpadScroll(bodyScroll).verticalScroll(bodyScroll) else Modifier)
+                        .then(if (scrollable) Modifier.dpadScroll(bodyScroll).sceneFadeEdges(bodyScroll, POPUP_FADE).verticalScroll(bodyScroll) else Modifier)
                         .then(if (head != null) Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp) else Modifier.padding(20.dp))
-                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(bodyScroll, androidx.compose.ui.platform.LocalView.current)) { content() } }
+                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(bodyScroll, androidx.compose.ui.platform.LocalView.current)) { inside { content() } } } }
                 // Wraps onto a second line (right-aligned) when the buttons don't fit side by side: on a narrow
                 // screen the last ones used to be squeezed to nothing.
                 androidx.compose.foundation.layout.FlowRow(
@@ -581,16 +581,17 @@ fun ShelfMenuDialog(
                 }
                 HeaderDivider()
                 val menuScroll = rememberScrollState()
-                Column(
+                ClearOfFade { inside -> Column(
                     Modifier
                         .weight(1f, fill = false)
                         .then(pad.first)
                         .heightIn(max = screen.height * 0.66f)
                         .dpadScroll(menuScroll)
+                        .sceneFadeEdges(menuScroll, POPUP_FADE)
                         .verticalScroll(menuScroll)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(menuScroll, androidx.compose.ui.platform.LocalView.current)) { content() } }
+                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(menuScroll, androidx.compose.ui.platform.LocalView.current)) { inside { content() } } } }
             }
         }
     } }
@@ -1201,6 +1202,27 @@ internal fun EmptyState(text: String, icon: ImageVector? = null) {
     )
 }
 
+
+/** 919: how deep a popup's edge fades where its content goes on (it ended in a hard line above the buttons). */
+internal val POPUP_FADE = 16.dp
+
+/** 919: what the D-pad reaches in a popup stops clear of that fade - a lit button half in it would look switched off. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun ClearOfFade(on: Boolean = true, body: @Composable (inside: @Composable (@Composable () -> Unit) -> Unit) -> Unit) {
+    val outer = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+    val edge = with(androidx.compose.ui.platform.LocalDensity.current) { POPUP_FADE.toPx() }
+    val spec = remember(outer, edge, on) {
+        if (!on) outer else object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+                rowsClearOfFade(size, containerSize, edge).let { m -> outer.calculateScrollDistance(offset - m, size + 2 * m, containerSize) }
+        }
+    }
+    // (The popup's own scroll reads it where the scroll stands; lists and strips inside the popup keep their own way.)
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
+        body { c -> androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides outer, content = c) }
+    }
+}
 
 /** The scroll of the popup around ([initialFocus] opens it at its top); null outside one, or where its body doesn't scroll. */
 internal val LocalPopupScroll = androidx.compose.runtime.staticCompositionLocalOf<PopupScroll?> { null }
