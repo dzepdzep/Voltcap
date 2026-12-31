@@ -160,6 +160,30 @@ class Museum911Test {
         val n = MuseumContent.nothing(true, true, Closest("Hollow Orchard", 41, 50))
         assertEquals("Nothing mastered yet", n.first); assertTrue(n.second.any { "41 of 50" in it })
     }
+
+    @Test fun whatTheDrawingTellsReachesThePageOnce() {
+        val heard = ArrayList<String>()
+        val t: MuseumNews = com.shelf.launcher.ui.MuseumTold({ r, _ -> heard += "at $r" }, { heard += "ready" }, { heard += "lost" }, { heard += it })
+        t.at(2, null); t.ready(); t.lost(); t.broken("no")
+        assertEquals(listOf("at 2", "ready", "lost", "no"), heard)
+    }
+
+    @Test fun picturesKeepTheScreensOwnBeat() {
+        fun ms(rate: Float, full: Boolean) = MuseumSurface.every(rate, full) / 1e6f
+        fun shown(rate: Float, full: Boolean): Float { val beat = 1000f / rate; return rate / kotlin.math.ceil(ms(rate, full) / beat) }
+        assertEquals(60f, shown(60f, true), 0.1f); assertEquals(59.94f, shown(59.94f, true), 0.1f); assertEquals(90f, shown(90f, true), 0.1f)
+        assertEquals(60f, shown(120f, true), 0.1f); assertEquals(72f, shown(144f, true), 0.1f)
+        assertEquals(30f, shown(60f, false), 0.1f); assertEquals(30f, shown(90f, false), 0.1f); assertEquals(30f, shown(120f, false), 0.1f)
+    }
+
+    @Test fun aWornStickNeitherStopsTheGlideNorKeepsDrawing() {
+        val plan = MuseumPlan.of((1..9).map { Exhibit("ra:$it", "Game $it", "SNES", 1_700_000_000_000L - it * 86_400_000L, 10, 10, null, null) })
+        val w = MuseumWalk(plan)
+        w.walkX = 0.07f; w.walkY = -0.05f; w.lookX = 0.09f; w.lookY = 0.04f
+        w.goTo(plan.slots[2]); repeat(300) { w.step(1f / 60f) }
+        assertEquals("it arrives", plan.slots[2].standX, w.x, 0.01f); assertEquals(plan.slots[2].standZ, w.z, 0.01f)
+        assertFalse("and then rests", w.step(1f / 60f))
+    }
 }
 
 internal object MuseumContent911 {

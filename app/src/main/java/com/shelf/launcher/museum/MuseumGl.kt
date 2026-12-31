@@ -256,7 +256,7 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
     override fun doFrame(now: Long) {
         ticking = false
         if (!running) return
-        val every = if (full) 15_000_000L else 31_000_000L
+        val every = every(display?.refreshRate ?: 60f, full)
         if (now - asked >= every) {
             asked = now; requestRender()
             // Automatic: too slow for two seconds: first without the mirror, then with fewer dots.
@@ -271,6 +271,15 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
         super.onSizeChanged(w, h, ow, oh)
         if (!full && w > 0 && h > 0) holder.setFixedSize(w * 3 / 4, h * 3 / 4)
         wake()
+    }
+
+    companion object {
+        /** ns between two pictures, a whole number of the screen's own beats: 60 a second or a little more (90 on a 90 Hz screen, never 45), 30 on Light. */
+        fun every(rate: Float, full: Boolean): Long {
+            val r = if (rate in 20f..300f) rate else 60f
+            val beats = ((r + 1f) / (if (full) 60f else 30f)).toInt().coerceAtLeast(1)
+            return (beats * 1e9f / r - 2_000_000f).toLong()
+        }
     }
 
     fun start() { running = true; onResume(); wake() }

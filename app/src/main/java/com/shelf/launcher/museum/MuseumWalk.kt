@@ -118,7 +118,8 @@ class MuseumWalk(plan: MuseumPlan) {
         val shifting = abs(aside - asideTo) > 0.002f
         aside = if (shifting) aside + (asideTo - aside) * (1f - exp(-d * 9f)) else asideTo
         val (dy, dp) = synchronized(this) { (dragYaw to dragPitch).also { dragYaw = 0f; dragPitch = 0f } }
-        val pushing = abs(walkX) + abs(walkY) + abs(lookX) + abs(lookY) > 0.01f
+        // (Worn sticks never rest at 0: what the dead spot swallows neither stops a glide nor asks for pictures.)
+        val pushing = abs(curve(walkX)) + abs(curve(walkY)) + abs(curve(lookX)) + abs(curve(lookY)) > 0f
         if (pushing) glide = null
         glide?.let { g ->
             g.t = (g.t + d / g.time).coerceAtMost(1f)
@@ -151,7 +152,7 @@ class MuseumWalk(plan: MuseumPlan) {
         val go = 1f - exp(-d * 9f)
         vx += (wx - vx) * go; vz += (wz - vz) * go
         if (abs(wx) + abs(wz) < 0.001f && hypot(vx, vz) < 0.03f) { vx = 0f; vz = 0f }
-        if (abs(lookX) + abs(lookY) < 0.01f && abs(turn) + abs(tilt) < 0.004f) { turn = 0f; tilt = 0f }
+        if (curve(lookX) == 0f && curve(lookY) == 0f && abs(turn) + abs(tilt) < 0.004f) { turn = 0f; tilt = 0f }
         val ox = x; val oz = z
         // Small steps, so a long picture never jumps through a wall; each direction on its own, so you slide along it.
         val parts = (hypot(vx, vz) * d / 0.12f).toInt() + 1

@@ -188,7 +188,7 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("NotificationsNone") { NotificationsPanel(true, null, emptyList(), null, {}, {}, {}, {}, {}, {}, {}) }
             show("FullMusicScreen") { FullMusicScreen(now, true, 50, false, {}, {}, {}, {}, {}, {}) }
             show("FullMusicLyrics") { FullMusicScreen(now, true, 50, true, {}, {}, {}, {}, {}, {}) }
-            show("AchievementsHub") { AchievementsHub(games, completion.associateBy { it.GameID!! }, recent, true, {}, {}, {}) }
+            show("AchievementsHub") { AchievementsHub(games, completion.associateBy { it.GameID!! }, recent, true, {}, {}, {}, onMuseum = {}) }
             show("AchievementsHubOff") { AchievementsHub(games, emptyMap(), emptyList(), false, {}, {}, {}) }
             show("ProfileScreen") { ProfileScreen(true, RaUserProfile("ExamplePlayer", null, 12345, 34567, 4321), RaProfileStats(24, 2, 6, 310, 960), completion, recent, {}, {}, {}, {}) }
             show("ProfileScreenOff") { ProfileScreen(false, null, RaProfileStats(), emptyList(), emptyList(), {}, {}, {}, {}) }

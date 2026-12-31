@@ -228,6 +228,14 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     }
 }
 
+/** (Its own class: inside an object made on the spot, a call to the page's own `at` would have called itself for ever.) */
+internal class MuseumTold(private val onAt: (Int, Slot?) -> Unit, private val onReady: () -> Unit, private val onLost: () -> Unit, private val onBroken: (String) -> Unit) : MuseumNews {
+    override fun at(room: Int, facing: Slot?) = onAt(room, facing)
+    override fun ready() = onReady()
+    override fun lost() = onLost()
+    override fun broken(why: String) = onBroken(why)
+}
+
 /** The drawn rooms: one surface, made anew when what it is made of changes; asleep while nothing moves or another page is in front. */
 @Composable
 private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wake: Array<() -> Unit>, onAt: (Int, Slot?) -> Unit, onBroken: () -> Unit) {
@@ -247,12 +255,7 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
         var ready by remember { mutableStateOf(false) }
         var here by remember { mutableIntStateOf(plan.roomAt(walk.x, walk.z)?.id ?: 0) }
         val renderer = remember {
-            MuseumRenderer(walk, style, full, volt, object : MuseumNews {
-                override fun at(room: Int, facing: Slot?) { here = room; at(room, facing) }
-                override fun ready() { ready = true }
-                override fun lost() { lost++ }
-                override fun broken(why: String) { com.shelf.launcher.Breadcrumbs.mark("museum: $why"); broke() }
-            })
+            MuseumRenderer(walk, style, full, volt, MuseumTold({ r, s -> here = r; at(r, s) }, { ready = true }, { lost++ }, { why -> com.shelf.launcher.Breadcrumbs.mark("museum: $why"); broke() }))
         }
         val surface = remember { MuseumSurface(context, renderer, full, quality == Features.MuseumQuality.AUTO) }
         DisposableEffect(surface) { wake[0] = surface::wake; onDispose { wake[0] = {} } }
