@@ -74,7 +74,7 @@ internal object VoltSays {
         ask.mode == PlaySuggest.Mode.BACKLOG -> "Let's make that pile smaller."
         ask.mode == PlaySuggest.Mode.REDISCOVER -> "Remember these?"
         ask.mode == PlaySuggest.Mode.BATTERY -> "These go easy on the battery."
-        ask.mode == PlaySuggest.Mode.TRAVEL -> "Bags packed. I checked these for you."
+        ask.mode == PlaySuggest.Mode.TRAVEL -> "Packing your bag? Here is how ready these are."
         ask.minutes in 1..30 -> "A quick one, then."
         hour in 5..10 -> "Good morning. How about one of these?"
         hour >= 22 || hour < 5 -> "Still up? Me too. How about one of these?"

@@ -54,6 +54,9 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
     val see: FloatArray
     /** How far to the left and right (radians) anything on the screen can be. */
     private val reach: Float
+    /** For [floor]: how much of the world half the screen's height shows, one metre away. */
+    private val half: Float
+    private val shift = aside
 
     init {
         val cy = kotlin.math.cos(yaw); val sy = kotlin.math.sin(yaw); val cp = kotlin.math.cos(pitch); val sp = kotlin.math.sin(pitch)
@@ -66,8 +69,8 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
         look[2] = -fx; look[6] = -fy; look[10] = -fz; look[14] = fx * x + fy * y + fz * z
         look[15] = 1f
         // On a narrow screen (4:3) the same width of the room stays in view: it sees more up and down instead.
-        val half = kotlin.math.tan(wide / 2 * kotlin.math.PI.toFloat() / 180f).let { if (aspect < 1.6f) it * 1.6f / aspect.coerceAtLeast(0.6f) else it }.coerceAtMost(1.05f)
-        val near = 0.08f; val far = 90f
+        half = kotlin.math.tan(wide / 2 * kotlin.math.PI.toFloat() / 180f).let { if (aspect < 1.6f) it * 1.6f / aspect.coerceAtLeast(0.6f) else it }.coerceAtMost(1.05f)
+        val near = NEAR; val far = FAR
         val p = FloatArray(16)
         p[0] = 1f / (half * aspect); p[5] = 1f / half; p[10] = -(far + near) / (far - near); p[11] = -1f; p[14] = -2f * far * near / (far - near); p[8] = aside
         see = times(p, look)
@@ -105,6 +108,15 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
         return row(0) / w to row(1) / w
     }
 
+    /** 917: the place on the floor under a finger ([u], [v] in -1..1, up is +); null = no floor there (the wall, the ceiling). */
+    fun floor(u: Float, v: Float): Pair<Float, Float>? {
+        val a = (u + shift) * half * aspect; val b = v * half
+        fun way(i: Int) = -look[2 + i * 4] + look[i * 4] * a + look[1 + i * 4] * b
+        val down = way(1); if (down > -0.03f) return null
+        val t = y / -down
+        return x + way(0) * t to z + way(2) * t
+    }
+
     /** The exhibit under a finger ([u], [v] in -1..1, up is +), in this room, nearest first. */
     fun pick(room: Room, u: Float, v: Float): Slot? = room.slots.filter { s ->
         // (Its front has to look this way: a picture on your own side of the wall isn't touched.)
@@ -119,6 +131,9 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
         /** The middle of the pictures on the walls. */
         const val PICTURE_Y = 1.7f
         const val WIDE = 56f
+        /** Nearer than this nothing is drawn (you never stand closer to a wall). The larger, the finer the chip tells one depth from another. */
+        const val NEAR = 0.12f
+        const val FAR = 90f
         val NONE = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
         /** Upside down through the floor: the room as the polished floor shows it. */
         val UNDER = floatArrayOf(1f, 0f, 0f, 0f, 0f, -1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)

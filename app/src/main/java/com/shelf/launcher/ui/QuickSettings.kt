@@ -152,6 +152,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.shelf.launcher.ui.theme.ShelfTheme
 
 /** Update 219: the controller lights found last time this run (null = not looked yet) — see foundLightsOrNull. */
@@ -2037,6 +2039,32 @@ internal fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: ()
     }
 }
 
+/** 917: a corner as a little screen with the overlay in it (a tiny typed arrow before). */
+@Composable
+private fun CornerKey(what: String, c: com.shelf.launcher.data.perf.PerfCorner, picked: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val left = c == com.shelf.launcher.data.perf.PerfCorner.TOP_LEFT || c == com.shelf.launcher.data.perf.PerfCorner.BOTTOM_LEFT
+    val top = c == com.shelf.launcher.data.perf.PerfCorner.TOP_LEFT || c == com.shelf.launcher.data.perf.PerfCorner.TOP_RIGHT
+    val shape = RoundedCornerShape(12.dp)
+    val lit = ShelfTheme.accent; val quiet = ShelfTheme.colors.textPrimary
+    Box(
+        Modifier.size(width = 52.dp, height = 40.dp).clip(shape)
+            .background(if (picked) lit.copy(alpha = 0.24f) else quiet.copy(alpha = 0.08f))
+            .then(if (enabled) Modifier.shelfClickable(shape) { onClick() } else Modifier)
+            .semantics { contentDescription = what + ", " + (if (top) "top" else "bottom") + (if (left) " left" else " right") + if (picked) ", picked" else "" },
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.foundation.Canvas(Modifier.size(width = 30.dp, height = 20.dp)) {
+            val a = if (enabled) 1f else 0.4f
+            val line = 1.5.dp.toPx(); val r = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+            drawRoundRect(quiet.copy(alpha = 0.55f * a), topLeft = androidx.compose.ui.geometry.Offset(line / 2, line / 2),
+                size = androidx.compose.ui.geometry.Size(size.width - line, size.height - line), cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(line))
+            val m = androidx.compose.ui.geometry.Size(10.dp.toPx(), 6.dp.toPx()); val gap = 3.5.dp.toPx()
+            drawRoundRect((if (picked) lit else quiet).copy(alpha = a), topLeft = androidx.compose.ui.geometry.Offset(if (left) gap else size.width - gap - m.width, if (top) gap else size.height - gap - m.height),
+                size = m, cornerRadius = androidx.compose.ui.geometry.CornerRadius(1.5.dp.toPx()))
+        }
+    }
+}
+
 @Composable
 internal fun OverlayLayoutPopup(onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -2052,7 +2080,8 @@ internal fun OverlayLayoutPopup(onDismiss: () -> Unit) {
             rows.forEachIndexed { i, (name, on, corner) ->
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box {
+                    // (917: one width, so the corners of the three stand under each other)
+                    Box(Modifier.width(112.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f))) {
                         Chip((if (on) "✓ " else "") + name, accent = on, modifier = if (i == 0) Modifier.initialFocus() else Modifier) {
                             com.shelf.launcher.data.perf.PerfSettings.update(context) {
                                 when (i) {
@@ -2065,13 +2094,7 @@ internal fun OverlayLayoutPopup(onDismiss: () -> Unit) {
                     }
                     Spacer(Modifier.width(10.dp))
                     com.shelf.launcher.data.perf.PerfCorner.values().forEach { c ->
-                        val short = when (c) {
-                            com.shelf.launcher.data.perf.PerfCorner.TOP_LEFT -> "↖"
-                            com.shelf.launcher.data.perf.PerfCorner.TOP_RIGHT -> "↗"
-                            com.shelf.launcher.data.perf.PerfCorner.BOTTOM_LEFT -> "↙"
-                            com.shelf.launcher.data.perf.PerfCorner.BOTTOM_RIGHT -> "↘"
-                        }
-                        Chip(short, accent = on && corner == c, enabled = on) {
+                        CornerKey(name, c, picked = on && corner == c, enabled = on) {
                             com.shelf.launcher.data.perf.PerfSettings.update(context) { x ->
                                 val (p, m, r) = x.effectiveCorners()
                                 val mine = listOf(p, m, r)[i]

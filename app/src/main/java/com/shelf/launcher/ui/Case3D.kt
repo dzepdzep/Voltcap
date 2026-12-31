@@ -398,7 +398,10 @@ internal fun Case3D(
     // (886: a game without a cover: its console's own two tones, which its drawn front has too.)
     val loading = remember(g.hue, consoleFront, g.platform) { if (consoleFront) consoleColor(g.platform).toArgb().let { c -> DerivedArt.named("tones|$c") { toneFront(c) } } else DerivedArt.named("hue|${g.hue}") { hueFront(g.hue) } }
     // (912, D954: its own front, small, when it was made before - never an empty colour then.)
-    val smallFront = if (faceNow != null || !faces) loading else remember(smallKey) { SmallFronts.peek(smallKey) } ?: loading
+    val smallFront = if (faceNow != null || !faces) loading else remember(smallKey, frontShape) {
+        // (917, D954: else its console's front without a name, when that was made ahead. Never made here: a case goes from what it waits with to its front, once - D872.)
+        SmallFronts.peek(smallKey) ?: if (consoleFront) SmallFronts.peek(SmallFronts.standKey(g.platform, true, frontShape)) ?: SmallFronts.peek(SmallFronts.standKey(g.platform, false, frontShape)) else null
+    } ?: loading
     val frameArgb = frameColor.toArgb()
     // Update 186: what the case is made of, so it looks like the real one (a clear jewel case, a cardboard box, a keep case).
     val style = caseStyleOf(g.platform)
@@ -1009,6 +1012,9 @@ internal object SmallFronts {
     fun key(g: Game, title: String, url: String?): String =
         "${g.stableKey}|$title|$url|${LookStyles.caseForAll()}|${LookStyles.spineForAll()}|${Features.coverTemplates.state.value}|${Features.caseConsoleFront.state.value}"
     fun peek(key: String): android.graphics.Bitmap? = map.get(key)?.takeUnless { it.isRecycled }
+    /** 917: a handheld with gigabytes to spare keeps as many as are made ahead, however little Android gives one app (pictures aren't in that). */
+    fun plenty() { if (map.maxSize() < PLENTY) map.resize(PLENTY) }
+    private const val PLENTY = 12 * 1024 * 1024
     /** Keeps [face] small (away from the screen's thread). */
     fun note(key: String, face: android.graphics.Bitmap) {
         if (map.get(key) != null || face.width <= 0 || face.height <= 0) return
@@ -1025,6 +1031,20 @@ internal object SmallFronts {
                 android.graphics.Canvas(r).drawBitmap(b, 0f, 0f, android.graphics.Paint(android.graphics.Paint.DITHER_FLAG)); b.recycle() } else b
             map.put(key, plain); prepareSoft(plain)
         }
+    }
+    /**
+     * 917 (D954): a console's front with no name on it, one for all its games: what a case shows until its own front is made. Empty coloured
+     * cases went by the first time through a long row. (Away from the screen's thread.)
+     */
+    fun standKey(platform: String, picture: Boolean, shape: Float) = "stand|$platform|$picture|$shape"
+    fun makeStand(ctx: android.content.Context, platform: String, picture: android.graphics.Bitmap?, shape: Float): android.graphics.Bitmap? {
+        val key = standKey(platform, picture != null, shape)
+        peek(key)?.let { return it }
+        val b = runCatching {
+            consoleCaseFront("", consoleColor(platform).toArgb(), picture, shape, logo = if (picture == null) PlatformLogos.forMedia(ctx, platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(platform))
+        }.getOrNull() ?: return null
+        note(key, b)
+        return peek(key)
     }
     fun clear() = map.evictAll()
     /** How many are kept, and their room in KB of what there is (tests). */

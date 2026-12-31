@@ -1,3 +1,16 @@
+# Update 917 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the Thor's findings of qa-915-9653854, and things that looked off at the normal text size
+Results taken in: docs/qa-evidence/hw-20261231-915 (Thor only, 0 crashes). No handheld yet for what follows: HW-115.
+- **The museum didn't open on the Thor (D956, the serious one):** the home stayed and Android said the app isn't responding. The page's window opened with the 3D rooms already in it and waited for their first picture. They come once the window is on the screen (`OnceWindowShows`), the way the tester found working.
+- **Stripes on pictures further away (D957):** the depth was asked for too coarsely; 24 bits first now, and a picture stands a little further before its mat.
+- **Automatic picked Light on a 16 GB handheld (D958);** B after changing the list to rooms did what it does in the list (D959). **A tap on the floor walks there** (new; it did nothing).
+- **What should I play? (D960):** in a kind without games the light stays on your kind instead of "Anything".
+- **Case stacks, first time through a long row (D954):** a case whose front isn't made yet shows its console instead of an empty colour, and the Thor makes as many ahead as it has memory for (it counted as a small handheld).
+- **At the normal text size** (all 186 popups and 53 homes looked at): long console names stand whole or as their short name on the category pages (Archive, Cinema's cards and the others with `LookName`) instead of sliding past; Cover details says the console once, not twice; the screensaver's themes stand beside each other instead of one per line; Overlays over games shows the four corners as little screens, one under the other; controller colours in one row; Stats' tiles the same height; real previous / next signs on the Now playing widget.
+- To copy: app/src/main/java/com/shelf/launcher: device/MemoryBudget; museum/MuseumGl, MuseumRooms, MuseumShaders, MuseumWalk; ui/Case3D, CategoryLooks, FitText, LightsPopup, MuseumScreen, QuickSettings, RealMedia, SettingsDialog, StatsContent, StyleCoverDetails, VoltBuddy, VoltUi, WhatToPlayDialog, WidgetBoard. Tests: Museum917Test (new), MuseumPage911RoboTest, VoltIqKeys910RoboTest, ManyConsoles908RoboTest.
+- The emulator trial can run on Android 13 (`api`: 33), the Thor's version. **D956 does not show there** (run 53006146574, the old code, every check PASS): its cause is inferred from the Thor's log and from the way round that worked on it (the page opened as a list, the rooms switched on in it); only the Thor can prove the fix.
+- Volt no longer says "I checked these for you" over games that can't start yet (What should I play?, Travel).
+- Left: D934, D961 to D963 (only at the largest text, which 916 took out).
+
 # Update 916 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the bigger text sizes are gone (owner: "it just looks off and bad"; NOT in qa-915-9653854)
 - **Settings, Theme, Size & text: "Large" and "Larger" removed**; Small and Normal stay. A bigger size saved before (also from a backup) shows as Normal (`TEXT_MAX`); no other setting is touched.
 - **Easy to see** no longer makes the letters bigger; its frame, contrast and heavier letters stay. Its texts in Settings and the first start say so.

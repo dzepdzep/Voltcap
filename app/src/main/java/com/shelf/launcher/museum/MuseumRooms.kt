@@ -129,7 +129,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             Shapes.sheet(m, px(x0, out), y0 + hg, pz(x0, out), rx * ww, 0f, rz * ww, 0f, -hg, 0f, s.nx, 0f, s.nz, st, 1f, 1f) { x, y, z -> light.even(x, y, z, s.x, cy, s.z, s.nx, s.nz).let { RoomLight.plain(Rgb(it.r * c.r, it.g * c.g, it.b * c.b)) } }
         // The mat, then the picture on it (its colours as they are, only the light around it falls off).
         own(book.of(Look.SOLID, "plain"), -iw, cy - ih, iw * 2, ih * 2, 0.022f, 0.3f, if (hung.small) Rgb(0.11f, 0.125f, 0.17f) else Rgb(0.90f, 0.87f, 0.80f))
-        own(book.of(Look.SOLID, "art:$key"), -w / 2, cy - hh / 2, w, hh, 0.027f, 0.2f, Rgb(1f, 1f, 1f))
+        own(book.of(Look.SOLID, "art:$key"), -w / 2, cy - hh / 2, w, hh, 0.032f, 0.2f, Rgb(1f, 1f, 1f))
         // The frame: a bent strip of gold around it, mitred at the corners. Inset from the mat's edge, and how far it stands out.
         val gold = book.of(Look.METAL, "gold")
         val prof = floatArrayOf(0f, 0.022f, -0.008f, 0.045f, 0.012f, 0.056f, 0.03f, 0.05f, 0.045f, 0.075f, 0.075f, 0.082f, 0.095f, 0.066f, 0.1f, 0f)

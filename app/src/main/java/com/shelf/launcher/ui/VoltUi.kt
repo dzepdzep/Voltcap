@@ -531,13 +531,17 @@ internal fun VoltSwitch(checked: Boolean, modifier: Modifier = Modifier) {
 
 /** Underlined tabs (the second screen, pages with views): the selected one in the accent with a bar under it. */
 @Composable
-internal fun VoltTabs(labels: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+internal fun VoltTabs(
+    labels: List<String>, selected: Int, modifier: Modifier = Modifier,
+    /** 917: on the selected tab (a focus requester, say). */
+    chosen: Modifier = Modifier, onSelect: (Int) -> Unit
+) {
     // (Update 294: whole tabs only, "+N ›" for the rest, the one you're on always whole — WholeChipRow.)
     WholeChipRow(labels.size, selected, modifier, spacing = 0.dp, hintColor = ShelfTheme.textMuted) { i ->
             val label = labels[i]
             val on = i == selected
             Column(
-                Modifier
+                (if (on) chosen else Modifier)
                     .clip(uiRounded(8.dp))
                     .shelfClickable(uiRounded(8.dp)) { onSelect(i) }
                     .padding(horizontal = 10.dp, vertical = 6.dp)

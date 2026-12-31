@@ -594,14 +594,28 @@ internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boole
     }
     // 912 (D954): once you stand still, the fronts with a name of the games further along the row, small: with a direction held the games come
     // faster than their fronts are painted, and those without a cover went by as empty coloured cases.
-    val far = if (com.shelf.launcher.device.MemoryBudget.small(context)) SMALL_AHEAD / 3 else SMALL_AHEAD
+    // (917: by the handheld's own memory - the AYN Thor with 16 GB counted as small, since Android gives one app 256 MB there.)
+    val little = androidx.compose.runtime.remember { com.shelf.launcher.device.MemoryBudget.littleRam(context).also { if (!it) SmallFronts.plenty() } }
+    val far = if (little) SMALL_AHEAD / 3 else SMALL_AHEAD
+    // 917: and once for every console in the row, what its cases show until their own front is made.
+    androidx.compose.runtime.LaunchedEffect(games) {
+        if (games.isEmpty() || TestHooks.warmMode == "off" || !com.shelf.launcher.data.Features.caseConsoleFront.state.value) return@LaunchedEffect
+        kotlinx.coroutines.withContext(CasePaint) {
+            for (g in games.asSequence().filter { it.sourceType != com.shelf.launcher.data.SourceType.APP && !com.shelf.launcher.data.isCollectionKey(it.platform) }.distinctBy { it.platform }.take(40).toList()) {
+                ensureActive()
+                val spec = CaseCatalog.forGame(g); val tpl = caseTemplateOf(g.platform, spec)
+                val fit = tpl?.takeIf { it.isOwn() && com.shelf.launcher.data.Features.ownCaseFit.state.value }?.fitTo(SGDB_COVER_ASPECT)
+                runCatching { SmallFronts.makeStand(context, g.platform, consoleBitmap(context, g.platform), drawnFrontShape(tpl, fit, spec, case3dAspect(g, false))) }
+            }
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(focus, games) {
         if (games.isEmpty() || TestHooks.warmMode == "off") return@LaunchedEffect
         kotlinx.coroutines.delay(700)
         val near = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             (1..far).flatMap { listOf(focus + it, focus - it) }.mapNotNull { i -> games.getOrNull(if (loop) i.mod(games.size) else i) }.distinctBy { it.stableKey }
         }
-        warmCaseFaces(context, near.filter { c.cover(it) == null }.map { g -> CaseWarm(g, null, c.state.physicalMedia[g.stableKey], realFront) }, smallOnly = true)
+        warmCaseFaces(context, near.filterIndexed { i, g -> c.cover(g) == null || (!little && i < SMALL_AHEAD / 2) }.map { g -> CaseWarm(g, c.cover(g), c.state.physicalMedia[g.stableKey], realFront && c.state.artOverrides[g.stableKey]?.cover == null) }, smallOnly = true)
     }
 }
 

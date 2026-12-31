@@ -281,11 +281,11 @@ internal fun LookName(
     lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
     style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current
 ) {
-    val short = tile.platform?.takeIf { bigPageText() }?.let { lookShortName(tile.label, it) }
+    val short = tile.platform?.let { lookShortName(tile.label, it) } // (917: at the normal size too, where the whole name would only slide)
     if (short == null) FullText(tile.label, color = color, fontSize = fontSize, modifier = modifier, maxLines = maxLines, reserve = reserve, fontWeight = fontWeight,
         fontFamily = fontFamily, textAlign = textAlign, lineHeight = lineHeight, style = style)
     else FullTextOrShort(tile.label, short, color = color, fontSize = fontSize, modifier = modifier, maxLines = maxLines, reserve = reserve, fontWeight = fontWeight,
-        textAlign = textAlign, lineHeight = lineHeight, style = if (fontFamily == null) style else style.copy(fontFamily = fontFamily))
+        textAlign = textAlign, lineHeight = lineHeight, style = if (fontFamily == null) style else style.copy(fontFamily = fontFamily), stepDown = if (bigPageText()) 1f else 0.85f)
 }
 
 /** The short name that may stand in for [label], the name [platform]'s category shows; null when the label isn't the console's own name. Pure. */
@@ -927,7 +927,9 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                     Row(Modifier.fillMaxWidth()) {
                         Text("Fig. %02d".format(i + 1), color = ink, fontSize = 11.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width(10.dp))
-                        FullText(t.label + (lookFacts(t)?.let { ", $it" } ?: ""), color = faint, fontSize = 11.sp, fontFamily = FontFamily.Serif, maxLines = if (narrow || bigPageText()) 2 else 1)
+                        // (917: its maker and year stand in the table beside it - they go before the caption slides)
+                        FullTextOrShort(t.label + (lookFacts(t)?.let { ", $it" } ?: ""), t.label, color = faint, fontSize = 11.sp, maxLines = if (narrow || bigPageText()) 2 else 1,
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = FontFamily.Serif))
                     }
                 }
                 Spacer(Modifier.width(if (narrow) 24.dp else 44.dp))
@@ -936,8 +938,8 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                     Spacer(Modifier.height(10.dp))
                     // (A fixed size, two lines at most: an auto size re-fitted while the page slid and the title flickered.)
                     // (R18: a name longer than two lines slides along one, never "…".)
-                    if (bigPageText()) LookName(t, color = ink, fontSize = if (t.label.length > 22) 28.sp else 34.sp, fontFamily = FontFamily.Serif, lineHeight = 34.sp, maxLines = 2)
-                    else FullText(t.label, color = ink, fontSize = if (t.label.length > 22) 28.sp else 34.sp, fontFamily = FontFamily.Serif, lineHeight = 34.sp, maxLines = 2, autoFit = false)
+                    // (917: 'Super Nintendo Enter' slid past at the normal size too: the longest names a step smaller, whole on two lines.)
+                    LookName(t, color = ink, fontSize = if (t.label.length > 30) 25.sp else if (t.label.length > 22) 28.sp else 34.sp, fontFamily = FontFamily.Serif, lineHeight = 34.sp, maxLines = 2)
                     Spacer(Modifier.height(14.dp))
                     Box(Modifier.width(48.dp).height(3.dp).background(ink))
                     Spacer(Modifier.weight(1f))

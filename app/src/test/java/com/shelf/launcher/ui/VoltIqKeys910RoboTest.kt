@@ -61,4 +61,19 @@ class VoltIqKeys910RoboTest {
         assertTrue(compose.onAllNodesWithText("Game 4", substring = true).fetchSemanticsNodes().isNotEmpty())
         press(KeyEvent.KEYCODE_DPAD_CENTER); assertEquals("A still picks the lit game", "Game 4", picked?.name)
     }
+
+    /** 917 (D960): in a kind without games the light went to "Anything" while another kind was chosen. */
+    @Test fun theLightStaysOnYourKind() {
+        back(); KeyInput.lastWasKey = true
+        compose.mainClock.autoAdvance = false
+        val g = Game(name = "Game 1", platform = "SNES", hue = 0, sourceType = SourceType.ROM, romPath = "/roms/1.sfc")
+        val full = PlaySuggest.Mode.values()[3]
+        val iq = VoltIq({ a, _ -> if (a.mode == PlaySuggest.Mode.ANY || a.mode == full) listOf(PlaySuggest.Pick(g, "Because")) else emptyList() }, battery = 60)
+        compose.setContent {
+            com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) { WhatToPlayDialog({ emptyList() }, {}, {}, iq = iq) }
+        }
+        frames(40); assertTrue(lit("Game 1"))
+        for (i in 1..2) { press(KeyEvent.KEYCODE_BUTTON_R1); assertTrue("${PlaySuggest.Mode.values()[i].label} is lit", lit(PlaySuggest.Mode.values()[i].label)) }
+        press(KeyEvent.KEYCODE_BUTTON_R1); assertTrue("a game again: it is lit", lit("Game 1"))
+    }
 }

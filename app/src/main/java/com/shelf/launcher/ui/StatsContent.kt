@@ -84,7 +84,8 @@ internal fun StatsContent(
     val room = screenSizeDp().width.value / androidx.compose.ui.platform.LocalDensity.current.fontScale // (867: Voltcap's own text size counted too)
     tiles.chunked(if (room >= 660f) tiles.size else 3).forEachIndexed { r, line ->
         if (r > 0) Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { line.forEach { (label, value) -> Tile(label, value, Modifier.weight(1f)) } }
+        // (917: one height for the row - a label on two lines made its box the odd one out)
+        Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) { line.forEach { (label, value) -> Tile(label, value, Modifier.weight(1f).fillMaxHeight()) } }
     }
 
     // Nothing played: said once, in the middle, not in three empty cards (857).

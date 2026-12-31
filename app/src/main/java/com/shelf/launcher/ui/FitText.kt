@@ -305,7 +305,9 @@ internal fun FullTextOrShort(
     /** 818: the lines [full] may take (its words whole) before [short] stands in. */
     maxLines: Int = 1, lineHeight: TextUnit = TextUnit.Unspecified, textAlign: TextAlign? = null,
     /** [FullText]'s `reserve`: the room of [maxLines] lines, whichever form shows. */
-    reserve: Boolean = true
+    reserve: Boolean = true,
+    /** 917: how far [full] may step down (0.85 = to 85 %) before [short] stands in. */
+    stepDown: Float = 1f
 ) {
     val measurer = rememberTextMeasurer()
     val merged = androidx.compose.material3.LocalTextStyle.current.merge(style).copy(fontSize = fontSize, fontWeight = fontWeight ?: style.fontWeight)
@@ -314,13 +316,15 @@ internal fun FullTextOrShort(
         contentAlignment = if (textAlign == TextAlign.Center) androidx.compose.ui.Alignment.TopCenter else androidx.compose.ui.Alignment.TopStart) { // (915: a centred label's short form stood at the left)
         val maxW = constraints.maxWidth
         val maxH = if (maxLines > 1) constraints.maxHeight else Constraints.Infinity // (915: a plate two lines don't fit on cut the name in half)
-        val fits = remember(full, merged, maxW, maxLines, maxH) {
-            maxW == Constraints.Infinity ||
-                if (maxLines <= 1) measurer.measure(full, merged, maxLines = 1, softWrap = false).size.width <= maxW
-                else measurer.measure(full, merged, maxLines = maxLines, constraints = Constraints(maxWidth = maxW.coerceAtLeast(1), maxHeight = maxH.coerceAtLeast(1)))
-                    .let { !it.hasVisualOverflow && !brokenWord(it) }
+        fun fitsAt(st: TextStyle) = maxW == Constraints.Infinity ||
+            if (maxLines <= 1) measurer.measure(full, st, maxLines = 1, softWrap = false).size.width <= maxW
+            else measurer.measure(full, st, maxLines = maxLines, constraints = Constraints(maxWidth = maxW.coerceAtLeast(1), maxHeight = maxH.coerceAtLeast(1)))
+                .let { !it.hasVisualOverflow && !brokenWord(it) }
+        val fits = remember(full, merged, maxW, maxLines, maxH) { fitsAt(merged) }
+        val fitsSmaller = !fits && stepDown < 1f && remember(full, merged, maxW, maxLines, maxH, stepDown) {
+            fitsAt(merged.copy(fontSize = merged.fontSize * stepDown, lineHeight = if (merged.lineHeight.isSp) merged.lineHeight * stepDown else merged.lineHeight))
         }
-        val shown = if (fits || short.isBlank() || short == full) full else short
+        val shown = if (fits || fitsSmaller || short.isBlank() || short == full) full else short
         // (818: where the whole form doesn't fit, the shown one may step down a little before it slides - 'ever played · SNES'.)
         FullText(shown, color = color, fontSize = fontSize, fontWeight = fontWeight, style = style, autoFit = !fits,
             maxLines = maxLines, lineHeight = lineHeight, textAlign = textAlign, reserve = reserve)

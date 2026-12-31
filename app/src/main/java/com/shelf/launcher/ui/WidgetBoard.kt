@@ -485,11 +485,11 @@ private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, o
             androidx.compose.foundation.layout.BoxWithConstraints {
                 // (837, D659: on a small screen with large text the last of the three keys was a sliver - round keys there.)
                 val words = maxWidth >= 210.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (words) {
-                        Chip("◀◀", accent = false, modifier = Modifier.padTarget("wb-np-prev", onPress = onPrevious), onClick = onPrevious)
+                        EditKey(androidx.compose.material.icons.Icons.Filled.SkipPrevious, "Previous", "wb-np-prev", onClick = onPrevious) // (917: two small typed arrows before)
                         Chip(if (playing) "Pause" else "Play", modifier = Modifier.padTarget("wb-np-play", onPress = onPlayPause), onClick = onPlayPause)
-                        Chip("▶▶", accent = false, modifier = Modifier.padTarget("wb-np-next", onPress = onNext), onClick = onNext)
+                        EditKey(androidx.compose.material.icons.Icons.Filled.SkipNext, "Next", "wb-np-next", onClick = onNext)
                     } else {
                         EditKey(androidx.compose.material.icons.Icons.Filled.SkipPrevious, "Previous", "wb-np-prev", onClick = onPrevious)
                         EditKey(if (playing) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow, if (playing) "Pause" else "Play", "wb-np-play", onClick = onPlayPause)

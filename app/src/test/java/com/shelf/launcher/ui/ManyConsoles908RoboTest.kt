@@ -106,6 +106,26 @@ class ManyConsoles908RoboTest {
     }
 
     /** Every home, many consoles: what reads or scales a picture on the screen's thread while you go along. VOLTCAP_PICS=1 -> app/build/pics908.txt */
+    /** 917 (D954): the first time through the row too, no case is an empty colour: every console has its front without a name from the start. */
+    @Test fun everyConsoleHasSomethingToShowFromTheStart() {
+        val row = libs.getValue(true)
+        SmallFronts.clear()
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        val media = row.associate { it.stableKey to emptyList<Pair<String, String>>() }
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.fillMaxSize()) {
+            StyleHome(HomeLayout.STACKS, LauncherUiState(games = row, focusedIndex = 0, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = HomeLayout.STACKS)), emptyMap(), emptyList(), actions)
+        } } }
+        val t = System.nanoTime()
+        fun missing() = row.distinctBy { it.platform }.filter { g ->
+            val spec = CaseCatalog.forGame(g); val tpl = caseTemplateOf(g.platform, spec)
+            val fit = tpl?.takeIf { it.isOwn() && com.shelf.launcher.data.Features.ownCaseFit.state.value }?.fitTo(SGDB_COVER_ASPECT)
+            listOf(true, false).none { SmallFronts.peek(SmallFronts.standKey(g.platform, it, drawnFrontShape(tpl, fit, spec, case3dAspect(g, false)))) != null }
+        }
+        while (missing().isNotEmpty() && System.nanoTime() - t < 20e9) { frames(2); Thread.sleep(20) }
+        assertTrue("no front yet: ${missing().map { it.platform }}", missing().isEmpty())
+    }
+
     @Test fun survey() {
         org.junit.Assume.assumeTrue(System.getenv("VOLTCAP_PICS") != null)
         com.shelf.launcher.data.Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue

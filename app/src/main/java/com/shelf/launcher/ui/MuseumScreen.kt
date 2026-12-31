@@ -95,6 +95,7 @@ import com.shelf.launcher.museum.RoomPack
 import com.shelf.launcher.museum.Slot
 import com.shelf.launcher.ui.theme.Ds
 import com.shelf.launcher.ui.theme.ShelfTheme
+import kotlinx.coroutines.flow.first
 import kotlin.math.hypot
 
 /** 911: what the app gives the museum: the exhibits and what is known about each, and where its buttons lead. */
@@ -155,6 +156,10 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     val pad = remember(walk) { MuseumPad(walk) }
     var broken by remember { mutableStateOf(false) }
     val asList = broken || Features.museumList.state.value
+    // (917, D959: the buttons keep the first back() / act() they were given - whatever these ask is read when they run, not when they were made.)
+    val listNow = { broken || Features.museumList.state.value }
+    val planNow by rememberUpdatedState(plan)
+    val leave by rememberUpdatedState(onDismiss)
     var room by remember { mutableIntStateOf(plan.roomAt(walk.x, walk.z)?.id ?: 0) }
     var facing by remember { mutableStateOf<Slot?>(null) }
     var close by remember { mutableStateOf(false) }
@@ -166,13 +171,13 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     LaunchedEffect(walk.third) { wake[0]() }
 
     fun open(s: MuseumSheet?) { if (s != null && sheet == null) sounds?.play(UiSound.OPEN); pad.release(); sheet = s }
-    fun near(e: Exhibit, at: Boolean) { plan.slots.firstOrNull { it.exhibit.key == e.key }?.let { walk.goTo(it, at); wake[0]() } }
+    fun near(e: Exhibit, at: Boolean) { planNow.slots.firstOrNull { it.exhibit.key == e.key }?.let { walk.goTo(it, at); wake[0]() } }
     fun back() {
         sounds?.play(UiSound.BACK)
         val s = sheet
         when {
-            s is MuseumSheet.Card && (s.fromList || asList) -> sheet = MuseumSheet.Guide(1)
-            asList || s == null -> onDismiss()
+            s is MuseumSheet.Card && (s.fromList || listNow()) -> sheet = MuseumSheet.Guide(1)
+            listNow() || s == null -> leave()
             else -> open(null)
         }
     }
@@ -181,7 +186,7 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
             MuseumAct.LOOK -> facing?.let { near(it.exhibit, false); open(MuseumSheet.Card(it.exhibit, false)) }
             MuseumAct.BEFORE, MuseumAct.NEXT -> walk.neighbour(if (a == MuseumAct.NEXT) 1 else -1)?.let { sounds?.play(UiSound.MOVE); walk.goTo(it) }
             MuseumAct.MAP -> open(MuseumSheet.Guide(0))
-            MuseumAct.VIEW -> if (volt) Features.museumThird.toggle()
+            MuseumAct.VIEW -> if (Features.museumVolt.state.value) Features.museumThird.toggle()
             MuseumAct.LEAVE -> back()
         }
         wake[0]()
@@ -193,7 +198,7 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     // The first lines about the buttons go once you have found your way.
     LaunchedEffect(Unit) { snapshotFlow { room to facing }.collect { if (room > 0 && facing != null) { kotlinx.coroutines.delay(9_000); hints = false } } }
     DisposableEffect(Unit) { onDispose { pad.release(); walk.asideTo = 0f; MuseumPlace.leftAt = android.os.SystemClock.elapsedRealtime() } }
-    MuseumInput(walking = sheet == null && !asList, pad = pad, wake = { wake[0]() }, onBack = ::back, onAct = ::act, onTab = { step ->
+    MuseumInput(walking = sheet == null && !asList, pad = pad, wake = { wake[0]() }, onBack = { back() }, onAct = { act(it) }, onTab = { step ->
         val g = sheet ?: if (asList) MuseumSheet.Guide(1) else null
         if (g is MuseumSheet.Guide) sheet = MuseumSheet.Guide(if (asList) (if (g.tab == 2) 1 else 2) else (g.tab + step).mod(3))
     })
@@ -206,12 +211,14 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
             walk.asideTo = if (sheet is MuseumSheet.Card) share * 0.92f else 0f
             LaunchedEffect(sheet) { wake[0]() }
             val at = { r: Int, s: Slot?, n: Boolean -> room = r; facing = s; close = n }
-            if (stage != null) stage(walk, at) else MuseumStage(show, plan, walk, wake, at, { broken = true })
+            if (stage != null) stage(walk, at) else OnceWindowShows { MuseumStage(show, plan, walk, wake, at, { broken = true }) }
             if (sheet == null) {
                 MuseumTouch(walk, pad, { wake[0]() }) { u, v, aspect ->
                     val r = plan.roomAt(walk.x, walk.z)
                     val s = r?.let { Camera.of(walk, aspect).pick(it, u, v) }
                     if (s != null) { if (s === facing) act(MuseumAct.LOOK) else { walk.goTo(s); wake[0]() } }
+                    // (917: a tap on the floor walks there.)
+                    else Camera.of(walk, aspect).floor(u, v)?.let { (fx, fz) -> if (walk.goToFloor(fx, fz)) wake[0]() }
                 }
                 MuseumHud(plan, room, facing, close, hints, volt, ::act)
             }
@@ -241,6 +248,27 @@ internal class MuseumTold(private val onAt: (Int, Slot?, Boolean) -> Unit, priva
     override fun broken(why: String) = onBroken(why)
 }
 
+/**
+ * 917 (D956, AYN Thor, Android 13): shows [content] once the page's window is really on the screen. A window that opens with the 3D rooms
+ * already in it waits for their first picture before it shows, that picture waited for the window, and the app stopped answering. With the
+ * rooms put into a window that is there already, they came at once. (After a second and a half they come in any case.)
+ */
+@Composable
+internal fun OnceWindowShows(content: @Composable () -> Unit) {
+    val window = LocalWindowInfo.current
+    var up by remember { mutableStateOf(false) }
+    LaunchedEffect(window) {
+        kotlinx.coroutines.withTimeoutOrNull(1_500) { snapshotFlow { window.isWindowFocused }.first { it } }
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        up = true
+    }
+    if (up) content()
+}
+
+/** 917 (D958): Automatic starts with everything where the chip is quick and the handheld has memory; it lowers itself when pictures come too slowly. */
+internal fun museumFull(context: android.content.Context): Boolean =
+    !com.shelf.launcher.device.DevicePerformance.isLowEnd(context) && !com.shelf.launcher.device.MemoryBudget.littleRam(context)
+
 /** The drawn rooms: one surface, made anew when what it is made of changes; asleep while nothing moves or another page is in front. */
 @Composable
 private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wake: Array<() -> Unit>, onAt: (Int, Slot?, Boolean) -> Unit, onBroken: () -> Unit) {
@@ -251,7 +279,7 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
     val full = when (quality) {
         Features.MuseumQuality.FULL -> true
         Features.MuseumQuality.LIGHT -> false
-        Features.MuseumQuality.AUTO -> remember { !com.shelf.launcher.device.DevicePerformance.isLowEnd(context) && !com.shelf.launcher.device.MemoryBudget.small(context) }
+        Features.MuseumQuality.AUTO -> remember { museumFull(context) }
     }
     var lost by remember { mutableIntStateOf(0) }
     val at by rememberUpdatedState(onAt)
@@ -428,7 +456,7 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, close: Boolean
 @Composable
 private fun MuseumKeys(keys: List<Pair<String, String>>) {
     if (androidx.compose.ui.platform.LocalInputModeManager.current.inputMode != androidx.compose.ui.input.InputMode.Keyboard && !KeyInput.lastWasKey) {
-        FullText("Left side of the screen: walk. Right side: look around. Tap a picture to go there.", color = Color.White, fontSize = 12.sp, maxLines = 3, reserve = false, textAlign = TextAlign.Center)
+        FullText("Left side of the screen: walk. Right side: look around. Tap a picture or the floor to go there.", color = Color.White, fontSize = 12.sp, maxLines = 3, reserve = false, textAlign = TextAlign.Center)
         return
     }
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -521,7 +549,7 @@ private fun MuseumGuide(show: MuseumShow, plan: MuseumPlan, room: Int, tab: Int,
             CloseButton(onBack)
         }
         Spacer(Modifier.height(6.dp))
-        VoltTabs(names, at, Modifier.fillMaxWidth(), go)
+        VoltTabs(names, at, Modifier.fillMaxWidth(), onSelect = go)
         Spacer(Modifier.height(8.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
             key(shown) {

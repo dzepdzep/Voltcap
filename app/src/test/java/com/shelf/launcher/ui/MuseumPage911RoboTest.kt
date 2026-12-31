@@ -122,6 +122,16 @@ class MuseumPage911RoboTest {
         press(KeyEvent.KEYCODE_BUTTON_B); assertEquals(listOf("left"), done)
     }
 
+    /** 917 (D959): from the list to the rooms in the open museum, B still did what it does in the list: a card led to the list, or out. */
+    @Test fun backAfterChangingFromTheListToTheRooms() {
+        Features.museumList.value = true
+        open()
+        compose.runOnUiThread { Features.museumList.value = false }; frames(20)
+        press(KeyEvent.KEYCODE_BUTTON_R1, 170); press(KeyEvent.KEYCODE_BUTTON_A); assertTrue(sees("Mastered on"))
+        press(KeyEvent.KEYCODE_BUTTON_B)
+        assertTrue("the card closes, the rooms are there", on.value && !sees("Mastered on") && !sees("Your museum"))
+    }
+
     @Test fun youComeBackWhereYouStood() {
         open()
         press(KeyEvent.KEYCODE_BUTTON_R1, 170); press(KeyEvent.KEYCODE_BUTTON_R1, 170)
@@ -130,5 +140,37 @@ class MuseumPage911RoboTest {
         assertEquals(x, MuseumPlace.walk!!.x, 0.05f); assertEquals(z, MuseumPlace.walk!!.z, 0.05f)
         assertTrue("before the same picture", compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Look closer at Game 2", substring = true), useUnmergedTree = true)
             .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty())
+    }
+
+    /** 917 (D956): the 3D view goes into a window that is on the screen already, never into one that is still opening. */
+    @Test fun theRoomsWaitForTheirWindow() {
+        val front = mutableStateOf(false); var there = false
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val info = object : androidx.compose.ui.platform.WindowInfo { override val isWindowFocused get() = front.value }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalWindowInfo provides info) { OnceWindowShows { there = true } }
+        }
+        frames(30); assertTrue("not before the window shows", !there)
+        compose.runOnUiThread { front.value = true }; frames(6); assertTrue("then at once", there)
+    }
+
+    @Test fun theRoomsComeInAnyCase() {
+        var there = false
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val info = object : androidx.compose.ui.platform.WindowInfo { override val isWindowFocused get() = false }
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalWindowInfo provides info) { OnceWindowShows { there = true } }
+        }
+        frames(110); assertTrue(there)
+    }
+
+    /** 917 (D958): 256 MB for one app says nothing about a handheld with 16 GB. */
+    @Test fun aHandheldWithMuchMemoryStartsWithEverything() {
+        val c = org.robolectric.RuntimeEnvironment.getApplication()
+        val am = c.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        fun ram(gb: Int) = org.robolectric.Shadows.shadowOf(am).setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply { totalMem = gb * 1024L * 1024L * 1024L })
+        org.robolectric.Shadows.shadowOf(am).setMemoryClass(256)
+        ram(16); assertTrue(!com.shelf.launcher.device.MemoryBudget.littleRam(c))
+        ram(4); assertTrue(com.shelf.launcher.device.MemoryBudget.littleRam(c))
     }
 }

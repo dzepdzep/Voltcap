@@ -83,6 +83,19 @@ class MuseumWalk(plan: MuseumPlan) {
         vx = 0f; vz = 0f
     }
 
+    /** 917: walks to a place on the floor (a tap on it), as far as nothing is in the way; you keep looking where you look. False = there is nowhere to go. */
+    fun goToFloor(px: Float, pz: Float): Boolean {
+        val far = hypot(px - x, pz - z); if (far < 0.05f) return false
+        val ux = (px - x) / far; val uz = (pz - z) / far
+        var d = 0f
+        while (d < minOf(far, 9f) && free(x + ux * (d + 0.05f), z + uz * (d + 0.05f))) d += 0.05f
+        if (d < 0.25f) return false
+        glideTo = null
+        glide = Glide(floatArrayOf(x, x + ux * d), floatArrayOf(z, z + uz * d), floatArrayOf(0f, d), yaw, yaw, pitch, pitch, (0.45f + d * 0.22f).coerceAtMost(2.4f))
+        vx = 0f; vz = 0f
+        return true
+    }
+
     /** The exhibit you are standing at: near, in the same room, and more or less in front of you. */
     fun facing(): Slot? {
         val room = plan.roomAt(x, z) ?: return null

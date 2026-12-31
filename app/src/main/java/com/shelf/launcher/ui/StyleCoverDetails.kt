@@ -342,7 +342,8 @@ private fun CoverHeadText(c: StyleCtx, g: Game, compact: Boolean, accent: Color,
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            titles.console(g.platform) + (year?.let { " · $it" } ?: ""),
+            // (917: in a console's own category its name stands right above the title - here only the year then; the line keeps its room.)
+            if (c.state.platformFilter == g.platform && coverCategoryOn()) year?.toString() ?: " " else titles.console(g.platform) + (year?.let { " · $it" } ?: ""),
             color = accentOnDark(), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, lineHeight = 18.sp
         )
     }

@@ -229,7 +229,7 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
 
     init {
         setEGLContextClientVersion(2)
-        setEGLConfigChooser { egl, display -> choose(egl, display, if (full) 4 else 2) ?: choose(egl, display, 0) ?: any(egl, display) ?: throw IllegalArgumentException("no config") }
+        setEGLConfigChooser { egl, display -> wants(full).firstNotNullOfOrNull { (samples, depth) -> choose(egl, display, samples, depth) } ?: any(egl, display) ?: throw IllegalArgumentException("no config") }
         preserveEGLContextOnPause = true
         setRenderer(renderer)
         renderMode = RENDERMODE_WHEN_DIRTY
@@ -237,8 +237,8 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
         isFocusable = false; isFocusableInTouchMode = false
     }
 
-    private fun choose(egl: EGL10, display: EGLDisplay, samples: Int): EGLConfig? {
-        val want = intArrayOf(EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_DEPTH_SIZE, 16, 0x3040, 4, EGL10.EGL_SAMPLE_BUFFERS, if (samples > 0) 1 else 0, EGL10.EGL_SAMPLES, samples, EGL10.EGL_NONE)
+    private fun choose(egl: EGL10, display: EGLDisplay, samples: Int, depth: Int): EGLConfig? {
+        val want = intArrayOf(EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8, EGL10.EGL_DEPTH_SIZE, depth, 0x3040, 4, EGL10.EGL_SAMPLE_BUFFERS, if (samples > 0) 1 else 0, EGL10.EGL_SAMPLES, samples, EGL10.EGL_NONE)
         val n = IntArray(1); val c = arrayOfNulls<EGLConfig>(1)
         return if (egl.eglChooseConfig(display, want, c, 1, n) && n[0] > 0) c[0] else null
     }
@@ -275,6 +275,12 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
     }
 
     companion object {
+        /**
+         * What to ask the graphics chip for, best first: smooth edges (samples) and how finely it tells near from far (depth bits).
+         * 917 (D957, AYN Thor): asked for "16 at least" it gave 16, too coarse for a picture 5 mm before its mat: stripes from 3 m on.
+         */
+        fun wants(full: Boolean): List<Pair<Int, Int>> = listOf(if (full) 4 else 2, 0).flatMap { s -> listOf(s to 24, s to 16) }
+
         /** ns between two pictures, a whole number of the screen's own beats: 60 a second or a little more (90 on a 90 Hz screen, never 45), 30 on Light. */
         fun every(rate: Float, full: Boolean): Long {
             val r = if (rate in 20f..300f) rate else 60f

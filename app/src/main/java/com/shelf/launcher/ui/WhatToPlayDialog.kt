@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -124,7 +126,11 @@ internal fun WhatToPlayDialog(
         if (iq != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 GlyphPill("L1", ShelfTheme.colors.textPrimary); Spacer(Modifier.width(8.dp))
-                VoltTabs(modes.map { it.label }, mode.ordinal, Modifier.weight(1f), setMode)
+                // (917, D960: with no games below, the light went to the first kind whatever kind you were on: it stays on yours.)
+                val mine = remember { FocusRequester() }
+                val none = found?.isEmpty() == true
+                LaunchedEffect(mode, none) { if (none) repeat(6) { kotlinx.coroutines.delay(60); if (runCatching { mine.requestFocus() }.getOrDefault(false)) return@LaunchedEffect } }
+                VoltTabs(modes.map { it.label }, mode.ordinal, Modifier.weight(1f), chosen = Modifier.focusRequester(mine), onSelect = setMode)
                 Spacer(Modifier.width(8.dp)); GlyphPill("R1", ShelfTheme.colors.textPrimary)
             }
             Spacer(Modifier.height(8.dp))

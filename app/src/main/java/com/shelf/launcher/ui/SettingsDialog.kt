@@ -6237,11 +6237,14 @@ internal fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?
     val themes = remember(music) { AppTheme.values().sortedBy { if (it.motif.reactive == music) 0 else 1 } }
     // (837, D634: the shared window - it scrolls and its button always shows; on a small screen with large text the rest was below the edge.)
     ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.Palette, title = if (music) "Music theme" else "Theme", subtitle = "For the screensaver", onDismiss = onDismiss, scrollable = false) {
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
-                item {
+            // (917: beside each other - one a line left two thirds of the window empty and sixty steps to the last one)
+            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                androidx.compose.foundation.lazy.grid.GridCells.Adaptive(200.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)),
+                Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { Row {
                     Chip(if (music) "Now playing (default)" else "Your current theme", accent = current == null) { onPick(null) }
-                    Spacer(Modifier.height(6.dp))
-                }
+                } }
                 items(themes.size) { i ->
                     val t = themes[i]
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {

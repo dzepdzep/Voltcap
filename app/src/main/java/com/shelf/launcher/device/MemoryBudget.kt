@@ -16,6 +16,13 @@ object MemoryBudget {
     /** True on handhelds where every megabyte counts. */
     fun small(context: Context): Boolean = cached ?: detect(context.applicationContext).also { cached = it }
 
+    /** 917: the handheld itself has little memory (what Android gives one app doesn't count: drawing on the graphics chip isn't in it). */
+    fun littleRam(context: Context): Boolean = runCatching {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return@runCatching false
+        val info = ActivityManager.MemoryInfo(); am.getMemoryInfo(info)
+        am.isLowRamDevice || (info.totalMem / (1024.0 * 1024.0 * 1024.0)) in 0.1..6.5
+    }.getOrDefault(false)
+
     private fun detect(context: Context): Boolean = runCatching {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return@runCatching false
         if (am.isLowRamDevice) return@runCatching true

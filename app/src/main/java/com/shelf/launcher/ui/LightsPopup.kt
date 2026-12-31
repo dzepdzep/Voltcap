@@ -114,6 +114,10 @@ fun LightsPopup(
                     com.shelf.launcher.data.Features.lightsHeldOff.value = false
                     onLightsChange(true, if (followsTheme) solid else com.shelf.launcher.data.LIGHTS_THEME_COLOR, brightness)
                 }
+            }
+            Spacer(Modifier.height(8.dp))
+            // (917: the colours on a row of their own - two of them hung alone on the next line)
+            ChipFlow {
                 swatches.forEach { c ->
                     val selected = !followsTheme && solid == (c or 0xFF000000.toInt())
                     Box(

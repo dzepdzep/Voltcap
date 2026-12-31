@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-115 Update 917, the museum opens; blank cases; small things (needs a build with 917; LEVEL 1, QA app) - OPEN
+1. **First:** `--ei voltcap_test_museum 12` five times (fresh start twice, after another app, after sleep and wake, quality Full): the rooms appear each time, the first button works, no "isn't responding" (D956). Then `tools/qa/device/museum911.sh run TAG` and its restore.
+2. Stand 3 to 8 m from the pictures and look at them from the side: no stripes (D957). logcat: `full=true` on Automatic on the Thor, pace while walking (D958).
+3. List on, list off again in the open museum, A on a picture, B: the card closes, you stay in the room (D959). A tap on the floor walks there and stops before walls and benches.
+4. What should I play?, L1 / R1 to a kind without games: the light stays on that kind (D960).
+5. Case stacks, category All, app fresh: Right held 2 s at once, filmed: no case is an empty colour (its console is on it) (D954); then gfxinfo as in HW-110.1 and TOTAL PSS, both builds started the same way (HW-110.3).
+6. Screensaver theme list and Overlays over games by D-pad: every theme and corner reached, nothing skipped; put back.
+
 ### HW-114 Update 916, no bigger text sizes any more (needs a build with 916; LEVEL 1, QA app)
 1. Settings, Theme, Size & text: Text size offers Small and Normal only. A QA app that had Large or Larger saved shows Normal; everything else is as it was.
 2. Easy to see on: frame, contrast and heavier letters as before, the letters no bigger.

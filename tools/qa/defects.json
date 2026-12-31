@@ -12373,7 +12373,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "partly fixed (31 Dec 2026, AYN Thor, qa-915-9653854)",
+   "status": "fixed in the code (update 917), to be checked on the AYN Thor (HW-115)",
    "found": "31 Dec 2026, AYN Thor, qa-909-25ab030, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-909/RESULTS.md",
@@ -12381,7 +12381,7 @@
     "app/src/main/java/com/shelf/launcher/ui/StyleCaseStacks.kt",
     "docs/qa-evidence/hw-20261231-915/RESULTS.md"
    ],
-   "fix": "912: a small copy of every front made is kept (SmallFronts) and stands in; names of games without a cover are made ahead; the next cases are made ready (WarmCaseNeighbours). Test: ManyConsoles908RoboTest.goingOverTheSameGamesAgainPaintsNothingAgain.",
+   "fix": "912: a small copy of every front made is kept (SmallFronts) and stands in; names of games without a cover are made ahead; the next cases are made ready (WarmCaseNeighbours). Test: ManyConsoles908RoboTest.goingOverTheSameGamesAgainPaintsNothingAgain. | 917: every console has a front without a name from the start (SmallFronts.makeStand), shown until the game's own is made; the Thor counted as a small handheld (256 MB for one app) and made 16 instead of 48 games ahead each way. Test: ManyConsoles908RoboTest.everyConsoleHasSomethingToShowFromTheStart.",
    "hardware_915": "Third pass over the same games: every case has its front. First pass after a start: many blank coloured cases still."
   },
   {
@@ -12406,14 +12406,14 @@
    "rule": "other",
    "severity": "high",
    "release_blocking": true,
-   "status": "open",
+   "status": "fixed in the code (update 917), to be checked on the AYN Thor (HW-115)",
    "found": "31 Dec 2026, AYN Thor, qa-915-9653854, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-915/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/MuseumScreen.kt",
     "app/src/main/java/com/shelf/launcher/museum/MuseumGl.kt"
    ],
-   "fix": "none yet. 6 of 6 openings, Automatic, Light and Full. Works when the window opens as a list and the rooms are switched on in it."
+   "fix": "none yet. 6 of 6 openings, Automatic, Light and Full. Works when the window opens as a list and the rooms are switched on in it. | 917: the 3D view goes into the window once that is really on the screen (OnceWindowShows: its focus, at the latest after 1.5 s). Test: MuseumPage911RoboTest.theRoomsWaitForTheirWindow. Not reproduced on the emulator with Android 13 (run 53006146574, old code): the cause is inferred from the Thor, only the Thor can prove the fix."
   },
   {
    "id": "D957",
@@ -12421,13 +12421,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in the code (update 917), to be checked on the AYN Thor (HW-115)",
    "found": "31 Dec 2026, AYN Thor, qa-915-9653854, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-915/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/museum/MuseumGl.kt"
    ],
-   "fix": "none yet"
+   "fix": "917: it asked for a depth of at least 16 bits and got 16: about 3 mm at 4 m, a picture stands 5 mm before its mat. Asks for 24 first, nothing nearer than 12 cm is drawn (was 8), 10 mm before the mat. Test: Museum917Test."
   },
   {
    "id": "D958",
@@ -12435,14 +12435,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in the code (update 917), to be checked on the AYN Thor (HW-115)",
    "found": "31 Dec 2026, AYN Thor, qa-915-9653854, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-915/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/MuseumScreen.kt",
     "app/src/main/java/com/shelf/launcher/device/MemoryBudget.kt"
    ],
-   "fix": "none yet"
+   "fix": "917: Automatic goes by the handheld's own memory (MemoryBudget.littleRam), not by what Android gives one app."
   },
   {
    "id": "D959",
@@ -12450,13 +12450,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in the code (update 917), to be checked on the AYN Thor (HW-115)",
    "found": "31 Dec 2026, AYN Thor, qa-915-9653854, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-915/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/MuseumScreen.kt"
    ],
-   "fix": "none yet. Likely rememberUpdatedState(::back): references to the same local function count as equal, so the first one stays."
+   "fix": "none yet. Likely rememberUpdatedState(::back): references to the same local function count as equal, so the first one stays. | 917: what the buttons ask is read when they are pressed. Test: MuseumPage911RoboTest.backAfterChangingFromTheListToTheRooms."
   },
   {
    "id": "D960",
@@ -12464,13 +12464,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in the code (update 917), to be checked on the AYN Thor (HW-115)",
    "found": "31 Dec 2026, AYN Thor, qa-915-9653854, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261231-915/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WhatToPlayDialog.kt"
    ],
-   "fix": "none yet"
+   "fix": "917: with no games below, the light goes to the kind you are on. Test: VoltIqKeys910RoboTest.theLightStaysOnYourKind. The cut hint only at the largest text, gone since 916."
   },
   {
    "id": "D961",
