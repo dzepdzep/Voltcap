@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-117 Updates 919 and 920 (LEVEL 1, QA app; NOT in qa-918-fb8aefb, needs the next build) - OPEN
+### HW-117 Updates 919 and 920 (LEVEL 1, QA app; in qa-920-813c18d) - OPEN
 1. What should I play?: pick Travel with R1, close, open again: Travel stands whole in the strip, a game is lit (D966). The same with a late tab in Settings and in a home's category strip: up into the strip and down again, the chosen tab is back in view, nothing jumps or trembles.
 2. A long popup (Steam games, Emulators, Sort games, a game's Options menu) by D-pad to its last line and back: the edge fades, the lit line is whole and clear of it, nothing trembles (D967). popclip on two of them.
 3. Achievements, Timeline: times fit the handheld's clock, 12 or 24 hours as Android is set (look only, don't change it) (D968).

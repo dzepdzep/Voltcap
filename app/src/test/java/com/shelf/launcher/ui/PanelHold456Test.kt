@@ -39,7 +39,7 @@ class PanelHold456Test {
         assertTrue(src("LauncherScreen.kt").contains("EffectClockDriver(hold = (showAppDrawer || showMenu || showSettings) && TestHooks.panelHold.value)"))
         // The home's sliding names, focused piece's motion and focus bolts use it (the panels' own windows keep moving).
         // (875: held, a slide rests as a whole line cut by its place.)
-        assertTrue(src("FitText.kt").contains("if (calmHere()) Modifier.restingSlide() else Modifier.basicMarquee("))
+        assertTrue(src("FitText.kt").contains("if (calmHere()) Modifier.restingSlide() else steadyRoom().basicMarquee("))
         assertTrue(src("FocusEffects.kt").contains("!calmHere()"))
         // Turning / wobbling media keep their pose: the shared media clock holds and runs on from there.
         assertTrue(src("PhysicalMedia.kt").contains("val held = calmHere() && !HomeIdle.calm"))
