@@ -377,6 +377,7 @@ Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test
 8. Settings > Achievements > Volt Museum: every look, the list instead of 3D, off (the chip and the shortcut are gone). Put all back.
 9. Thor: opened from the lower screen it stands on the upper one, the lower one stays usable. Flip 2 / 4:3: nothing cut at the edges, the card never covers the exhibit whole.
 10. Largest text: card, map, look: whole, readable, scrolls with the D-pad.
+11. Hero carousel, largest text (font 1.6, parts 1.5): a game's window, its pages by L1 / R1: the names of the pages in one line, the first achievement whole, readable over the picture. Put back.
 
 ### HW-109 Update 910, Volt IQ (branch `claude/volt-iq-museum`) - OPEN
 Level 1, QA app only.

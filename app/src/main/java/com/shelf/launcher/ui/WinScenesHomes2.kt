@@ -774,6 +774,9 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
     // (729a, P2: the banner's own pages - WinPagesHero.kt. On them the hero text column widens a little and the art darkens a
     // shade so the pages read; L1 / R1 turn the pages wherever the D-pad is.)
     val onPage = ctx.page != WinPage.MAIN
+    // (893: a low window with large text: the name in two lines and the facts in one, so the keys keep their whole height; 911: its pages
+    // take the banner's whole width, so the names of the pages fit one line and the lists get that line's height)
+    val tight = h < 380.dp && bigPageText()
     Box(Modifier.width(w).height(h).nativeBumpers(ctx).graphicsLayer {
         // The banner grows open from its middle band (the hero strip widening into the page).
         val e = sceneEase(ctx.reveal())
@@ -785,22 +788,20 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
             // (819: no picture - the app's icon scene / the console's plate, as the Hero home; the window was all black)
             ?: if (ArtFallback.automatic()) HeroArtlessBackdrop(ctx.g, Modifier.fillMaxSize(), scene = true, logo = true) else NoArtBanner(ctx, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.88f), Color.Black.copy(alpha = 0.55f), Color.Transparent))))
-        val shade by androidx.compose.animation.core.animateFloatAsState(if (onPage) 0.3f else 0f,
+        val shade by androidx.compose.animation.core.animateFloatAsState(if (onPage) (if (tight) 0.66f else 0.3f) else 0f,
             if (rememberAnimationsEnabled()) androidx.compose.animation.core.tween(NATIVE_PAGE_MS) else androidx.compose.animation.core.snap(), label = "heroShade")
         if (shade > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = shade)))
-        Column(Modifier.fillMaxHeight().fillMaxWidth(if (onPage) 0.7f else 0.62f).padding(20.dp), verticalArrangement = Arrangement.Bottom) {
+        Column(Modifier.fillMaxHeight().fillMaxWidth(if (!onPage) 0.62f else if (tight) 1f else 0.7f).padding(20.dp), verticalArrangement = Arrangement.Bottom) {
             // (729a: on its pages - once the old page has gone - the name steps down to a smaller title without the reserved
             // lines and the banner's tab strip takes the info line's place, so the page has the room; AchFirstRow HERO x1.3 had
             // 0 px for the first achievement with the full-size title and line kept.)
             val heading = rememberHeadingPage(ctx.page)
             val headed = heading != WinPage.MAIN
-            // (893: a low window with large text: the name in two lines and the facts in one, so the keys keep their whole height)
-            val tight = h < 380.dp && bigPageText()
             LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(if (headed) 0.5f else 0.8f).height(minOf(h * (if (headed) 0.12f else 0.2f), if (headed) 56.dp else 96.dp)), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
                 if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Black, lineHeight = 24.sp)
                 else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = if (tight) 2 else 3, fontWeight = FontWeight.Black, reserve = false)
             }
-            if (headed) Box(Modifier.padding(top = 6.dp, bottom = 8.dp)) { HeroTabStrip(nativeTabs(ctx.pages), heading) }
+            if (headed) Box(Modifier.padding(top = 6.dp, bottom = 8.dp)) { HeroTabStrip(nativeTabs(ctx.pages), heading, tight) }
             else if (tight) FullTextOrShort(listOfNotNull(ctx.console, ctx.headYear, ctx.played).joinToString("  ·  "),
                 listOfNotNull(com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), ctx.headYear, ctx.played).joinToString("  ·  "),
                 color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))

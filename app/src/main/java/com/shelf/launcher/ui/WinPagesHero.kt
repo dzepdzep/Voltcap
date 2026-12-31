@@ -93,13 +93,13 @@ private val HERO_INK = Color.White
 /** The banner's tab strip: every page's name, the shown one bold and underlined in white. Whole names; it wraps when narrow. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-internal fun HeroTabStrip(tabs: List<WinPage>, shown: WinPage) {
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+internal fun HeroTabStrip(tabs: List<WinPage>, shown: WinPage, tight: Boolean = false) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(if (tight) 12.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         tabs.forEach { t ->
             val on = t == shown
             // (the underline is drawn under the name - no intrinsic measuring)
-            Text(heroPageName(t), color = if (on) HERO_INK else HERO_INK.copy(alpha = 0.55f), fontSize = 11.sp,
-                fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, letterSpacing = 1.2.sp, softWrap = false, lineHeight = 14.sp,
+            Text(heroPageName(t), color = if (on) HERO_INK else HERO_INK.copy(alpha = 0.55f), fontSize = if (tight) 10.sp else 11.sp,
+                fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, letterSpacing = if (tight) 0.2.sp else 1.2.sp, softWrap = false, lineHeight = 14.sp,
                 modifier = Modifier.drawBehind {
                     if (on) drawLine(HERO_INK, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), 2.dp.toPx())
                 }.padding(bottom = 4.dp))

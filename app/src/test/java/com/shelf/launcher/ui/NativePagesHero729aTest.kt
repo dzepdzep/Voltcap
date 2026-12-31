@@ -22,7 +22,7 @@ class NativePagesHero729aTest {
         val scene = f.substring(start, f.indexOf("\n}\n", start))
         assertTrue(scene.contains("HeroPage(ctx, pg, pageLive, a, Modifier.fillMaxSize())"))
         assertTrue(scene.contains(".nativeBumpers(ctx)") && scene.contains("slots = sceneKeySlots(ctx)"))
-        assertTrue(scene.contains("HeroTabStrip(nativeTabs(ctx.pages), heading)"))
+        assertTrue(scene.contains("HeroTabStrip(nativeTabs(ctx.pages), heading, tight)"))
         assertFalse(scene.contains("ctx.pageBody("))
         // only Performance falls back to the shared page
         assertEquals(1, src("WinPagesHero.kt").split("ctx.pageFor(").size - 1)

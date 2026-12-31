@@ -228,7 +228,7 @@ class MuseumSurface(context: Context, val renderer: MuseumRenderer, private val 
 
     init {
         setEGLContextClientVersion(2)
-        setEGLConfigChooser { egl, display -> choose(egl, display, if (full) 4 else 0) ?: choose(egl, display, 0) ?: any(egl, display) ?: throw IllegalArgumentException("no config") }
+        setEGLConfigChooser { egl, display -> choose(egl, display, if (full) 4 else 2) ?: choose(egl, display, 0) ?: any(egl, display) ?: throw IllegalArgumentException("no config") }
         preserveEGLContextOnPause = true
         setRenderer(renderer)
         renderMode = RENDERMODE_WHEN_DIRTY
