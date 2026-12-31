@@ -370,10 +370,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 2. A long popup (Steam games, Emulators, Sort games, a game's Options menu) by D-pad to its last line and back: the edge fades, the lit line is whole and clear of it, nothing trembles (D967). popclip on two of them.
 3. Achievements, Timeline: times fit the handheld's clock, 12 or 24 hours as Android is set (look only, don't change it) (D968).
 4. Game shelf, a game whose scans were never looked up (a newly added one): the case is never an empty dark box for longer than about a second; when the scan arrives it fades in, nothing jumps (D969). Without internet only if the handheld already is offline: Wi-Fi is never switched for this.
-### HW-116 Update 918 (LEVEL 1, QA app) - OPEN
+### HW-116 Update 918 (LEVEL 1, QA app) - RUN 31 Dec 2026, AYN Thor, qa-918-fb8aefb, 0 crashes: 1 PASS (D964), 2 FAIL for the memory (D965, no lower than qa-917, four runs of each), PASS for the pictures
+Results: docs/qa-evidence/hw-20261231-918/RESULTS.md. Nothing new. Left: D965, D137.
 1. What should I play?, R1 one by one to the last kind and L1 back, then quickly: the lit kind always stands whole, never under the fade (D964). The same in Settings' and two homes' category strips with many consoles: nothing jumps.
 2. Case stacks, All, app fresh: `dumpsys meminfo` TOTAL PSS, Native Heap and Graphics after the start, straight after Right held 2 s five times, and one minute later (D965; qa-917: 171, then 619 MB TOTAL). Pictures as before: no empty case, none torn or black.
 ### HW-115 Update 917, the museum opens; blank cases; small things (in qa-917-9236b5b; LEVEL 1, QA app) - RUN 31 Dec 2026, AYN Thor, qa-917-9236b5b, 0 crashes: 1 to 4 PASS, 5 PASS for the picture, not for speed (D137) and memory (D965), 6 in part. The Flip 2 was not part of it: OPEN for it
+Again, 31 Dec 2026, AYN Thor, qa-918-fb8aefb (docs/qa-evidence/hw-20261231-918/RESULTS.md): museum911.sh as it is PASS; 6 PASS for the theme list's first 30 rows and for Overlays over games. Left on the Thor: the overlays' corners (only with Stats, Music or Trophies on).
 Results: docs/qa-evidence/hw-20261231-917/RESULTS.md. New: D964, D965. Left: Overlays over games, the rest of the theme list, museum911.sh as it is.
 1. **First:** `--ei voltcap_test_museum 12` five times (fresh start twice, after another app, after sleep and wake, quality Full): the rooms appear each time, the first button works, no "isn't responding" (D956). Then `tools/qa/device/museum911.sh run TAG` and its restore.
 2. Stand 3 to 8 m from the pictures and look at them from the side: no stripes (D957). logcat: `full=true` on Automatic on the Thor, pace while walking (D958).
@@ -404,6 +406,7 @@ Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own se
 5. (914) Record crate, largest text: Details and Achievements show Play first, Down shows the other key.
 
 ### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - PARTLY RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): **D956 first, the museum doesn't open**; by way of the list 2, 5, 7 PASS, 1 PASS but for D957, 3 PASS but for the tap on the floor, 4 and 6 measured (D958), 8, 9, 11 in part, 10 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Again, 31 Dec 2026, AYN Thor, qa-918-fb8aefb (docs/qa-evidence/hw-20261231-918/RESULTS.md): 8 PASS for the three looks, 5 drawn doesn't grow in 6 s and no lines once closed. Left on the Thor: 5 a whole minute and battery, 8 the shortcut when off.
 Again, 31 Dec 2026, AYN Thor, qa-917-9236b5b (docs/qa-evidence/hw-20261231-917/RESULTS.md): it opens (D956), D957 to D959 fixed, 60 a second in Automatic; 3 PASS, 8 off PASS for the chip, 9 PASS on the Thor, 6 measured once more. Left on the Thor: 5 battery and gfxinfo, 8 the shortcut when off, 10.
 Results: docs/qa-evidence/hw-20261231-915/RESULTS.md. New: D956 to D959.
 Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test_museum 12` opens the museum with 12 made-up masteries (0 closes it and takes them away; nothing is saved). logcat VoltcapQA says every 2 s: room, pictures drawn, pace in ms, quality. Never call these masteries real.
@@ -452,6 +455,7 @@ Level 1, QA app only. Put theme, layout, text size and the Save Vault's look ("B
 9. Blades' window, locked achievements: easy to read, in Ember and Lobby.
 
 ### HW-107 Updates 900 to 906 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 2, 3, 4, 7, 8, 11, 12, 13 PASS; 1 PASS beside an app, with a game NOT TESTED; 5 and 9 PASS in part; 10 PASS but for D948; 6 NOT TESTED; 14 measured (D137). The Flip 2 was not connected: 5 to 14 stay OPEN for it
+Again, 31 Dec 2026, AYN Thor, qa-918-fb8aefb (docs/qa-evidence/hw-20261231-918/RESULTS.md): 6 the card is there, the QA app offers only the charge limit (not pressed): a choice kept NOT TESTED.
 31 Dec 2026, AYN Thor (qa-909-25ab030, docs/qa-evidence/hw-20261231-909/RESULTS.md): 5 (Controller lights' contents) and 9 (L2 / R2 in Settings) PASS, 10 PASS now (D948), 14 measured again (HW-108.2). Still open on the Thor: 6, and 1 with a game. The Flip 2: 5 to 14 OPEN.
 Results: docs/qa-evidence/hw-20261231-904/RESULTS.md. New: D946 to D951.
 Level 1, QA app only. Put theme, layout, text size and the second screen's settings back afterwards.
