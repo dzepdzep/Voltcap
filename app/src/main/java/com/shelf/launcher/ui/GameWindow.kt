@@ -1010,26 +1010,38 @@ internal class LowerLook(
  * construction: its token maths nudges the inks until they read).
  */
 internal class LayoutWindowSeed(val surface: Color, val ink: Color, val muted: Color, val accent: Color, val edge: Color, val corner: Dp, val light: Boolean,
-    /** The layout writes in a typewriter face (the terminal, the circuit board...): its windows do too. */ val mono: Boolean = false)
+    /** The layout writes in a typewriter face (the terminal, the circuit board...): its windows do too. */ val mono: Boolean = false,
+    /** 841: the theme's own ground behind and raised panels, where the layout has no paper of its own and so wears the theme (null: made from [surface]). */
+    val bg: Color? = null, val raised: Color? = null)
 
 @Composable
 internal fun layoutWindowSeed(layout: HomeLayout): LayoutWindowSeed {
     val l = lookFor(layout, false)
-    return androidx.compose.runtime.remember(l.paper, l.ink, l.muted, l.accent, l.frame, l.corner, l.mono) { layoutWindowSeedOf(l.paper, l.ink, l.muted, l.accent, l.frame, l.corner, l.mono) }
+    // (841: the theme the window was opened on - inside a window the colours are the window's own, which came from here)
+    val outer = LocalOuterScheme.current
+    val t = ShelfTheme.colors
+    val theme = Triple(outer?.background ?: t.background, outer?.surface ?: t.surface, outer?.surfaceVariant ?: t.surfaceRaised)
+    return androidx.compose.runtime.remember(l.paper, l.ink, l.muted, l.accent, l.frame, l.corner, l.mono, theme) { layoutWindowSeedOf(l.paper, l.ink, l.muted, l.accent, l.frame, l.corner, l.mono, theme) }
 }
 
 /**
  * 838 (pure): dark ink = a pale look. The ground is the layout's own paper where it has one that suits its ink (a dark
- * paper under dark ink is no ground for writing), else a plain ground in the look's tone with a breath of its accent.
+ * paper under dark ink is no ground for writing). 841: a layout without a paper wears the theme, so its windows stand on
+ * the [theme]'s own grounds (behind, surface, raised) where they suit its ink - the theme keeps its identity, the layout
+ * gives the frame and the corner. Else a plain ground in the look's tone with a breath of its accent.
  */
-internal fun layoutWindowSeedOf(paper: Color?, ink: Color, muted: Color, accent: Color, frame: Color?, corner: Dp, mono: Boolean = false): LayoutWindowSeed {
+internal fun layoutWindowSeedOf(
+    paper: Color?, ink: Color, muted: Color, accent: Color, frame: Color?, corner: Dp, mono: Boolean = false, theme: Triple<Color, Color, Color>? = null
+): LayoutWindowSeed {
     val light = ink.luminance() < 0.5f
     val ground = if (light) Color(0xFFF4F5F7) else Color(0xFF14171C)
     val plain = androidx.compose.ui.graphics.lerp(ground, accent.copy(alpha = 1f), if (light) 0.04f else 0.08f)
     val own = paper?.compositeOver(ground)
-    val surface = own?.takeIf { (it.luminance() > 0.4f) == light } ?: plain
+    val paperFits = own?.takeIf { (it.luminance() > 0.4f) == light }
+    val themed = if (paperFits == null) theme?.takeIf { (it.second.luminance() > 0.4f) == light && it.second.alpha == 1f } else null
+    val surface = paperFits ?: themed?.second ?: plain
     val edge = frame?.compositeOver(surface) ?: androidx.compose.ui.graphics.lerp(surface, ink, 0.3f)
-    return LayoutWindowSeed(surface, ink, muted, accent.copy(alpha = 1f), edge, corner, light, mono)
+    return LayoutWindowSeed(surface, ink, muted, accent.copy(alpha = 1f), edge, corner, light, mono, bg = themed?.first, raised = themed?.third)
 }
 
 /** 836: [layout]'s [LowerLook], from the same [lookFor] its game window uses ([resumed]: the game is open - "Continue"). */

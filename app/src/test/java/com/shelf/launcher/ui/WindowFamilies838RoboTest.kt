@@ -46,7 +46,7 @@ import java.time.Duration
  *
  * For every layout: it has a style (Layout Studio alone keeps the plain window); a made family reads - writing at least
  * 7:1 on its ground and 4.5:1 on raised panels, muted writing 4.5:1, the accent 3:1, the words on the accent 4.5:1.
- * With the switch off nothing changes.
+ * With the switch off nothing changes. 841: the switch is on by default; a layout that wears the theme keeps the theme's grounds.
  *
  * VOLTCAP_WINDOWS=1 also writes a sample window per layout to app/build/windows838/ - CLOUD RENDER, not hardware evidence.
  */
@@ -68,7 +68,7 @@ internal class WindowFamilies838RoboTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
     }
     @org.junit.Before fun warm() { Features.warmUiStores(); Features.windowsFollowLayout.value = true }
-    @org.junit.After fun putBack() { Features.windowsFollowLayout.value = false; MotionPrefs.layout = HomeLayout.CLASSIC }
+    @org.junit.After fun putBack() { Features.windowsFollowLayout.value = Features.windowsFollowLayout.default; MotionPrefs.layout = HomeLayout.CLASSIC }
 
     @androidx.compose.runtime.Composable
     private fun Sample(l: HomeLayout) {
@@ -135,7 +135,17 @@ internal class WindowFamilies838RoboTest {
         assertEquals(WindowLook.Style.CHANNEL, WindowLook.styleFor(HomeLayout.CHAN, true)); assertEquals(WindowLook.Style.SHELF, WindowLook.styleFor(HomeLayout.SHELF, true))
         assertEquals(WindowLook.Style.LAYOUT, WindowLook.styleFor(HomeLayout.TV, true)); assertEquals(WindowLook.Style.LAYOUT, WindowLook.styleFor(HomeLayout.TERMINAL, true))
         assertEquals(1, HomeLayout.entries.count { WindowLook.styleFor(it, true) == WindowLook.Style.OWN })
-        assertFalse("the setting stays as you left it (off unless you turned it on)", Features.windowsFollowLayout.default)
+        assertTrue("841: on unless you turned it off (the owner's decision)", Features.windowsFollowLayout.default)
+        // 841: a layout without a paper wears the theme - its windows stand on the theme's own grounds where they suit its ink
+        val theme = Triple(Color(0xFF101820), Color(0xFF182430), Color(0xFF243444))
+        val worn = layoutWindowSeedOf(null, Color.White, Color(0xFFB0B0B0), Color(0xFF33AAFF), null, 12.dp, theme = theme)
+        assertEquals(theme.second, worn.surface); assertEquals(theme.first, worn.bg); assertEquals(theme.third, worn.raised)
+        val t = layoutWindowTokens(worn).colors
+        assertEquals(theme.first, t.background); assertEquals(theme.second, t.surface); assertEquals(theme.third, t.surfaceRaised)
+        val ownPaper = layoutWindowSeedOf(Color(0xFFFFF8E7), Color(0xFF221100), Color(0xFF665544), Color(0xFFCC2200), null, 6.dp, theme = theme)
+        assertEquals("its own paper comes first", Color(0xFFFFF8E7), ownPaper.surface); assertEquals(null, ownPaper.bg)
+        val paleLook = layoutWindowSeedOf(null, Color(0xFF111111), Color(0xFF555555), Color(0xFF0055CC), null, 6.dp, theme = theme)
+        assertTrue("a dark theme is no ground for a pale look's dark writing", paleLook.surface.luminance() > 0.8f && paleLook.bg == null)
         // the seed: dark ink = a pale look on its own paper; a paper that fights the ink is not used; a see-through one is laid on the ground
         val pale = layoutWindowSeedOf(Color(0xFFFFF8E7), Color(0xFF221100), Color(0xFF665544), Color(0xFFCC2200), Color(0xFF884400), 6.dp)
         assertTrue(pale.light); assertEquals(Color(0xFFFFF8E7), pale.surface); assertEquals(Color(0xFF884400), pale.edge)
