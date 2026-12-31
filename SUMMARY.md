@@ -1,5 +1,5 @@
 # Update 917 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the Thor's findings of qa-915-9653854, and things that looked off at the normal text size
-Results taken in: docs/qa-evidence/hw-20261231-915 (Thor only, 0 crashes). No handheld yet for what follows: HW-115.
+Results taken in: docs/qa-evidence/hw-20261231-915 (Thor only, 0 crashes). In qa-917-9236b5b. No handheld yet for what follows: HW-115.
 - **The museum didn't open on the Thor (D956, the serious one):** the home stayed and Android said the app isn't responding. The page's window opened with the 3D rooms already in it and waited for their first picture. They come once the window is on the screen (`OnceWindowShows`), the way the tester found working.
 - **Stripes on pictures further away (D957):** the depth was asked for too coarsely; 24 bits first now, and a picture stands a little further before its mat.
 - **Automatic picked Light on a 16 GB handheld (D958);** B after changing the list to rooms did what it does in the list (D959). **A tap on the floor walks there** (new; it did nothing).
@@ -11,7 +11,7 @@ Results taken in: docs/qa-evidence/hw-20261231-915 (Thor only, 0 crashes). No ha
 - Volt no longer says "I checked these for you" over games that can't start yet (What should I play?, Travel).
 - Left: D934, D961 to D963 (only at the largest text, which 916 took out).
 
-# Update 916 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the bigger text sizes are gone (owner: "it just looks off and bad"; NOT in qa-915-9653854)
+# Update 916 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the bigger text sizes are gone (owner: "it just looks off and bad"; NOT in qa-915-9653854; in qa-917-9236b5b)
 - **Settings, Theme, Size & text: "Large" and "Larger" removed**; Small and Normal stay. A bigger size saved before (also from a backup) shows as Normal (`TEXT_MAX`); no other setting is touched.
 - **Easy to see** no longer makes the letters bigger; its frame, contrast and heavier letters stay. Its texts in Settings and the first start say so.
 - Left as they are: "Size" (cards, text and popups together: Compact / Default / Large) and Android's own text size, which Voltcap follows.

@@ -2475,6 +2475,17 @@
    "base_commit": "claude/volt-iq-museum 9653854b",
    "tree_hash": "claude/volt-iq-museum 9653854b",
    "note": "qa-911-3be2538 + updates 913 to 915 (game windows, popups, category pages and the lower screen's play keys at the largest text); the full check of the same commit is run 52985764062; rollback qa-911-3be2538; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-917-9236b5b",
+   "apk_sha256": "75fe8279af8e7750604bc99034bfac3c5654e3c1950a43065d97e31b8823f9d5",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53008964911)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum 9236b5bb",
+   "tree_hash": "claude/volt-iq-museum 9236b5bb",
+   "note": "qa-915-9653854 + updates 916 (no bigger text sizes) and 917 (the Thor's findings D954, D956 to D960; the normal text size looked through); rollback qa-915-9653854; artifact of the run (14 days)"
   }
  ]
 }
