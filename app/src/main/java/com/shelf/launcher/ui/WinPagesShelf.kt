@@ -102,7 +102,10 @@ private fun ShelfCatalogue(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
             Row(Modifier.fillMaxWidth().ruled(ink).padding(start = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.Top) {
                 Text(f.label.uppercase(), color = label, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.width(factLabelW(96.dp)).padding(top = 2.dp))
-                WholeWordsText(f.value, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+                // (914: "Entertain / ment" beside the label at the largest text - the console's short name there, as on the arcade's screen)
+                if (f.label == "Console" && bigPageText()) FullTextOrShort(f.value, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = ink, fontSize = 13.sp,
+                    lineHeight = 17.sp, maxLines = 2, reserve = false, style = androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))
+                else WholeWordsText(f.value, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp, modifier = Modifier.weight(1f))
             }
         }
         Spacer(Modifier.heightIn(min = 6.dp))

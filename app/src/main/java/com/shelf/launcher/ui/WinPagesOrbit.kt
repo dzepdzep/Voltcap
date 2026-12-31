@@ -213,7 +213,7 @@ private fun OrbitTracks(ctx: WinSceneCtx, live: Boolean, glow: Color, modifier: 
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else Color.White.copy(alpha = 0.72f),
                                         fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                                    Text(orbitTrackLine(earned, ach.dateEarned), color = if (earned) glow else OdDim, fontSize = 10.sp,
+                                    if (earned || !LocalTightRows.current) Text(orbitTrackLine(earned, ach.dateEarned), color = if (earned) glow else OdDim, fontSize = 10.sp,
                                         fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, lineHeight = 13.sp)
                                 }
                                 ach.points?.let { pts ->

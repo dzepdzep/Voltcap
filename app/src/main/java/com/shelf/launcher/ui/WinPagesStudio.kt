@@ -230,7 +230,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
-                                    Text(studioAwardLine(earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp)
+                                    if (earned || !LocalTightRows.current) Text(studioAwardLine(earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
                                     Box(Modifier.padding(start = 6.dp).background(if (earned) k.accent else k.fill, RoundedCornerShape(6.dp))

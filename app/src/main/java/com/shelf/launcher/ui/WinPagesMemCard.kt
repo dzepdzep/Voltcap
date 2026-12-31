@@ -193,7 +193,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                     androidx.compose.ui.geometry.Size(w - line, size.height - line), style = androidx.compose.ui.graphics.drawscope.Stroke(line))
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(if (LocalTightRows.current) 2.dp else 6.dp))
         NativeRows(MC_INK, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
@@ -207,7 +207,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) McYellow else MC_INK.copy(alpha = if (on) 1f else 0.66f), fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                                    Text(mcEntryLine(earned, ach.dateEarned), color = MC_INK.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 10.sp,
+                                    if (earned || !LocalTightRows.current) Text(mcEntryLine(earned, ach.dateEarned), color = MC_INK.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 10.sp,
                                         lineHeight = 13.sp, style = MC_TYPE)
                                 }
                                 mcPoints(ach.points)?.let {

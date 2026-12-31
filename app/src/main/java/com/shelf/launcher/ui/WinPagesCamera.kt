@@ -307,7 +307,7 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
                                     // (770a, cloud render KONKR x1.0 / x1.3: the pixel font's own line box is its cap height, so the number,
                                     // the title's lines and the award line touched or overlapped - each line gets the camera's leading.)
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = ink, fontFamily = k.font, fontSize = k.fs(4.5f), lineHeight = k.fs(CAM_LH_BODY))
-                                    Text(cameraAwardLine(earned, ach.dateEarned, withTime = opened), color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL))
+                                    if (earned || !LocalTightRows.current) Text(cameraAwardLine(earned, ach.dateEarned, withTime = opened), color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL))
                                     ach.description?.let { d ->
                                         if (opened) Text(d, color = ink, fontFamily = k.font, fontSize = k.fs(4.5f), lineHeight = k.fs(6f),
                                             modifier = Modifier.padding(top = k.u))

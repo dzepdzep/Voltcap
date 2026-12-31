@@ -1,3 +1,12 @@
+# Update 914 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - the windows' own pages at the largest text (NOT in qa-911-3be2538)
+The Achievements, Details and Options pages of all 53 windows looked at. CLOUD RENDER; no handheld yet (HW-112).
+- **Achievements: the one you stand on is whole, its description too, in every window.** Before, about half cut it (Storage menu, Live tiles, Memory card, Arcade, Cardboard box, Terminal, Hub, Side menu, Twin, Cinema, Library, Airy, Disc station and more). In a low window with very large text (`LocalTightRows`) what is only for show gives way: "Not yet" under a locked one, the tally, the bar's margins, a badge is a little smaller. An earned one keeps its date. Storage and Twin never had 894's stepped-down letters; they have them now.
+- **Details opens at its top in twelve windows** (Tiles, Channel grid, the shelf cards, Blades, Night, Storage, Twin): they went straight to the story, year / maker / genre scrolled out of sight. `OwnPageRoom` in `NativePageKit.kt`.
+- **Record crate:** on Details and Achievements Play stood out of sight above the other key: the page kept Info's place in the stack.
+- **Case stacks:** "Entertain-ment" broken in two: the console's short name there. **Disc station:** the "never played" note has its own line where the two don't fit side by side.
+- `WindowSweep893RoboTest`, two new rules on every screen size: the lit achievement is whole; a page opens at its top.
+- To copy: app/src/main/java/com/shelf/launcher/ui: NativePageKit, StyleMemoryCard, WinPages Airy / Arcade / Box / Bubble / Camera / Case / Cinema / Core / Disc / File / Gallery / Hero / Hub / Library / Live / MemCard / Orbit / Panels / Shelf / Shop / Side / Storage / Studio / Term / Twin, WinSceneFamilies, WinSceneShelfPages, WinSceneTwin, WinScenes, WinScenesConsole, WinScenesHomes2, WinScenesMore. Tests: WindowSweep893RoboTest, NativePagesBox731aTest. Checked: the sweep on five screen sizes (53 windows each), 80 test classes that read these files, static checks.
+
 # Update 913 (31 Dec 2026, cloud session, branch `claude/volt-iq-museum`) - game windows at the largest text (NOT in qa-911-3be2538)
 All 53 windows looked at on the Thor's screen with text and parts at their largest. CLOUD RENDER; no handheld yet (HW-112).
 - **Magazine:** Play was a red sliver and the other keys were out of sight; the headline and facts step down, the foot line gives way (`tight`).

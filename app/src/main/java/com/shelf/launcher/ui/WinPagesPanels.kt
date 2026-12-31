@@ -191,7 +191,7 @@ private fun PanelAchievements(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modi
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                                    Text(panelAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.earnedInk else k.muted,
+                                    if (earned || !LocalTightRows.current) Text(panelAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.earnedInk else k.muted,
                                         fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->

@@ -191,15 +191,15 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 // The badge with its reflection, as the cases stand on the stage.
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    NativeBadge(ach.badgeName, ach.title, earned, accent, Modifier.size(32.dp), shape = RoundedCornerShape(5.dp))
-                                    Box(Modifier.width(28.dp).height(3.dp).background(Brush.verticalGradient(listOf(
+                                    NativeBadge(ach.badgeName, ach.title, earned, accent, Modifier.size(if (LocalTightRows.current) 24.dp else 32.dp), shape = RoundedCornerShape(5.dp))
+                                    Box(Modifier.width(if (LocalTightRows.current) 20.dp else 28.dp).height(3.dp).background(Brush.verticalGradient(listOf(
                                         (if (earned) accent else Color.White).copy(alpha = 0.25f), Color.Transparent)), RoundedCornerShape(50)))
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else Color.White.copy(alpha = 0.72f),
                                         fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                                    Text(caseEntryLine(earned, ach.dateEarned), color = if (earned) caseMix(accent, Color.White, 0.45f) else CaseMuted.copy(alpha = 0.8f),
+                                    if (earned || !LocalTightRows.current) Text(caseEntryLine(earned, ach.dateEarned), color = if (earned) caseMix(accent, Color.White, 0.45f) else CaseMuted.copy(alpha = 0.8f),
                                         fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
@@ -211,13 +211,13 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFFD5D9E2), fontSize = 12.sp, lineHeight = 16.sp,
-                                    modifier = Modifier.padding(start = 42.dp, top = 3.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 34.dp else 42.dp, top = 3.dp))
                                 else WinRowText(d, color = CaseMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
-                                    modifier = Modifier.padding(start = 42.dp, top = 1.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 34.dp else 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players unlocked this".format(pc), color = caseMix(accent, Color.White, 0.45f), fontSize = 11.sp,
-                                    modifier = Modifier.padding(start = 42.dp, top = 1.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 34.dp else 42.dp, top = 1.dp))
                             }
                         }
                     }

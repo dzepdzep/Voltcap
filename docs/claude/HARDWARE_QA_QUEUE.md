@@ -365,10 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-112 Update 913, game windows at the largest text (needs a build after qa-911-3be2538) - OPEN
+### HW-112 Updates 913 and 914, game windows at the largest text (needs a build after qa-911-3be2538) - OPEN
 Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own setting; put back.
 1. Magazine: Play whole, the other keys reachable with the D-pad; Live tiles: the name whole, the picture under it; Case flow: name whole; Artwork library: a real picture, not a strip; Disc station's top line.
 2. The same five at normal text: as before.
+3. (914) L1 / R1 to Achievements in Storage menu, Live tiles, Memory card, Arcade, Twin desk, Terminal: the lit one whole with its description; an earned one still says when; held Down stays smooth.
+4. (914) Details in Tiles, Channel grid, Game shelf, Night, Storage, Twin desk: opens on the console and the year; Down goes on to the story, Up back to the top.
+5. (914) Record crate, largest text: Details and Achievements show Play first, Down shows the other key.
 
 ### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - OPEN
 Level 1, QA app only. The QA app has no achievements account: `--ei voltcap_test_museum 12` opens the museum with 12 made-up masteries (0 closes it and takes them away; nothing is saved). logcat VoltcapQA says every 2 s: room, pictures drawn, pace in ms, quality. Never call these masteries real.

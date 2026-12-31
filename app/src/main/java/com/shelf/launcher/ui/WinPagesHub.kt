@@ -178,9 +178,10 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
     val t = rememberNativeTrophies(ctx)
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
+    val tight = LocalTightRows.current // (914: large text in a low window - the pinned medals give way, the count stands in the record's line)
     Column(modifier) {
         // The medals pinned along the plate's edge, the count stamped at its end.
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (!tight) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
             val slot = 30.dp
             val room = ((maxWidth - 92.dp) / slot).toInt().coerceAtLeast(1)
             val (pinned, more) = hubMedalRow(t.earned, room)
@@ -194,8 +195,8 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                     modifier = Modifier.hubRecess(RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 3.dp))
             }
         }
-        Row(Modifier.padding(top = 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("SERVICE RECORD", color = HUB_ENGRAVE.copy(alpha = 0.55f), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
+        Row(Modifier.padding(top = if (tight) 2.dp else 6.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (tight) "${t.earned}/${t.total} MEDALS" else "SERVICE RECORD", color = HUB_ENGRAVE.copy(alpha = if (tight) 0.9f else 0.55f), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
             // (682r, RP Classic x1.3: unbounded, the order key took the row and the title beside it went to 0 px wide, one letter a
             // line, pushing the list off the page - the key gets at most its share, as the TV's)
             NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->

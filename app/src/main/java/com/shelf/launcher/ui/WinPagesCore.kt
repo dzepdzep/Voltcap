@@ -203,7 +203,7 @@ private fun CoreUnlocks(ctx: WinSceneCtx, live: Boolean, k: CoreInk, modifier: M
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, fontFamily = FontFamily.Monospace)
-                                    Text(coreAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.glow else k.muted,
+                                    if (earned || !LocalTightRows.current) Text(coreAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.glow else k.muted,
                                         fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Monospace)
                                 }
                                 ach.points?.let { pts ->

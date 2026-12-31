@@ -390,7 +390,7 @@ private fun BladePageBlade(ctx: WinSceneCtx, pg: WinPage, live: Boolean, p: Blad
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.22f))) {
                 // (682ae, P2 batch 7: the blade's own rows - WinPagesBlade.kt; the shared rows are gone.)
-                BladePage(ctx, pg, live, p.glow, p.ink, Modifier.fillMaxSize())
+                OwnPageRoom(ctx, pg) { BladePage(ctx, pg, live, p.glow, p.ink, Modifier.fillMaxSize()) }
             }
             Spacer(Modifier.height(8.dp))
             // (674b, owner brief 15 Nov: the page blade's keys one row of identical keys (UniformKeyRow) - was a wrapping FlowRow.)

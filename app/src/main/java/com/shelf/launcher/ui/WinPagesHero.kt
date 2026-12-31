@@ -194,7 +194,7 @@ private fun HeroHallOfFame(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) HERO_INK else HERO_INK.copy(alpha = 0.6f), fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                                    Text(heroUnlockLine(earned, ach.dateEarned), color = if (earned) a else HERO_INK.copy(alpha = 0.5f), fontSize = 10.sp,
+                                    if (earned || !LocalTightRows.current) Text(heroUnlockLine(earned, ach.dateEarned), color = if (earned) a else HERO_INK.copy(alpha = 0.5f), fontSize = 10.sp,
                                         fontWeight = FontWeight.SemiBold, lineHeight = 13.sp)
                                 }
                                 heroPoints(ach.points)?.let {

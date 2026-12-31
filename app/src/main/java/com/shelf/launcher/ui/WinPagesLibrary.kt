@@ -145,7 +145,7 @@ private fun LibraryAchievements(ctx: WinSceneCtx, live: Boolean, panel: Color, l
                                     else WinRowText(d, color = LIB_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp)
                                 }
                                 // How many players have it - the unlock rate.
-                                ach.unlockPercent?.let { pc ->
+                                ach.unlockPercent?.takeIf { opened || !LocalTightRows.current }?.let { pc ->
                                     Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.1f))) {
                                             Box(Modifier.fillMaxWidth(libraryRate(pc)).fillMaxHeight().background(if (earned) lit else LIB_MUTED))

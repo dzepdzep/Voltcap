@@ -226,7 +226,7 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned || on) Color.White else Color.White.copy(alpha = 0.7f),
                                         fontSize = 13.sp, fontWeight = FontWeight.Black, lineHeight = 16.sp)
-                                    Text(fileEntryLine(earned, ach.dateEarned), color = if (earned) FileYellow else Color.White.copy(alpha = 0.75f),
+                                    if (earned || !LocalTightRows.current) Text(fileEntryLine(earned, ach.dateEarned), color = if (earned) FileYellow else Color.White.copy(alpha = 0.75f),
                                         fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 14.sp)
                                 }
                                 filePoints(ach.points)?.let {

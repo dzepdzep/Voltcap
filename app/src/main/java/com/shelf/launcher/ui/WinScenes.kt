@@ -546,7 +546,7 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
             // (672c, KONKR x1.3 k673b: with the Saves line whole the story box had 24 px - a sliver that was also a D-pad stop
             // under the touch size. Under one line's room it gives its room away and is no stop; CONTENTS has the whole story.)
             if (onPage) Column(Modifier.weight(1f).fillMaxWidth()) {
-                BoxPageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading)
+                BoxPageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ctx.pageTight())
                 Spacer(Modifier.height(if (tight) 4.dp else 6.dp))
                 NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "boxPage", move = ::boxMove) { pg, pageLive ->
                     BoxPage(ctx, pg, pageLive, accent, Modifier.fillMaxSize())
@@ -1314,7 +1314,7 @@ private fun ColumnScope.StorageRecordPage(ctx: WinSceneCtx, p: WinPage, red: Col
         // so it spends no room on a second title or margin.)
         // (682y, P2 batch 4: the sheet's own pages - the record's cells, its list with the pointer, its menu - WinPagesStorage.kt.)
         Box(Modifier.fillMaxWidth().weight(1f).pixelFrame(Color.White, 6.dp)) {
-            StoragePage(ctx, p, red, live, Modifier.fillMaxSize().padding(if (big) 6.dp else 8.dp))
+            OwnPageRoom(ctx, p, fit = true) { StoragePage(ctx, p, red, live, Modifier.fillMaxSize().padding(if (big) 6.dp else 8.dp)) }
         }
         if (!inline) {
             Spacer(Modifier.height(8.dp))
@@ -2520,7 +2520,7 @@ private fun NightPagePanel(ctx: WinSceneCtx, p: WinPage, live: Boolean, w: Dp, h
         modifier.padding(start = w * 0.03f, top = maxOf(h * 0.2f, NIGHT_PAGE_TOP)).size(w * 0.68f, minOf(h * 0.74f, h - maxOf(h * 0.2f, NIGHT_PAGE_TOP) - 4.dp)).then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
             .clip(slantShape(0.06f)).background(Brush.horizontalGradient(listOf(Color(col.top), Color(col.bottom))))
             .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.06f)).padding(start = 30.dp, end = 26.dp, top = 12.dp, bottom = 12.dp)
-    ) { NightPage(ctx, p, live, hi, Modifier.fillMaxSize()) } // (682ae, P2 batch 7: the status screen's own pages - WinPagesNight.kt)
+    ) { OwnPageRoom(ctx, p) { NightPage(ctx, p, live, hi, Modifier.fillMaxSize()) } } // (682ae, P2 batch 7: the status screen's own pages - WinPagesNight.kt)
 }
 
 /**

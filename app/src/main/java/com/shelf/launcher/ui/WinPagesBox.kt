@@ -112,10 +112,10 @@ private fun Modifier.boxStamp(on: Boolean, accent: Color, red: Boolean = false):
 
 /** The sheet's heading: "SHEET n OF m", the page's name, and the small sheet tabs (the shown one filled). */
 @Composable
-internal fun BoxPageHeading(tabs: List<WinPage>, shown: WinPage) {
+internal fun BoxPageHeading(tabs: List<WinPage>, shown: WinPage, tight: Boolean = false) { // (914: [tight], large text in a low window - the page's name alone)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            boxSheetLine(tabs, shown)?.let { Text(it, color = BoxMuted, fontSize = 10.sp, fontFamily = BoxMono, lineHeight = 13.sp) }
+            if (!tight) boxSheetLine(tabs, shown)?.let { Text(it, color = BoxMuted, fontSize = 10.sp, fontFamily = BoxMono, lineHeight = 13.sp) }
             WholeWordsText(boxPageName(shown), color = BoxInk, fontSize = 14.sp, fontWeight = FontWeight.Black, fontFamily = BoxMono, lineHeight = 17.sp)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -190,7 +190,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
         }
         // The typed tally: one row of boxes sharing the sheet's width (a filled box for yours, an empty one still to get).
         val (cells, lit) = mcBlocks(t.earned, t.total, BOX_TALLY_MAX)
-        if (cells > 0) Canvas(Modifier.fillMaxWidth().padding(top = 5.dp).height(8.dp)) {
+        if (cells > 0 && !LocalTightRows.current) Canvas(Modifier.fillMaxWidth().padding(top = 5.dp).height(8.dp)) {
             val gap = (if (cells > 20) 2.dp else 3.dp).toPx()
             val w = ((size.width - gap * (cells - 1)) / cells).coerceAtMost(9.dp.toPx())
             val line = 1.dp.toPx()
@@ -218,7 +218,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned || on) BoxInk else BoxInk.copy(alpha = 0.62f),
                                         fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = BoxMono, lineHeight = 15.sp)
-                                    Text(boxEntryLine(earned, ach.dateEarned), color = BoxMuted,
+                                    if (earned || !LocalTightRows.current) Text(boxEntryLine(earned, ach.dateEarned), color = BoxMuted,
                                         fontSize = 10.sp, fontFamily = BoxMono, lineHeight = 13.sp)
                                 }
                                 boxPoints(ach.points)?.let {

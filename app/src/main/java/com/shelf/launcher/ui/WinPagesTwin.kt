@@ -98,12 +98,12 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
     Column(modifier) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(bottom = if (LocalTightRows.current) 3.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${t.earned} of ${t.total} earned", color = k.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             NativeItem(onClick = t.nextOrder, Modifier, focus = focus, live = live) { on ->
                 Text("Order: " + t.order.afterOrder, color = if (on) k.ink else k.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(50)).background(if (on) k.tileOn else k.tile)
-                        .border(if (on) 2.dp else 1.dp, if (on) a else k.edge, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 7.dp))
+                    modifier = Modifier.heightIn(min = if (LocalTightRows.current) 28.dp else 32.dp).clip(RoundedCornerShape(50)).background(if (on) k.tileOn else k.tile)
+                        .border(if (on) 2.dp else 1.dp, if (on) a else k.edge, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = if (LocalTightRows.current) 4.dp else 7.dp))
             }
         }
         NativeRows(k.ink, Modifier.weight(1f).fillMaxWidth(), 6.dp, order = t.order) {
@@ -115,18 +115,18 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
                         TwinTile(on, k, a) {
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(32.dp), shape = RoundedCornerShape(9.dp))
+                                    NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(if (LocalTightRows.current) 26.dp else 32.dp), shape = RoundedCornerShape(9.dp))
                                     Spacer(Modifier.width(10.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) k.ink else k.muted, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 18.sp, modifier = Modifier.weight(1f))
-                                    Box(Modifier.padding(start = 8.dp).size(30.dp).clip(RoundedCornerShape(50)).background(if (earned) a else k.edge), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.padding(start = 8.dp).size(if (LocalTightRows.current) 26.dp else 30.dp).clip(RoundedCornerShape(50)).background(if (earned) a else k.edge), contentAlignment = Alignment.Center) {
                                         Text(achWorth(ach), color = if (earned) com.shelf.launcher.ui.theme.textOn(a, Color.Black) else k.ink, fontSize = 11.sp,
                                             fontWeight = FontWeight.Black, softWrap = false)
                                     }
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(achOpened(d, ach), color = k.ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                    else WinRowText(d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 2.dp))
+                                    if (opened) Text(achOpened(d, ach), color = k.ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 42.dp, top = 3.dp))
+                                    else WinRowText(d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 42.dp, top = 2.dp))
                                 }
                             }
                         }

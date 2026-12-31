@@ -122,7 +122,7 @@ internal fun ShelfFamilyPages(
             Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(well).padding(if (big) 5.dp else 6.dp)) {
                 // (The page draws on this card's well, without the case and name the card already shows.)
                 // (682aa, P2 batch 5: the card's own catalogue, checklist and entries - WinPagesShelf.kt; the shared rows are gone.)
-                ShelfCardPage(ctx, p, live, ink, label, Modifier.fillMaxSize())
+                OwnPageRoom(ctx, p) { ShelfCardPage(ctx, p, live, ink, label, Modifier.fillMaxSize()) }
             }
             Spacer(Modifier.height(if (big) 6.dp else 8.dp))
             // (529o, owner #15 6866376184: the page's keys as full-width bars like the Info card's, not short mixed-width keys with

@@ -97,11 +97,12 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
     val t = rememberNativeTrophies(ctx)
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
+    val tight = LocalTightRows.current // (914: large text in a low window - the count stands beside the switch, the lines round the list give way)
     Column(modifier) {
-        WholeWordsText(termKeepTokens(" DIRECTORY OF C:\\ACHIEVE"), color = dim, fontSize = style.fontSize, fontFamily = style.fontFamily, lineHeight = style.fontSize * 1.3f)
+        if (!tight) WholeWordsText(termKeepTokens(" DIRECTORY OF C:\\ACHIEVE"), color = dim, fontSize = style.fontSize, fontFamily = style.fontFamily, lineHeight = style.fontSize * 1.3f)
         // The sort switch, as the command's own /O: - A steps it.
         NativeItem(onClick = t.nextOrder, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
-            Text(termLine(on, "/O:" + t.order.afterOrder.uppercase()), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
+            Text(termLine(on, "/O:" + t.order.afterOrder.uppercase() + if (tight) "  ${t.earned} OF ${t.total}" else ""), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
                 modifier = Modifier.fillMaxWidth().background(if (on) hi else Color.Transparent).padding(horizontal = 2.dp, vertical = 2.dp))
         }
         NativeRows(fg, Modifier.weight(1f).fillMaxWidth(), barRoom = true, order = t.order) {
@@ -131,7 +132,7 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
             Text("FILE NOT FOUND", style = style.copy(color = dim))
             }
         }
-        Text("    ${t.earned} FILE(S) EARNED   ${t.total} FILE(S) TOTAL", style = style.copy(color = dim))
+        if (!tight) Text("    ${t.earned} FILE(S) EARNED   ${t.total} FILE(S) TOTAL", style = style.copy(color = dim))
     }
 }
 

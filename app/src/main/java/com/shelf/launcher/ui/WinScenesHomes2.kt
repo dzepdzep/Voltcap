@@ -217,7 +217,7 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
         // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
         flatTextFor3d()
     }.background(Color(0xFF111111).copy(alpha = 0.94f)).padding(16.dp)) {
-        Text(ctx.headConsole.lowercase(), color = a, fontSize = 13.sp, fontWeight = FontWeight.Light)
+        if (main || !ctx.pageTight()) Text(ctx.headConsole.lowercase(), color = a, fontSize = 13.sp, fontWeight = FontWeight.Light)
         if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 22.sp else 30.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light, lineHeight = if (short) 24.sp else 32.sp, reserve = false)
         else StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 18.sp else 22.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light,
             lineHeight = if (short) 21.sp else 26.sp, reserve = false)
@@ -349,9 +349,9 @@ internal fun SideDrawer(ctx: WinSceneCtx) {
             }
             Column(Modifier.padding(horizontal = 14.dp)) {
                 StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
-                Text(listOfNotNull(ctx.headConsole, ctx.year.known(), ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                if (!ctx.pageTight()) Text(listOfNotNull(ctx.headConsole, ctx.year.known(), ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(if (ctx.pageTight()) 4.dp else 8.dp))
             // (682y, P2 batch 4: the drawer's submenus - ABOUT, ACHIEVEMENTS, OPTIONS - WinPagesSide.kt.)
             if (ctx.page != WinPage.MAIN) NativePages(ctx, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 8.dp), label = "sidePage", move = ::sideMove) { pg, pageLive ->
                 SidePage(ctx, pg, pageLive, Modifier.fillMaxSize())

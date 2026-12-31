@@ -547,7 +547,7 @@ private fun TileLiftPage(ctx: WinSceneCtx, p: WinPage, live: Boolean, ink: Color
         Spacer(Modifier.height(if (big) 4.dp else 8.dp))
         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ink.copy(alpha = 0.05f)).padding(if (big) 6.dp else 8.dp)) {
             // (682ad, P2 batch 6: the card's other side in the home's own tiles - WinPagesTile.kt; the shared rows are gone.)
-            TilePage(ctx, p, live, ink, muted, a, Modifier.fillMaxSize())
+            OwnPageRoom(ctx, p) { TilePage(ctx, p, live, ink, muted, a, Modifier.fillMaxSize()) }
         }
         Spacer(Modifier.height(if (big) 8.dp else 10.dp))
         // (682ab: Play keeps the first half of the row on every page)

@@ -169,11 +169,12 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
     val pc = livePercent(t.earned, t.total)
+    val tight = LocalTightRows.current
     Column(modifier) {
         // One line: the big thin per cent, "N of M", the order as a flat tile at most its share (its words slide, rule 11) - so the
         // first achievement stays whole at x1.3 (AchFirstRow); the flat bar under it.
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("$pc%", color = k.ink, fontSize = 28.sp, lineHeight = 30.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
+            Text("$pc%", color = k.ink, fontSize = if (tight) 18.sp else 28.sp, lineHeight = if (tight) 22.sp else 30.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
             Spacer(Modifier.width(8.dp))
             Text(liveAwardCount(t.earned, t.total), color = k.muted, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(bottom = 4.dp))
@@ -184,7 +185,7 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
                 }
             }
         }
-        Box(Modifier.padding(top = 4.dp, bottom = 6.dp).fillMaxWidth().height(4.dp).background(k.tile)) {
+        Box(Modifier.padding(top = if (tight) 2.dp else 4.dp, bottom = if (tight) 3.dp else 6.dp).fillMaxWidth().height(4.dp).background(k.tile)) {
             if (pc > 0) Box(Modifier.fillMaxWidth(pc / 100f).height(4.dp).background(k.accent))
         }
         NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
@@ -199,13 +200,13 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
                             .padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 // The badge on a square tile: the accent when yours, the flat grey when not.
-                                Box(Modifier.size(36.dp).background(if (earned) (if (on) k.tile else k.accent) else k.tile), contentAlignment = Alignment.Center) {
-                                    NativeBadge(ach.badgeName, ach.title, earned, k.ink, Modifier.size(30.dp), shape = RectangleShape)
+                                Box(Modifier.size(if (tight) 26.dp else 36.dp).background(if (earned) (if (on) k.tile else k.accent) else k.tile), contentAlignment = Alignment.Center) {
+                                    NativeBadge(ach.badgeName, ach.title, earned, k.ink, Modifier.size(if (tight) 22.dp else 30.dp), shape = RectangleShape)
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 14.sp, fontWeight = FontWeight.Light, lineHeight = 18.sp)
-                                    Text(liveAwardLine(earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp)
+                                    if (!tight || earned) Text(liveAwardLine(earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
                                     Text("+$pts", color = text, fontSize = 13.sp, fontWeight = FontWeight.Light, softWrap = false,
@@ -213,12 +214,12 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
                                 }
                             }
                             ach.description?.let { d ->
-                                if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(start = 46.dp, top = 3.dp))
-                                else WinRowText(d, color = sub, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 46.dp, top = 1.dp))
+                                if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 46.dp, top = 3.dp))
+                                else WinRowText(d, color = sub, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 46.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { p ->
                                 Text("%.1f %% of players have it".format(p), color = sub, fontSize = 11.sp,
-                                    modifier = Modifier.padding(start = 46.dp, top = 1.dp, bottom = 2.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 46.dp, top = 1.dp, bottom = 2.dp))
                             }
                         }
                     }

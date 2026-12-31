@@ -206,7 +206,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
                                 Spacer(Modifier.width(7.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = text, fontSize = 12.sp, fontWeight = FontWeight.Black, lineHeight = 15.sp)
-                                    Text(shopAwardLine(earned, ach.dateEarned), color = if (on) k.onNeon else k.muted, fontSize = 9.sp,
+                                    if (earned || !LocalTightRows.current) Text(shopAwardLine(earned, ach.dateEarned), color = if (on) k.onNeon else k.muted, fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold, letterSpacing = 1.sp, lineHeight = 12.sp)
                                 }
                                 ach.points?.let { pts ->

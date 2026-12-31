@@ -22,7 +22,7 @@ class NativePagesBox731aTest {
         val scene = f.substring(start, f.indexOf("\n}\n", start))
         assertTrue(scene.contains("BoxPage(ctx, pg, pageLive, accent, Modifier.fillMaxSize())"))
         assertTrue(scene.contains(".nativeBumpers(ctx)"))
-        assertTrue(scene.contains("BoxPageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading)"))
+        assertTrue(scene.contains("BoxPageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ctx.pageTight())"))
         // the sheet's header names the page after the old one has gone (rememberHeadingPage), never the shared page body
         assertTrue(scene.contains("\"INSERT · \" + boxPageName(heading)"))
         assertFalse(scene.contains("ctx.pageBody("))

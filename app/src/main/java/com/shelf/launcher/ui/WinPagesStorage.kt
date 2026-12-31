@@ -54,7 +54,7 @@ internal fun StoragePage(ctx: WinSceneCtx, p: WinPage, red: Color, live: Boolean
 /** The sheet's row: the pointer when it's the one you're on, the paper a shade darker. */
 @Composable
 private fun StorageRowFrame(on: Boolean, red: Color, content: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).background(if (on) Color(0xFFE6EEF8) else Color.Transparent).padding(horizontal = 4.dp, vertical = 4.dp),
+    Row(Modifier.fillMaxWidth().heightIn(min = if (LocalTightRows.current) 28.dp else 36.dp).background(if (on) Color(0xFFE6EEF8) else Color.Transparent).padding(horizontal = 4.dp, vertical = if (LocalTightRows.current) 1.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(if (on) "▶" else " ", color = red, fontSize = 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(storageCursorRoom()))
         Box(Modifier.weight(1f)) { content() }
@@ -107,8 +107,8 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                         StorageRowFrame(on, red) {
                             Column {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(32.dp).pixelFrame(Color.White, 4.dp)) {
-                                        NativeBadge(ach.badgeName, ach.title, earned, red, Modifier.size(25.dp), shape = CutCornerShape(2.dp))
+                                    Box(Modifier.size(if (LocalTightRows.current) 24.dp else 32.dp).pixelFrame(Color.White, 4.dp)) {
+                                        NativeBadge(ach.badgeName, ach.title, earned, red, Modifier.size(if (LocalTightRows.current) 17.dp else 25.dp), shape = CutCornerShape(2.dp))
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) RecInk else RecMuted, fontSize = 13.sp, fontWeight = FontWeight.Black,
@@ -117,8 +117,8 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                                         fontFamily = FontFamily.Monospace, softWrap = false, modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(achOpened(d, ach), color = RecInk, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
-                                    else WinRowText(d, color = RecMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    if (opened) Text(achOpened(d, ach), color = RecInk, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 32.dp else 40.dp, top = 2.dp))
+                                    else WinRowText(d, color = RecMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 32.dp else 40.dp, top = 1.dp))
                                 }
                             }
                         }

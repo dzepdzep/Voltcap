@@ -136,7 +136,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                         .padding(horizontal = 10.dp, vertical = 4.dp))
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(if (LocalTightRows.current) 3.dp else 6.dp))
         NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), 2.dp, barRoom = true, order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
@@ -144,12 +144,12 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                     val opened = openId == ach.id
                     vcTraceC("VC:cinemaRow") { NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { on ->
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(if (on) Color(0xFF333333) else Color.Transparent)
-                            .padding(horizontal = 6.dp, vertical = 5.dp)) {
+                            .padding(horizontal = 6.dp, vertical = if (LocalTightRows.current) 3.dp else 5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(cinemaEpisodeNo(i), color = CINEMA_LABEL, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
                                 // The still with its progress bar under it (full = earned).
                                 Column(Modifier.width(52.dp)) {
-                                    Box(Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black)) {
+                                    Box(Modifier.size(52.dp, if (LocalTightRows.current) 24.dp else 32.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black)) {
                                         NativeBadgeMark(ach.title, earned)
                                         vcTraceC("VC:badgeImg") { AsyncImage(com.shelf.launcher.data.RaBadges.url(ach.badgeName), ach.title, contentScale = ContentScale.Crop,
                                             colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
@@ -166,7 +166,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
-                                else WinRowText(d, color = CINEMA_LABEL, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
+                                else WinRowText(d, color = CINEMA_LABEL, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 90.dp, top = if (LocalTightRows.current) 1.dp else 3.dp))
                             }
                             if (opened) {
                                 val facts = listOfNotNull(

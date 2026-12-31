@@ -193,7 +193,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                 }
             }
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(if (LocalTightRows.current) 2.dp else 5.dp))
         NativeRows(accent, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
@@ -203,14 +203,14 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                         Column(Modifier.fillMaxWidth()
                             .background(if (earned) Color.White else Color.White.copy(alpha = 0.6f), AhCard)
                             .border(if (lit) 2.dp else 1.dp, if (lit) accent else AhLine, AhCard)
-                            .padding(horizontal = 10.dp, vertical = 5.dp)) {
+                            .padding(horizontal = 10.dp, vertical = if (LocalTightRows.current) 2.dp else 5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                NativeBadge(ach.badgeName, ach.title, earned, accent, Modifier.size(30.dp), shape = CircleShape)
+                                NativeBadge(ach.badgeName, ach.title, earned, accent, Modifier.size(if (LocalTightRows.current) 22.dp else 30.dp), shape = CircleShape)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || lit) AhInk else AhMuted, fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                                    Text(airyStarLine(earned, ach.dateEarned), color = if (earned) ahLabel(accent) else AhSoft, fontSize = 11.sp, lineHeight = 14.sp)
+                                    if (earned || !LocalTightRows.current) Text(airyStarLine(earned, ach.dateEarned), color = if (earned) ahLabel(accent) else AhSoft, fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
                                     Box(Modifier.padding(start = 6.dp).background(if (earned) accent else AhWell, AhPill)
@@ -221,13 +221,13 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFF66707E), fontSize = 12.sp, lineHeight = 16.sp,
-                                    modifier = Modifier.padding(start = 40.dp, top = 3.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 32.dp else 40.dp, top = 3.dp))
                                 else WinRowText(d, color = AhSoft, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
-                                    modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 32.dp else 40.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players have it".format(pc), color = ahLabel(accent), fontSize = 11.sp,
-                                    modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    modifier = Modifier.padding(start = if (LocalTightRows.current) 32.dp else 40.dp, top = 1.dp))
                             }
                         }
                     }

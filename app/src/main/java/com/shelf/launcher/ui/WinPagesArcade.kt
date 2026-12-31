@@ -153,6 +153,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
     val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.05f
+    val tight = LocalTightRows.current
     Column(modifier) {
         // (682ag, owner review 23 Nov - "rework High Scores": the head, the count and the order key each on a line of their own, in
         // whole words with the pixel font's line height - beside each other at x1.3 they broke mid-word and ran into one another.)
@@ -188,7 +189,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
                                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
                                         WholeWordsText((ach.title ?: "UNTITLED").uppercase(), color = ink, fontSize = small, fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE)
                                     }
-                                    Text(if (ach.fromSteam) (if (earned) "CLEAR" else "-----") else arcadeScore(ach.points, earned), color = ink, fontSize = small, style = glow, softWrap = false, lineHeight = small * ARCADE_LINE,
+                                    if (earned || !tight) Text(if (ach.fromSteam) (if (earned) "CLEAR" else "-----") else arcadeScore(ach.points, earned), color = ink, fontSize = small, style = glow, softWrap = false, lineHeight = small * ARCADE_LINE,
                                         modifier = Modifier.padding(top = 4.dp))
                                 }
                             }
@@ -198,7 +199,9 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
                                 // first entry stays whole on the RP Classic at x1.3.)
                                 // (839: under every entry - shown on the lit one only, each press closed one gap and opened another and the
                                 // whole table jumped. With larger text the cabinet's narrow screen has no room for that: there on the lit one, as before.)
-                                if (on || opened || !largeText) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
+                                // (914: at the largest text in a low window one sliding line, as in the other windows - four lines never fitted)
+                                if (tight && !opened) { if (on) WinRowText(d.uppercase(), color = ArcPgDim, fontSize = small, maxLines = 1, style = glow, modifier = Modifier.padding(start = 44.dp, top = 2.dp)) }
+                                else if (on || opened || !largeText) androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
                                     WholeWordsText(d.uppercase(), color = if (opened) ArcPgInk else ArcPgDim, fontSize = small, fontFamily = glow.fontFamily,
                                         lineHeight = small * ARCADE_LINE, modifier = Modifier.padding(start = 44.dp, top = 2.dp))
                                 }

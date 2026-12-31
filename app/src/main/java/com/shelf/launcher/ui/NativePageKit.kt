@@ -475,6 +475,17 @@ private fun NativePageOpening(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content)
 }
 
+/**
+ * 914: page [p] of a window that turns its pages itself (the shelf cards, Tiles, the blades, Night, Storage, Twin), opened as [NativePages]
+ * opens one: at its top. Those twelve went straight down to the story at large text, with the year, the maker and the genre above the edge.
+ * [fit]: its achievements at [pageDensity]'s letters too, for the ones whose rows did not fit without.
+ */
+@Composable
+internal fun OwnPageRoom(ctx: WinSceneCtx, p: WinPage, fit: Boolean = false, content: @Composable () -> Unit) = androidx.compose.runtime.key(p) {
+    if (fit) androidx.compose.runtime.CompositionLocalProvider(LocalTightRows provides tightRowsOn(ctx, p), androidx.compose.ui.platform.LocalDensity provides pageDensity(ctx, p)) { NativePageOpening(content) }
+    else NativePageOpening(content)
+}
+
 /** 682ag: how long a native page's outgoing copy takes to fade out (ms) - the incoming one starts after it, and a page's heading
  *  changes then: never a new heading over the old page's content, never both pages' text at once. */
 internal const val NATIVE_OUT_MS = 90

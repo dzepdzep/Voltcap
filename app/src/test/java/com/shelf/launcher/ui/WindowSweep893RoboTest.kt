@@ -105,10 +105,14 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
                 val q = androidx.compose.ui.geometry.Rect(n.positionInRoot.x, n.positionInRoot.y, n.positionInRoot.x + n.size.width, n.positionInRoot.y + n.size.height); val v = n.boundsInRoot
                 var p = n.parent; var scrolls = false
                 while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null || p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) scrolls = true; p = p.parent }
+                // (914: the achievement you stand on is whole, its description too - half the windows cut it at the largest text)
+                if (n.config.getOrNull(SemanticsProperties.Focused) == true && what.startsWith("page") && all.any { name(it).contains("old castle gate 1", ignoreCase = true) }) { println("914 $layout $screen $what ROW ${v.height.toInt()} of ${q.height.toInt()}"); if (q.height - v.height > 3f) bad += "$what ACHIEVEMENT CUT, ${v.height.toInt()} of ${q.height.toInt()}" }
                 // (913: the key you start on whole, also where the keys scroll - Magazine at the largest text: a red sliver)
                 if (!what.startsWith("page") && n.config.getOrNull(SemanticsProperties.Focused) == true && q.height - v.height > 3f) bad += "$what LIT KEY CUT '${said(n).take(30)}' $q shown $v"
                 if (!scrolls && v.width > 0f && (q.left < -2f || q.top < -2f || q.right > w + 2f || q.bottom > h + 2f || q.height - v.height > 3f || q.width - v.width > 3f)) bad += "$what KEY '${said(n).take(30)}' $q shown $v"
             }
+            // (914: a page opens at its top - twelve windows opened Details on the story, the facts scrolled out above it)
+            n.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.let { if (what.startsWith("page") && it.value() > 1f) bad += "$what OPENED SCROLLED by ${it.value().toInt()} of ${it.maxValue().toInt()}" }
             if (n.config.isClearingSemantics) return
             n.children.forEach(::walk)
         }

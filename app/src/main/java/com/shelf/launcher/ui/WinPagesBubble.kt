@@ -185,7 +185,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || lit) BhInk else BhMuted, fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                                    Text(bubbleAwardLine(earned, ach.dateEarned), color = if (earned) bubbleDateInk(blue) else BhMuted,
+                                    if (earned || !LocalTightRows.current) Text(bubbleAwardLine(earned, ach.dateEarned), color = if (earned) bubbleDateInk(blue) else BhMuted,
                                         fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->

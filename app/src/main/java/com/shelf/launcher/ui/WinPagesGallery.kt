@@ -207,7 +207,7 @@ private fun GalleryCollection(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mo
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 17.sp, fontFamily = FontFamily.Serif)
-                                    Text(galleryAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.ink.copy(alpha = 0.75f) else k.muted,
+                                    if (earned || !LocalTightRows.current) Text(galleryAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.ink.copy(alpha = 0.75f) else k.muted,
                                         fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic)
                                 }
                                 ach.points?.let { pts ->

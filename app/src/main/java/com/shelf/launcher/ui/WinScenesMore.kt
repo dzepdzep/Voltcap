@@ -840,7 +840,8 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
             // and ••• were not drawn at all (FlowRow drops what doesn't fit), so More could not be closed by touch. The keys are
             // measured before the track list (which gives way) and, on a sleeve too small even for them, scroll - every key is
             // there, and the D-pad brings the one it is on into view.)
-            val keyScroll = rememberScrollState()
+            // (914: each page's own - the page kept Info's place in the stack, and Play stood out of sight above "Full details")
+            val keyScroll = androidx.compose.runtime.key(ctx.page == WinPage.MAIN) { rememberScrollState() }
             // (674e, owner decision 15 Nov - Record crate at x1.3, option A: where two of the sleeve's keys can't stand side by
             // side (the row showed one at a time), its actions are a deliberate vertical menu, WWE SmackDown vs. Raw 2011 style:
             // identical keys the sleeve's width, edges in line, even gaps, Play first and MORE last; three at a time, the D-pad
@@ -1017,10 +1018,10 @@ internal fun DiscPlayerPanel(ctx: WinSceneCtx) {
                 val live = p == ctx.page
                 androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides live, LocalTightRows provides tightRowsOn(ctx, p), androidx.compose.ui.platform.LocalDensity provides pageDensity(ctx, p)) {
                 Column(Modifier.fillMaxWidth().then(if (p == WinPage.MAIN) Modifier else Modifier.fillMaxHeight()).padding(10.dp)) {
-                    if (p == WinPage.MAIN) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(labels.second, color = lcd.copy(alpha = 0.7f), fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp)
-                        Spacer(Modifier.width(8.dp)) // (913: "TRACK 01NEVER PLAYED" at large text)
-                        Text(ctx.played.uppercase(), color = lcd, fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.weight(1f))
+                    // (913 / 914: "TRACK 01NEVER PLAYED" at large text; where the two don't fit side by side the second has its own line)
+                    if (p == WinPage.MAIN) androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(labels.second + "  ", color = lcd.copy(alpha = 0.7f), fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp)
+                        Text(ctx.played.uppercase(), color = lcd, fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp)
                     } else DiscTrackLine(discTrackLabel(p, tracks), discPageName(p).uppercase(), tracks, p, discInk)
                     if (p == WinPage.MAIN) {
                         StableFullText(ctx.name.uppercase(), color = lcd, fontSize = 18.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, letterSpacing = 1.sp, reserve = false)

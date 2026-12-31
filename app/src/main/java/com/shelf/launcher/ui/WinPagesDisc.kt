@@ -314,7 +314,7 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, fontFamily = FontFamily.Monospace)
                                     // (876: "PLAYED DEC 31, 2026" on one line in the narrow display, a little smaller at large text)
-                                    FitText(discAwardLine(earned, ach.dateEarned), color = sub, maxSize = 10.sp, minSize = 8.sp, maxLines = 1, style = uiFontStyle().copy(fontFamily = FontFamily.Monospace), slideWhenCut = true, extraLine = false)
+                                    if (earned || !tight) FitText(discAwardLine(earned, ach.dateEarned), color = sub, maxSize = 10.sp, minSize = 8.sp, maxLines = 1, style = uiFontStyle().copy(fontFamily = FontFamily.Monospace), slideWhenCut = true, extraLine = false)
                                 }
                                 ach.points?.let { pts ->
                                     Text("+$pts", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,

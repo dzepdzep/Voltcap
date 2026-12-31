@@ -69,15 +69,16 @@ private val SIDE_RED = Color(0xFFE5484D)
 @Composable
 private fun SideRow(on: Boolean, accent: Color, edge: Color = accent, content: @Composable () -> Unit) {
     // (The bar is drawn behind the row, as tall as the row - a filled child would take a bounded parent's whole height.)
-    Box(Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(4.dp)).background(if (on) SIDE_ROW_ON else Color.Transparent)
+    Box(Modifier.fillMaxWidth().heightIn(min = if (LocalTightRows.current) 28.dp else 40.dp).clip(RoundedCornerShape(4.dp)).background(if (on) SIDE_ROW_ON else Color.Transparent)
         .drawBehind { if (on) drawRect(edge, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
-        .padding(start = 13.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), contentAlignment = Alignment.CenterStart) { content() }
+        .padding(start = 13.dp, end = 10.dp, top = if (LocalTightRows.current) 3.dp else 6.dp, bottom = if (LocalTightRows.current) 3.dp else 6.dp), contentAlignment = Alignment.CenterStart) { content() }
 }
 
 @Composable
 internal fun AnimatedVisibilityScope.SidePage(ctx: WinSceneCtx, p: WinPage, live: Boolean, modifier: Modifier) {
     Column(modifier) {
-        Text(sidePageName(p), color = ctx.accent, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, modifier = Modifier.padding(start = 13.dp, bottom = 4.dp))
+        // (914: the achievements in a low window with large text - its first line says what the page is)
+        if (!LocalTightRows.current) Text(sidePageName(p), color = ctx.accent, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, modifier = Modifier.padding(start = 13.dp, bottom = 4.dp))
         val m = Modifier.weight(1f).fillMaxWidth()
         when (p) {
             WinPage.DETAILS -> SideAbout(ctx, live, m)
@@ -117,7 +118,7 @@ private fun SideAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
         NativeItem(onClick = t.nextOrder, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
             SideRow(on, a) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${t.earned} of ${t.total} earned", color = SIDE_MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text(if (LocalTightRows.current) "${t.earned} of ${t.total} achievements" else "${t.earned} of ${t.total} earned", color = SIDE_MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
                     Text("Order: " + t.order.afterOrder, color = if (on) a else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }

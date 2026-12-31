@@ -704,19 +704,20 @@ internal fun MemCardWindow(ctx: WinSceneCtx) {
             }
         }
         // The save's title and the facts, top right.
+        val tight = ctx.pageTight() // (914: large text in a low window - the achievement you're on is whole)
         Column(Modifier.align(Alignment.TopEnd).padding(end = 8.dp, top = 4.dp, bottom = bottomRoom).fillMaxWidth(0.52f).fillMaxHeight(),
             horizontalAlignment = Alignment.End) {
             if (l1 != null) {
                 FullText(l1, color = McYellow, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.End, style = outline)
                 if (l2 != null) FullText(l2, color = McYellow, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.End, style = outline)
-            } else FullText(ctx.name, color = McYellow, fontSize = 21.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.End, style = outline)
-            Spacer(Modifier.height(6.dp))
+            } else FullText(ctx.name, color = McYellow, fontSize = if (tight) 16.sp else 21.sp, lineHeight = if (tight) 18.sp else 24.sp, fontWeight = FontWeight.Bold, maxLines = if (tight) 1 else 2, textAlign = TextAlign.End, style = outline)
+            Spacer(Modifier.height(if (tight) 3.dp else 6.dp))
             if (onPage) {
                 val heading = rememberHeadingPage(ctx.page)
                 Column(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1C1E22).copy(alpha = 0.72f))
-                    .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                    .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = if (tight) 4.dp else 8.dp)) {
                     McPageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading)
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(if (tight) 2.dp else 6.dp))
                     NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "mcPage", move = ::mcMove) { pg, pageLive ->
                         MemCardPage(ctx, pg, pageLive, Modifier.fillMaxSize())
                     }
