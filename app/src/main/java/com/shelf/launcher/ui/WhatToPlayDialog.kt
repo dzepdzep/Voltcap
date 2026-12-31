@@ -96,13 +96,16 @@ internal fun WhatToPlayDialog(
     }
     val setMode = { i: Int -> Features.iqMode.value = modes[i] }
     val nextTime = { Features.iqMinutes.value = TIMES[(TIMES.indexOf(minutes) + 1).mod(TIMES.size)] }
+    // (The buttons say their own letter, as on the Achievements page: a line of hints beside them took the games' room at large text. There
+    // the ✕ at the top closes, so the foot stays one line.)
+    val big = iq != null && bigPageText()
     ShelfDialog(
         icon = Icons.Filled.Casino,
         title = "What should I play?",
         subtitle = if (iq == null) "From the category you're in" else mode.line,
         onDismiss = onDismiss,
         widthFraction = if (iq == null) 0.6f else if (screenSizeDp().width < 720.dp) 0.94f else 0.78f,
-        head = if (iq == null) null else { { IqHead(iq, ask, found, nextTime) } },
+        head = if (iq == null) null else { { IqHead(iq, ask, found, nextTime, if (big) onDismiss else null) } },
         onKeys = if (iq == null) null else { e ->
             when {
                 tabKey(e, modes.size, mode.ordinal, setMode) -> true
@@ -112,14 +115,20 @@ internal fun WhatToPlayDialog(
             }
         },
         footer = {
-            if (iq != null) KeyHints("L1 R1" to "What you feel like", "X" to "Time", "Y" to "Something else", modifier = Modifier.weight(1f).align(Alignment.CenterVertically))
             if (iq?.sync != null && mode == PlaySuggest.Mode.TRAVEL) Chip("Sync saves", accent = false, onClick = iq.sync)
-            if (iq?.getGames != null && mode == PlaySuggest.Mode.TRAVEL) Chip("Get games from RomM", accent = false, onClick = iq.getGames)
-            Chip("Something else", accent = false) { other() }
-            Chip("Close", onClick = onDismiss)
+            if (iq?.getGames != null && mode == PlaySuggest.Mode.TRAVEL) Chip(if (big) "Get games" else "Get games from RomM", accent = false, onClick = iq.getGames)
+            if (iq != null) AchKey("Y", "Something else") { other() } else Chip("Something else", accent = false) { other() }
+            if (!big) Chip("Close", onClick = onDismiss)
         }
     ) {
-        if (iq != null) { VoltTabs(modes.map { it.label }, mode.ordinal, Modifier.fillMaxWidth(), setMode); Spacer(Modifier.height(8.dp)) }
+        if (iq != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                GlyphPill("L1", ShelfTheme.colors.textPrimary); Spacer(Modifier.width(8.dp))
+                VoltTabs(modes.map { it.label }, mode.ordinal, Modifier.weight(1f), setMode)
+                Spacer(Modifier.width(8.dp)); GlyphPill("R1", ShelfTheme.colors.textPrimary)
+            }
+            Spacer(Modifier.height(8.dp))
+        }
         if (picks.isEmpty() && (iq == null || found != null)) EmptyState(
             when {
                 mode == PlaySuggest.Mode.ANY -> "Nothing to suggest here — everything is finished, dropped or mastered."
@@ -136,7 +145,7 @@ internal fun WhatToPlayDialog(
 
 /** Volt and what it says (or the window's name), the battery, and how long you have: one line, so the three games have the room. */
 @Composable
-private fun IqHead(iq: VoltIq, ask: PlaySuggest.Ask, found: List<PlaySuggest.Pick>?, nextTime: () -> Unit) {
+private fun IqHead(iq: VoltIq, ask: PlaySuggest.Ask, found: List<PlaySuggest.Pick>?, nextTime: () -> Unit, onClose: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val talks = Features.voltTalks.state.value
         val battery = iq.battery?.let { "Battery $it %" + (iq.playLeft?.let { l -> " · $l" } ?: "") } ?: "Charging"
@@ -150,7 +159,8 @@ private fun IqHead(iq: VoltIq, ask: PlaySuggest.Ask, found: List<PlaySuggest.Pic
             FullText(ask.mode.line + " · " + battery, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
         }
         Spacer(Modifier.width(10.dp))
-        Chip("Time: " + if (ask.minutes == 0) "Any" else PlaySuggest.timeLabel(ask.minutes), accent = ask.minutes > 0, onClick = nextTime)
+        AchKey("X", "Time: " + if (ask.minutes == 0) "Any" else PlaySuggest.timeLabel(ask.minutes)) { nextTime() }
+        if (onClose != null) { Spacer(Modifier.width(8.dp)); CloseButton(onClose) }
     }
 }
 

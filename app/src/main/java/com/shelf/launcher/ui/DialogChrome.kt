@@ -502,7 +502,8 @@ fun ShelfDialog(
                         .fillMaxWidth()
                         .then(if (head != null) Modifier.padding(horizontal = 16.dp, vertical = 9.dp) else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)),
                     horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     if (footer != null) footer() else Chip("Close", onClick = onDismiss)
                 }
