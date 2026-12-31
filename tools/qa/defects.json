@@ -7461,10 +7461,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "status": "open: a game never played is still started (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame",
-   "fix": "Only \"Start this game once\" starts it; the others open its details."
+   "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "Only \"Start this game once\" starts it; the others open its details.",
+   "hardware_843": "Tap on 'One hour in', never played: startGame asked for (blocked). LowerCompanions2.kt: all three rows play while lastPlayed is null. A played game NOT TESTED."
   },
   {
    "id": "D626",
@@ -7472,11 +7473,12 @@
    "rule": "VISUAL",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be measured on hardware",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png; docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "evidence": "LowerFixes842RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png; docs/qa-evidence/hw-20261231-842/RESULTS.md; docs/qa-evidence/hw-20261231-843/RESULTS.md",
    "fix": "The plate is deepened exactly as the layout's own tiles on the upper screen (liveTileBg, 4.5 : 1); the small words 0.92 instead of 0.78. | 843: deeper still (5.6 : 1 on the plate), so white reads 4.5 : 1 in the lighter tiles that lie on it too.",
-   "hardware_842": "Readable; white on (164,112,44)."
+   "hardware_842": "Readable; white on (164,112,44).",
+   "hardware_843": "White in the tiles 5.1 : 1."
   },
   {
    "id": "D627",
@@ -7484,10 +7486,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SortDialog.kt",
-   "fix": "843: every menu window (ShelfMenuDialog: Sort games, a game's options, collections, lights ...) takes the layout's window as Settings does. Test: ThorFixes843RoboTest.theMenusWearTheLayoutsWindow."
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SortDialog.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: every menu window (ShelfMenuDialog: Sort games, a game's options, collections, lights ...) takes the layout's window as Settings does. Test: ThorFixes843RoboTest.theMenusWearTheLayoutsWindow.",
+   "hardware_843": "Sort games in four layouts, Options in Terminal, Arcade, Card binder."
   },
   {
    "id": "D628",
@@ -7495,10 +7498,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WindowLook.kt; app/src/main/java/com/shelf/launcher/ui/AchievementListDialog.kt",
-   "fix": "843: rarity words are deepened until they read 4.5 : 1 on a pale window (Color.onWindow), the meter's outline and empty cells use the window's writing colour (inkTint). Dark windows unchanged. Test: ThorFixes843RoboTest.achievementsReadOnAPaleWindow (every layout)."
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WindowLook.kt; app/src/main/java/com/shelf/launcher/ui/AchievementListDialog.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: rarity words are deepened until they read 4.5 : 1 on a pale window (Color.onWindow), the meter's outline and empty cells use the window's writing colour (inkTint). Dark windows unchanged. Test: ThorFixes843RoboTest.achievementsReadOnAPaleWindow (every layout).",
+   "hardware_843": "Rare 4.5 : 1, on the lit row 3.9; the meter's empty part can be seen."
   },
   {
    "id": "D629",
@@ -7506,10 +7510,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt",
-   "fix": "843: every word on a lit row takes one dark or light ink that reads on the key (LowerLook.onLit, litInk); white on a pale accent key is near-black now. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen (every layout)."
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: every word on a lit row takes one dark or light ink that reads on the key (LowerLook.onLit, litInk); white on a pale accent key is near-black now. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen (every layout).",
+   "hardware_843": "Pocket Quest's points 11.9 : 1, Side panels' row 8.8. Lit keys: D633."
   },
   {
    "id": "D630",
@@ -7517,10 +7522,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions2.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt",
-   "fix": "843: with no song playing Player / Music open the music library, as the app's own Music button does. No automatic test (it sits in LauncherScreen)."
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions2.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: with no song playing Player / Music open the music library, as the app's own Music button does. No automatic test (it sits in LauncherScreen).",
+   "hardware_843": "Player and Music open the music library."
   },
   {
    "id": "D631",
@@ -7528,10 +7534,33 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (843), to be checked on hardware",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
    "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt",
-   "fix": "843: on a pale layout the empty tile is a plain pale one with the layout's dark ink. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen."
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: on a pale layout the empty tile is a plain pale one with the layout's dark ink. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen.",
+   "hardware_843": "8.7 to 12.1 : 1."
+  },
+  {
+   "id": "D632",
+   "title": "Windows follow the home layout: Save sync, Cloud (Google Drive) and 'No manual yet' stay brown and orange in every layout (ShelfDialog without layoutAware)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; app/src/main/java/com/shelf/launcher/ui/SaveSyncUi.kt",
+   "fix": "none yet"
+  },
+  {
+   "id": "D633",
+   "title": "Lower screen: white words on pale keys: Side panels' Play 2.1 : 1, Bubble home's Start 2.3 and lit key 2.5, Disc station's lit key 2.8",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+   "fix": "none yet"
   }
  ]
 }
