@@ -4,12 +4,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
 import com.shelf.launcher.data.HomeLayout
 
@@ -81,6 +83,7 @@ private fun DrawScope.rrLine(c: Color, r: Rect, rad: Float, w: Float) = drawRoun
 private fun vgrad(a: Color, b: Color, r: Rect) = Brush.verticalGradient(listOf(a, b), r.top, r.bottom)
 /** A corner of a [poly] (px). */
 private class P(val x: Float, val y: Float)
+private fun DrawScope.poly(b: Brush, vararg p: P) = drawPath(Path().apply { moveTo(p[0].x, p[0].y); for (i in 1 until p.size) lineTo(p[i].x, p[i].y); close() }, b)
 private fun DrawScope.poly(c: Color, vararg p: P) = drawPath(Path().apply { moveTo(p[0].x, p[0].y); for (i in 1 until p.size) lineTo(p[i].x, p[i].y); close() }, c)
 
 /** A screen's lines and the light on its glass. */
@@ -103,14 +106,20 @@ private fun DrawScope.plank(y: Float, edge: Color, body: Color) {
 }
 
 private val SPINE = listOf(0xFF6A3B3B, 0xFF37506E, 0xFF5B4A2E, 0xFF2F5A48, 0xFF4B3A66, 0xFF6B5A3A).map { Color(it) }
+/** The game shelf's own cases: dark, red-brown. */
+private val SPINE_WOOD = listOf(0xFF4A1F1A, 0xFF33201A, 0xFF5A2B1E, 0xFF2B1A14, 0xFF4F2622, 0xFF3D2518).map { Color(it) }
+/** The case stacks' own: near black. */
+private val SPINE_DARK = listOf(0xFF17181C, 0xFF202127, 0xFF121316, 0xFF26272E).map { Color(it) }
 
 /** [n] cases standing spine-out from [x0] towards [dir] (-1 left, 1 right), on [base]; [fall]: each one that much lower than the last. */
-private fun DrawScope.spines(x0: Float, dir: Int, n: Int, base: Float, h: Float, w: Float, seed: Int, fall: Float = 0f) {
+private fun DrawScope.spines(x0: Float, dir: Int, n: Int, base: Float, h: Float, w: Float, seed: Int, fall: Float = 0f, tones: List<Color> = SPINE, titled: Boolean = false) {
     for (k in 0 until n) {
         val hh = h * (0.66f + 0.28f * lowerNoise(seed + k)) * (1f - fall * k)
         val x = x0 + dir * (w + 2f * density) * k - (if (dir < 0) w else 0f)
-        drawRect(SPINE[(seed + k) % SPINE.size], Offset(x, base - hh), Size(w, hh))
-        drawRect(Color.White.copy(alpha = 0.22f), Offset(x + w * 0.25f, base - hh * 0.84f), Size(w * 0.5f, hh * 0.12f))
+        drawRect(tones[(seed + k) % tones.size], Offset(x, base - hh), Size(w, hh))
+        // (the name down the spine, as a pale line - too small to be words; or the maker's label near the top)
+        if (titled) drawRect(Color.White.copy(alpha = 0.42f), Offset(x + w * 0.42f, base - hh * 0.86f), Size(maxOf(1f, w * 0.16f), hh * (0.4f + 0.3f * lowerNoise(seed + k + 40))))
+        else drawRect(Color.White.copy(alpha = 0.22f), Offset(x + w * 0.25f, base - hh * 0.84f), Size(w * 0.5f, hh * 0.12f))
         drawRect(Color.Black.copy(alpha = 0.28f), Offset(x + w - 1.5f * density, base - hh), Size(1.5f * density, hh))
     }
 }
@@ -135,57 +144,77 @@ private fun DrawScope.brackets(r: Rect, c: Color, len: Float, w: Float) {
 
 // ---- the stages -------------------------------------------------------------------------------------------------------------
 
-private fun tvCabinet(s: Size) = s.box().frac(0f, 0.01f, 0f, 0.27f)
+private fun tvCabinet(s: Size) = s.box().frac(0.02f, 0f, 0.02f, 0.37f)
 
-/** TV room: the set on its legs, the game on its screen, the console under it with its lead. */
+/** TV room: the set on its legs on the sideboard, the game on its screen, the console on the shelf under it. */
 private val StageTv = LowerStage(
-    wide = true, crop = true, slot = { s, _ -> tvCabinet(s).frac(0.07f, 0.13f, 0.26f, 0.17f) },
+    wide = true, crop = true, slot = { s, _ -> tvCabinet(s).frac(0.06f, 0.13f, 0.24f, 0.16f) },
     behind = { scr, look ->
-        val d = density
+        val d = density; val w = size.width; val h = size.height
         val cab = tvCabinet(size)
-        val con = Rect(size.width * 0.14f, size.height * 0.83f, size.width * 0.86f, size.height * 0.97f)
-        drawLine(Color(0xFF15161A), Offset(con.left + con.width * 0.22f, con.top + 2 * d), Offset(cab.left + cab.width * 0.3f, cab.bottom), 2 * d)
-        for (x in listOf(cab.left + cab.width * 0.1f, cab.right - cab.width * 0.16f)) drawRect(Color(0xFF2A160B), Offset(x, cab.bottom - 1f), Size(cab.width * 0.06f, 7 * d))
+        // the sideboard: its top, the open shelf under it (dark, the wall behind), its sides and its foot
+        val board = Rect(0f, h * 0.69f, w, h * 0.69f + maxOf(4 * d, h * 0.03f))
+        val bay = Rect(w * 0.03f, board.bottom, w * 0.97f, h - 4 * d)
+        drawRect(Color(0xFF1B0F08), bay.topLeft, bay.size)
+        drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent), bay.top, bay.top + bay.height * 0.5f), bay.topLeft, Size(bay.width, bay.height * 0.5f))
+        for (x in listOf(bay.left, bay.right - 5 * d)) drawRect(Color(0xFF4A2A12), Offset(x, bay.top), Size(5 * d, bay.height))
+        drawRect(Color(0xFF4A2A12), Offset(w * 0.01f, h - 4 * d), Size(w * 0.98f, 4 * d))
+        // the set's legs, then the set
+        for ((x, lean) in listOf(cab.left + cab.width * 0.14f to -1f, cab.right - cab.width * 0.14f to 1f)) {
+            val lw = cab.width * 0.035f
+            poly(Color(0xFF2A160B), P(x - lw, cab.bottom - 2 * d), P(x + lw, cab.bottom - 2 * d), P(x + lw * 0.6f + lean * lw, board.top), P(x - lw * 0.6f + lean * lw, board.top))
+        }
         rr(vgrad(Color(0xFF7A4A24), Color(0xFF41240F), cab), cab, 10 * d)
-        rr(Color(0xFF2B180C), cab.frac(0.03f, 0.06f, 0.03f, 0.08f), 8 * d)
+        rrLine(Color(0xFFB07A42).copy(alpha = 0.5f), cab.grown(-1 * d), 9 * d, 1f * d)
+        rr(Color(0xFF2B180C), cab.frac(0.03f, 0.06f, 0.03f, 0.07f), 8 * d)
         rr(Color(0xFF0E0C0B), scr.grown(5 * d), 12 * d)
         // the two dials and the speaker beside the screen
         val cx = (scr.right + 5 * d + cab.right - cab.width * 0.03f) / 2f
-        val kr = minOf(cab.width * 0.05f, cab.height * 0.085f)
+        val kr = minOf(cab.width * 0.055f, cab.height * 0.085f)
         for (k in 0..1) {
-            val c = Offset(cx, cab.top + cab.height * (0.27f + 0.2f * k))
+            val c = Offset(cx, cab.top + cab.height * (0.25f + 0.2f * k))
             drawCircle(Color(0xFFC79A55), kr, c); drawCircle(Color(0xFF6B4A22), kr * 0.45f, c)
             drawLine(Color(0xFF2B180C), c, Offset(c.x, c.y - kr * 0.9f), 1.5f * d)
         }
-        for (k in 0..3) { val y = cab.top + cab.height * (0.62f + 0.055f * k); drawLine(Color(0xFF6B4A22), Offset(cx - kr, y), Offset(cx + kr, y), 1.5f * d) }
-        // the console: its slot, two sockets, the light that says it is on
-        rr(vgrad(Color(0xFF3F434C), Color(0xFF1F2126), con), con, 6 * d)
-        rr(Color(0xFF121317), con.frac(0.3f, 0.16f, 0.3f, 0.6f), 2 * d)
+        for (k in 0..4) { val y = cab.top + cab.height * (0.6f + 0.05f * k); drawLine(Color(0xFF6B4A22), Offset(cx - kr, y), Offset(cx + kr, y), 1.5f * d) }
+        // the board the set stands on (over the legs' feet)
+        drawRect(vgrad(Color(0xFF8A5630), Color(0xFF55301A), board), board.topLeft, board.size)
+        drawRect(Color(0xFFC48E56), board.topLeft, Size(board.width, 1.5f * d))
+        // the console on the shelf: its slot, two sockets, the light that says it is on - and its lead up to the set
+        val con = Rect(w * 0.2f, bay.top + bay.height * 0.3f, w * 0.8f, bay.bottom)
+        drawLine(Color(0xFF0B0B0D), Offset(con.left + con.width * 0.85f, con.top + 2 * d), Offset(con.left + con.width * 0.85f, bay.top), 2 * d)
+        rr(vgrad(Color(0xFF474B55), Color(0xFF22242A), con), con, 5 * d)
+        drawRect(Color.White.copy(alpha = 0.14f), Offset(con.left + 5 * d, con.top + 1f), Size(con.width - 10 * d, 1f * d))
+        rr(Color(0xFF121317), con.frac(0.3f, 0.16f, 0.3f, 0.62f), 2 * d)
         for (k in 0..1) rr(Color(0xFF121317), con.frac(0.08f + 0.11f * k, 0.56f, 0.84f - 0.11f * k, 0.2f), 2 * d)
+        drawCircle(look.accent.copy(alpha = 0.3f), 5f * d, Offset(con.right - con.width * 0.1f, con.top + con.height * 0.68f))
         drawCircle(look.accent, 2.5f * d, Offset(con.right - con.width * 0.1f, con.top + con.height * 0.68f))
     },
     over = { scr, _ -> glass(scr) }
 )
 
-/** Game shelf: the case stands on the board, its neighbours spine-out beside it. */
+/** Game shelf: the case stands in the shelf's bay - the board above, the board under it, its neighbours spine-out beside it. */
 private val StageShelf = LowerStage(
-    align = Alignment.BottomCenter, slot = { s, _ -> s.box().frac(0.18f, 0.02f, 0.18f, 0.09f) },
+    align = Alignment.BottomCenter, slot = { s, _ -> s.box().frac(0.18f, 0.1f, 0.18f, 0.09f) },
     behind = { r, _ ->
         val w = size.width * 0.065f
-        spines(r.left - 4 * density, -1, 2, r.bottom, r.height * 0.78f, w, 3)
-        spines(r.right + 4 * density, 1, 2, r.bottom, r.height * 0.78f, w, 7)
+        drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.14f)), 0f, r.bottom), Offset.Zero, Size(size.width, r.bottom))
+        spines(r.left - 4 * density, -1, 2, r.bottom, r.height * 0.84f, w, 3, tones = SPINE_WOOD, titled = true)
+        spines(r.right + 4 * density, 1, 2, r.bottom, r.height * 0.84f, w, 7, tones = SPINE_WOOD, titled = true)
+        plank(0f, Color(0xFFD9A066), Color(0xFF8A5A2B))
         plank(r.bottom, Color(0xFFD9A066), Color(0xFF8A5A2B))
     }
 )
 
-/** Case stacks: the row of cases falls away to both sides; the one pulled out stands on the dock. */
+/** Case stacks: the row of dark cases falls away to both sides; the one pulled out stands on the dock. */
 private val StageStacks = LowerStage(
-    align = Alignment.BottomCenter, slot = { s, _ -> s.box().frac(0.24f, 0.04f, 0.24f, 0.1f) },
+    align = Alignment.BottomCenter, slot = { s, _ -> s.box().frac(0.2f, 0.04f, 0.2f, 0.1f) },
     behind = { r, look ->
-        val w = size.width * 0.055f
-        spines(r.left - 5 * density, -1, 3, r.bottom, r.height * 0.86f, w, 11, fall = 0.1f)
-        spines(r.right + 5 * density, 1, 3, r.bottom, r.height * 0.86f, w, 17, fall = 0.1f)
+        val w = size.width * 0.045f
+        spines(r.left - 5 * density, -1, 3, r.bottom, r.height * 0.8f, w, 11, fall = 0.1f, tones = SPINE_DARK, titled = true)
+        spines(r.right + 5 * density, 1, 3, r.bottom, r.height * 0.8f, w, 17, fall = 0.1f, tones = SPINE_DARK, titled = true)
         drawOval(look.ink.copy(alpha = 0.12f), Offset(size.width * 0.04f, r.bottom - 5 * density), Size(size.width * 0.92f, 13 * density))
+        drawOval(look.ink.copy(alpha = 0.26f), Offset(size.width * 0.04f, r.bottom - 5 * density), Size(size.width * 0.92f, 13 * density), style = Stroke(1f * density))
     }
 )
 
@@ -238,11 +267,15 @@ private val StageStorage = LowerStage(
     }
 )
 
-/** Rental shop: the case on the shop's shelf, the neon under its lip, the NEW! flag. */
+/** Rental shop: the case on the shop's shelf against its purple wall, the neon over it and under the shelf's lip, the NEW! flag. */
 private val StageShop = LowerStage(
-    align = Alignment.BottomCenter, slot = { s, _ -> s.box().frac(0.17f, 0.02f, 0.17f, 0.15f) },
+    align = Alignment.BottomCenter, slot = { s, _ -> s.box().frac(0.17f, 0.11f, 0.17f, 0.15f) },
     tag = LowerTag("NEW!", Alignment.BottomStart, { Color(0xFF10222B) }, { Color(0xFF5FE3F0) }),
     behind = { r, _ ->
+        val d = density; val wall = Rect(0f, 0f, size.width, r.bottom + 2 * d)
+        rr(vgrad(Color(0xFF341D55), Color(0xFF1B0F2E), wall), wall, 6 * d)
+        drawRect(Brush.verticalGradient(listOf(Color(0xFFFF4FD8).copy(alpha = 0.3f), Color.Transparent), 7 * d, 7 * d + r.height * 0.3f), Offset(0f, 7 * d), Size(size.width, r.height * 0.3f))
+        rr(Color(0xFFFF7BE3), Rect(10 * d, 5 * d, size.width - 10 * d, 8 * d), 2 * d)
         plank(r.bottom, Color(0xFFD59B62), Color(0xFF8A5630))
         drawRect(Color(0xFFFF4FD8), Offset(0f, r.bottom + 7 * density), Size(size.width, 2 * density))
     }
@@ -343,17 +376,25 @@ private val StageCabinet = LowerStage(
     over = { scr, _ -> glass(scr, lines = 0.2f) }
 )
 
-/** Cube menu: the cover is the cube's near face - its far face and edges behind it. */
+/** Cube menu: the cover is the glass cube's near face - its top and its side behind it, the light under it. */
 private val StageCube = LowerStage(
-    slot = { s, _ -> s.box().frac(0.1f, 0.17f, 0.24f, 0.05f) },
+    slot = { s, _ -> s.box().frac(0.04f, 0.17f, 0.2f, 0.06f).fitted(1f, 0.5f, 0.6f) },
     behind = { r, look ->
-        val d = density; val dx = size.width * 0.14f; val dy = -size.height * 0.12f
-        val back = Rect(r.left + dx, r.top + dy, r.right + dx, r.bottom + dy)
-        drawRect(look.accent.copy(alpha = 0.07f), back.topLeft, back.size)
-        drawRect(look.accent.copy(alpha = 0.32f), back.topLeft, back.size, style = Stroke(1.5f * d))
-        for ((a, b) in listOf(r.topLeft to back.topLeft, r.topRight to back.topRight, r.bottomRight to back.bottomRight, r.bottomLeft to back.bottomLeft))
-            drawLine(look.accent.copy(alpha = 0.32f), a, b, 1.5f * d)
-        drawRect(look.accent.copy(alpha = 0.6f), r.topLeft, r.size, style = Stroke(1.5f * d))
+        val d = density
+        val dx = minOf(size.width * 0.15f, size.width - r.right - 2 * d); val dy = -minOf(size.width * 0.12f, r.top - 2 * d)
+        val edge = Color.White.copy(alpha = 0.4f)
+        drawOval(look.accent.copy(alpha = 0.2f), Offset(r.left - 4 * d, r.bottom - 5 * d), Size(r.width + dx + 8 * d, 12 * d))
+        poly(look.accent.copy(alpha = 0.34f), P(r.left, r.top), P(r.right, r.top), P(r.right + dx, r.top + dy), P(r.left + dx, r.top + dy))
+        poly(look.accent.copy(alpha = 0.2f), P(r.right, r.top), P(r.right + dx, r.top + dy), P(r.right + dx, r.bottom + dy), P(r.right, r.bottom))
+        drawRect(look.accent.copy(alpha = 0.12f), r.topLeft, r.size)
+        drawLine(edge, Offset(r.left + dx, r.top + dy), Offset(r.right + dx, r.top + dy), 1.2f * d)
+        drawLine(edge, Offset(r.right + dx, r.top + dy), Offset(r.right + dx, r.bottom + dy), 1.2f * d)
+        for ((a, b) in listOf(r.topLeft to Offset(r.left + dx, r.top + dy), r.topRight to Offset(r.right + dx, r.top + dy), r.bottomRight to Offset(r.right + dx, r.bottom + dy)))
+            drawLine(edge, a, b, 1.2f * d)
+    },
+    over = { r, _ ->
+        drawRect(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent), r.topLeft, Offset(r.left + r.width * 0.7f, r.top + r.height * 0.6f)), r.topLeft, r.size)
+        drawRect(Color.White.copy(alpha = 0.55f), r.topLeft, r.size, style = Stroke(1.2f * density))
     }
 )
 
@@ -414,10 +455,22 @@ private val StageTimeline = LowerStage(
     }
 )
 
-/** Spotlight: the lamp's cone on the picture. */
+/** Spotlight: the lamp's beam on the picture - dimmer outside it, towards the top corners (the name at the bottom stays as it is). */
 private val StageSpot = LowerStage(
     wide = true, crop = true, slot = { s, _ -> s.box() },
-    over = { r, _ -> drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), Offset(r.center.x, r.top - r.height * 0.1f), r.height * 1.05f), r.topLeft, r.size) }
+    over = { r, look ->
+        val rad = look.mediaCorner.toPx()
+        clipPath(Path().apply { addRoundRect(RoundRect(r, CornerRadius(rad, rad))) }) {
+            // (darkest in the corner, gone at the beam's edge: the foot of the corner on that edge is where the shade ends)
+            val a = r.width * 0.37f; val b = r.height * 0.7f; val t = a * b / (a * a + b * b)
+            for (sx in listOf(1f, -1f)) {
+                val x0 = if (sx > 0) r.left else r.right
+                val shade = Brush.linearGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent), Offset(x0, r.top), Offset(x0 + sx * b * t, r.top + a * t))
+                poly(shade, P(x0, r.top), P(x0 + sx * a, r.top), P(x0, r.top + b))
+            }
+            drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), Offset(r.center.x, r.top), r.height * 0.8f), r.topLeft, r.size)
+        }
+    }
 )
 
 /** Dashboard: the panel's corner marks on the picture. */
@@ -446,15 +499,21 @@ private val StageAiry = LowerStage(
     }
 )
 
-/** Panel dashboard: the game's panel in front, the next ones fanned out behind its edge. */
+/** Panel dashboard: the game's panel in front with its lit edge, the next panels smaller and smaller behind it. */
 private val StagePanels = LowerStage(
-    wide = true, crop = true, slot = { s, _ -> Rect(0f, 0f, s.width * 0.9f, s.height) },
+    wide = true, crop = true, slot = { s, _ -> Rect(0f, 0f, s.width * 0.86f, s.height) },
     behind = { r, look ->
-        for (k in 1..3) {
-            val x = r.right + (k - 1) * size.width * 0.034f
-            rr(look.ink.copy(alpha = 0.4f - 0.1f * k), Rect(x + 2 * density, size.height * 0.07f * k, x + size.width * 0.03f, size.height * (1f - 0.07f * k)), 2 * density)
+        val d = density
+        for (k in 3 downTo 1) {
+            val inset = size.height * 0.085f * k
+            val p = Rect(r.right - 12 * d, inset, r.right + size.width * 0.045f * k, size.height - inset)
+            rr(Color.Black.copy(alpha = 0.12f), Rect(p.left, p.top + 2 * d, p.right + 2 * d, p.bottom + 2 * d), 2 * d)
+            rr(vgrad(Color.White, Color(0xFFDADFD6), p), p, 2 * d)
+            drawRect(Color.Black.copy(alpha = 0.1f * k), p.topLeft, p.size)
+            rrLine(look.ink.copy(alpha = 0.2f), p, 2 * d, 1f * d)
         }
-    }
+    },
+    over = { r, look -> val d = density; drawRect(look.accent, Offset(r.left + d, r.top + d), Size(r.width - 2 * d, r.height - 2 * d), style = Stroke(2 * d)) }
 )
 
 /** Resume & discover: the game you were in, flagged. */

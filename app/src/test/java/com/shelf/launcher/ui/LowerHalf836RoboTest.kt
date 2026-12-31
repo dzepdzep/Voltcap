@@ -66,6 +66,8 @@ internal class LowerHalf836RoboTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private val pictures = System.getenv("VOLTCAP_LOWER")
+    /** For the pictures: another game in the middle (a tall cover, a wide one, one with no picture) - the files get its first word. */
+    private val star = System.getenv("VOLTCAP_LOWER_GAME")?.takeIf { it.isNotBlank() } ?: "Golden Sun"
     private val artDir = File("build/realart")
     private val lib = listOf(
         Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
@@ -202,12 +204,12 @@ internal class LowerHalf836RoboTest {
             if (only.isNotEmpty() && l.name !in only) continue
             for ((w, h, tag) in sizes) for (font in listOf(1f, 1.3f)) {
                 // a game in the middle of the list with a long name beside it
-                val s = Shot(l, w, h, font, "Golden Sun", "${l}_${tag}_x${if (font == 1f) "10" else "13"}")
+                val s = Shot(l, w, h, font, star, "${l}_${tag}_x${if (font == 1f) "10" else "13"}${if (star == "Golden Sun") "" else "_" + star.substringBefore(' ')}")
                 shot = s
                 if (pictures != null) settleLoads() else frames(12)
                 val where = s.name
                 val all = texts().joinToString(" | ").lowercase()
-                if ("golden sun" !in all) bad += "$where: the game's name is missing"
+                if (star.lowercase() !in all) bad += "$where: the game's name is missing"
                 val bs = buttons()
                 if (bs.size < 6) bad += "$where: only ${bs.size} keys"
                 val screen = Rect(0f, 0f, w.value, h.value)
