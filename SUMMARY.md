@@ -1,3 +1,25 @@
+# Update 909 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish (owner: "improve anything else you can as well pls"); for the version after v0.7.2
+- **Very long achievements (D952):** opened in a game window whose list is shorter than the text, Down first reads on to its end, then goes to the next one; Up the same way back.
+- **Pocket Quest (D953):** a longer story stands in whole lines and turns its pages ("1/2"); it slid past as one line.
+- **Blades:** locked achievements' names and texts are stronger.
+- **Less work per step:** the size a text needs is found in a few tries instead of trying every size, and names and empty covers already measured are remembered (5 to 8 % less in Voltcap row, Cross menu and Spotlight; measured in the cloud only).
+- All 173 presets looked through as cloud renders.
+- Files: ui: FitText, StyleHomes, NoArtCover, NativePageKit, StylePocketQuest, WinPagesBlade. Tests: LongAch909RoboTest (new).
+- Checked in the cloud. Not tested on a device (HW-108).
+
+# Update 908 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Case stacks with many consoles (D137); for the version after v0.7.2
+- With games of many consoles, every new case read its console's pictures from the app file while the screen waited: 74 in 40 steps. None now; also in Case flow and Rental shop. The logos of the consoles you have are read shortly after the start.
+- Memory: at most 48 MB, less on small devices, and it goes first when memory runs short.
+- Files: ui: Case3D, FitText, CategoryWarmup. Tests: ManyConsoles908RoboTest (new), Fix886RoboTest.
+- Checked in the cloud (pictures counted). How smooth it is has to be measured on the Thor (HW-108.2).
+
+# Update 907 (31 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Thor check of qa-904 found (D946 to D951); for the version after v0.7.2
+- **Screensaver on two screens (D946):** both fade in and out together; no picture of the last time.
+- **Cube menu's window, largest text (D947):** a whole achievement can be read. **First start (D948):** L1 / R1 work right after a touch. **Lower screen beside an app (D949):** nothing overlaps. **Choose a category (D950):** one light. **Keys' line (D951):** words stay whole.
+- QA: the hook for the lower screen's page beside an app follows the switch (HW-104.3 can be tested).
+- Files: ui: ScreenSaver, LauncherScreen, WinPagesCube, ScaledDialog, SecondScreenHome, CompanionHub, CategoryScreen, WindowKeys, TestHooks. Tests: Fix907RoboTest, CubeWall907RoboTest (new), FirstStart903RoboTest.
+- Checked in the cloud. Not tested on a device (HW-108).
+
 # Update 904 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - smoother moments (owner: "Do all five in order", 5 of 5); for the version after v0.7.2
 - **Cardboard box (D829):** back in a category you have seen, the box is full in the very first frame. Its cases are painted from small kept pictures until the real ones are made; before, it stood empty for 5 frames. The kept pictures take 16 MB at most and go first when memory runs short.
 - **Settings:** the simple list (900) has less to make when it opens; nothing else changed there. **Case stacks held:** nothing left in the code that is rebuilt for nothing; its last hardware numbers were good (0.5 to 5 % late frames). Both are to be measured on a device.

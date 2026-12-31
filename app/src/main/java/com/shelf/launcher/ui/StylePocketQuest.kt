@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -852,10 +853,38 @@ private fun PqInfoLines(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
         val summary = meta?.summary?.trim()?.takeIf { it.isNotEmpty() }
         if (descOn && summary != null) {
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
-            FullText(
-                summary, color = pal.muted, fontSize = if (compact) 11.sp else 13.sp, lineHeight = if (compact) 14.sp else 18.sp,
-                maxLines = if (compact) 2 else 4
-            )
+            PqStory(summary, pal, if (compact) 11f else 13f, if (compact) 2 else 4)
+        }
+    }
+}
+
+/** 909: the sizes (sp, largest first) a story of [size] may take before it is shown in pages. Pure. */
+internal fun pqStorySizes(size: Float): List<Float> = generateSequence(size) { it - 0.5f }.takeWhile { it >= minOf(size, 11f) }.toList()
+
+/**
+ * 909: the game's story, whole where it fits (a little smaller if need be), else in pages of whole lines ([PagedStory]). It was one line
+ * sliding past with an empty line under it. The room is [lines] lines whatever the game, so nothing around it moves.
+ */
+@Composable
+private fun PqStory(text: String, pal: PqPalette, size: Float, lines: Int) {
+    val lead = 1.34f
+    val sizes = pqStorySizes(size)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val w = constraints.maxWidth
+        val h = constraints.maxHeight
+        val base = androidx.compose.material3.LocalTextStyle.current
+        val fits = remember(text, w, h, size, lines, density, base) {
+            sizes.firstOrNull { sp ->
+                val lay = measurer.measure(text, base.copy(fontSize = sp.sp, lineHeight = (sp * lead).sp), constraints = androidx.compose.ui.unit.Constraints(maxWidth = w.coerceAtLeast(1)))
+                lay.lineCount <= storyLinesThatFit(h, with(density) { (sp * lead).sp.toPx() }, lines + 1)
+            }
+        }
+        val room = with(density) { (size * lead).sp.toDp() } * lines
+        Box(Modifier.fillMaxWidth().heightIn(min = room)) {
+            if (fits != null) Text(text, color = pal.muted, fontSize = fits.sp, lineHeight = (fits * lead).sp)
+            else PagedStory(text, pal.muted, sizes.last().sp, (sizes.last() * lead).sp, lines)
         }
     }
 }
@@ -1372,7 +1401,7 @@ private fun PqDetails(c: StyleCtx, pal: PqPalette, compact: Boolean) {
                     val summary = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }
                     if (Features.pqDescription.state.value && summary != null) {
                         Spacer(Modifier.height(5.dp))
-                        FullText(summary, color = pal.muted, fontSize = if (compact) 10.sp else 12.sp, lineHeight = if (compact) 13.sp else 16.sp, maxLines = if (compact) 2 else 3)
+                        PqStory(summary, pal, if (compact) 10.5f else 12f, if (compact) 2 else 3)
                     }
                     Spacer(Modifier.height(if (compact) 5.dp else 8.dp))
                     val list = rememberLazyListState()

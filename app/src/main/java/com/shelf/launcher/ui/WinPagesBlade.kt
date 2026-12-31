@@ -104,13 +104,13 @@ private fun BladeAchievements(ctx: WinSceneCtx, live: Boolean, glow: Color, ink:
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     NativeBadge(ach.badgeName, ach.title, earned, glow, Modifier.size(30.dp), shape = RoundedCornerShape(2.dp))
                                     Spacer(Modifier.width(10.dp))
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) c else c.copy(alpha = 0.6f), fontSize = 14.sp, fontWeight = FontWeight.Normal,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) c else c.copy(alpha = 0.76f), fontSize = 14.sp, fontWeight = FontWeight.Normal, // (909: 4.0 : 1 on the Thor)
                                         lineHeight = 17.sp, modifier = Modifier.weight(1f))
                                     Text(achWorth(ach, " G"), color = c, fontSize = 13.sp, fontWeight = FontWeight.Medium, softWrap = false, modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(achOpened(d, ach), color = c, fontSize = 12.sp, fontWeight = FontWeight.Light, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
-                                    else WinRowText(d, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    else WinRowText(d, color = c.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                                 }
                             }
                         }, darkInk = ink)

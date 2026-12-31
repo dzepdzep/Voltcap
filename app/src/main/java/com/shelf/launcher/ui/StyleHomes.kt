@@ -1511,7 +1511,8 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         // last line cut at the tile's edge. The size also steps down until the whole name fits the height left, to the readable minimum.)
         val availH = if (constraints.hasBoundedHeight) constraints.maxHeight - with(androidx.compose.ui.platform.LocalDensity.current) { band.coerceAtLeast(0.dp).roundToPx() } else Int.MAX_VALUE
         val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-        val size = remember(name, avail, availH, style, fontScale) {
+        val asked = listOf(name, avail, availH, style, fontScale, androidx.compose.ui.platform.LocalDensity.current.density, tiny, plateLh)
+        val size = remember(asked) { plateSizes.get(asked) ?: run {
             val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
             val min = if (tiny) tinyPlateMin(fontScale) else fitMin(12.sp).value
             var sp = 12f
@@ -1529,8 +1530,8 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
             // line's height times n came out a line more than FullText then reserved (RP Classic x1.3: 4 lines in a 34 dp plate))
             val lines = if (availH == Int.MAX_VALUE || availH <= 0) 4 else
                 (NAME_PLATE_LINES downTo 1).firstOrNull { n -> measurer.measure(List(n) { "Ag" }.joinToString("\n"), lh(sp), maxLines = n, softWrap = false).size.height <= availH } ?: 1
-            sp.sp to lines
-        }
+            (sp.sp to lines).also { plateSizes.put(asked, it) }
+        } }
         FullText(
             name, color = color, fontSize = size.first, lineHeight = plateLh,
             textAlign = TextAlign.Center, maxLines = size.second,
@@ -1549,6 +1550,9 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
     }
     }
 }
+
+/** 909: the sizes worked out for the names on tiles, kept for the way back (a dozen measurements each). */
+private val plateSizes = android.util.LruCache<List<Any?>, Pair<androidx.compose.ui.unit.TextUnit, Int>>(600)
 
 /**
  * 808 (D445): whether [name] fits a no-art tile of [tileW] x [tileH] under the console badge's band - the plate's own sums (6 dp margin,

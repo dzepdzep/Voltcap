@@ -365,6 +365,18 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-108 Updates 907 to 909 (for the version after v0.7.2) - OPEN
+Level 1, QA app only. Put theme, layout, text size and the Save Vault's look ("By console", Y) back afterwards.
+1. Thor, two screens, screensaver: let it start, end it, let it start again, recorded: both screens fade in together, the lower one never shows a picture of the time before (D946).
+2. gfxinfo, Case stacks, category All with games of many consoles, Right held 2 s, 5 times; Super Nintendo alone twice (before: All 91 to 99 % janky, 85 to 101 ms; Super Nintendo 18 to 19 %). Then All in Case flow and Rental shop, twice each (D137).
+3. Largest text (font 1.6, parts 1.5): Cube menu's window, Achievements: at least one is whole (D947). R1 panel: the line of keys breaks no word (D951).
+4. First setup (hook `--ei voltcap_test_setup 0`): touch beside the keys, then R1 at once: the step turns (D948). The same in Settings and in a game's window: a touch, then L1 / R1.
+5. Thor, lower screen beside an app: open a game's sheet and the note under Achievements: nothing overlaps (D949). HW-104.3 can be tested now (the hook follows the switch).
+6. Choose a category: go up to the keys in the header: one light only (D950).
+7. A very long achievement opened in Camera's and Discs' window: Down reads to its end, then goes on; Up back to its start; held it runs through (D952). A normal one still takes one press.
+8. Pocket Quest, a game with a long story and one with a short one: whole lines, the pages turn by themselves, nothing moves from game to game (D953).
+9. Blades' window, locked achievements: easy to read, in Ember and Lobby.
+
 ### HW-107 Updates 900 to 906 (for the version after v0.7.2) - PARTLY RUN 31 Dec 2026 on the Thor (qa-904-3e5b2cc, 0 crashes): 2, 3, 4, 7, 8, 11, 12, 13 PASS; 1 PASS beside an app, with a game NOT TESTED; 5 and 9 PASS in part; 10 PASS but for D948; 6 NOT TESTED; 14 measured (D137). The Flip 2 was not connected: 5 to 14 stay OPEN for it
 Results: docs/qa-evidence/hw-20261231-904/RESULTS.md. New: D946 to D951.
 Level 1, QA app only. Put theme, layout, text size and the second screen's settings back afterwards.

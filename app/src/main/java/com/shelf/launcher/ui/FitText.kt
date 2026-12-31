@@ -832,7 +832,7 @@ internal data class WholeWordsAutoSize(val max: Float, val min: Float, val longe
         var s = max
         if (w > 0 && w != Constraints.Infinity && longest.isNotEmpty()) {
             val word = androidx.compose.ui.text.AnnotatedString(longest)
-            while (s > min && performLayout(Constraints(), word, s.sp).size.width > w) s = maxOf(min, s - 1f)
+            s = largestThatFits(max, min, 1f) { performLayout(Constraints(), word, it.sp).size.width <= w }
         }
         performLayout(constraints, text, s.sp)
         return s.sp
@@ -849,7 +849,7 @@ internal data class SoftWordsAutoSize(val max: Float, val min: Float) : androidx
         constraints: Constraints, text: androidx.compose.ui.text.AnnotatedString
     ): TextUnit {
         var fits = 0f
-        var s = max
+        var s = largestThatFits(max, min, 0.5f) { !performLayout(constraints, text, it.sp).hasVisualOverflow }
         while (true) {
             val r = performLayout(constraints, text, s.sp)
             if (!r.hasVisualOverflow) {
@@ -879,11 +879,22 @@ internal data class WholeWordsFitAutoSize(val max: Float, val min: Float, val wo
         if (w > 0 && w != Constraints.Infinity) {
             // (800, D436: every word measured - the most letters is not always the widest, 'Metroid' vs 'Fusion')
             fun widest(sz: Float) = words.maxOfOrNull { performLayout(Constraints(), androidx.compose.ui.text.AnnotatedString(it), sz.sp).size.width } ?: 0
-            while (s > min && (widest(s) > w || performLayout(constraints, text, s.sp).hasVisualOverflow)) s = maxOf(min, s - 0.5f)
+            s = largestThatFits(max, min, 0.5f) { widest(it) <= w && !performLayout(constraints, text, it.sp).hasVisualOverflow }
         }
         performLayout(constraints, text, s.sp)
         return s.sp
     }
+}
+
+/**
+ * 909: the largest of [max], [max] - [step], ... [min] that [fits] ([min] when none does), found by halving. A name that had to shrink was laid
+ * out once for every half step - up to 24 times, and again on every frame of a card that grows - now five or so for the same size. Pure.
+ */
+internal inline fun largestThatFits(max: Float, min: Float, step: Float, fits: (Float) -> Boolean): Float {
+    if (max <= min || fits(max)) return max
+    var no = 0; var yes = kotlin.math.ceil((max - min) / step).toInt()
+    while (yes - no > 1) { val mid = (no + yes) / 2; if (fits(maxOf(min, max - mid * step))) yes = mid else no = mid }
+    return maxOf(min, max - yes * step)
 }
 
 /** 800 (D436): the words a name breaks between (spaces, line breaks; a hyphen stays with its word - the line may break after it). Pure. */

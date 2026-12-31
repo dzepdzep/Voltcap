@@ -91,14 +91,17 @@ class ManyConsoles908RoboTest {
         } } }
         val out = java.io.File("build/pics908.txt"); out.writeText("")
         val main = Thread.currentThread()
-        for (l in HomeLayout.pickable.filter { it !in listOf(HomeLayout.TILES, HomeLayout.HERO, HomeLayout.GRID, HomeLayout.TV) }) {
+        val want = System.getenv("VOLTCAP_PICS").orEmpty().split(",")
+        for (l in HomeLayout.pickable.filter { it !in listOf(HomeLayout.TILES, HomeLayout.HERO, HomeLayout.GRID, HomeLayout.TV) && (want == listOf("1") || it.name in want) }) {
             compose.runOnUiThread { layout = l; focus = 0 }; frames(50); Thread.sleep(150); frames(10)
-            var on = true; val hits = HashMap<String, Int>(); var n = 0
+            var on = true; val hits = HashMap<String, Int>(); var n = 0; val own = HashMap<String, Int>()
             val t = kotlin.concurrent.thread { while (on) { Thread.sleep(1); val st = main.stackTrace; if (st.none { it.methodName == "frames" }) continue; n++
+                st.filter { "shelf.launcher" in it.className && "908" !in it.className }.map { it.className.substringAfterLast('.') + "." + it.methodName + ":" + it.lineNumber }.toSet().forEach { k -> own.merge(k, 1, Int::plus) }
                 if (st.take(12).any { e -> listOf("BitmapFactory", "AssetManager", "ImageDecoder", "FileInputStream", "android.graphics.Bitmap", "BitmapNatives", "SharedPreferences").any { it in e.className } })
                     hits.merge(st.filter { "shelf.launcher" in it.className && "908" !in it.className }.take(2).joinToString(" < ") { it.className.substringAfterLast('.') + ":" + it.lineNumber }, 1, Int::plus) } }
             val c = cpu(); repeat(20) { compose.runOnUiThread { StepPace.mark(); focus++ }; repeat(3) { frames(1); Thread.sleep(3) } }; val per = (cpu() - c) / 60
             on = false; t.join()
+            if (want != listOf("1")) java.io.File("build/own908_$l.txt").writeText(own.entries.sortedByDescending { it.value }.take(80).joinToString("\n") { "${it.value * 100 / n.coerceAtLeast(1)}% ${it.key}" })
             out.appendText("$l ${"%.1f".format(per)} ms a frame, pictures ${hits.values.sum() * 100 / n.coerceAtLeast(1)}% " + hits.entries.sortedByDescending { it.value }.take(4).joinToString("; ") { "${it.value} ${it.key}" } + "\n")
         }
     }

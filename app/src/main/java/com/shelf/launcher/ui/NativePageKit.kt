@@ -579,6 +579,13 @@ internal fun NativeRows(
             try {
                 // (the list's own index of the lit row - a list may have items before its rows, the crate's head line: 682ar)
                 val at = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == ctl.focusedKey }?.index ?: -1
+                // (909, Thor HW-106.12: an opened achievement taller than Camera's or Discs' window could not be read to its end - the light
+                // went on to the next one. A press reads on in it first; a held direction doesn't stop for it.)
+                val rest = if (from >= 0 && at >= 0 && queued[0] <= 1) nativeRowRest(state, ctl.focusedKey, edgePx.floatValue, down) else 0
+                if (rest != 0) {
+                    val went = if (glideOn) state.animateScrollBy(rest.toFloat(), androidx.compose.animation.core.tween(180)) else state.scrollBy(rest.toFloat())
+                    if (kotlin.math.abs(went) >= 1f) continue
+                }
                 if (from >= 0 && at >= 0 && !state.isScrollInProgress) nativeRowsNudge(state, if (down) at + 1 else at - 1, down)
                 var ok = fm.moveFocus(d); var waited = 0
                 // (a move after the rows were left - the presses past the last row - is made once, as the window would, not retried)
@@ -690,6 +697,22 @@ internal fun nativeRowsMissing(top: Int, bottom: Int, view: Int): Int = when {
     bottom > view -> bottom - view
     top < 0 -> top
     else -> 0
+}
+
+/** 909: how far (px, down positive) a row from [top] to [bottom], taller than the whole [view], still has to be read, kept [edge] clear of the fades; 0 = move on. Pure. */
+internal fun rowRest(top: Int, bottom: Int, view: Int, edge: Int, down: Boolean): Int {
+    if (view <= 0 || bottom - top <= view) return 0
+    val step = view * 2 / 3
+    val left = if (down) bottom + edge - view else top - edge
+    return (if (down) left.coerceIn(0, step) else left.coerceIn(-step, 0)).let { if (it in -2..2) 0 else it }
+}
+
+private fun nativeRowRest(state: androidx.compose.foundation.lazy.LazyListState, key: Any?, edge: Float, down: Boolean): Int {
+    val info = state.layoutInfo
+    val r = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return 0
+    val first = r.index == 0
+    val last = r.index == info.totalItemsCount - 1
+    return rowRest(r.offset, r.offset + r.size, info.viewportEndOffset - info.afterContentPadding, if (if (down) last else first) 0 else edge.toInt(), down)
 }
 
 /** 839: scrolls the lit row whole into view, smoothly and only by what is missing (a row that grows on the way included); [atOnce]: no glide. */

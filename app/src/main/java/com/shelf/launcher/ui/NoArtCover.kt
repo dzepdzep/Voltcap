@@ -52,6 +52,8 @@ internal fun noArtPlan(w: Float, h: Float, named: Boolean, optional: Boolean = f
     for (s in NO_ART_STACK) if (h * (1f - s) >= NO_ART_MIN && fits(w, h * s)) return NoArtPlan.STACK to s
     return (if (optional) NoArtPlan.PICTURE else NoArtPlan.NAME) to 1f
 }
+/** 909: the plans made, kept: up to sixteen text measurements each, again for every tile that came back into view. */
+private val plans = android.util.LruCache<List<Any?>, Pair<Dp, Pair<NoArtPlan, Float>>>(600)
 private val NO_ART_SIDE = floatArrayOf(0.5f, 0.56f, 0.62f)
 private val NO_ART_STACK = floatArrayOf(0.44f, 0.5f, 0.56f, 0.62f, 0.68f)
 /** The console is still a picture at this height / width (dp). */
@@ -147,15 +149,16 @@ internal fun NoArtCover(platform: String?, hue: Int, title: String?, modifier: M
         val badges = badge && !small && com.shelf.launcher.data.Features.consoleBadges.value
         // (the roomy plate keeps 1 - 2 dp at its edges: on a tile that isn't tiny the name touched the frame)
         val roomForAir = if (small && minOf(maxWidth, maxHeight) >= 64.dp) 3.dp else 0.dp
-        val (air, planned) = remember(name, maxWidth, maxHeight, style, dens, badges, small, optional) {
+        val asked = listOf(name, maxWidth, maxHeight, style, dens.density, dens.fontScale, badges, small, optional)
+        val (air, planned) = remember(asked) { plans.get(asked) ?: run {
             fun plan(air: Dp) = noArtPlan(maxWidth.value, maxHeight.value, !name.isNullOrBlank(), optional) { w, h ->
                 val lost = if (badges) (noArtBand(maxWidth) - noArtBand(w.dp)).coerceAtLeast(0.dp) else 0.dp
                 namePlateFitsUnderBand(name.orEmpty(), w.dp - air * 2, h.dp - lost - air, measurer, style, dens, badges = badges, tiny = small)
             }
             // (the console before the margin: where both only fit to the edge, they stay as they were)
             val airy = plan(roomForAir)
-            if (airy.first == NoArtPlan.NAME && roomForAir > 0.dp) 0.dp to plan(0.dp) else roomForAir to airy
-        }
+            (if (airy.first == NoArtPlan.NAME && roomForAir > 0.dp) 0.dp to plan(0.dp) else roomForAir to airy).also { plans.put(asked, it) }
+        } }
         val (plan, share) = planned
         if (nameShare != null) androidx.compose.runtime.SideEffect { nameShare.floatValue = if (plan == NoArtPlan.SIDE) share else 0f }
         val corner = badgeCornerOr(Alignment.TopStart)
