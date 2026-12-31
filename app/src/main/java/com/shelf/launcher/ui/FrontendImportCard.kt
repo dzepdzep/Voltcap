@@ -28,7 +28,7 @@ internal fun FrontendImportCard(games: List<Game>, romRoots: List<String>) {
     var result by remember { mutableStateOf<String?>(null) }
     ShelfCard {
         MutedNote(
-            "Brings over favourites, custom collections and last played from ES-DE, Pegasus and Daijisho playlists. " +
+            "Brings over favorites, custom collections and last played from ES-DE, Pegasus and Daijisho playlists. " +
                 "Games are matched by file name; nothing in Voltcap is removed."
         )
         Spacer(Modifier.height(8.dp))
@@ -39,7 +39,7 @@ internal fun FrontendImportCard(games: List<Game>, romRoots: List<String>) {
             f.isEmpty() -> MutedNote("Nothing found. ES-DE keeps its data in /ES-DE, Pegasus next to the ROMs (metadata.pegasus.txt).")
             else -> f.forEach { s ->
                 MutedNote(
-                    "${s.source}: ${s.favorites.size} favourites · ${s.collections.size} collections" +
+                    "${s.source}: ${s.favorites.size} favorites · ${s.collections.size} collections" +
                         (if (s.lastPlayed.isNotEmpty()) " · ${s.lastPlayed.size} last played" else "")
                 )
             }
@@ -60,7 +60,7 @@ internal fun FrontendImportCard(games: List<Game>, romRoots: List<String>) {
                     val r = withContext(Dispatchers.IO) { runCatching { FrontendImport.apply(context, f, games) }.getOrNull() }
                     busy = false
                     result = r?.let {
-                        "Added ${it.favorites} favourites, ${it.inCollections} games into collections (${it.collections} new)" +
+                        "Added ${it.favorites} favorites, ${it.inCollections} games into collections (${it.collections} new)" +
                             (if (it.recent > 0) ", ${it.recent} last-played dates" else "") + "."
                     } ?: "Import failed."
                 }

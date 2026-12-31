@@ -227,7 +227,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = BoxInk.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, fontFamily = BoxMono,
                                     modifier = Modifier.padding(start = 64.dp, top = 3.dp))
-                                else WinFullText(d, color = BoxMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, fontFamily = BoxMono,
+                                else WinFullText(d, color = BoxMuted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, fontFamily = BoxMono,
                                     modifier = Modifier.padding(start = 64.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

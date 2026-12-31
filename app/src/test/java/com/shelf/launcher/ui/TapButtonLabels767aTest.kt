@@ -60,7 +60,7 @@ class TapButtonLabels767aTest {
         val fn = s.substringAfter("private fun MiniIcon(").substringBefore("\n}\n")
         assertTrue(fn.contains("label: String"))
         assertTrue(fn.contains(".tapButtonSemantics(label)"))
-        assertTrue(s.contains("\"Remove from favourites\" else \"Add to favourites\""))
+        assertTrue(s.contains("\"Remove from favorites\" else \"Add to favorites\""))
         assertTrue(s.contains("MiniIcon(Icons.Filled.MoreHoriz, label = \"More options\""))
     }
 }

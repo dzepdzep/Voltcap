@@ -125,7 +125,7 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = k.ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                    else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 2.dp))
+                                    else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 2.dp))
                                 }
                             }
                         }

@@ -214,7 +214,7 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFFD5D9E2), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                else WinFullText(d, color = CaseMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinFullText(d, color = CaseMuted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

@@ -122,7 +122,7 @@ private fun ArcticAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifi
                                 ach.description?.let { d ->
                                     val c = if (on) ink.copy(alpha = 0.75f) else ARC_MUTED
                                     if (opened) Text(d, color = if (on) ink else Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
-                                    else WinFullText(d, color = c, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 1.dp))
+                                    else WinFullText(d, color = c, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 1.dp))
                                 }
                             }
                         }

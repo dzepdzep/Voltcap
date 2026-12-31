@@ -319,7 +319,7 @@ private fun PresetDetails(
                     if (mixToo) "✓ Also in mixed lists" else "Mixed lists: plain covers", accent = mixToo
                 ) { mixToo = !mixToo }
                 MutedNote(
-                    if (mixToo) "Recently played, Favourites and other lists with several consoles show the same look, each game in its own shape."
+                    if (mixToo) "Recently played, Favorites and other lists with several consoles show the same look, each game in its own shape."
                     else "Lists with several consoles show plain covers, all one size."
                 )
             }
@@ -415,7 +415,7 @@ internal fun layoutBlurb(l: com.shelf.launcher.data.HomeLayout): String = when (
     com.shelf.launcher.data.HomeLayout.CINEMA -> "Cinema: the game you're on as a big billboard — its art drifting closer, its logo, its story and a gameplay preview fading in — with rows of your collections below. A opens Cinema Premiere, the game's own page grown out of its tile."
     com.shelf.launcher.data.HomeLayout.ARCTIC -> "Arctic hub: a media-centre home — a navigation rail of your categories that folds open, the game's fanart behind its clear logo and info, widgets of your games below. A slides out the info drawer."
     com.shelf.launcher.data.HomeLayout.COVERDETAILS -> "Coverflow details: the game you're on as a big 3D retail box in its console's own case, its year, studio, genre and story beside it, and a shelf of closely packed upright spines along the bottom that glides as one row. ◀ ▶ browse, A opens the game."
-    com.shelf.launcher.data.HomeLayout.ARTLIB -> "Artwork library: the game's art across the screen, a slim navigation rail (All games, Favourites, Recent, Search, Sort, Achievements, Settings), a glass list of the category's games under a steady highlight, and the game's logo, facts and a Play button. ▲ ▼ the list, ◀ the rail, ▶ Play."
+    com.shelf.launcher.data.HomeLayout.ARTLIB -> "Artwork library: the game's art across the screen, a slim navigation rail (All games, Favorites, Recent, Search, Sort, Achievements, Settings), a glass list of the category's games under a steady highlight, and the game's logo, facts and a Play button. ▲ ▼ the list, ◀ the rail, ▶ Play."
     com.shelf.launcher.data.HomeLayout.MEMCARD -> "Memory card (2000): your games as small save icons floating on a grey memory-card screen — the category top left, the game you're on top right. PS2 games show their own save's 3D icon from your memory cards."
 }
 

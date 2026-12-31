@@ -1010,7 +1010,7 @@ private fun CaseArtFace(
     // The official case, as on a shelf, facing you: the console's printed cover frame (its banner and logo) with the
     // game's cover in its window. The spine only shows on the 3D box seen from the side ("Box turned to show its spine").
     if (cov != null && !discCase && (box == null || (!use3d && !side))) {
-        CoverCase(cov, cover ?: scan, CaseArtPlaceholder, solidMod, caseModifier = caseModifier)
+        CoverCase(cov, cover ?: scan, CaseArtPlaceholder, solidMod, caseModifier = caseModifier, title = title) // (835, D611: its name while it has no cover)
         return true
     }
     if (box == null) return false

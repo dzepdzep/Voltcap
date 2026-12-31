@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-59 Whole-UI review fixes (835, D607-D609, D612, `claude/sleepy-darwin-fo12qy`) - OPEN
+### HW-59 Whole-UI review fixes (835, D607-D617, `claude/sleepy-darwin-fo12qy`) - OPEN
 Level 1, QA app, any handheld (Flip 2 or Thor), x1.0, then x1.3. Not release blocking.
 1. **A picture that can't be loaded (D607):** in the QA app pick two games with covers, rename their cover files away with the app closed (or pull the card they are on), open Voltcap row, Grid, Airy, Bubbles, Blades,
    Card binder, File select, Orbit deck, Memory card, Pocket ribbon, Pocket Quest, Pocket camera, Rental shop, TV room (Tile look): those games show the console's picture and their name, never an empty tile. Game shelf, Case stacks, Case flow and the TV room with console cases: write down what they show (D611: an empty case is the open question, not a FAIL). Put the files back, wait 5 minutes
@@ -375,6 +375,9 @@ Level 1, QA app, any handheld (Flip 2 or Thor), x1.0, then x1.3. Not release blo
 4. **Looked odd in the cloud pictures, can't be judged there (3D cases don't draw in the simulator):** a game without a cover in the Console hub and Console stack game windows: its case stands in the seat (not an empty dark
    slot). Cinema at x1.3: "More info" whole. Achievement lists in the game windows of Game shelf, Coverflow details, Case stacks, Pocket ribbon: a long description slides or wraps when its row is lit (it ends at the panel's edge at rest).
 5. **Settings header (D612):** text size Large / Larger on the smallest handheld there is: the description under the page's name is whole on Home, Game look, Theme, Screensaver, Categories, Overlay, Updates & downloads; the search field opens and types as before.
+6. **Third pass (D610, D611, D613-D617):** "Favorite" everywhere (Settings, the game's options, the hints). TV room with a console's case look and a game without a cover: its name stands in the case's window, readable; a game with
+   a cover is as before. Arctic hub: one clock (rail on: none in the status bar; rail off: the status bar's is back). Any game window's Achievements at x1.3: a closed row's description on up to two lines, the first row whole, Play
+   in its place (popclip for Game shelf, Record crate, Pocket ribbon). Settings side menu: "Updates & downloads" on one line at x1.0. Circuit board at x1.0 and x1.3: every chip's label (U1 ... U12) readable between the chip and the line, none behind a chip. Record crate's window at x1.3: the track list ends on a whole row.
 
 ### HW-58 The third Flip 2 findings again (834, D601-D605, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3. Not release blocking.

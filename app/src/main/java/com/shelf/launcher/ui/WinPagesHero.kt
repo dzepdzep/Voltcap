@@ -206,7 +206,7 @@ private fun HeroHallOfFame(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = HERO_INK.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                else WinFullText(d, color = HERO_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
+                                else WinFullText(d, color = HERO_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players unlocked this".format(pc), color = a, fontSize = 10.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))

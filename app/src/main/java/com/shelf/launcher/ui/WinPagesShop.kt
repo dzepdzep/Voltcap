@@ -218,7 +218,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 35.dp, top = 3.dp))
-                                else WinFullText(d, color = if (on) k.onNeon else k.muted, fontSize = 10.sp, maxLines = 1, lineHeight = 13.sp,
+                                else WinFullText(d, color = if (on) k.onNeon else k.muted, fontSize = 10.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 13.sp,
                                     modifier = Modifier.padding(start = 35.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

@@ -226,6 +226,10 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
         val chipH = ((maxHeight / 2f - 30.dp) * 0.86f * k).coerceIn(44.dp, 220.dp)
         val chipW = chipH * aspect
         val step = chipW * 0.62f
+        // (835, D616: the silkscreen label stood beside its chip, in a gap a quarter of a chip wide - "U10" and, at larger text,
+        // every label was half behind the next chip. It is printed between the chip and the line now, at the chip's outer corner
+        // (half a chip of room), as tall as that strip allows whatever the text size.)
+        val labelSp = circuitLabelSp((chipW / 2f).value - CIRCUIT_LABEL_GAP_DP, "U${c.games.size}".length, androidx.compose.ui.platform.LocalDensity.current.fontScale)
         val busY = maxHeight / 2f
         val anchorX = maxWidth * 0.3f
         val lead = 14.dp
@@ -343,12 +347,16 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                     }
                 }
                 // Silkscreen label beside the chip.
-                if (labels) Text(
-                    "U${real + 1}", color = (if (on) ink else Color.White.copy(alpha = 0.45f)), fontSize = 10.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset((xNow() + chipW + 3.dp).roundToPx(), (if (up) busY - lead - 14.dp else busY + lead + 2.dp).roundToPx()) }
-                        // (810, D474: the board's printing - the next chip may stand over it, as on a real board; graders leave it out)
-                        .semantics { this[QaClip.Decor] = true }
-                )
+                if (labels && labelSp > 0f) Box(
+                    Modifier.offset { androidx.compose.ui.unit.IntOffset((xNow() + chipW / 2f).roundToPx(), (if (up) busY - lead else busY).roundToPx()) }
+                        .size(chipW / 2f, lead)
+                        // (810, D474: the board's printing; graders leave it out. 835, D616: in the strip between chip and line - no chip stands over it.)
+                        .semantics { this[QaClip.Decor] = true },
+                    contentAlignment = if (up) Alignment.TopEnd else Alignment.BottomEnd // (against its chip, clear of the line)
+                ) {
+                    Text("U${real + 1}", color = (if (on) ink else Color.White.copy(alpha = 0.45f)), fontSize = labelSp.sp, lineHeight = labelSp.sp, fontFamily = FontFamily.Monospace,
+                        softWrap = false, maxLines = 1)
+                }
             }
         }
     }
@@ -493,4 +501,22 @@ internal fun CircuitBackdrop(modifier: Modifier = Modifier) {
             drawCircle(line.copy(alpha = 0.12f), radius = 3.dp.toPx(), center = Offset(x, y), style = Stroke(1.dp.toPx()))
         }
     }
+}
+
+/** 835 (D616): the room kept free beside a silkscreen label, towards the chip's trace (dp). */
+internal const val CIRCUIT_LABEL_GAP_DP = 5f
+/** The tallest a silkscreen label is drawn (dp on screen): what the strip between a chip and the line holds - 10 sp at the default text size. */
+internal const val CIRCUIT_LABEL_MAX_DP = 10f
+/** The smallest a silkscreen label is drawn (dp on screen, whatever the text size setting). */
+internal const val CIRCUIT_LABEL_MIN_DP = 6.5f
+
+/**
+ * 835 (D616): the size (sp) of Circuit board's silkscreen labels - [CIRCUIT_LABEL_MAX_DP] on screen at every text size where [chars]
+ * monospace letters fit [roomDp], smaller to fit, and 0 (no labels) where they would be under [CIRCUIT_LABEL_MIN_DP]. Pure.
+ */
+internal fun circuitLabelSp(roomDp: Float, chars: Int, fontScale: Float): Float {
+    val scale = fontScale.coerceAtLeast(0.1f)
+    val fitDp = roomDp / (0.62f * chars.coerceAtLeast(1)) // a monospace letter is ~0.6 em wide
+    val drawnDp = minOf(CIRCUIT_LABEL_MAX_DP, fitDp)
+    return if (drawnDp < CIRCUIT_LABEL_MIN_DP) 0f else drawnDp / scale
 }

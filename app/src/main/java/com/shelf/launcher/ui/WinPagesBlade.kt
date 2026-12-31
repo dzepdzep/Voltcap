@@ -110,7 +110,7 @@ private fun BladeAchievements(ctx: WinSceneCtx, live: Boolean, glow: Color, ink:
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = c, fontSize = 12.sp, fontWeight = FontWeight.Light, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
-                                    else WinFullText(d, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    else WinFullText(d, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                                 }
                             }
                         }, darkInk = ink)

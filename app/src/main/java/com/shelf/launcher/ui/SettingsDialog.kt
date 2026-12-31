@@ -167,7 +167,7 @@ private val CATEGORIES = listOf(
     SettingsCategory("Metadata", "Artwork source, scraping and saved data.", Icons.Filled.Refresh),
     SettingsCategory("Performance", "Power tiers, CPU and GPU limits, AutoTDP, fan control — for the whole device or one game.", Icons.Filled.Speed),
     SettingsCategory("Overlay", "On top of your games: performance readout (FPS, CPU, GPU, RAM, temperature), achievements and the music player with lyrics.", Icons.Filled.Layers),
-    SettingsCategory("Sync", "Google Drive: game saves, favourites and playtime across your devices.", Icons.Filled.CloudSync),
+    SettingsCategory("Sync", "Google Drive: game saves, favorites and playtime across your devices.", Icons.Filled.CloudSync),
     SettingsCategory("Permissions", "Everything Voltcap asks Android for, in one list — allow them all in one go.", Icons.Filled.Security),
     SettingsCategory("Device", "Hardware, battery, screen rate, sleep mode, vendor profile and notifications.", Icons.Filled.Memory),
     SettingsCategory("Diagnostics", "Checks everything Voltcap depends on, crash reports, a report to share and Restart Voltcap.", Icons.Filled.BugReport),
@@ -191,6 +191,8 @@ internal val SETTINGS_GROUPS: List<Pair<String, String>> = listOf(
 
 /** 835 (D612): the smallest size the page's blurb in the Settings header steps down to (sp) before it takes a fifth line. */
 internal const val SETTINGS_BLURB_MIN_SP = 9.5f
+/** 835 (D615): the smallest size a side-menu entry in Settings steps down to (sp) to stay on one line. */
+internal const val SETTINGS_NAV_MIN_SP = 12f
 /** 835 (D612): the search field's width in the Settings header (dp) - narrower on a narrow window, so the blurb beside it has the room. Pure. */
 internal fun settingsSearchWidth(windowDp: Float): Float = if (windowDp < 760f) 200f else 280f
 
@@ -1285,7 +1287,7 @@ private fun ThemeContent(
         FoldGroup("Colours & look", summary = "Colours, blur, dim, motion", key = "theme_look") {
             ThemeLookCard(currentTheme)
         }
-        FoldGroup("Favourites & rotation", key = "theme_rotation") {
+        FoldGroup("Favorites & rotation", key = "theme_rotation") {
             ThemeRotationCard()
         }
         // Your own animated themes and music visualizers (a checked, size-capped text file each), and how to make one.
@@ -2792,9 +2794,9 @@ private fun BackupContent(onRunSetup: () -> Unit) {
         ) { includeGameData = !includeGameData }
         Spacer(Modifier.height(4.dp))
         MutedNote(
-            if (includeGameData) "Game details, artwork choices, favourites, playtime and achievement matches go along — " +
+            if (includeGameData) "Game details, artwork choices, favorites, playtime and achievement matches go along — " +
                 "only useful if the other device has the same games in the same folders."
-            else "Settings and accounts only. Each device keeps its own game details, favourites and playtime."
+            else "Settings and accounts only. Each device keeps its own game details, favorites and playtime."
         )
         Spacer(Modifier.height(10.dp))
         Chip(
@@ -3153,11 +3155,13 @@ private fun NavItem(entry: SettingsCategory, selected: Boolean, onClick: () -> U
             modifier = Modifier.size(18.dp)
         )
         Spacer(Modifier.width(12.dp))
-        Text(
+        // (835, D615: "Updates & downloads" was the one entry on two lines - a hair too wide at 14 sp. An entry steps down to
+        // SETTINGS_NAV_MIN_SP to keep one line like the others; at larger text it still wraps whole, never cut.)
+        FitText(
             entry.label,
             color = if (selected) onAccentColor() else ShelfTheme.colors.textPrimary,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxSize = 14.sp, minSize = SETTINGS_NAV_MIN_SP.sp, maxLines = 1,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, wholeWords = true,
             // Update 202: weighted (without filling) so the update dot below always has room beside a long label.
             modifier = Modifier.weight(1f, fill = false)
         )
@@ -4109,7 +4113,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
         }
         MutedNote(
             when (com.shelf.launcher.data.Features.mixedArt.state.value) {
-                com.shelf.launcher.ui.MixedArt.BASIC -> "Where the games come from several consoles (Recently played, Favourites, a mixed category…) box art, cartridges and discs stay as picked, each in its own shape, fitted to the same slot."
+                com.shelf.launcher.ui.MixedArt.BASIC -> "Where the games come from several consoles (Recently played, Favorites, a mixed category…) box art, cartridges and discs stay as picked, each in its own shape, fitted to the same slot."
                 com.shelf.launcher.ui.MixedArt.AS_CHOSEN -> "Mixed lists use the game look above as it is: each console's own cartridge / disc shape, so sizes can differ."
                 com.shelf.launcher.ui.MixedArt.COVER -> "Every game in a mixed list as its cover."
                 com.shelf.launcher.ui.MixedArt.CAPSULE -> "Every game in a mixed list as its wide capsule."
@@ -4417,8 +4421,8 @@ private fun CardShapeCard(appearance: AppearanceSettings, onChange: (AppearanceS
         item { m ->
             SwitchRow(
                 icon = Icons.Filled.Star,
-                title = "Favourite star",
-                subtitle = "The small star on covers of your favourites.",
+                title = "Favorite star",
+                subtitle = "The small star on covers of your favorites.",
                 checked = appearance.favoriteStar,
                 onChange = { onChange(appearance.copy(favoriteStar = it)) },
                 modifier = m
@@ -4449,7 +4453,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
             SwitchRow(
                 icon = Icons.Filled.VideogameAsset,
                 title = "Buttons on the wide capsule",
-                subtitle = "Play, favourite and ••• on the game you're on.",
+                subtitle = "Play, favorite and ••• on the game you're on.",
                 checked = appearance.bannerButtons,
                 onChange = { onChange(appearance.copy(bannerButtons = it)) },
                 modifier = m

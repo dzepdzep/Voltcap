@@ -41,7 +41,7 @@ import java.time.Duration
 class ChipStrip810RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
-    private val names = listOf("All", "Continue playing", "Nintendo 3DS", "Game Boy", "Game Boy Advance", "PlayStation 2", "Super Nintendo", "Favourites")
+    private val names = listOf("All", "Continue playing", "Nintendo 3DS", "Game Boy", "Game Boy Advance", "PlayStation 2", "Super Nintendo", "Favorites")
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
 
     @Test fun scrollsInsteadOfCounting() {

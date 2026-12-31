@@ -51,7 +51,7 @@ object PlaySuggest {
                     }
                 } else reasons += 0.9f to "You haven't started it yet"
                 if (ms > 60L * 60 * 1000 && last != null && (now - last) / day > 2) reasons += 0.8f to "${ms / 3_600_000} h in already"
-                if (g.stableKey in favorites) reasons += 1.2f to "One of your favourites"
+                if (g.stableKey in favorites) reasons += 1.2f to "One of your favorites"
                 val score = reasons.sumOf { it.first.toDouble() }.toFloat() + random.nextFloat() * 1.4f
                 val why = reasons.filter { it.first > 0f }.maxByOrNull { it.first }?.second ?: "A change of pace"
                 Triple(g, score, why)

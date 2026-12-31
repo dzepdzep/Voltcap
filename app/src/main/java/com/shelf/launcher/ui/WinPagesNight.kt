@@ -112,7 +112,7 @@ private fun NightAchievements(ctx: WinSceneCtx, live: Boolean, hi: Color, modifi
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
-                                    else WinFullText(d, color = ink.copy(alpha = 0.65f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 1.dp))
+                                    else WinFullText(d, color = ink.copy(alpha = 0.65f), fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 1.dp))
                                 }
                             }
                         }

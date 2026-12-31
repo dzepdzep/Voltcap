@@ -589,7 +589,7 @@ private fun SpotHomeMenu(c: StyleCtx, modifier: Modifier) {
     val favourite = g != null && g.stableKey in c.state.favorites
     val hints: List<SpotHint> = if (g == null || !hintsOn) emptyList() else buildList {
         add(SpotHint("A", aWord) { actions.open() })
-        add(SpotHint("X", when { running -> "Close game"; favourite -> "Remove favourite"; else -> "Favourite" }) { actions.favorite(g) })
+        add(SpotHint("X", when { running -> "Close game"; favourite -> "Remove favorite"; else -> "Favorite" }) { actions.favorite(g) })
         if (g.hasAchievements) add(SpotHint("Y", "Achievements") { actions.achievements(g) })
         add(SpotHint("START", "Options") { actions.options(g) })
         add(SpotHint("SELECT", "Menu") { actions.settings() })

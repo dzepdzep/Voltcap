@@ -453,7 +453,7 @@ internal fun CinemaSettings() {
     Toggle(Icons.Filled.Movie, "Story rolls up", "A long story rolls up slowly so all of it can be read. Off: it stays at its start.", Features.cnRoll)
     SectionLabel("Rows")
     Toggle(Icons.Filled.Movie, "Continue playing", "The games you played last, newest first.", Features.cnRowContinue)
-    Toggle(Icons.Filled.Movie, "Your favourites", "The category's favourites.", Features.cnRowFav)
+    Toggle(Icons.Filled.Movie, "Your favorites", "The category's favorites.", Features.cnRowFav)
     Toggle(Icons.Filled.Movie, "Most played", "By time played.", Features.cnRowMost)
     Toggle(Icons.Filled.Movie, "Not played yet", "Games you haven't started.", Features.cnRowNew)
 }

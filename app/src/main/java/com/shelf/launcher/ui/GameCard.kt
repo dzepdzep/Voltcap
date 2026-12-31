@@ -1032,7 +1032,7 @@ fun GameCard(
                         if (onToggleFavorite != null) {
                             MiniIcon(
                                 if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                                label = if (isFavorite) "Remove from favourites" else "Add to favourites",
+                                label = if (isFavorite) "Remove from favorites" else "Add to favorites",
                                 onClick = onToggleFavorite,
                                 tint = if (isFavorite) ShelfTheme.accent else Color.White
                             )

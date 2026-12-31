@@ -140,7 +140,7 @@ private fun LibraryAchievements(ctx: WinSceneCtx, live: Boolean, panel: Color, l
                                 WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else LIB_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp)
-                                    else WinFullText(d, color = LIB_MUTED, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp)
+                                    else WinFullText(d, color = LIB_MUTED, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp)
                                 }
                                 // How many players have it - the unlock rate.
                                 ach.unlockPercent?.let { pc ->

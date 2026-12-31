@@ -916,7 +916,7 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                         // (Favourites go with the count, and the last-played game takes the fourth cell: as a row of its own
                         // it didn't fit under a two-line title and was cut off.)
                         add("In the collection" to (lookCount(t) + if (t.favorites > 0) "  ·  ${t.favorites} ★" else ""))
-                        t.lastPlayedTitle?.let { add("Last played" to titles.display(it)) } ?: add("Favourites" to t.favorites.toString())
+                        t.lastPlayedTitle?.let { add("Last played" to titles.display(it)) } ?: add("Favorites" to t.favorites.toString())
                     }
                     facts.chunked(2).forEach { row ->
                         Box(Modifier.fillMaxWidth().height(0.6.dp).background(ink.copy(alpha = 0.35f)))
@@ -1326,7 +1326,7 @@ internal fun ConstellationLook(tiles: List<CategoryTile>, selected: Int, animate
                     modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.height(4.dp))
                 FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = accent, fontSize = 13.sp, maxLines = 2, reserve = false)
-                if (t.favorites > 0) FullText(if (t.favorites == 1) "1\u00A0favourite" else "${t.favorites}\u00A0favourites",
+                if (t.favorites > 0) FullText(if (t.favorites == 1) "1\u00A0favorite" else "${t.favorites}\u00A0favorites",
                     color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, reserve = false)
             }
         }
@@ -1530,7 +1530,7 @@ internal fun DashboardLook(tiles: List<CategoryTile>, selected: Int, animate: Bo
                             Text(k, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                         }
                         stat(t.count.toString(), "games")
-                        stat(t.favorites.toString(), "favourites")
+                        stat(t.favorites.toString(), "favorites")
                     }
                     t.lastPlayedTitle?.let {
                         Spacer(Modifier.height(10.dp))

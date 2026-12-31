@@ -263,7 +263,7 @@ fun SyncCornerNotice(
 
 /**
  * Drive sync in the status bar: a small animated cloud and, while something happens, a short line
- * ("Favourites and playtime…", the result for a few seconds). Tap for what happened last.
+ * ("Favorites and playtime…", the result for a few seconds). Tap for what happened last.
  */
 @Composable
 fun SyncStatusChip(
@@ -467,7 +467,7 @@ private fun SyncMovedDialog(
         when {
             counts == null -> MutedNote("Matching files to games…")
             tooMany -> MutedNote("Your library is too big to match files to games here — the files are counted above.")
-            rows.isEmpty() -> MutedNote("No game saves moved — only Voltcap's own data (favourites, play time, settings).")
+            rows.isEmpty() -> MutedNote("No game saves moved — only Voltcap's own data (favorites, play time, settings).")
         }
         rows.forEachIndexed { i, (key, n, isDown) ->
             val p = anims.getOrNull(i)?.value ?: 1f

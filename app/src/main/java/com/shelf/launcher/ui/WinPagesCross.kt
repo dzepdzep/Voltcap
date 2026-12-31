@@ -233,7 +233,7 @@ private fun CrossTrophies(ctx: WinSceneCtx, live: Boolean, k: CrossInk, modifier
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
+                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players have it".format(pc), color = sub, fontSize = 11.sp,

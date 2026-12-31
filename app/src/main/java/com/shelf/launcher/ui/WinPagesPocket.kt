@@ -575,7 +575,7 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
         val indent = if (k.face == PocketFace.QUEST) 54.dp else 68.dp
         ach.description?.let { d ->
             if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
-            else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
+            else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
         }
         if (opened) ach.unlockPercent?.let { p ->
             Text("%.1f %% of players have it".format(p), color = sub, fontSize = 11.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, bottom = 4.dp))

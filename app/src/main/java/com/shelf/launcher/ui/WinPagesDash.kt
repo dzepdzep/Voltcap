@@ -148,7 +148,7 @@ private fun DashProgress(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 36.dp, top = 3.dp))
-                                else WinFullText(d, color = DASH_MUTED, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
+                                else WinFullText(d, color = DASH_MUTED, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
                             }
                         }
                     }

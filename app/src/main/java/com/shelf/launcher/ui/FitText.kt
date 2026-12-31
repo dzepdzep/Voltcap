@@ -614,6 +614,13 @@ internal data class StableFitAutoSize(val max: Float, val min: Float, val lines:
 }
 
 /**
+ * 835 (D614, owner: "fix the rest too"): the lines a closed achievement row's description may take in a game window before it
+ * slides. One line ended at the panel's edge on the narrow pages (Game shelf, Coverflow details, Case stacks, the Pocket
+ * windows) until the row was opened - most descriptions are whole in two. A row whose description fits one line is as tall as before.
+ */
+internal const val WIN_ACH_REST_LINES = 2
+
+/**
  * Update 478 (D271): a window's name or line — [StableFullText] without the reserved height, so a short name takes one line
  * and the window's other parts keep their room (the Blades guide's Back was pushed under its edge by a reserved 2nd line).
  */

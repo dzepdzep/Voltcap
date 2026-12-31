@@ -199,7 +199,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFF34404D), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 38.dp, top = 3.dp))
-                                else WinFullText(d, color = BhMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinFullText(d, color = BhMuted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

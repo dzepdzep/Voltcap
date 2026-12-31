@@ -118,7 +118,7 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = RecInk, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
-                                    else WinFullText(d, color = RecMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    else WinFullText(d, color = RecMuted, fontSize = 11.sp, maxLines = WIN_ACH_REST_LINES, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                                 }
                             }
                         }

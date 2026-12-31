@@ -695,7 +695,7 @@ private fun GcGameRow(c: StyleCtx, i: Int, on: Boolean, rowH: Dp, compact: Boole
                 fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, maxLines = 1
             )
         }
-        if (fav) Icon(Icons.Filled.Star, "Favourite", tint = accent, modifier = Modifier.size(14.dp))
+        if (fav) Icon(Icons.Filled.Star, "Favorite", tint = accent, modifier = Modifier.size(14.dp))
     }
 }
 

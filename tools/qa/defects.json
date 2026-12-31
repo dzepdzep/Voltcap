@@ -7288,7 +7288,7 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open - the owner's choice of spelling (not changed: some of these words are also category names and search words)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - owner 31 Dec: 'use favorite'. Every text the app shows writes Favorite / Favorites (54 lines, 28 files; no stored name, key or category id touched); the other spelling still finds the settings in the search. Rest835RoboTest.oneSpellingOnScreen",
    "found": "2026-12-31 whole-UI review (source texts)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
@@ -7301,7 +7301,7 @@
    "rule": "R25",
    "severity": "low",
    "release_blocking": false,
-   "status": "open - the owner's OK needed (R25: what a case without a cover shows is a change to the case look); recorded with HW-59",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - owner 31 Dec: 'fix the rest too'. The case writes the game's name in its window (the name plate Game shelf had since 829, now inside CoverCase for every layout), also when the cover's link failed. Covers, scans and custom art untouched. Cloud verified (CLOUD RENDER, TV room); the owner sees the before / after; HW-59 on a handheld",
    "found": "2026-12-31 whole-UI review (cloud gallery, TV room, two PlayStation games whose pictures were not there) (CLOUD RENDER)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/Carousel.kt",
@@ -7318,6 +7318,61 @@
    "found": "2026-12-31 whole-UI review, CLOUD RENDER of every Settings page at x1.3",
    "evidence": "app/build/settings827/640x2600_x1.3 before / after; SettingsHeader835Test.kt",
    "fix": "The blurb is a FitText (12 sp down to 9.5 sp, whole words, a fifth line, then a slide - never an end without the rest) and the search field is 200 dp instead of 280 dp on a window narrower than 760 dp (settingsSearchWidth). HW-59 step 5 on a handheld."
+  },
+  {
+   "id": "D613",
+   "title": "Arctic hub: the time is shown twice - on the navigation rail (its own clock, on by default) and in the status bar",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER)",
+   "found": "2026-12-31 whole-UI review (cloud gallery)",
+   "evidence": "Rest835RoboTest.arcticShowsOneClock",
+   "fix": "The rail's clock marks OwnClock (Update 333's rule: one clock on screen), so the status bar leaves its own out while 'Clock on the rail' is on; off, the status bar's clock is back."
+  },
+  {
+   "id": "D614",
+   "title": "Game windows, Achievements: a closed row's description is one line that ends at the panel's edge on the narrow pages (Game shelf, Coverflow details, Case stacks, the Pocket windows) until the row is opened",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER of every window's Achievements page, x1.0 and x1.3)",
+   "found": "2026-12-31 whole-UI review (page sheets)",
+   "evidence": "Rest835RoboTest.aClosedAchievementRowHasTwoLinesForItsDescription",
+   "fix": "WIN_ACH_REST_LINES = 2: the description of a closed row takes two lines before it slides, in the 34 windows that gave it one (the terminal keeps its one line per entry). A row whose description fits one line is as tall as before."
+  },
+  {
+   "id": "D615",
+   "title": "Settings side menu: 'Updates & downloads' is the only entry on two lines",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER)",
+   "found": "2026-12-31 whole-UI review",
+   "evidence": "Rest835RoboTest.theSideMenusLongestEntryKeepsOneLine",
+   "fix": "The entry's name is a FitText: 14 sp down to 12 sp to keep one line; at larger text it still wraps whole."
+  },
+  {
+   "id": "D616",
+   "title": "Circuit board at larger text: the silkscreen labels (U1, U2 ...) stand half behind the next chip",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER x1.0 / x1.3)",
+   "found": "2026-12-31 whole-UI review (D474 had left it as the board's printing)",
+   "evidence": "Rest835RoboTest.circuitLabelsFitTheGap",
+   "fix": "The label is printed in the strip between its chip and the line, at the chip's outer corner (half a chip of room) instead of beside the chip (a quarter of a chip, under the next one); circuitLabelSp keeps it 10 dp on screen at every text size, smaller on a narrow chip, none under 6.5 dp."
+  },
+  {
+   "id": "D617",
+   "title": "Record crate's game window at larger text: the track list (the facts) shows one row and most of the next, cut above PLAY",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER x1.3)",
+   "found": "2026-12-31 whole-UI review (page sheets)",
+   "evidence": "Rest835RoboTest.theCratesTrackListMeasuresAWholeRow",
+   "fix": "The list's view ends on a whole row (674g), but the row was measured inside its 2 + 2 dp padding - 4 dp short. Measured with its padding."
   }
  ]
 }
