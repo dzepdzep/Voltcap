@@ -380,6 +380,9 @@ Level 1, QA app, the AYN Thor on USB (it needs the second screen), x1.0, then x1
    A game whose profile sets its own second-screen page: the dashboard with that page shows for it. The R1 Magnifier tile: greyed with its reason while a half is up.
 7. **Off:** "Second screen matches the layout" off: the dashboard on every layout, exactly as before; the five two-screen layouts unchanged either way.
 8. **Popup geometry gate (R26) on the lower screen** for one layout of each arrangement at x1.3: every key whole, >= 24 dp, none overlapping.
+9. **The scenes (837):** on TV room, Game shelf, Cardboard box, Rental shop, Disc station, Console stack, Record crate, Card binder, Arcade cabinets, Orbit deck, Bubble home, Cinema, Game magazine, Timeline, Terminal, Circuit board, File select,
+   Pocket camera, Green Core: the scene is whole (the set and its console, the record and the crate, the cabinet ...), the picture sits in it, nothing of it covers a key or a word; the backdrop is faint - every fact and name reads at arm's length
+   (write down any that doesn't: the backdrop gets fainter, not the text bigger). Nothing in a scene moves, ever. With a game that has a tall cover (a disc case), a wide cover and no picture: the stage still looks right (a disc's stage shows the name plate for a game without a picture).
 
 ### HW-59 Whole-UI review fixes (835, D607-D617, `claude/sleepy-darwin-fo12qy`) - OPEN
 Level 1, QA app, any handheld (Flip 2 or Thor), x1.0, then x1.3. Not release blocking.

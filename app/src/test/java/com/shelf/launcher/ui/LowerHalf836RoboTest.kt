@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -257,11 +258,38 @@ internal class LowerHalf836RoboTest {
         assertEquals(listOf("play Golden Sun"), log.toList())
     }
 
+    /** 837: every layout's stage keeps its picture inside the box it is given, big enough to see and to tap, whatever the box. */
+    @Test fun everyStageKeepsItsPictureInside() {
+        val staged = halves.filter { lowerStage(it) != null }
+        assertTrue("the layouts with a scene of their own: ${staged.size}", staged.size >= 28)
+        for (l in listOf(HomeLayout.TV, HomeLayout.CRATE, HomeLayout.ARCADE, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.CINEMA, HomeLayout.TERMINAL, HomeLayout.CIRCUIT))
+            assertTrue("$l has a scene", lowerStage(l) != null)
+        // the art's box in a tall half, a low one, a banner's and a list's - at 1 and 2.75 px to the dp
+        val boxes = listOf(212f to 250f, 246f to 150f, 529f to 210f, 616f to 110f, 258f to 150f, 300f to 96f)
+        for (l in staged) for ((w, h) in boxes) for (dp in listOf(1f, 2.75f)) {
+            val box = Size(w * dp, h * dp)
+            val r = lowerStage(l)!!.slot(box, dp)
+            val where = "$l in $w x $h dp at x$dp: $r"
+            assertTrue("inside its box - $where", r.left >= -0.5f && r.top >= -0.5f && r.right <= box.width + 0.5f && r.bottom <= box.height + 0.5f)
+            assertTrue("big enough to tap (24 dp) and to see - $where", r.width >= 40f * dp && r.height >= 40f * dp)
+            if (lowerStage(l)!!.round) assertEquals("a disc is round - $where", r.width, r.height, 0.5f)
+        }
+        // the helpers: the same dots every time, a fitted rect inside its room
+        assertEquals(lowerNoise(7), lowerNoise(7), 0f); assertTrue((0 until 200).all { lowerNoise(it) in 0f..1f }); assertTrue((0 until 50).map { lowerNoise(it) }.toSet().size > 40)
+        Rect(10f, 20f, 210f, 120f).fitted(1f).let { assertEquals(100f, it.width, 0.01f); assertEquals(100f, it.height, 0.01f); assertEquals(60f, it.left, 0.01f); assertEquals(20f, it.top, 0.01f) }
+        Rect(0f, 0f, 100f, 300f).fitted(2f, ay = 1f).let { assertEquals(100f, it.width, 0.01f); assertEquals(50f, it.height, 0.01f); assertEquals(250f, it.top, 0.01f) }
+        assertEquals("3 / 12", lowerPlace(2, 12)); assertEquals("1 / 1", lowerPlace(0, 1)); assertEquals("12 / 12", lowerPlace(40, 12))
+    }
+
     @Test fun aCategoryChangeNeverReplaysAnything() {
         // rule 14: the half has no entrance, fade or slide to replay - the games swap in place
         val src = File("src/main/java/com/shelf/launcher/ui/LowerHalf.kt").readText().substringAfter("internal enum class LowerKind")
         for (w in listOf("AnimatedContent", "AnimatedVisibility", "animateFloatAsState", "Animatable(", "Crossfade", "TextOverflow.Ellipsis"))
             assertFalse("$w in LowerHalf.kt", w in src)
+        // 837: nor do the scenes - no clock, no animation, nothing that moves
+        val scenes = File("src/main/java/com/shelf/launcher/ui/LowerScenes.kt").readText().substringAfter("internal class LowerTag")
+        for (w in listOf("AnimatedContent", "animateFloatAsState", "Animatable(", "withFrameNanos", "rememberInfiniteTransition", "LaunchedEffect", "currentTimeMillis", "TextOverflow.Ellipsis"))
+            assertFalse("$w in LowerScenes.kt", w in scenes)
         // and the second screen asks for it before the dashboard, after the two-screen layouts' own
         val host = File("src/main/java/com/shelf/launcher/ui/LauncherScreen.kt").readText()
         assertTrue(host.indexOf("TwinScreens.ctx?.let { TwinSecondScreen(it) }") < host.indexOf("LowerHalfScreen(lowerCtx())"))

@@ -8,6 +8,12 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,10 +102,12 @@ internal val HomeLayout.lowerKind: LowerKind? get() = when (this) {
     // cases, boxes, discs, cabinets: something you hold
     HomeLayout.TV, HomeLayout.SHELF, HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.BOX, HomeLayout.STORAGE, HomeLayout.SHOP,
     HomeLayout.DISCS, HomeLayout.CONSOLES, HomeLayout.CRATE, HomeLayout.CARDS, HomeLayout.COVERDETAILS, HomeLayout.ARCADE,
-    HomeLayout.CUBE, HomeLayout.HUB, HomeLayout.ORBIT -> LowerKind.SPLIT
+    HomeLayout.CUBE, HomeLayout.HUB, HomeLayout.ORBIT,
+    // (837: a bubble is something you hold too - the game in its glossy bubble, as on the layout's own screen)
+    HomeLayout.BUBBLES -> LowerKind.SPLIT
     // layouts led by a wide picture
     HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.HERO, HomeLayout.HERO_TILES, HomeLayout.SPOT, HomeLayout.CINEMA, HomeLayout.DASH,
-    HomeLayout.LIVE, HomeLayout.RESUME, HomeLayout.MAGAZINE, HomeLayout.ARTLIB, HomeLayout.AIRY, HomeLayout.BUBBLES,
+    HomeLayout.LIVE, HomeLayout.RESUME, HomeLayout.MAGAZINE, HomeLayout.ARTLIB, HomeLayout.AIRY,
     HomeLayout.TIMELINE, HomeLayout.PANELS -> LowerKind.BANNER
     // menus and lists
     HomeLayout.SIDE, HomeLayout.CROSS, HomeLayout.TERMINAL, HomeLayout.FILESELECT, HomeLayout.MEMCARD, HomeLayout.LIBRARY,
@@ -133,7 +141,7 @@ internal fun LowerHalfScreen(c: StyleCtx, modifier: Modifier = Modifier) {
     val kind = layout.lowerKind ?: return
     val g = c.game
     val look = lowerLookFor(layout, resumed = g != null && g.stableKey in com.shelf.launcher.data.RunningGames.keys)
-    Box(modifier.fillMaxSize().background(look.base).background(look.panel).lowerStripes(look)) {
+    Box(modifier.fillMaxSize().background(look.base).background(look.panel).lowerStripes(look).drawBehind { lowerBackdrop(layout, look) }) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
             LowerHeader(c, look)
             Spacer(Modifier.height(8.dp))
@@ -195,6 +203,10 @@ private fun LowerHeader(c: StyleCtx, look: LowerLook) {
         }
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             LowerText(c.categoryLabel, look.ink, 17f, look, bold = true)
+        }
+        // (837: where you are in it - "3 / 12", as most of the layouts' own screens say)
+        if (c.games.isNotEmpty()) Box(Modifier.width((58f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp).padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) {
+            LowerText(lowerPlace(c.focus, c.games.size), look.muted, 12f, look)
         }
         // (Layout options > "Open normal second screen", as on the two-screen layouts: the way to the pages and the dock)
         if (Features.twinDashboardAccess.state.value)
@@ -338,19 +350,64 @@ private fun LowerWholeRows(modifier: Modifier = Modifier, content: @Composable (
 
 /** The game's picture ([wide]: its wide art), in the layout's frame; with none, its name on a plate (835's "no picture" look). A tap opens its window. */
 @Composable
-private fun LowerArt(c: StyleCtx, g: Game, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier, crop: Boolean = wide) {
+private fun LowerArt(
+    c: StyleCtx, g: Game, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier, crop: Boolean = wide,
+    align: Alignment = Alignment.Center, round: Boolean = false, staged: Boolean = false
+) {
     val url = if (wide) c.wide(g) else c.cover(g) ?: c.wide(g)
-    val shape = RoundedCornerShape(look.mediaCorner.coerceAtMost(16.dp))
+    val shape = if (round) CircleShape else RoundedCornerShape(look.mediaCorner.coerceAtMost(16.dp))
     Box(
         modifier.clip(shape)
             .then(if (url == null || crop) Modifier.background(Color.Black.copy(alpha = 0.28f)) else Modifier)
-            .then(if ((url == null || crop) && look.mediaFrame != null && look.mediaFrameW > 0.dp) Modifier.border(look.mediaFrameW.coerceAtMost(3.dp), look.mediaFrame, shape) else Modifier)
+            // (on a stage the scene is the picture's frame: the set's bezel, the card's rim)
+            .then(if (!staged && (url == null || crop) && look.mediaFrame != null && look.mediaFrameW > 0.dp) Modifier.border(look.mediaFrameW.coerceAtMost(3.dp), look.mediaFrame, shape) else Modifier)
             .padTarget("lh-art") { c.actions.open() }.tapOnly { c.actions.open() }
             .semantics { contentDescription = "${gameDisplayName(g.name)}: details"; role = Role.Button },
         contentAlignment = Alignment.Center
     ) {
         if (url == null) StyleNamePlate(gameDisplayName(g.name), lane = null)
-        else SlotImage(url, null, Modifier.fillMaxSize(), contentScale = if (crop) ContentScale.Crop else ContentScale.Fit)
+        else SlotImage(url, null, Modifier.fillMaxSize(), contentScale = if (crop) ContentScale.Crop else ContentScale.Fit, alignment = align)
+    }
+}
+
+/** 837 (pure): "3 / 12" - the game you're on of the category's. */
+internal fun lowerPlace(focus: Int, size: Int): String = "${(focus + 1).coerceIn(1, size.coerceAtLeast(1))} / $size"
+
+/**
+ * 837: the picture on its layout's stage ([lowerStage]: the TV room's set, the crate's sleeve ...) - the stage is drawn round the
+ * place it gives the picture; [onPicture] (a banner's name) stands on the picture. A layout without a stage, and a game without
+ * a picture on a disc's stage (its name can't be read on a disc), show the picture as 836 did ([wide], [crop]).
+ */
+@Composable
+private fun LowerStaged(
+    c: StyleCtx, g: Game, look: LowerLook, wide: Boolean, modifier: Modifier = Modifier, crop: Boolean = wide,
+    onPicture: (@Composable BoxScope.() -> Unit)? = null
+) {
+    val stage = lowerStage(c.state.appearance.homeLayout)?.takeUnless { it.round && (c.cover(g) ?: c.wide(g)) == null }
+    if (stage == null) {
+        Box(modifier) { LowerArt(c, g, look, wide, Modifier.fillMaxSize(), crop); onPicture?.invoke(this) }
+        return
+    }
+    val dp = LocalDensity.current.density
+    Box(modifier.drawWithContent {
+        val r = stage.slot(size, dp)
+        stage.behind?.invoke(this, r, look); drawContent(); stage.over?.invoke(this, r, look)
+    }) {
+        Layout(
+            content = { Box { LowerArt(c, g, look, stage.wide, Modifier.fillMaxSize(), stage.crop, stage.align, stage.round, staged = true); onPicture?.invoke(this) } },
+            modifier = Modifier.fillMaxSize()
+        ) { measurables, constraints ->
+            val w = constraints.maxWidth; val h = constraints.maxHeight
+            val r = stage.slot(Size(w.toFloat(), h.toFloat()), dp)
+            val p = measurables[0].measure(Constraints.fixed(r.width.toInt().coerceAtLeast(1), r.height.toInt().coerceAtLeast(1)))
+            layout(w, h) { p.place(r.left.toInt(), r.top.toInt()) }
+        }
+        // (a word printed on the scene: the magazine's flag, the terminal's window title - decoration, not a control)
+        stage.tag?.let { t ->
+            Box(Modifier.align(t.at).padding(6.dp).background(t.fill(look), RoundedCornerShape(2.dp)).padding(horizontal = 6.dp, vertical = 2.dp).semantics { this[QaClip.Decor] = true }) {
+                Text(t.text, color = t.ink(look), fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = if (look.mono) FontFamily.Monospace else null, softWrap = false)
+            }
+        }
     }
 }
 
@@ -360,7 +417,7 @@ private fun LowerSplit(c: StyleCtx, g: Game, look: LowerLook) = BoxWithConstrain
     val roomH = maxHeight
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
-            LowerArt(c, g, look, wide = false, modifier = Modifier.weight(0.4f).fillMaxHeight())
+            LowerStaged(c, g, look, wide = false, modifier = Modifier.weight(0.4f).fillMaxHeight())
             Spacer(Modifier.width(12.dp))
             BoxWithConstraints(Modifier.weight(0.6f).fillMaxHeight()) {
                 // (Play on its own line wherever the column is tall enough for two lines of keys under the name - on a low screen
@@ -384,8 +441,7 @@ private fun LowerSplit(c: StyleCtx, g: Game, look: LowerLook) = BoxWithConstrain
 @Composable
 private fun LowerBanner(c: StyleCtx, g: Game, look: LowerLook) {
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            LowerArt(c, g, look, wide = true, modifier = Modifier.fillMaxSize())
+        LowerStaged(c, g, look, wide = true, modifier = Modifier.fillMaxWidth().weight(1f)) {
             // (the name stands on the picture: white on a shade, whatever the layout's own inks are)
             Column(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth()
@@ -471,7 +527,7 @@ private fun LowerList(c: StyleCtx, g: Game, look: LowerLook) {
             // (the facts' room: all four and the bar on a tall half, two on a middling one, none on a low one - the picture keeps the rest)
             val factsH = (if (maxHeight >= 370.dp) 104f else if (maxHeight >= 300.dp) 48f else 0f) * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
             Column(Modifier.fillMaxSize()) {
-                LowerArt(c, g, look, wide = false, modifier = Modifier.fillMaxWidth().weight(1f))
+                LowerStaged(c, g, look, wide = false, modifier = Modifier.fillMaxWidth().weight(1f))
                 Spacer(Modifier.height(6.dp))
                 if (factsH > 0f) LowerFacts(c, g, look, Modifier.fillMaxWidth().height(factsH.dp))
                 Spacer(Modifier.height(6.dp))
