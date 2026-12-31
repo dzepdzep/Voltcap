@@ -47,7 +47,7 @@ class MuseumPage911RoboTest {
         compose.setContent {
             com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) {
                 if (on.value) MuseumScreen(show, { on.value = false; done += "left" }, stage = { walk, at ->
-                    LaunchedEffect(walk) { while (true) { withFrameNanos { }; walk.step(1f / 60f); at(walk.plan.roomAt(walk.x, walk.z)?.id ?: 0, walk.facing()) } }
+                    LaunchedEffect(walk) { while (true) { withFrameNanos { }; walk.step(1f / 60f); walk.facing().let { at(walk.plan.roomAt(walk.x, walk.z)?.id ?: 0, it, walk.near(it)) } } }
                 })
             }
         }
@@ -74,7 +74,7 @@ class MuseumPage911RoboTest {
     @Test fun walkLookAndComeBack() {
         open()
         press(KeyEvent.KEYCODE_BUTTON_R1, 170) // glides to the first exhibit
-        assertTrue("the first exhibit is in front", sees("Look closer")); assertTrue(sees("Game 1"))
+        assertTrue("the first exhibit is in front", sees("Look closer")); assertTrue("its plaque says the name, nothing stands on it", !sees("Game 1"))
         press(KeyEvent.KEYCODE_BUTTON_R1, 170)
         press(KeyEvent.KEYCODE_BUTTON_A)
         assertTrue(sees("Mastered on")); assertTrue(sees("All 40 achievements, in hardcore")); assertTrue(sees("isn't on this handheld"))
@@ -128,6 +128,7 @@ class MuseumPage911RoboTest {
         val w = MuseumPlace.walk!!; val x = w.x; val z = w.z
         press(KeyEvent.KEYCODE_BUTTON_B); compose.runOnUiThread { on.value = true }; frames(30)
         assertEquals(x, MuseumPlace.walk!!.x, 0.05f); assertEquals(z, MuseumPlace.walk!!.z, 0.05f)
-        assertTrue(sees("Game 2"))
+        assertTrue("before the same picture", compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Look closer at Game 2", substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty())
     }
 }

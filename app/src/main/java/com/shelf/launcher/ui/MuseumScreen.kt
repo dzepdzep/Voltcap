@@ -111,7 +111,7 @@ internal class MuseumShow(
 )
 
 /** Something in place of the drawn rooms: it moves the walk and says where you are. */
-internal typealias MuseumStageFor = @Composable (MuseumWalk, (Int, Slot?) -> Unit) -> Unit
+internal typealias MuseumStageFor = @Composable (MuseumWalk, (Int, Slot?, Boolean) -> Unit) -> Unit
 
 /** What lies over the museum. */
 internal sealed interface MuseumSheet {
@@ -157,6 +157,7 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     val asList = broken || Features.museumList.state.value
     var room by remember { mutableIntStateOf(plan.roomAt(walk.x, walk.z)?.id ?: 0) }
     var facing by remember { mutableStateOf<Slot?>(null) }
+    var close by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf(startSheet) }
     var hints by remember { mutableStateOf(true) }
     val wake = remember { arrayOf({}) }
@@ -204,7 +205,7 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
         if (!asList) {
             walk.asideTo = if (sheet is MuseumSheet.Card) share * 0.92f else 0f
             LaunchedEffect(sheet) { wake[0]() }
-            val at = { r: Int, s: Slot? -> room = r; facing = s }
+            val at = { r: Int, s: Slot?, n: Boolean -> room = r; facing = s; close = n }
             if (stage != null) stage(walk, at) else MuseumStage(show, plan, walk, wake, at, { broken = true })
             if (sheet == null) {
                 MuseumTouch(walk, pad, { wake[0]() }) { u, v, aspect ->
@@ -212,7 +213,7 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
                     val s = r?.let { Camera.of(walk, aspect).pick(it, u, v) }
                     if (s != null) { if (s === facing) act(MuseumAct.LOOK) else { walk.goTo(s); wake[0]() } }
                 }
-                MuseumHud(plan, room, facing, hints, volt, ::act)
+                MuseumHud(plan, room, facing, close, hints, volt, ::act)
             }
         }
         val s = sheet ?: if (asList) MuseumSheet.Guide(1) else null
@@ -233,8 +234,8 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
 }
 
 /** (Its own class: inside an object made on the spot, a call to the page's own `at` would have called itself for ever.) */
-internal class MuseumTold(private val onAt: (Int, Slot?) -> Unit, private val onReady: () -> Unit, private val onLost: () -> Unit, private val onBroken: (String) -> Unit) : MuseumNews {
-    override fun at(room: Int, facing: Slot?) = onAt(room, facing)
+internal class MuseumTold(private val onAt: (Int, Slot?, Boolean) -> Unit, private val onReady: () -> Unit, private val onLost: () -> Unit, private val onBroken: (String) -> Unit) : MuseumNews {
+    override fun at(room: Int, facing: Slot?, near: Boolean) = onAt(room, facing, near)
     override fun ready() = onReady()
     override fun lost() = onLost()
     override fun broken(why: String) = onBroken(why)
@@ -242,7 +243,7 @@ internal class MuseumTold(private val onAt: (Int, Slot?) -> Unit, private val on
 
 /** The drawn rooms: one surface, made anew when what it is made of changes; asleep while nothing moves or another page is in front. */
 @Composable
-private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wake: Array<() -> Unit>, onAt: (Int, Slot?) -> Unit, onBroken: () -> Unit) {
+private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wake: Array<() -> Unit>, onAt: (Int, Slot?, Boolean) -> Unit, onBroken: () -> Unit) {
     val context = LocalContext.current
     val style = Features.museumStyle.state.value
     val volt = Features.museumVolt.state.value
@@ -259,7 +260,7 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
         var ready by remember { mutableStateOf(false) }
         var here by remember { mutableIntStateOf(plan.roomAt(walk.x, walk.z)?.id ?: 0) }
         val renderer = remember {
-            MuseumRenderer(walk, style, full, volt, MuseumTold({ r, s -> here = r; at(r, s) }, { ready = true }, { lost++ }, { why -> com.shelf.launcher.Breadcrumbs.mark("museum: $why"); broke() }))
+            MuseumRenderer(walk, style, full, volt, MuseumTold({ r, s, n -> here = r; at(r, s, n) }, { ready = true }, { lost++ }, { why -> com.shelf.launcher.Breadcrumbs.mark("museum: $why"); broke() }))
         }
         val surface = remember { MuseumSurface(context, renderer, full, quality == Features.MuseumQuality.AUTO) }
         DisposableEffect(surface) { wake[0] = surface::wake; onDispose { wake[0] = {} } }
@@ -383,7 +384,7 @@ private fun MuseumTouch(walk: MuseumWalk, pad: MuseumPad, wake: () -> Unit, onTa
 
 /** What stands over the picture while you walk: the room, what is in front of you, and the buttons as long as they are new to you. */
 @Composable
-private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, hints: Boolean, volt: Boolean, act: (MuseumAct) -> Unit) {
+private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, close: Boolean, hints: Boolean, volt: Boolean, act: (MuseumAct) -> Unit) {
     val back = Color(0xB30B0E16)
     Box(Modifier.fillMaxSize().padding(16.dp)) {
         plan.rooms.getOrNull(room)?.let { r ->
@@ -398,7 +399,8 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, hints: Boolean
             HudButton(Icons.Filled.Map, "Map", back) { act(MuseumAct.MAP) }
             HudButton(Icons.Filled.Close, "Leave the museum", back) { act(MuseumAct.LEAVE) }
         }
-        Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // (In the corner, and only its button right before a picture: its plaque says the name and the day, and this stood on it.)
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             facing?.let { s ->
                 Row(
                     Modifier.widthIn(max = 460.dp).clip(uiRounded(18.dp)).background(back).fingerOnly()
@@ -408,14 +410,15 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, hints: Boolean
                     GlyphPill("A")
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f, fill = false)) {
-                        FullText(gameDisplayName(s.exhibit.title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
-                        FullText(listOfNotNull("Look closer", MuseumContent.day(s.exhibit.at)?.let { "mastered $it" }).joinToString(" · "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, reserve = false)
+                        if (close) FullText("Look closer", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, reserve = false, modifier = Modifier.semantics { contentDescription = "Look closer at " + gameDisplayName(s.exhibit.title) })
+                        else FullText(gameDisplayName(s.exhibit.title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
+                        if (!close) FullText(listOfNotNull("Look closer", MuseumContent.day(s.exhibit.at)?.let { "mastered $it" }).joinToString(" · "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, reserve = false)
                     }
                 }
             }
             if (hints) {
                 val keys = listOf("L" to "Walk", "R" to "Look around", "L1 R1" to "Next exhibit", "X" to "Map") + (if (volt) listOf("Y" to "From behind") else emptyList()) + listOf("B" to "Leave")
-                Box(Modifier.clip(uiRounded(16.dp)).background(back).padding(horizontal = 12.dp, vertical = 6.dp)) { MuseumKeys(keys) }
+                Box(Modifier.align(Alignment.CenterHorizontally).clip(uiRounded(16.dp)).background(back).padding(horizontal = 12.dp, vertical = 6.dp)) { MuseumKeys(keys) }
             }
         }
     }

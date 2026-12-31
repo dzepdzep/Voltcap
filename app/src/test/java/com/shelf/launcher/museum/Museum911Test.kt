@@ -143,7 +143,7 @@ class Museum911Test {
         val plan = MuseumPlan.of(MuseumContent911.some(11)); val w = MuseumWalk(plan)
         plan.slots.forEach { s ->
             w.goTo(s, true); w.step(1f / 60f)
-            assertTrue("standing at ${s.exhibit.title}", w.facing() === s)
+            assertTrue("standing at ${s.exhibit.title}", w.facing() === s && w.near(s))
             val c = Camera.of(w, 1.78f); val (u, v) = c.onScreen(s.x, Camera.PICTURE_Y, s.z)!!
             assertTrue(c.pick(plan.rooms[s.room], u, v) === s)
             assertTrue("the floor is nothing", c.pick(plan.rooms[s.room], 0f, -0.95f) == null)
@@ -163,8 +163,8 @@ class Museum911Test {
 
     @Test fun whatTheDrawingTellsReachesThePageOnce() {
         val heard = ArrayList<String>()
-        val t: MuseumNews = com.shelf.launcher.ui.MuseumTold({ r, _ -> heard += "at $r" }, { heard += "ready" }, { heard += "lost" }, { heard += it })
-        t.at(2, null); t.ready(); t.lost(); t.broken("no")
+        val t: MuseumNews = com.shelf.launcher.ui.MuseumTold({ r, _, _ -> heard += "at $r" }, { heard += "ready" }, { heard += "lost" }, { heard += it })
+        t.at(2, null, false); t.ready(); t.lost(); t.broken("no")
         assertEquals(listOf("at 2", "ready", "lost", "no"), heard)
     }
 

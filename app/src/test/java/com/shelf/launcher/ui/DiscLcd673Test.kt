@@ -42,7 +42,7 @@ class DiscLcd673Test {
         assertTrue(body.contains("cueFits = !c.hasBoundedHeight || c.maxHeight >= cueH - 1"))
         // At the window's end whether the facts show or have given way (it moved between More and Less).
         assertTrue(body.contains("Column(Modifier.weight(1f, fill = false).fillMaxWidth().layout { m, c ->"))
-        assertTrue(body.contains("sc.canScrollForward && cueFits) FullText(STORY_CUE"))
+        assertTrue(body.contains("sc.canScrollForward && cueFits) FullTextOrShort(STORY_CUE"))
         assertTrue(body.contains("lineHeight = cueLineHeight,"))
         // Unchanged for every other window: the cue's line height is the theme's unless a window asks.
         assertTrue(body.contains("cueLineHeight: TextUnit = TextUnit.Unspecified"))

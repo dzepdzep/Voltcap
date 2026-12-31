@@ -703,8 +703,8 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
             }
             ctx.summary?.let { Text(it, color = value.copy(alpha = 0.78f), fontSize = 11.sp * scale, lineHeight = 14.sp * scale, fontFamily = font, modifier = Modifier.padding(top = 2.dp)) }
         }
-        if (ctx.summary != null && viewH > 0 && sc.canScrollForward && cueFits) FullText(STORY_CUE, color = label, fontSize = 9.sp,
-            fontWeight = FontWeight.Bold, fontFamily = font, lineHeight = cueLineHeight,
+        if (ctx.summary != null && viewH > 0 && sc.canScrollForward && cueFits) FullTextOrShort(STORY_CUE, STORY_CUE_SHORT, color = label, fontSize = 9.sp,
+            fontWeight = FontWeight.Bold, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontFamily = font)), lineHeight = cueLineHeight, reserve = false,
             modifier = Modifier.align(Alignment.End).padding(top = 2.dp).background(sceneCueBack(value)).padding(horizontal = 4.dp))
         }
     } else ctx.pageBody(Modifier.weight(1f).fillMaxWidth())

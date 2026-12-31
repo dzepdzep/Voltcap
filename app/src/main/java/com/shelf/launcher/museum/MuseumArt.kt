@@ -150,7 +150,7 @@ object MuseumArt {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(b)
         c.drawColor(Color.rgb(20, 23, 33))
         val pad = 20 * k; val inner = w - pad * 2
-        val title = fit(e.title, face(true), Color.rgb(247, 240, 224), inner, 74f * k, 38f * k, 2, Layout.Alignment.ALIGN_NORMAL)
+        val title = fit(com.shelf.launcher.ui.gameDisplayName(e.title), face(true), Color.rgb(247, 240, 224), inner, 74f * k, 38f * k, 2, Layout.Alignment.ALIGN_NORMAL)
         val day = MuseumContent.day(e.at)
         val won = if (e.steam) "Every achievement" else "Mastered"
         val when_ = fit(if (day != null) "$won · $day" else won, face(true), Color.rgb(233, 194, 122), inner, 30f * k, 25f * k, 1, Layout.Alignment.ALIGN_NORMAL)
@@ -208,7 +208,7 @@ object MuseumArt {
         val b = Bitmap.createBitmap(384, 512, Bitmap.Config.ARGB_8888); val c = Canvas(b)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = RadialGradient(192f, 180f, 420f, intArrayOf(Color.rgb(52, 62, 92), Color.rgb(16, 19, 30)), null, Shader.TileMode.CLAMP); c.drawPaint(p)
-        val t = fit(e.title, face(true), Color.rgb(247, 240, 224), 328, 330f, 58f, 5, Layout.Alignment.ALIGN_CENTER)
+        val t = fit(com.shelf.launcher.ui.gameDisplayName(e.title), face(true), Color.rgb(247, 240, 224), 328, 330f, 58f, 5, Layout.Alignment.ALIGN_CENTER)
         c.put(t, 28f, (440 - t.height) / 2f)
         val s = fit(e.console, face(false), Color.rgb(233, 194, 122), 328, 40f, 26f, 1, Layout.Alignment.ALIGN_CENTER); c.put(s, 28f, 446f)
         return b

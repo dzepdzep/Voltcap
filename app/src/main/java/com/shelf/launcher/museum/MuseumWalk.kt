@@ -98,6 +98,9 @@ class MuseumWalk(plan: MuseumPlan) {
         return best
     }
 
+    /** Are you right before [s], where its plaque is read? (From behind Volt it is too far away.) */
+    fun near(s: Slot?): Boolean = s != null && !third && hypot(x - s.standX, z - s.standZ) < 0.7f
+
     /** The next / previous exhibit from the one you're at (or the nearest). */
     fun neighbour(d: Int): Slot? {
         val all = plan.slots.ifEmpty { return null }

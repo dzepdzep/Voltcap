@@ -18,7 +18,8 @@ import kotlin.math.sin
 
 /** What the drawing thread tells the screen (always on the main thread). */
 interface MuseumNews {
-    fun at(room: Int, facing: Slot?)
+    /** [near]: right before it, its plaque can be read. */
+    fun at(room: Int, facing: Slot?, near: Boolean)
     /** The first room is on the screen. */
     fun ready()
     /** The pictures are gone from the graphics chip (rare): load the rooms again. */
@@ -46,7 +47,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     private var aspect = 1.78f
     private var last = 0L
     private var stride = 0f
-    private var told: Pair<Int, Slot?>? = null
+    private var told: Triple<Int, Slot?, Boolean>? = null
     private var toldReady = false
     private var made = false
     /** The mirrored floor: off on Light, and turned off by itself when the pictures come too slowly. */
@@ -123,8 +124,8 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
             GLES20.glDepthMask(true)
             if (!toldReady && rooms.containsKey(here)) { toldReady = true; main.post { news.ready() } }
         }
-        val t = here to walk.facing()
-        if (t != told) { told = t; main.post { news.at(t.first, t.second) } }
+        val t = walk.facing().let { Triple(here, it, walk.near(it)) }
+        if (t != told) { told = t; main.post { news.at(t.first, t.second, t.third) } }
     }
 
     private fun take(m: Any) {

@@ -70,6 +70,9 @@ internal fun storyLinesThatFit(room: Int, lineH: Float, maxLines: Int): Int =
 /** Update 476 (D255 / D260): the words under a story that was cut — the whole story is on the Details page. */
 internal const val STORY_CUE = "Full story on Details ›"
 
+/** 913: the same words where a narrow column at the largest text has no room for them on one line (Pocket ribbon: they slid past, "tory on Details"). */
+internal const val STORY_CUE_SHORT = "Details ›"
+
 /**
  * Update 476 (D255): a story of at most [maxLines] whole lines; when it is longer than that, its last line is given to
  * [STORY_CUE] so the cut never looks like the end. Lines are counted with the real text layout at the box's width.

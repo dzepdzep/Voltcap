@@ -220,7 +220,8 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
                 // (822: the keys stand at the art's foot - with fewer facts they floated half way up, and its pages, which keep the
                 // room under them, lost it from their first achievement.)
                 Column(Modifier.weight(1f, fill = false)) {
-                    StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
+                    // (913: at larger text the name steps down, so more than two of the facts stand whole under it)
+                    StableFullText(ctx.name, color = ink, fontSize = if (bigPageText()) 13.sp else 17.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                     Spacer(Modifier.height(6.dp))
                     SceneFactsBody(ctx, muted, ink, font, omit = setOf("Console"))
                     Spacer(Modifier.height(8.dp))
