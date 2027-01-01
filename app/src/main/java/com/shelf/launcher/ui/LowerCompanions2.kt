@@ -114,6 +114,7 @@ internal fun CPages(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                         Column(Modifier.fillMaxSize()) {
                             LowerRead(meta?.summary?.trim()?.takeIf { it.isNotEmpty() } ?: "No story for this game yet. It is fetched when the game has been matched.", look, Modifier.fillMaxWidth().heightIn(max = most))
                             if (meta != null) { Spacer(Modifier.height(8.dp)); LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), picture = false) }
+                            else { Spacer(Modifier.height(8.dp)); LowerAlike(c, look, Modifier.fillMaxWidth().weight(1f)) } // (850)
                         }
                     }
                 }
@@ -203,7 +204,7 @@ private fun CShow(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier) {
     Row(modifier) {
         LowerPicture(c, g, look, Modifier.weight(0.58f).fillMaxHeight(), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }
         Spacer(Modifier.width(12.dp))
-        LowerMore(c, g, look, Modifier.weight(0.42f).fillMaxHeight(), picture = false)
+        LowerMore(c, g, look, Modifier.weight(0.42f).fillMaxHeight(), picture = false, alike = true)
     }
 }
 
@@ -540,7 +541,7 @@ internal fun CConsole(c: StyleCtx, g: Game, look: LowerLook) {
         Column(Modifier.weight(0.46f).fillMaxHeight().cPlate(look).padding(10.dp)) {
             CCaption(if (running) "> status: running" else "> status: ready", look)
             Spacer(Modifier.height(6.dp))
-            LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
+            LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), alike = true)
         }
         Spacer(Modifier.width(12.dp))
         // the commands, two to a line, the ones that fit whole (the first lines are the ones you need most)

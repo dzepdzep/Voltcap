@@ -1,3 +1,8 @@
+# Update 850 - the lower screen of a game with nothing but a cover (second-screen line, 1 Jan 2027)
+- **The same console's games** stand where nothing is known about the game yet (Cardboard box, Game shelf, Case stacks, Case flow, Cover and details, Spotlight, Hero, Cinema, Cards, Magazine, Terminal, Green Core, Panels, Circuit board, File select, Memory card): the page you're on keeps its games and their order, a press goes to one (`LowerAlike`).
+- **One cartridge, not two:** the case layouts showed what is in the box twice beside each other when a game has no pictures.
+- Files: ui/LowerMore.kt, LowerCompanions.kt, LowerCompanions2.kt, LowerCompanions3.kt. Tests: Companion838RoboTest.aGameWithOnlyACoverIsNotAnEmptyPage (47 layouts, two text sizes), Continue844RoboTest. CLOUD RENDER; on hardware NOT TESTED (HW-61 step 19).
+
 # Update 849 - the lower screen of a new library, and of games without achievements (second-screen line, 1 Jan 2027)
 Owner's wish: keep improving the second screen. 47 lower screens drawn with a library nobody has played in yet: nine were a line of text in an empty box.
 - Night and Rental shop (charts), Arcade (high scores), Timeline, Arctic, Record crate: their words, and under them the covers of games to begin with, in one to three rows (`LowerNothing`, `lowerRestGrid`).

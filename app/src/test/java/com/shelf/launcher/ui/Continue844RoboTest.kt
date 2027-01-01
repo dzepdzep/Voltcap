@@ -112,6 +112,15 @@ internal class Continue844RoboTest {
         assertTrue(lowerUnderLetter(emptyList(), 0, 3).isEmpty())
     }
 
+    /** 850: the page of the same console's games: it keeps its games and their order while you go through it. */
+    @Test fun gamesOfTheSameConsoleStandStill() {
+        val p = listOf("SNES", "GBA", "GBA", "SNES", "GBA", "GBA", "N64")
+        assertEquals(true to listOf(1, 2, 4), lowerAlike(p, 1, 3)); assertEquals(lowerAlike(p, 1, 3), lowerAlike(p, 4, 3))
+        assertEquals(true to listOf(5), lowerAlike(p, 5, 3))
+        assertEquals("the only one of its console: everything here", false to listOf(6), lowerAlike(p, 6, 3)); assertEquals(false to p.indices.toList(), lowerAlike(p, 6, 9))
+        assertTrue(lowerAlike(listOf("GBA"), 0, 3).second.isEmpty()); assertTrue(lowerAlike(emptyList(), 0, 3).second.isEmpty())
+    }
+
     /** 849: one, two or three rows of covers, always inside the room, three beside each other at least. */
     @Test fun theCoversFillTheRoomUnderAList() {
         for (w in listOf(180f, 240f, 300f, 520f)) for (h in 60..420 step 7) {

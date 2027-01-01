@@ -87,7 +87,7 @@ internal class Companion838RoboTest {
     private val art = if (File(artDir, "box_Chrono_Trigger.png").exists())
         games.indices.associate { i -> games[i].stableKey to GameArt(gridUrl = f("box", lib[i].third), heroUrl = f("sna", lib[i].third)) } else emptyMap()
 
-    private class Shot(val layout: HomeLayout, val w: Dp, val h: Dp, val font: Float, val focus: String, val name: String, val music: Boolean = false, val new: Boolean = false)
+    private class Shot(val layout: HomeLayout, val w: Dp, val h: Dp, val font: Float, val focus: String, val name: String, val music: Boolean = false, val new: Boolean = false, val bare: Boolean = false)
     private var shot by mutableStateOf<Shot?>(null)
     private var host: android.view.View? = null
     private var playWord = ""
@@ -130,6 +130,8 @@ internal class Companion838RoboTest {
             nowPlaying = if (s.music) NowPlaying("A long song title that goes on for a while", "The Band", "com.example.music", true, album = "The Album", durationMs = 225_000L, positionMs = 60_000L) else null
         )
         // (849: a library nobody has played in yet, a game without achievements)
+        if (s.bare) return full.copy(playtime = full.playtime - fg.stableKey, lastPlayedAt = full.lastPlayedAt - fg.stableKey, raAchievementDetails = emptyMap(), metadata = emptyMap(), screenshots = emptyMap(),
+            art = art.mapValues { (k, a) -> if (k == fg.stableKey) a.copy(heroUrl = null) else a })
         return if (!s.new) full else full.copy(playtime = emptyMap(), lastPlayedAt = emptyMap(), raAchievementDetails = emptyMap(), favorites = emptySet())
     }
 
@@ -156,7 +158,7 @@ internal class Companion838RoboTest {
                         val vis = st.visibleGames
                         val stops = listOf(StyleStop(null, null, "All", null), StyleStop(null, "SNES", "Super Nintendo", null), StyleStop(null, "GBA", "Game Boy Advance", null))
                         playWord = lowerLookFor(s.layout, resumed = false).play
-                        LowerHalfScreen(StyleCtx(st, vis, st.focusedIndex, art, emptyList(), actions(), st.appearance.cardArtFor(s.layout), true, stops, 0, "All"))
+                        LowerHalfScreen(StyleCtx(st, vis, st.focusedIndex, st.art, emptyList(), actions(), st.appearance.cardArtFor(s.layout), true, stops, 0, "All"))
                     }
                 }
             }
@@ -307,8 +309,13 @@ internal class Companion838RoboTest {
         assertEquals("In sync - 3 days ago", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 5L, 3 * day))
     }
 
+    /** 850: a game just added: a cover and nothing else known about it, in a library that is played. */
+    @Test fun aGameWithOnlyACoverIsNotAnEmptyPage() = everyOne("bare") { l, font, name -> Shot(l, sizes[0].first, sizes[0].second, font, star, name, bare = true) }
+
     /** 849: nothing played, no achievements, no favorites: every lower screen is whole there too, and its lists don't stand empty. */
-    @Test fun aNewLibraryIsNotAnEmptyPage() {
+    @Test fun aNewLibraryIsNotAnEmptyPage() = everyOne("new") { l, font, name -> Shot(l, sizes[0].first, sizes[0].second, font, star, name, new = true) }
+
+    private fun everyOne(tag: String, of: (HomeLayout, Float, String) -> Shot) {
         compose.mainClock.autoAdvance = false
         compose.setContent { shot?.let { Scene(it) } }
         val only = pictures?.split(Regex("[ ,]+"))?.filter { it.isNotBlank() && it != "1" }?.toSet().orEmpty()
@@ -316,10 +323,10 @@ internal class Companion838RoboTest {
         for (l in halves) {
             if (only.isNotEmpty() && l.name !in only) continue
             for (font in listOf(1f, 1.3f)) {
-                val s = Shot(l, sizes[0].first, sizes[0].second, font, star, "${l}_new_x${if (font == 1f) "10" else "13"}", new = true)
+                val s = of(l, font, "${l}_${tag}_x${if (font == 1f) "10" else "13"}")
                 shot = s
                 if (pictures != null) settleLoads() else frames(12)
-                bad += faults(s.name, sizes[0].first, sizes[0].second, star)
+                bad += faults(s.name, s.w, s.h, star)
                 if (buttons().size < 7) bad += "${s.name}: only ${buttons().size} keys"
                 if (pictures != null) save(s)
             }

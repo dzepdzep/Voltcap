@@ -131,7 +131,7 @@ internal fun CSheet(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     CSplit(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g)), left = 0.5f, caption = "Fact sheet",
         device = { LowerPicture(c, g, look, Modifier.fillMaxSize(), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) } }
     ) {
-        if (lines.isEmpty()) LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), picture = false)
+        if (lines.isEmpty()) LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), picture = false, alike = true)
         else LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
             for ((label, value, share) in lines) CMeter(label, value, share, look)
             // (848: the room under the facts: everything's length, and what to go for next)
@@ -385,7 +385,7 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 }
             }
         }
-    ) { LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f)) }
+    ) { LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), alike = true) }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

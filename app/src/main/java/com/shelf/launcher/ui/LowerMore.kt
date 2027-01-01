@@ -145,7 +145,9 @@ internal fun LowerNext(next: RaAchievementDetail, look: LowerLook) {
  * as fit whole. Nothing here repeats the name, the cover, the console, the time played or the achievements' count.
  */
 @Composable
-internal fun LowerMore(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier = Modifier, picture: Boolean = true, next: Boolean = true) {
+internal fun LowerMore(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier = Modifier, picture: Boolean = true, next: Boolean = true,
+    /** 850: covers of the same console's games where nothing is known about this one (not beside a list that has covers under it). */ alike: Boolean = false,
+    /** 850: what is in its box stands on this page already: never a second one beside it. */ inside: Boolean = false) {
     LowerNeeds(c, g, story = true, achievements = next)
     val pictures = rememberLowerPictures(c, g)
     var at by remember(g.stableKey) { mutableIntStateOf(0) }
@@ -154,13 +156,49 @@ internal fun LowerMore(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier
     val go = remember(g.stableKey, c.state.raAchievementDetails[g.stableKey]) { lowerNextTrophy(c.state.raAchievementDetails[g.stableKey]) }
     BoxWithConstraints(modifier) {
         val picH = minOf(maxWidth * 9f / 16f, maxHeight * 0.62f)
-        val show = picture && maxHeight >= 110.dp
+        val show = picture && maxHeight >= 110.dp && !(inside && pictures.isEmpty())
         Column(Modifier.fillMaxSize()) {
             if (show) { LowerPicture(c, g, look, Modifier.fillMaxWidth().height(picH), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }; Spacer(Modifier.height(6.dp)) }
-            LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
+            if (alike && lines.isEmpty() && !(next && go != null)) {
+                CCaption("More about it comes when the game has been matched.", look)
+                Spacer(Modifier.height(4.dp))
+                LowerAlike(c, look, Modifier.fillMaxWidth().weight(1f))
+            } else LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
                 if (next && go != null) LowerNext(go, look)
                 for ((label, value, share) in lines) CMeter(label, value, share, look)
                 if (lines.isEmpty() && !(next && go != null)) CCaption("More about it comes when the game has been matched.", look)
+            }
+        }
+    }
+}
+
+/**
+ * 850 (pure): the page of [n] games that the one you're on ([focus]) is on, among its console's games here (false: everything here, where the console
+ * has no other). The page keeps its games and their order while you go through it: nothing moves under the finger that picked one.
+ */
+internal fun lowerAlike(platforms: List<String>, focus: Int, n: Int): Pair<Boolean, List<Int>> {
+    if (focus !in platforms.indices || n <= 0) return false to emptyList()
+    val same = platforms.indices.filter { platforms[it] == platforms[focus] }
+    val all = if (same.size > 1) same else platforms.indices.toList()
+    if (all.size < 2) return false to emptyList()
+    return (same.size > 1) to all.chunked(n).first { focus in it }
+}
+
+/** 850: the covers of [lowerAlike], as many as fit whole; nothing where the room is too low for them. */
+@Composable
+internal fun LowerAlike(c: StyleCtx, look: LowerLook, modifier: Modifier) = BoxWithConstraints(modifier) {
+    if (maxHeight >= LOWER_REST_DP.dp) {
+        val room = maxHeight - 22.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+        val (n, high, rows) = lowerRestGrid(maxWidth.value, room.value)
+        val platforms = remember(c.games) { c.games.map { it.platform } }
+        val (same, order) = remember(platforms, c.focus, n, rows) { lowerAlike(platforms, c.focus, n * rows) }
+        if (order.isNotEmpty()) Column(Modifier.fillMaxSize()) {
+            CCaption(if (same) "More on ${com.shelf.launcher.data.ConsoleNames.label(platforms[c.focus])}" else "Also in ${c.categoryLabel}", look)
+            Spacer(Modifier.height(4.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (line in order.chunked(n)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (i in line) LowerTile(c, look, i, false, Modifier.width((high * 0.72f).dp).height(high.dp), id = "lh-alike-$i")
+                }
             }
         }
     }

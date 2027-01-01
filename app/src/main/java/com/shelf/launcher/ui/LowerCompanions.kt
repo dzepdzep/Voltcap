@@ -579,7 +579,7 @@ private fun CCase(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.58f).fillMaxHeight()) {
                 when (side) {
-                    0 -> LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                    0 -> LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), alike = true, inside = true)
                     1 -> LowerRead(lowerBackText(c.state.metadata[g.stableKey]), look, Modifier.fillMaxWidth().weight(1f))
                     else -> {
                         LowerRead(
@@ -633,7 +633,7 @@ private fun CDrive(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             if (bytes > 0L) CFact("Size", lowerBytes(bytes), look)
         }
         Spacer(Modifier.height(4.dp))
-        LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
+        LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), alike = true)
     }
 }
 
@@ -743,7 +743,7 @@ private fun CVault(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     saves.firstOrNull()?.where?.takeIf { it.isNotBlank() }?.let { CFact("Kept in", it, look) }
                 }
                 Spacer(Modifier.height(4.dp))
-                LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), alike = true)
             }
         }
         Spacer(Modifier.height(6.dp))
