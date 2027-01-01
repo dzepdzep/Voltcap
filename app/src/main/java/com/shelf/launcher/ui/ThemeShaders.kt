@@ -14178,7 +14178,10 @@ half4 main(float2 fc) {
     float lh = ch - ltop - 6.0;
     float2 lq = (cl - float2(-lw, ltop)) / float2(2.0 * lw, lh);
     float inLab = step(0.0, lq.x) * step(lq.x, 1.0) * step(0.0, lq.y) * step(lq.y, 1.0) * inCart;
-    float3 lab = sharpCover((floor(lq * float2(2.0 * lw, lh)) + 0.5) / float2(2.0 * lw, lh), A, S);
+    // (923: the middle of the cover at its own shape - it was squashed to the label.)
+    float2 labq = (floor(lq * float2(2.0 * lw, lh)) + 0.5) / float2(2.0 * lw, lh);
+    labq = (labq - 0.5) * float2(min(1.0, 2.0 * lw / lh), min(1.0, lh / (2.0 * lw))) + 0.5;
+    float3 lab = sharpCover(labq, A, S);
     lab = floor(lab * 5.0 + 0.5) / 5.0;
     col = mix(col, lab, inLab);
     // A shine pixel line on the label.
@@ -14356,7 +14359,7 @@ half4 main(float2 fc) {
     float scr = sdRoundBox(p - sc, float2(0.62, 0.62), 0.02);
     if (scr < 0.0) {
         float2 q = (p - sc) / 1.24 + 0.5;
-        float3 cov = sharpCover(float2(q.x, q.y * 1.12 - 0.02), A, S);
+        float3 cov = sharpCover(float2(q.x, q.y + 0.04), A, S);
         // A little equalizer strip at the bottom of the screen.
         float strip = step(0.86, q.y);
         float bi = floor(q.x * 16.0);
@@ -15195,13 +15198,14 @@ float bolt(float2 p, float2 a, float2 b, float seed, float amp) {
     return length(float2(side, max(outside, 0.0)));
 }
 
-float3 panelArt(float kind, float2 q, float t, float seed, float3 A, float3 S, float3 BG) {
-    // q: 0..1 inside the panel.
+float3 panelArt(float kind, float2 q, float wide, float t, float seed, float3 A, float3 S, float3 BG) {
+    // q: 0..1 inside the panel; wide: its width by its height (923: a round sun stays round in a wide panel).
+    float2 shape = float2(wide, 1.0) / min(wide, 1.0);
     float3 c = float3(1.0);
     if (kind < 1.0) {
         // Halftone sky with a big sun.
         c = mix(mix(S, float3(1.0), 0.5), A, q.y);
-        float sun = length(q - float2(0.7, 0.35)) - 0.18;
+        float sun = length((q - float2(0.7, 0.35)) * shape) - 0.2;
         c = mix(c, float3(1.0, 0.85, 0.25), step(sun, 0.0));
         c = mix(c, c * 0.65, halftone(q, 38.0, q.y * 0.9) * 0.6);
     } else if (kind < 2.0) {
@@ -15212,7 +15216,7 @@ float3 panelArt(float kind, float2 q, float t, float seed, float3 A, float3 S, f
         c = mix(c, float3(0.08), streak);
     } else if (kind < 3.0) {
         // Impact starburst.
-        float2 d = q - 0.5;
+        float2 d = (q - 0.5) * shape;
         float a = atan(d.y, d.x);
         float r = length(d);
         float spikes = 0.22 + 0.12 * step(0.5, fract(a / TAU * 14.0)) + 0.02 * sin(t * 6.0);
@@ -15222,7 +15226,7 @@ float3 panelArt(float kind, float2 q, float t, float seed, float3 A, float3 S, f
         c = mix(c, float3(1.0, 0.4, 0.2), step(r, spikes * 0.55));
     } else if (kind < 4.0) {
         // Sun rays.
-        float2 d = q - float2(0.5, 1.0);
+        float2 d = (q - float2(0.5, 1.0)) * shape;
         float a = atan(d.y, d.x);
         c = mix(A, mix(A, float3(1.0), 0.5), step(0.5, fract(a / TAU * 20.0 + t * 0.05)));
         c = mix(c, c * 0.75, halftone(q, 30.0, 0.5) * 0.5);
@@ -15279,7 +15283,7 @@ half4 main(float2 fc) {
         // A panel flips to new art every few seconds.
         float flipT = floor((t + id * 1.7) / 4.0);
         float kind = floor(hash11(id * 9.0 + flipT * 3.7 + page) * 5.0);
-        float3 art = panelArt(kind, pq, t, id + flipT, A, S, BG);
+        float3 art = panelArt(kind, pq, (hi.x - lo.x) * area.x / ((hi.y - lo.y) * area.y), t, id + flipT, A, S, BG);
         col = art;
         // Ink border.
         float2 e = min(pq, 1.0 - pq) * (hi - lo) * area;

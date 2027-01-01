@@ -681,7 +681,7 @@ private val FsOutline = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.55f
 @OptIn(ExperimentalLayoutApi::class)
 private fun FileCardBack(ctx: WinSceneCtx) {
     val base = Color(FileSelectNav.openColor)
-    val ink = if (base.luminance() > 0.62f) Color(0xFF1B1B1B) else Color.White
+    val ink = fsInk(base) // (923: as on the block's front - the name was white on a yellow or pastel file)
     val w = minOf(ctx.maxW * 0.94f, 820.dp)
     val h = minOf(ctx.maxH * 0.94f, 500.dp)
     val shape = RoundedCornerShape(28.dp)
@@ -711,11 +711,20 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                         .border(3.dp, mixS(base, Color.White, 0.45f), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 5.dp)
                 ) { WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black, maxLines = 2, style = FsOutline) } }
                 Spacer(Modifier.width(10.dp))
-                if (ctx.page != WinPage.MAIN) FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ink)
-                Spacer(Modifier.width(14.dp))
-                Canvas(Modifier.size(26.dp)) { fsBigStar(yellow) }
-                Text(" × ${ctx.earned}" + (if (ctx.total > 0) " / ${ctx.total}" else ""), color = ink, fontSize = 20.sp, fontWeight = FontWeight.Black,
-                    softWrap = false, style = if (ink == Color.White) FsOutline else TextStyle())
+                // (923: on a tab like the console's - white on the block's light top they were hard to read on a green or orange file.)
+                Row(
+                    Modifier.clip(RoundedCornerShape(12.dp)).background(mixS(base, Color.Black, 0.35f))
+                        .border(3.dp, mixS(base, Color.White, 0.45f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (ctx.page != WinPage.MAIN) {
+                        FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, Color.White)
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    Canvas(Modifier.size(24.dp)) { fsBigStar(yellow) }
+                    Text(" × ${ctx.earned}" + (if (ctx.total > 0) " / ${ctx.total}" else ""), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black,
+                        softWrap = false, style = FsOutline)
+                }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().weight(1f)) {

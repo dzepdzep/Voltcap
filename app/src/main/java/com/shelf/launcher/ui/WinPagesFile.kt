@@ -94,6 +94,13 @@ internal fun fileMove(dir: Int): ContentTransform =
 private fun fileMix(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, 1f)
 
 private val FileYellow = Color(0xFFFFE04A)
+
+/** 923: the file's colour darkened by [t], further on a light file until its yellow labels and white words read well (a yellow one: 2.5 to 1 before). Pure. */
+internal fun fileDeep(base: Color, t: Float): Color {
+    var k = t
+    while (k < 0.7f && contrast(FileYellow, fileMix(base, Color.Black, k)) < 3f) k += 0.04f
+    return fileMix(base, Color.Black, k)
+}
 private val FileOnYellow = Color(0xFF2A2200)
 private val FileRed = Color(0xFFE5483E)
 private val FileOutline = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(2f, 2.5f), 2f))
@@ -145,7 +152,7 @@ internal fun AnimatedVisibilityScope.FilePage(ctx: WinSceneCtx, p: WinPage, live
 /** A fat rounded slot on the inset: the block's colour, darker; yellow with a white rim when lit (red for a removing one). */
 private fun Modifier.fileSlot(on: Boolean, base: Color, red: Boolean = false): Modifier {
     val shape = RoundedCornerShape(16.dp)
-    val fill = when { on && red -> FileRed; on -> FileYellow; else -> fileMix(base, Color.Black, 0.25f) }
+    val fill = when { on && red -> FileRed; on -> FileYellow; red -> fileDeep(base, 0.5f); else -> fileDeep(base, 0.25f) }
     val rim = when { on -> Color.White; red -> FileRed.copy(alpha = 0.85f); else -> fileMix(base, Color.White, 0.35f) }
     return this.background(fill, shape).border(if (on) 3.dp else 2.dp, rim, shape)
 }
@@ -165,7 +172,7 @@ private fun FileDetails(ctx: WinSceneCtx, live: Boolean, base: Color, modifier: 
             }
         }
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
-            Column(Modifier.fillMaxWidth().background(fileMix(base, Color.Black, 0.25f), RoundedCornerShape(16.dp))
+            Column(Modifier.fillMaxWidth().background(fileDeep(base, 0.25f), RoundedCornerShape(16.dp))
                 .border(if (on) 3.dp else 2.dp, if (on) FileYellow else fileMix(base, Color.White, 0.35f), RoundedCornerShape(16.dp))
                 .padding(horizontal = 12.dp, vertical = 7.dp)) {
                 Text("STORY", color = FileYellow, fontSize = 12.sp, fontWeight = FontWeight.Black, lineHeight = 15.sp)
@@ -215,7 +222,7 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
                 androidx.compose.runtime.key(ach.id) {
                     val opened = openId == ach.id
                     NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { on ->
-                        Column(Modifier.fillMaxWidth().background(fileMix(base, Color.Black, if (earned) 0.18f else 0.32f), RoundedCornerShape(16.dp))
+                        Column(Modifier.fillMaxWidth().background(fileDeep(base, if (earned) 0.18f else 0.32f), RoundedCornerShape(16.dp))
                             .border(if (on) 3.dp else 2.dp, if (on) FileYellow else fileMix(base, Color.White, 0.3f), RoundedCornerShape(16.dp))
                             .padding(horizontal = 10.dp, vertical = 5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {

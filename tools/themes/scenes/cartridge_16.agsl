@@ -74,7 +74,10 @@ half4 main(float2 fc) {
     float lh = ch - ltop - 6.0;
     float2 lq = (cl - float2(-lw, ltop)) / float2(2.0 * lw, lh);
     float inLab = step(0.0, lq.x) * step(lq.x, 1.0) * step(0.0, lq.y) * step(lq.y, 1.0) * inCart;
-    float3 lab = sharpCover((floor(lq * float2(2.0 * lw, lh)) + 0.5) / float2(2.0 * lw, lh), A, S);
+    // (923: the middle of the cover at its own shape - it was squashed to the label.)
+    float2 labq = (floor(lq * float2(2.0 * lw, lh)) + 0.5) / float2(2.0 * lw, lh);
+    labq = (labq - 0.5) * float2(min(1.0, 2.0 * lw / lh), min(1.0, lh / (2.0 * lw))) + 0.5;
+    float3 lab = sharpCover(labq, A, S);
     lab = floor(lab * 5.0 + 0.5) / 5.0;
     col = mix(col, lab, inLab);
     // A shine pixel line on the label.

@@ -481,8 +481,37 @@ private fun MusicCanvasLayer(colors: ShelfColors, time: State<Float>, levels: Sc
 
 
 /**
+ * 923: a song's name on a label: one line while it stays large, else two (split at the space nearest the middle) - a long
+ * name shrank to a sixth of its size and was then cut. Cut only where even two lines at [floor] are too long (the
+ * player beside it has the whole name). Returns the lines and their size; [measure] is the width of a text at a size.
+ */
+internal fun songLines(text: String, max: Float, floor: Float, width: Float, measure: (String, Float) -> Float): Pair<List<String>, Float> {
+    fun fit(lines: List<String>, from: Float): Float {
+        var size = from
+        while (size > floor && lines.any { measure(it, size) > width }) size = (size - 2f).coerceAtLeast(floor)
+        return size
+    }
+    val one = fit(listOf(text), max)
+    var lines = listOf(text)
+    var size = one
+    if (one < max * 0.55f) {
+        val cut = text.indices.filter { text[it] == ' ' }.minByOrNull { kotlin.math.abs(it - text.length / 2) }
+        if (cut != null) {
+            val two = listOf(text.take(cut).trim(), text.drop(cut).trim())
+            val s = fit(two, max * 0.55f)
+            if (s > one || measure(text, one) > width) { lines = two; size = s }
+        }
+    }
+    return lines.map { l ->
+        var t = l
+        while (t.length > 3 && measure(t, size) > width) t = t.dropLast(2) + "…"
+        t
+    } to size
+}
+
+/**
  * The song's title (and artist under it) written like on a cassette's paper label: dark ink on a
- * transparent picture the Tape deck scene lays over its label. Shrinks to fit; nothing = empty.
+ * transparent picture the Tape deck scene lays over its label. Shrinks to fit, over two lines if need be; nothing = empty.
  */
 internal fun songLabel(title: String?, artist: String?, clean: Boolean = false): Bitmap? {
     if (title.isNullOrBlank()) return null
@@ -495,24 +524,17 @@ internal fun songLabel(title: String?, artist: String?, clean: Boolean = false):
     val ink = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         color = android.graphics.Color.rgb(28, 30, 78); typeface = hand
     }
-    fun fit(text: String, maxSize: Float, maxW: Float): Float {
-        var size = maxSize
-        ink.textSize = size
-        while (size > 18f && ink.measureText(text) > maxW) { size -= 2f; ink.textSize = size }
-        return size
-    }
-    var t = title.trim()
-    fit(t, 104f, w - 24f)
-    // Still too long at the smallest size: cut with an ellipsis.
-    while (t.length > 3 && ink.measureText(t) > w - 24f) t = t.dropLast(2) + "…"
+    fun lines(text: String, maxSize: Float, maxW: Float) =
+        songLines(text, maxSize, 18f, maxW) { t, size -> ink.textSize = size; ink.measureText(t) }
+    val (t, size) = lines(title.trim(), 104f, w - 24f)
+    ink.textSize = size
     canvas.save(); canvas.rotate(-2.5f, w / 2f, h / 2f)
-    canvas.drawText(t, 12f, h * 0.48f, ink)
+    t.asReversed().forEachIndexed { i, line -> canvas.drawText(line, 12f, h * 0.48f - i * size * 1.05f, ink) }
     if (!artist.isNullOrBlank()) {
         ink.alpha = 200
-        var a = artist.trim()
-        fit(a, 66f, w - 40f)
-        while (a.length > 3 && ink.measureText(a) > w - 40f) a = a.dropLast(2) + "…"
-        canvas.drawText(a, 28f, h * 0.86f, ink)
+        val (a, small) = lines(artist.trim(), 66f, w - 40f)
+        ink.textSize = small
+        a.asReversed().forEachIndexed { i, line -> canvas.drawText(line, 28f, h * 0.86f - i * small * 1.05f, ink) }
     }
     canvas.restore()
     return bmp
@@ -537,7 +559,7 @@ internal fun effectiveIntensity(c: ShelfColors): Float {
 
 /**
  * The song's title and artist printed clean and centred (the Holo card's name strip): bold condensed
- * title, the artist smaller under it, ink on a clear 640 × 170 picture. Shrinks to fit, then cuts with "…".
+ * title, the artist smaller under it, ink on a clear 640 × 170 picture. Shrinks to fit, over two lines if need be ([songLines]).
  */
 private fun cleanSongLabel(title: String, artist: String?): Bitmap {
     val w = 640; val h = 170
@@ -548,20 +570,17 @@ private fun cleanSongLabel(title: String, artist: String?): Bitmap {
         typeface = android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD)
     }
     val maxW = w - 48f
-    fun fit(text: String, maxSize: Float): String {
-        var size = maxSize
+    fun draw(text: String, maxSize: Float, base: Float) {
+        val (t, size) = songLines(text, maxSize, 22f, maxW) { x, px -> ink.textSize = px; ink.measureText(x) }
         ink.textSize = size
-        while (size > 22f && ink.measureText(text) > maxW) { size -= 2f; ink.textSize = size }
-        var t = text
-        while (t.length > 3 && ink.measureText(t) > maxW) t = t.dropLast(2) + "…"
-        return t
+        t.asReversed().forEachIndexed { i, line -> canvas.drawText(line, w / 2f, base - i * size * 1.05f, ink) }
     }
     val hasArtist = !artist.isNullOrBlank()
-    canvas.drawText(fit(title.trim(), if (hasArtist) 80f else 96f), w / 2f, if (hasArtist) h * 0.52f else h * 0.68f, ink)
+    draw(title.trim(), if (hasArtist) 80f else 96f, if (hasArtist) h * 0.52f else h * 0.68f)
     if (hasArtist) {
         ink.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         ink.alpha = 215
-        canvas.drawText(fit(artist!!.trim(), 48f), w / 2f, h * 0.9f, ink)
+        draw(artist!!.trim(), 48f, h * 0.9f)
     }
     return bmp
 }
