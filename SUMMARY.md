@@ -1,4 +1,4 @@
-# Update 939 - homes and the second screen with only a few games (1 Jan 2027)
+# Update 939 - homes and the second screen with only a few games (1 Jan 2027; 937, 938 and 939 are in qa-939-7db16a4, the one test build)
 The same free stretch. All 52 layouts on the main screen and 47 second-screen pages were drawn with a library of two games (CLOUD RENDER), the state right after the first start. Left bare, and filled as 938 did for Channel grid:
 - **File select, Hero tiles, Twin icons:** the free places of the page are faint empty files / tiles. Nothing to pick on them, and a full page looks as before. **Pocket camera (D1007):** with Endless on, the same photo stood in the album up to four times; each game is there once, the rest are empty frames.
 - **Second screen, Bubble home, Cube menu, Orbit (D1008):** "Surprise me" and "Longest ago" offered the same game side by side; never twice now, and with one other game more about the one you're on stands beside it. **Hero tiles, Resume & discover:** when every game here has been played, that stands in place of a sentence in an empty box.

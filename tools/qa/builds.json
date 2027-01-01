@@ -2629,6 +2629,17 @@
    "base_commit": "claude/volt-iq-museum c9acc5b3",
    "tree_hash": "a1f126d5f92a570b48320269f085a7c9051acd03",
    "note": "the joined build (935) with Cube menu's new game popup and the fuller lower screen (936): HW-130, HW-131; rollbacks qa-932-7eebdff, qa-847-f453166; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-939-7db16a4",
+   "apk_sha256": "1192f25cae41b579b0342877e9e0dd7fdd1d659486bf82ffa64db42138b0bee4",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53179946365)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum 7db16a47",
+   "tree_hash": "578e91ddc9d42390ac89dd822f4787c06480d9d2",
+   "note": "the joined build with the popups that look like their homes (937), Channel grid's empty channels (938), homes and second screen with few games (939): HW-130, HW-131, HW-132; rollbacks qa-936-c9acc5b, qa-932-7eebdff, qa-847-f453166; artifact of the run (14 days)"
   }
  ]
 }
