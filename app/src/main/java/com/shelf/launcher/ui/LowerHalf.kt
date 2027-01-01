@@ -534,7 +534,7 @@ internal fun LowerStrip(c: StyleCtx, look: LowerLook, wide: Boolean, modifier: M
 
 /** One game of a strip or wall: its picture (its name on a plate without one), an accent edge on the one you're on. */
 @Composable
-private fun LowerTile(c: StyleCtx, look: LowerLook, i: Int, wide: Boolean, modifier: Modifier) {
+internal fun LowerTile(c: StyleCtx, look: LowerLook, i: Int, wide: Boolean, modifier: Modifier, id: String = "lh-g-$i") {
     val game = c.games[i]
     val on = i == c.focus
     val url = if (wide) c.wide(game) else c.cover(game) ?: c.wide(game)
@@ -543,7 +543,7 @@ private fun LowerTile(c: StyleCtx, look: LowerLook, i: Int, wide: Boolean, modif
     Box(
         modifier.clip(shape).background(Color.Black.copy(alpha = 0.3f))
             .then(if (on) Modifier.border(2.5.dp, look.accent, shape) else Modifier)
-            .padTarget("lh-g-$i") { if (on) c.actions.open() else c.actions.select(i) }
+            .padTarget(id) { if (on) c.actions.open() else c.actions.select(i) }
             .tapOnly { if (on) c.actions.open() else c.actions.select(i) }
             .semantics { contentDescription = name; role = Role.Button },
         contentAlignment = Alignment.Center

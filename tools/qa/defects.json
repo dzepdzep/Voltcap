@@ -7822,10 +7822,21 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (update 848), not on hardware yet",
    "found": "1 Jan 2027, AYN Thor, qa-847-f453166, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20270101-847/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt",
-   "fix": "none yet"
+   "fix": "848: the Volt look's badges, the unlock notice and the covers beside a game's details have a sign or the console's picture where theirs can't be loaded (BadgeOrSign, DetailPicture). ThorFixes847RoboTest."
+  },
+  {
+   "id": "D656",
+   "title": "Pocket Quest's game window, Achievements with one line in view: the first achievement shown 41 of 60 px at the normal text size (the window became too low in update 847)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 848), not on hardware yet",
+   "found": "1 Jan 2027 cloud, full check of qa-847 (AchFirstRowRoboTest[POCKET])",
+   "evidence": "AchFirstRowRoboTest; docs/qa-evidence/hw-20270101-847/RESULTS.md names the build",
+   "fix": "848: the window's right column is at least as high as the picture beside it, the keys at the picture's foot."
   }
  ]
 }

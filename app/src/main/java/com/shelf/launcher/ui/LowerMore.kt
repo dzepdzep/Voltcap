@@ -189,3 +189,40 @@ internal fun LowerPick(c: StyleCtx, i: Int, look: LowerLook, id: String, why: St
         LowerText(gameDisplayName(g.name), look.ink, 12.5f, look, lines = 2, bold = true)
     }
 }
+
+/** 848 (pure): the games to show under a short list: the ones never played, in the category's order; with none, the ones left alone longest. The one you're on stays in its place: the row would jump under the finger that picked it. */
+internal fun lowerUntried(keys: List<String>, lastPlayed: Map<String, Long>): Pair<String, List<Int>> {
+    val fresh = keys.indices.filter { (lastPlayed[keys[it]] ?: 0L) <= 0L }
+    return if (fresh.isNotEmpty()) "Not played yet" to fresh else "Not played for long" to keys.indices.sortedBy { lastPlayed[keys[it]] ?: 0L }
+}
+
+/** The least room the covers under a short list are worth, dp. */
+internal const val LOWER_REST_DP = 112f
+
+/** 848: what stands in the room a short list leaves: covers of the category's games you haven't tried, as many as fit whole. A tap goes to one. */
+@Composable
+internal fun LowerRest(c: StyleCtx, look: LowerLook, modifier: Modifier) {
+    val keys = remember(c.games) { c.games.map { it.stableKey } }
+    val (word, order) = remember(keys, c.state.lastPlayedAt) { lowerUntried(keys, c.state.lastPlayedAt) }
+    if (order.isNotEmpty()) Column(modifier.padding(horizontal = 8.dp)) {
+        CCaption(word, look)
+        Spacer(Modifier.height(4.dp))
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            // (three beside each other at least, a little smaller where the list is narrow)
+            val n = lowerFit(maxWidth.value, minOf(maxHeight, 132.dp).value * 0.72f, 6f).coerceAtLeast(3)
+            val itemW = minOf(maxHeight * 0.72f, 132.dp * 0.72f, (maxWidth - 6.dp * (n - 1)) / n); val itemH = itemW / 0.72f
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (i in order.take(n)) LowerTile(c, look, i, false, Modifier.width(itemW).height(itemH), id = "lh-rest-$i")
+            }
+        }
+    }
+}
+
+/** 848: [rows] on top in the height they need ([used]), the covers of [LowerRest] in what is left, where that is enough for them. */
+@Composable
+internal fun LowerListAndRest(c: StyleCtx, look: LowerLook, used: androidx.compose.ui.unit.Dp, room: androidx.compose.ui.unit.Dp, rows: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        rows()
+        if (room - used >= LOWER_REST_DP.dp + 8.dp) { Spacer(Modifier.height(8.dp)); LowerRest(c, look, Modifier.fillMaxWidth().height(room - used - 8.dp)) }
+    }
+}

@@ -130,14 +130,16 @@ internal fun LowerBadge(icon: ImageVector, look: LowerLook, lit: Boolean, side: 
 internal fun LowerNoSaves(words: String, look: LowerLook) = BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp)) {
     val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
     val slots = lowerFreeSlots(maxWidth.value, maxHeight.value, 62f * scale)
+    // (848: as large as the box has room for)
+    val side = minOf((maxWidth - 20.dp) / 3, maxHeight - (70f * scale).dp).coerceIn(LOWER_SLOT.dp, 104.dp)
     Column(Modifier.fillMaxSize()) {
         if (slots > 0) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
             repeat(slots) { i ->
                 val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, 10.dp))
                 Box(
-                    Modifier.size(LOWER_SLOT.dp).clip(shape).background(look.ink.copy(alpha = if (i == 0) 0.10f else 0.05f)).border(1.dp, look.ink.copy(alpha = if (i == 0) 0.40f else 0.18f), shape),
+                    Modifier.size(side).clip(shape).background(look.ink.copy(alpha = if (i == 0) 0.10f else 0.05f)).border(1.dp, look.ink.copy(alpha = if (i == 0) 0.40f else 0.18f), shape),
                     contentAlignment = Alignment.Center
-                ) { if (i == 0) Icon(Icons.Filled.Save, null, tint = look.accent, modifier = Modifier.size(30.dp)) }
+                ) { if (i == 0) Icon(Icons.Filled.Save, null, tint = look.accent, modifier = Modifier.size(side * 0.5f)) }
             }
         }
         LowerText(words, look.muted, 13f, look, lines = 3)

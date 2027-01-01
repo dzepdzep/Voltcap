@@ -1,3 +1,20 @@
+# Update 848 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - a fuller lower screen; the Thor's results of qa-847
+Owner: "keep improving the 2nd screen". CLOUD RENDER; no handheld yet (HW-61 step 17).
+- **Cinema's lower screen:** the song with its cover (a record without one), its bar and keys on top; under it the game goes on in pictures, with what to earn next and how long the story still is. Without music that is the whole page. It was an empty page with a note in the middle.
+- **Magazine:** under a short story stand what is next and the game's length; a long story ends with a whole line and scrolls.
+- **Fact sheet** (Spotlight, Hero carousel, Coverflow details): the length of everything and the next achievement too.
+- **Short lists** (Console stack, Storage boxes, Library panel, Side menu, Channel grid, TV room, Arctic hub, Timeline): covers of games you haven't played yet stand in the free room, a press goes to one; with none of these, the ones left alone longest. Lists without room for covers stand a little wider.
+- **Remote** (Channel grid, TV room): its keys fill it, three more at the foot: statistics, all achievements, cloud saves.
+- **Tiles** (Icon bar, Blades, Cross menu, Hub): larger signs, and each says something: who is signed in, how it is sorted, which layout is on.
+- **A to Z** (Voltcap row, Grid): under the letters stand the covers from your letter on, where there is room.
+- **Arcade:** the high scores have their covers.
+- **Galleries** (Airy home, Artwork library, Pocket camera): three or four small pictures fill their column.
+- **File select, Memory card without a save:** the free slots are as large as the box allows.
+- **From the AYN Thor (qa-847-f453166, QA device, 0 crashes, docs/qa-evidence/hw-20270101-847):** verified: D650 to D654, D645. New and fixed here: **D655** (no sign where an achievement's badge can't be loaded, Volt look; the unlock notice and the covers beside a game's details too).
+- **Pocket Quest's game window (D656):** 847 made it so low that the first achievement was cut; found by the full check of qa-847, which failed for it. The window is as high as its picture again.
+- **Files:** `ui/`: LowerCompanions, LowerCompanions2, LowerCompanions3, LowerMore, LowerHalf, LowerIcons, SecondScreenHome, SecondScreenVolt, SecondScreenDetails, CompanionHub, WinScenesStyled. Tests: Continue844RoboTest, ThorFixes847RoboTest (it no longer depends on settings other tests leave behind).
+- **Checked (simulator):** every companion at two sizes, x1.0 and x1.3, with every part on and with every key pressed; the tests that name a changed file; static checks strict; QA self-tests. **NOT TESTED:** on hardware.
+
 # Update 847 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - the Thor's results of qa-846
 CLOUD RENDER; no handheld yet (HW-61 step 16).
 - **Library panel (D650):** a game's name stands in its window when its logo can't be loaded.

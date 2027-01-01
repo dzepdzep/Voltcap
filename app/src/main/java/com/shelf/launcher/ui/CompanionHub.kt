@@ -320,7 +320,7 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
             ) {
                 Text("ACHIEVEMENT UNLOCKED", color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(12.dp))
-                AsyncImage(RaBadges.url(a.BadgeName), a.Title, modifier = Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)))
+                BadgeOrSign(RaBadges.url(a.BadgeName), 96.dp) // (848, D655: a trophy when the badge can't be loaded)
                 Spacer(Modifier.height(12.dp))
                 Text(a.Title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 if (!a.Description.isNullOrBlank()) {

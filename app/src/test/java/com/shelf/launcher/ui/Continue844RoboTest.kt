@@ -102,6 +102,24 @@ internal class Continue844RoboTest {
         assertTrue(lowerPictures(emptyList(), null, null, null, "c", null).isEmpty())
     }
 
+    /** 848: the covers under the lit letter: from its first game on by name, whatever the list's order; the one you're on is among them, the row is full. */
+    @Test fun whatStandsUnderALetter() {
+        val names = listOf("Zelda", "Golden Sun", "Advance Wars", "1942", "Gradius", "Gex", "Metroid")
+        assertEquals(listOf("Gex", "Golden Sun", "Gradius"), lowerUnderLetter(names, 1, 3).map { names[it] })
+        assertEquals("further on for a later one", listOf("Golden Sun", "Gradius"), lowerUnderLetter(names, 4, 2).map { names[it] })
+        assertEquals("full at the end too", listOf("Gradius", "Metroid", "Zelda"), lowerUnderLetter(names, 0, 3).map { names[it] })
+        assertEquals("1942", names[lowerUnderLetter(names, 3, 2).first()]); assertEquals(7, lowerUnderLetter(names, 0, 9).size)
+        assertTrue(lowerUnderLetter(emptyList(), 0, 3).isEmpty())
+    }
+
+    /** 848: what stands under a short list: games not played yet, else the ones left alone longest; it doesn't depend on the one you're on, so nothing moves when you pick one. */
+    @Test fun whatStandsUnderAShortList() {
+        val keys = listOf("a", "b", "c", "d")
+        assertEquals("Not played yet" to listOf(1, 3), lowerUntried(keys, mapOf("a" to 5L, "c" to 9L)))
+        assertEquals("Not played for long" to listOf(2, 3, 0, 1), lowerUntried(keys, mapOf("a" to 5L, "b" to 7L, "c" to 1L, "d" to 2L)))
+        assertTrue(lowerUntried(emptyList(), emptyMap()).second.isEmpty())
+    }
+
     /** The four picks are four games, whatever the die says - and none of them the one you are on. */
     @Test fun thePicksAreDifferentGames() {
         val keys = ('a'..'f').map { it.toString() }; val last = mapOf("b" to 5L, "c" to 90L); val fav = setOf("b", "e")

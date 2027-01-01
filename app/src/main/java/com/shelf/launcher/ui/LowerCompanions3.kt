@@ -51,12 +51,12 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun CGameRows(
     c: StyleCtx, look: LowerLook, id: String, order: List<Int>, empty: String, modifier: Modifier,
-    lead: (Int, Game) -> String, value: (Game) -> String, share: ((Game) -> Float?)? = null
+    lead: (Int, Game) -> String, value: (Game) -> String, share: ((Game) -> Float?)? = null, /** 848: covers under a list too short for its room. */ rest: Boolean = false
 ) {
     val leadW = (26f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     val valueW = (88f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     if (order.isEmpty()) Box(modifier.padding(8.dp)) { LowerText(empty, look.muted, 13f, look, lines = 3) }
-    else CList(order.size, LOWER_ROW_DP.dp, modifier, upTo = LOWER_ROW_HIGH) { n ->
+    else CList(order.size, LOWER_ROW_DP.dp, modifier, upTo = LOWER_ROW_HIGH, rest = if (rest) { { LowerRest(c, look, it) } } else null) { n ->
         order[n].let { i ->
             val game = c.games[i]
             val first = lead(n, game)
@@ -120,8 +120,9 @@ internal fun lowerSheet(meta: GameMetadata?, playMs: Long, progress: Pair<Int, I
 
 @Composable
 internal fun CSheet(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    LowerNeeds(c, g, story = true)
+    LowerNeeds(c, g, story = true, achievements = true)
     val meta = c.state.metadata[g.stableKey]
+    val go = remember(g.stableKey, c.state.raAchievementDetails[g.stableKey]) { lowerNextTrophy(c.state.raAchievementDetails[g.stableKey]) }
     // (844: the count of the achievements is on the main screen, the cover too - a picture of the game and the facts it leaves out)
     val lines = remember(g.stableKey, meta, c.state.playtime[g.stableKey]) { lowerSheet(meta, c.playtime(g) ?: 0L, null) }
     val pictures = rememberLowerPictures(c, g)
@@ -130,7 +131,12 @@ internal fun CSheet(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
         device = { LowerPicture(c, g, look, Modifier.fillMaxSize(), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) } }
     ) {
         if (lines.isEmpty()) LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), picture = false)
-        else LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) { for ((label, value, share) in lines) CMeter(label, value, share, look) }
+        else LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
+            for ((label, value, share) in lines) CMeter(label, value, share, look)
+            // (848: the room under the facts: everything's length, and what to go for next)
+            meta?.completelyHours?.takeIf { it > 0.0 }?.let { CMeter("Everything", "About ${lowerHours(it)}", null, look) }
+            if (go != null) Box(Modifier.padding(top = 6.dp)) { LowerNext(go, look) }
+        }
     }
 }
 
@@ -164,7 +170,7 @@ internal fun CCatalogue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 val n = if (maxHeight < LOWER_ROW_DP.dp) 0 else lowerFit(maxHeight.value, LOWER_ROW_DP, 0f)
                 val start = lowerWindowStart(c.stop, c.stops.size, n)
                 val high = (maxHeight / minOf(n, c.stops.size).coerceAtLeast(1)).coerceIn(LOWER_ROW_DP.dp, LOWER_ROW_HIGH)
-                Column(Modifier.fillMaxWidth()) {
+                LowerListAndRest(c, look, high * minOf(n, c.stops.size), maxHeight) {
                     for (i in start until minOf(start + n, c.stops.size)) {
                         CRow(look, "lh-cat-$i", rowHeight = high, desc = "$one: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
                             LowerStopMark(c.stops[i], look, i == c.stop)
@@ -403,7 +409,7 @@ internal fun CTrophies(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             CCaption(if (order.isEmpty()) "Trophy shelf" else "Trophy shelf - $done of ${order.size} complete", look, Modifier.padding(horizontal = 8.dp))
             CGameRows(c, look, "lh-trophy", order, "No achievements are known for the games here yet. Sign in to RetroAchievements in the profile.", Modifier.fillMaxWidth().weight(1f),
                 lead = { n, _ -> "${n + 1}" }, value = { game -> c.progress(game)?.let { (e, t) -> "$e of $t" }.orEmpty() },
-                share = { game -> c.progress(game)?.let { (e, t) -> if (t > 0) e / t.toFloat() else null } })
+                share = { game -> c.progress(game)?.let { (e, t) -> if (t > 0) e / t.toFloat() else null } }, rest = true)
         }
     ) {
         LowerWholeRows(Modifier.fillMaxWidth()) {

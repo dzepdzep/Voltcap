@@ -248,11 +248,8 @@ private fun BoardList(shown: List<RaAchievementDetail>, pickedId: Int?, onPick: 
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
-                    model = a.badgeName?.let { if (a.isUnlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") },
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp).clip(uiRounded(8.dp)).alpha(if (a.isUnlocked) 1f else 0.7f)
-                )
+                // (848, D655: a trophy where the badge can't be loaded, as on the other looks.)
+                BadgeOrSign(a.badgeName?.let { if (a.isUnlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") }, 36.dp, Modifier.alpha(if (a.isUnlocked) 1f else 0.7f))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     FullText(a.title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
@@ -282,10 +279,7 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
             Modifier.size(size).clip(uiRounded(14.dp))
                 .border(if (unlocked) 2.dp else 1.dp, if (unlocked) ShelfTheme.accent else Color.White.copy(alpha = 0.15f), uiRounded(14.dp))
         ) {
-            AsyncImage(
-                model = a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") },
-                contentDescription = null, modifier = Modifier.fillMaxSize()
-            )
+            BadgeOrSign(a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") }, size)
         }
     }
     val facts = @Composable {
@@ -332,7 +326,8 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
 @Composable
 internal fun ShowcaseArt(info: SecondHomeGame, modifier: Modifier = Modifier) {
     val game = info.game ?: return
-    val media = info.discUrl ?: info.caseUrl ?: info.coverUrl
+    // (848, D655: a picture that failed gives way to the next one, then to the console)
+    val media = info.discUrl.loadable() ?: info.caseUrl.loadable() ?: info.coverUrl.loadable()
     // Drawn cartridge / disc wearing the game's label (else its cover), when the console has one.
     val shell = if (mediaShellsOn) MediaShell.of(game.platform) else null
     val meta = info.metadata.shownIn(com.shelf.launcher.data.Features.factsSecond.state.value)
@@ -352,7 +347,7 @@ internal fun ShowcaseArt(info: SecondHomeGame, modifier: Modifier = Modifier) {
                     else if (media != null) AsyncImage(
                         model = if (media != info.discUrl) coverModel(media) else media, contentDescription = game.name,
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize().pixelArtwork()
+                        modifier = Modifier.fillMaxSize().pixelArtwork(), onError = { StyleArtFailed.note(media) }
                     ) else if (game.sourceType == com.shelf.launcher.data.SourceType.APP) {
                         AppIconArt(game.packageName, wide = false, modifier = Modifier.size(mediaW * 0.7f))
                     } else if (ArtFallback.automatic()) ConsolePicture(game.platform, Modifier.fillMaxSize()) // (829: not an empty half)

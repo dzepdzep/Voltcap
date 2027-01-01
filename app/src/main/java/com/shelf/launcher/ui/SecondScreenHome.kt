@@ -1100,9 +1100,9 @@ internal fun MusicNothingYet(apps: List<Game>, /** 847: the stage is dark whatev
 
 /** 847 (D654): an achievement's badge; a trophy in its place without one, or when it can't be loaded (it was an empty hole). */
 @Composable
-private fun BadgeOrSign(url: String?, size: androidx.compose.ui.unit.Dp) {
+internal fun BadgeOrSign(url: String?, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     val link = url.loadable()
-    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(ShelfTheme.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+    Box(modifier.size(size).clip(RoundedCornerShape(8.dp)).background(ShelfTheme.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
         if (link == null) androidx.compose.material3.Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.accent.copy(alpha = 0.8f), modifier = Modifier.size(size * 0.56f))
         else AsyncImage(model = link, contentDescription = null, modifier = Modifier.fillMaxSize(), onError = { StyleArtFailed.note(link) })
     }
@@ -1110,8 +1110,7 @@ private fun BadgeOrSign(url: String?, size: androidx.compose.ui.unit.Dp) {
 
 /** A record lying still, its label in the theme's colour. */
 @Composable
-private fun RestingRecord(modifier: Modifier) {
-    val accent = ShelfTheme.accent
+internal fun RestingRecord(modifier: Modifier, accent: Color = ShelfTheme.accent) {
     androidx.compose.foundation.Canvas(modifier) {
         val r = size.minDimension / 2f
         drawCircle(Color.Black.copy(alpha = 0.22f), r * 0.98f, center.copy(y = center.y + r * 0.03f))

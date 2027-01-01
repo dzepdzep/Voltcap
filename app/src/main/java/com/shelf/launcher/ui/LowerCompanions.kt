@@ -28,6 +28,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Notifications
@@ -299,11 +302,21 @@ internal fun CRow(
  * made at all - a row that is only left unplaced would still be there for a screen reader and the controller.)
  */
 @Composable
-internal fun CList(count: Int, rowHeight: Dp, modifier: Modifier = Modifier, /** 844: a few rows in a high room stand further apart, up to this. */ upTo: Dp = rowHeight, row: @Composable (Int) -> Unit) {
+internal fun CList(count: Int, rowHeight: Dp, modifier: Modifier = Modifier, /** 844: a few rows in a high room stand further apart, up to this. */ upTo: Dp = rowHeight,
+    /** 848: what stands under the rows where they leave room for it ([LOWER_REST_DP]). */ rest: (@Composable (Modifier) -> Unit)? = null, row: @Composable (Int) -> Unit) {
     BoxWithConstraints(modifier) {
         val n = if (maxHeight < rowHeight) 0 else lowerFit(maxHeight.value, rowHeight.value, 0f).coerceAtMost(count)
-        val high = if (n == 0) rowHeight else (maxHeight / n).coerceIn(rowHeight, maxOf(rowHeight, upTo))
-        androidx.compose.runtime.CompositionLocalProvider(LocalLowerRow provides high) { Column(Modifier.fillMaxWidth()) { for (i in 0 until n) row(i) } }
+        // (848: rows that can't have covers under them may stand further apart still)
+        val covers = rest != null && n == count && maxHeight - upTo * n >= LOWER_REST_DP.dp + 8.dp
+        val most = if (covers || upTo <= rowHeight || maxWidth < 280.dp) maxOf(rowHeight, upTo) else upTo * 1.3f // (not in a narrow list: the picture takes the name's room)
+        val high = if (n == 0) rowHeight else (maxHeight / n).coerceIn(rowHeight, most)
+        val left = maxHeight - high * n
+        androidx.compose.runtime.CompositionLocalProvider(LocalLowerRow provides high) {
+            Column(Modifier.fillMaxWidth()) {
+                for (i in 0 until n) row(i)
+                if (rest != null && covers) { Spacer(Modifier.height(8.dp)); rest(Modifier.fillMaxWidth().height(left - 8.dp)) }
+            }
+        }
     }
 }
 
@@ -473,9 +486,20 @@ private fun CRemote(c: StyleCtx, g: Game, look: LowerLook) {
                         { LowerIconKey(look, "lh-quick", Icons.Filled.Tune, "Quick settings") { c.actions.quickMenu() } },
                         { LowerIconKey(look, "lh-settings", Icons.Filled.Settings, "Settings") { c.actions.settings() } }
                     )
+                },
+                // (848: the remote went on empty for a third of its length)
+                {
+                    Line(
+                        { LowerIconKey(look, "lh-stats", Icons.Filled.BarChart, "Statistics") { c.actions.stats() } },
+                        { LowerIconKey(look, "lh-hub", Icons.Filled.EmojiEvents, "All achievements") { c.actions.achievementsHub() } },
+                        { LowerIconKey(look, "lh-cloud", Icons.Filled.Cloud, "Cloud saves") { c.actions.cloud() } }
+                    )
                 }
             )
-            CList(lines.size, LOWER_KEY + 6.dp, Modifier.fillMaxSize()) { lines[it]() }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val n = lowerFit(maxHeight.value, LOWER_KEY_DP + 6f, 0f).coerceAtMost(lines.size)
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) { for (i in 0 until n) lines[i]() }
+            }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -486,7 +510,7 @@ private fun CRemote(c: StyleCtx, g: Game, look: LowerLook) {
                     val n = if (maxHeight < LOWER_ROW_DP.dp) 0 else lowerFit(maxHeight.value, LOWER_ROW_DP, 0f)
                     val start = lowerWindowStart(c.stop, c.stops.size, n)
                     val high = (maxHeight / minOf(n, c.stops.size).coerceAtLeast(1)).coerceIn(LOWER_ROW_DP.dp, LOWER_ROW_HIGH)
-                    Column(Modifier.fillMaxWidth()) {
+                    LowerListAndRest(c, look, high * minOf(n, c.stops.size), maxHeight) {
                         for (i in start until minOf(start + n, c.stops.size)) {
                             CRow(look, "lh-chan-$i", rowHeight = high, desc = "Channel ${i + 1}: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
                                 Box(Modifier.width(40.dp)) { LowerText((i + 1).toString().padStart(2, '0'), look.muted, 13f, look, bold = true) }
@@ -640,12 +664,13 @@ private fun CDeck(c: StyleCtx, g: Game, look: LowerLook) {
             Column(Modifier.weight(0.58f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("High scores - time played", look, Modifier.padding(horizontal = 8.dp))
                 if (scores.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText("No scores yet. Play a game to set one.", look.muted, 13f, look, lines = 2) }
-                else CList(scores.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f), upTo = LOWER_ROW_HIGH) { n ->
+                else CList(scores.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f), upTo = LOWER_ROW_HIGH, rest = { LowerRest(c, look, it) }) { n ->
                     scores[n].let { i ->
                         val game = c.games[i]
                         CRow(look, "lh-score-$n", "${lowerRank(n + 1)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
-                            Box(Modifier.width(44.dp)) { LowerText(lowerRank(n + 1), if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
-                            Box(Modifier.weight(1f)) { LowerText(gameDisplayName(game.name), ink, 14f, look) }
+                            Box(Modifier.width(40.dp)) { LowerText(lowerRank(n + 1), if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
+                            LowerThumb(c, game, look, LocalLowerRow.current - 8.dp) // (848: as on the other lists)
+                            Box(Modifier.weight(1f).padding(start = 8.dp)) { LowerText(gameDisplayName(game.name), ink, 14f, look) }
                             Box(Modifier.width(timeW), contentAlignment = Alignment.CenterEnd) { LowerText(stylePlaytime(c.playtime(game), played = true), ink, 12.5f, look) }
                         }
                     }

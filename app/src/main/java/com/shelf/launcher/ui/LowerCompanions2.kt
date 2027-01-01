@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,6 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.RaAchievementDetail
 import com.shelf.launcher.data.RaBadges
@@ -104,8 +106,15 @@ internal fun CPages(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 0 -> {
                     LowerPicture(c, g, look, Modifier.weight(0.62f).fillMaxHeight(), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(0.38f).fillMaxHeight()) {
-                        LowerRead(meta?.summary?.trim()?.takeIf { it.isNotEmpty() } ?: "No story for this game yet. It is fetched when the game has been matched.", look, Modifier.fillMaxWidth().weight(1f))
+                    BoxWithConstraints(Modifier.weight(0.38f).fillMaxHeight()) {
+                        // (848: a short story left the rest of its column empty: what is next and how long the game is stand under it.)
+                        val line = with(LocalDensity.current) { 18.sp.toDp() }
+                        // (whole lines: a longer one scrolls, and never stands with half a line at its foot)
+                        val most = if (meta == null) maxHeight else line * ((maxHeight * 0.66f - 4.dp) / line).toInt().coerceAtLeast(3) + 4.dp
+                        Column(Modifier.fillMaxSize()) {
+                            LowerRead(meta?.summary?.trim()?.takeIf { it.isNotEmpty() } ?: "No story for this game yet. It is fetched when the game has been matched.", look, Modifier.fillMaxWidth().heightIn(max = most))
+                            if (meta != null) { Spacer(Modifier.height(8.dp)); LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), picture = false) }
+                        }
                     }
                 }
                 1 -> Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -153,24 +162,70 @@ internal fun lowerSongShare(positionMs: Long, at: Long, speed: Float, playing: B
     return (pos.toFloat() / durationMs).coerceIn(0f, 1f)
 }
 
+/**
+ * 848: the cinema between two shows. What plays stands on top with its cover, its bar and its keys; under it the game goes on in
+ * pictures with what is still to come. With no music that is the whole page and the music is one line (it was an empty page with a note).
+ */
 @Composable
 internal fun CMedia(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val np = c.state.nowPlaying
-    val now = rememberMinuteNow()
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().weight(1f)) {
-            Box(Modifier.weight(0.34f).fillMaxHeight().cPlate(look), contentAlignment = Alignment.Center) {
-                val art = np?.art
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val font = LocalDensity.current.fontScale
+            val song = (118f + 62f * (font - 1f)).dp
+            val split = np != null && maxHeight >= song + 120.dp
+            Column(Modifier.fillMaxSize()) {
+                if (np != null) CSong(c, np, look, if (split) Modifier.fillMaxWidth().height(song) else Modifier.fillMaxWidth().weight(1f))
+                if (np == null || split) {
+                    if (np != null) Spacer(Modifier.height(10.dp))
+                    CShow(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                }
+                if (np == null) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(Modifier.fillMaxWidth().height(LOWER_KEY), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.MusicNote, null, tint = look.accent, modifier = Modifier.size(20.dp))
+                        Box(Modifier.weight(1f).padding(horizontal = 8.dp)) { LowerText("Nothing is playing", look.muted, 14f, look) }
+                        LowerKey(look, "lh-music", "Player", Modifier.width((116f * font.coerceIn(1f, 1.3f)).dp), desc = "Music player") { c.actions.music() }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        CBottom(c, g, look, tall = false, extras = listOf(cDetails(c, look), cAchievements(c, g)))
+    }
+}
+
+/** The game in a wide picture, what is next and its story's length beside it. */
+@Composable
+private fun CShow(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier) {
+    val pictures = rememberLowerPictures(c, g)
+    var at by remember(g.stableKey) { mutableIntStateOf(0) }
+    Row(modifier) {
+        LowerPicture(c, g, look, Modifier.weight(0.58f).fillMaxHeight(), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }
+        Spacer(Modifier.width(12.dp))
+        LowerMore(c, g, look, Modifier.weight(0.42f).fillMaxHeight(), picture = false)
+    }
+}
+
+/** The song: its cover square (a record without one), its name, how far it is and the keys. */
+@Composable
+private fun CSong(c: StyleCtx, np: com.shelf.launcher.data.NowPlaying, look: LowerLook, modifier: Modifier) {
+    val now = rememberMinuteNow()
+    BoxWithConstraints(modifier) {
+        val side = minOf(maxHeight, maxWidth * 0.34f)
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.size(side).cPlate(look), contentAlignment = Alignment.Center) {
+                val art = np.art
                 if (art != null) androidx.compose.foundation.Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else Icon(Icons.Filled.MusicNote, null, tint = look.muted, modifier = Modifier.size(44.dp))
+                else RestingRecord(Modifier.fillMaxSize().padding(6.dp), look.accent)
             }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(0.66f).fillMaxHeight()) {
-                CCaption(if (np == null) "Music" else if (np.isPlaying) "Now playing" else "Paused", look)
-                LowerText(np?.title?.takeIf { it.isNotBlank() } ?: if (np == null) "Nothing is playing" else "Music", look.ink, 19f, look, bold = true)
-                if (np != null) listOfNotNull(np.artist, np.album).filter { it.isNotBlank() }.joinToString(" - ").takeIf { it.isNotEmpty() }?.let { LowerText(it, look.muted, 13f, look) }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                CCaption(if (np.isPlaying) "Now playing" else "Paused", look)
+                LowerText(np.title?.takeIf { it.isNotBlank() } ?: "Music", look.ink, 19f, look, bold = true)
+                listOfNotNull(np.artist, np.album).filter { it.isNotBlank() }.joinToString(" - ").takeIf { it.isNotEmpty() }?.let { LowerText(it, look.muted, 13f, look) }
                 Spacer(Modifier.weight(1f))
-                if (np != null) lowerSongShare(np.positionMs, np.positionAt, np.speed, np.isPlaying, np.durationMs, now)?.let { share ->
+                lowerSongShare(np.positionMs, np.positionAt, np.speed, np.isPlaying, np.durationMs, now)?.let { share ->
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(50)).background(look.muted.copy(alpha = 0.28f))) {
                             Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(look.accent))
@@ -179,13 +234,11 @@ internal fun CMedia(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (np != null) CTransport(c, np, look)
+                    CTransport(c, np, look)
                     LowerKey(look, "lh-music", "Player", Modifier.weight(1f), desc = "Music player") { c.actions.music() }
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        CBottom(c, g, look, tall = false, extras = listOf(cDetails(c, look), cAchievements(c, g)))
     }
 }
 
@@ -213,7 +266,7 @@ internal fun CHistory(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Column(Modifier.weight(0.58f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("Where your time went", look, Modifier.padding(horizontal = 8.dp))
                 CGameRows(c, look, "lh-hist", order, "Nothing played here yet.", Modifier.fillMaxWidth().weight(1f), lead = { n, _ -> "${n + 1}" },
-                    value = { stylePlaytime(c.playtime(it), played = true) }, share = { (c.playtime(it) ?: 0L) / top.coerceAtLeast(1L).toFloat() })
+                    value = { stylePlaytime(c.playtime(it), played = true) }, share = { (c.playtime(it) ?: 0L) / top.coerceAtLeast(1L).toFloat() }, rest = true)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.42f).fillMaxHeight()) {
@@ -250,7 +303,7 @@ internal fun CTile(look: LowerLook, id: String, icon: ImageVector, title: String
         val ink = if (lit) look.btnOnInk else look.ink
         // (844: on a plate in the accent, as large as the tile has room for beside its words)
         BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-            val side = minOf(maxHeight * 0.62f, maxWidth * 0.62f).coerceIn(46.dp, 72.dp).coerceAtMost(maxHeight) // (845: a high tile, a larger sign)
+            val side = minOf(maxHeight * 0.8f, maxWidth * 0.78f).coerceIn(46.dp, 92.dp).coerceAtMost(maxHeight) // (845, 848: a high tile, a larger sign)
             if (side >= 20.dp) LowerBadge(icon, look, lit, side)
         }
         if (value == null) LowerText(title, ink, 15f, look, lines = 2, bold = true)
@@ -330,14 +383,14 @@ internal fun CSystem(c: StyleCtx, g: Game, look: LowerLook) {
     val earned = remember(c.state.raProgress) { c.state.raProgress.values.sumOf { it.NumAchieved ?: 0 } }
     Column(Modifier.fillMaxSize()) {
         CTileGrid(listOf(
-            { m -> CTile(look, "lh-s-profile", Icons.Filled.Person, "Profile", c.state.raUsername?.takeIf { it.isNotBlank() }, m) { c.actions.profile() } },
-            { m -> CTile(look, "lh-s-notif", Icons.Filled.Notifications, "Notifications", if (notes == 0) null else "$notes", m) { c.actions.notifications() } },
-            { m -> CTile(look, "lh-s-search", Icons.Filled.Search, "Search", null, m) { c.actions.search() } },
-            { m -> CTile(look, "lh-s-sort", Icons.AutoMirrored.Filled.Sort, "Sort", null, m) { c.actions.sort() } },
-            { m -> CTile(look, "lh-s-stats", Icons.Filled.BarChart, "Statistics", total.takeIf { it > 0L }?.let { stylePlaytime(it, played = true) }, m) { c.actions.stats() } },
-            { m -> CTile(look, "lh-s-hub", Icons.Filled.EmojiEvents, "All achievements", earned.takeIf { it > 0 }?.let { "$it earned" }, m) { c.actions.achievementsHub() } },
-            { m -> CTile(look, "lh-s-cloud", Icons.Filled.Cloud, "Cloud saves", null, m) { c.actions.cloud() } },
-            { m -> CTile(look, "lh-s-settings", Icons.Filled.Settings, "Settings", null, m) { c.actions.settings() } }
+            { m -> CTile(look, "lh-s-profile", Icons.Filled.Person, "Profile", c.state.raUsername?.takeIf { it.isNotBlank() } ?: "Not signed in", m) { c.actions.profile() } },
+            { m -> CTile(look, "lh-s-notif", Icons.Filled.Notifications, "Notifications", if (notes == 0) "None" else "$notes", m) { c.actions.notifications() } },
+            { m -> CTile(look, "lh-s-search", Icons.Filled.Search, "Search", "Find a game", m) { c.actions.search() } },
+            { m -> CTile(look, "lh-s-sort", Icons.AutoMirrored.Filled.Sort, "Sort", c.state.effectiveSortMode.short, m) { c.actions.sort() } },
+            { m -> CTile(look, "lh-s-stats", Icons.Filled.BarChart, "Statistics", total.takeIf { it > 0L }?.let { stylePlaytime(it, played = true) } ?: "Nothing yet", m) { c.actions.stats() } },
+            { m -> CTile(look, "lh-s-hub", Icons.Filled.EmojiEvents, "All achievements", earned.takeIf { it > 0 }?.let { "$it earned" } ?: "See the lists", m) { c.actions.achievementsHub() } },
+            { m -> CTile(look, "lh-s-cloud", Icons.Filled.Cloud, "Cloud saves", "Status", m) { c.actions.cloud() } },
+            { m -> CTile(look, "lh-s-settings", Icons.Filled.Settings, "Settings", c.state.appearance.homeLayout.label, m) { c.actions.settings() } }
         ), Modifier.fillMaxWidth().weight(1f))
         Spacer(Modifier.height(6.dp))
         CLastKeys(c, g, look)
@@ -527,16 +580,18 @@ internal fun CGallery(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val thumbH = 54f; val gap = 6f
             val n = if (shots.size < 2) 0 else lowerFit(maxHeight.value, thumbH, gap).coerceAtMost(shots.size)
+            // (848: three or four small pictures fill their column instead of half of it)
+            val high = ((maxHeight - gap.dp * (n - 1).coerceAtLeast(0)) / n.coerceAtLeast(1)).coerceIn(thumbH.dp, 104.dp)
             Row(Modifier.fillMaxSize()) {
                 LowerPicture(c, g, look, Modifier.weight(1f).fillMaxHeight(), i, shots) { at = (i + 1) % shots.size.coerceAtLeast(1) }
                 if (n > 0) {
                     Spacer(Modifier.width(8.dp))
                     val start = lowerWindowStart(i, shots.size, n)
-                    Column(Modifier.width(92.dp), verticalArrangement = Arrangement.spacedBy(gap.dp)) {
+                    Column(Modifier.width((high * 1.25f).coerceIn(92.dp, 124.dp)), verticalArrangement = Arrangement.spacedBy(gap.dp)) {
                         for (k in start until start + n) {
                             val id = "lh-shot-$k"; val lit = SecondPad.active && SecondPad.focused == id
                             val shape = RoundedCornerShape(look.mediaCorner.coerceIn(0.dp, 8.dp))
-                            Box(Modifier.fillMaxWidth().height(thumbH.dp).clip(shape).background(Color.Black.copy(alpha = 0.4f))
+                            Box(Modifier.fillMaxWidth().height(high).clip(shape).background(Color.Black.copy(alpha = 0.4f))
                                 .border(if (lit || k == i) 2.dp else 1.dp, if (lit) look.ink else if (k == i) look.accent else look.ink.copy(alpha = 0.16f), shape)
                                 .padTarget(id) { at = k }.tapOnly { at = k }.semantics { contentDescription = "Picture ${k + 1}: ${shots[k].first}"; role = Role.Button }) {
                                 LowerImage(shots[k].second, look, Modifier.fillMaxSize(), crop = shots[k].first != "Logo")
@@ -570,14 +625,31 @@ internal val LOWER_TABS: List<Char> = listOf('#') + ('A'..'Z')
 /** 838 (pure, dp): the lines the tabs stand in for a room [roomH] high - 3, 2 or 1, each key at least 32 high. */
 internal fun lowerTabRows(roomH: Float, gap: Float): Int = ((roomH + gap) / (32f + gap)).toInt().coerceIn(1, 3)
 
+/**
+ * 848 (pure): the games that stand under the lit letter: from the first of its letter on by name, [n] of them - further on when the one
+ * you're on ([focus]) comes later, and always as many as fit while there are that many.
+ */
+internal fun lowerUnderLetter(names: List<String>, focus: Int, n: Int): List<Int> {
+    if (focus !in names.indices || n <= 0) return emptyList()
+    val order = names.indices.sortedWith(compareBy({ LOWER_TABS.indexOf(lowerLetterOf(names[it])) }, { names[it].trim().lowercase() }))
+    val from = order.indexOfFirst { lowerLetterOf(names[it]) == lowerLetterOf(names[focus]) }
+    val start = maxOf(from, order.indexOf(focus) - n + 1).coerceAtMost((order.size - n).coerceAtLeast(0))
+    return order.subList(start, minOf(start + n, order.size))
+}
+
 @Composable
 internal fun CIndex(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val first = remember(c.games) { lowerLetters(c.games.map { gameDisplayName(it.name) }) }
     val here = lowerLetterOf(gameDisplayName(g.name))
+    val names = remember(c.games) { c.games.map { gameDisplayName(it.name) } }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val whole = maxHeight
     Column(Modifier.fillMaxSize()) {
         CCaption("Jump to a letter", look)
         Spacer(Modifier.height(6.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        // (848: where there is room the keys are lower, and the covers from your letter on stand under them - the letters alone were a page of grey)
+        val covers = whole >= 390.dp
+        BoxWithConstraints(Modifier.fillMaxWidth().then(if (covers) Modifier.height(144.dp) else Modifier.weight(1f))) {
             val gap = 6.dp
             // three lines of nine where there is room, two of fourteen under that; with room for one line only, the tabs that
             // have games, the ones round yours that fit whole
@@ -609,8 +681,22 @@ internal fun CIndex(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 }
             }
         }
+        if (covers) {
+            Spacer(Modifier.height(8.dp))
+            CCaption(if (here == '#') "From the numbers on" else "From $here on", look)
+            Spacer(Modifier.height(4.dp))
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val n = lowerFit(maxWidth.value, (maxHeight * 0.72f).value, 6f).coerceAtLeast(4)
+                val w = minOf(maxHeight * 0.72f, (maxWidth - 6.dp * (n - 1)) / n)
+                val shown = remember(names, c.focus, n) { lowerUnderLetter(names, c.focus, n) }
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+                    for (i in shown) LowerTile(c, look, i, false, Modifier.width(w).height(w / 0.72f), id = "lh-under-$i")
+                }
+            }
+        }
         Spacer(Modifier.height(6.dp))
         CBottom(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g), CKey("lh-search", "Search") { c.actions.search() }))
+    }
     }
 }
 

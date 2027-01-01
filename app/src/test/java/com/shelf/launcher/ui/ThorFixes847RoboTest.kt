@@ -39,7 +39,11 @@ internal class ThorFixes847RoboTest {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
     }
-    @org.junit.Before fun warm() { Features.warmUiStores(); StyleArtFailed.clear(); compose.mainClock.autoAdvance = false }
+    @org.junit.Before fun warm() {
+        Features.warmUiStores(); StyleArtFailed.clear(); compose.mainClock.autoAdvance = false
+        // (848: other tests leave "Missing artwork" on "As designed" and the art greyed behind them - this one is about the app as it comes)
+        Features.missingArt.value = Features.missingArt.default; SecondDim.artGrey.floatValue = 0f
+    }
     @org.junit.After fun putBack() { StyleArtFailed.clear(); Features.secondLook.value = Features.secondLook.default }
 
     private fun second(page: SecondPage, info: SecondHomeGame) {
@@ -72,6 +76,20 @@ internal class ThorFixes847RoboTest {
         for (y in b.height / 5 until b.height * 4 / 5 step 7) for (x in 40 until b.width - 40 step 7) { val p = b.getPixel(x, y); n++
             if (maxOf((p shr 16) and 255, (p shr 8) and 255, p and 255) < 24) dark++ }
         assertTrue("$dark of $n points are black", dark < n / 2)
+    }
+
+    /** 848, D655: the Volt look's badges: a trophy's plate where the badge can't be loaded, not a hole. */
+    @Test fun aBadgeThatFailsIsATrophy() {
+        val url = "https://a.test/badge848.png"
+        fun plate(): Int { frames(6); val b = hardwareShot(host!!); return b.getPixel(6, b.height / 2) }
+        compose.setContent { host = androidx.compose.ui.platform.LocalView.current.rootView
+            ShelfLauncherTheme(appearance = AppearanceSettings()) { Box(Modifier.size(96.dp)) { BadgeOrSign(url, 96.dp) } } }
+        frames(3)
+        compose.runOnUiThread { StyleArtFailed.note(url) }
+        assertTrue("the plate behind the trophy", android.graphics.Color.alpha(plate()) > 0)
+        val src = listOf("src/main/java/com/shelf/launcher/ui", "app/src/main/java/com/shelf/launcher/ui").map { java.io.File(it) }.first { it.exists() }
+        for (f in listOf("SecondScreenVolt.kt", "CompanionHub.kt", "SecondScreenHome.kt")) assertFalse("$f shows a bare badge",
+            Regex("AsyncImage\\(\\s*(model = )?(a\\.badgeName|RaBadges)").containsMatchIn(java.io.File(src, f).readText()))
     }
 
     /** D650: a logo that is known but can't be loaded gives way to the game's name. */
