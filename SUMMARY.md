@@ -1,3 +1,9 @@
+# Update 944 - a new animated background: Twin spiral (2 Jan 2027)
+Owner's wish: an animated spiral background in the spirit of a fusion card. Settings › Theme › Anime › **Twin spiral**: two energies, one fiery and one blue, whirl slowly into each other and become one light in the middle, with painted streaks along the arms, a bright seam where they meet and sparks carried inwards.
+- Our own drawing and name; no card's art, name or symbol in it. It takes the theme's two colours, so an own colour changes it too. One turn in 24 seconds; as dark as the other scenes at the edges, so names on it stay readable.
+- Offered as a background with the Trading cards and other presets that suggest the holo foil. Phones before Android 13 get a simpler drawn one.
+- **Files:** `tools/themes/scenes/twin_spiral.agsl`, `gen.py`, `preview.html`; `ui/`: ThemeShaders (generated), ThemeSceneLegacy, ThemeThumbs, theme/ShelfColors; `data/PresetBackgrounds`. Checked: compiled as the app's shader (ShaderCompile923), its inputs, the theme / contrast tests, pictures in the browser preview. **NOT TESTED:** on hardware - how smooth it runs (HW-134).
+
 # Update 943 - the parts on every preset, with a full library (1 Jan 2027)
 Every layout preset with its Edit Home parts, at the Flip 2's, Nova's and Thor's size, looked through for things on top of each other.
 - **Timeline, "Release history":** with three or more games in one year the big game name lay over their covers, and the description over the next year's. No second name any more (it stands under the cover); the smaller years end before whatever you put at the foot, also for the other Timeline orders (D1027). A home that already uses this preset keeps its parts: apply it again, or take the logo off in Edit Home.

@@ -115,6 +115,7 @@ internal fun LegacyThemeScene(motif: ThemeMotif, colors: ShelfColors, time: Stat
                 ThemeMotif.SPIRIT_FOREST -> leaves(t, colors, petals = false)
                 ThemeMotif.FESTIVAL -> stars(t, colors)
                 ThemeMotif.AURA_CLASH -> flames(t, colors)
+                ThemeMotif.TWIN_SPIRAL -> twinSpiral(t, colors)
                 ThemeMotif.AURA_BEAT -> minimal(t, colors)
                 ThemeMotif.MOUNTAINS -> minimal(t, colors)
                 ThemeMotif.SPECIMEN_BEAT -> minimal(t, colors)
@@ -262,6 +263,27 @@ private fun ScaledScope.flames(t: Float, c: ShelfColors) = draw {
         val a = (y / size.height).coerceIn(0f, 1f)
         glowDot(if (i % 3 == 0) c.secondary else c.accent, Offset(x, y), 6f + h(i, 3) * 8f, 0.7f * a)
     }
+}
+
+/** 943: two sets of arms, one warm and one cool, turning into one light. */
+private fun ScaledScope.twinSpiral(t: Float, c: ShelfColors) = draw {
+    val size = this@twinSpiral.size
+    val center = Offset(size.width / 2f, size.height * 0.47f)
+    val turn = t * (2f * PI.toFloat() / 24f); val path = Path()
+    for (arm in 0 until 8) {
+        val own = if (arm < 4) c.accent else c.secondary
+        path.rewind()
+        for (k in 0..44) {
+            val f = k / 44f
+            val r = size.height * (0.03f + 1.05f * f * f)
+            val a = turn + arm * (PI.toFloat() / 4f) - 2.7f * kotlin.math.ln(r / size.height)
+            val p = center + Offset(cos(a) * r, sin(a) * r)
+            if (k == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+        }
+        drawPath(path, own.copy(alpha = if (arm % 4 == 3) 0.10f else 0.17f), style = Stroke(size.height * (if (arm % 2 == 0) 0.075f else 0.035f)))
+    }
+    glowDot(lerp(c.accent, c.secondary, 0.45f), center, size.height * 0.30f, 0.55f)
+    glowDot(Color.White, center, size.height * 0.09f, 0.7f)
 }
 
 private fun ScaledScope.orbit(t: Float, c: ShelfColors) = draw {

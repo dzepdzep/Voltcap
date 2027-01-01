@@ -97,6 +97,7 @@ internal object ThemeShaders {
         ThemeMotif.SPIRIT_FOREST -> PRELUDE + SPIRIT_FOREST
         ThemeMotif.FESTIVAL -> PRELUDE + FESTIVAL
         ThemeMotif.AURA_CLASH -> PRELUDE + AURA_CLASH
+        ThemeMotif.TWIN_SPIRAL -> PRELUDE + TWIN_SPIRAL
         ThemeMotif.AURA_BEAT -> PRELUDE + AURA_BEAT
         ThemeMotif.MOUNTAINS -> PRELUDE + MOUNTAINS
         ThemeMotif.SPECIMEN_BEAT -> PRELUDE + SPECIMEN_BEAT
@@ -296,6 +297,7 @@ internal object ThemeShaders {
         ThemeMotif.SPIRIT_FOREST -> emptySet()
         ThemeMotif.FESTIVAL -> emptySet()
         ThemeMotif.AURA_CLASH -> emptySet()
+        ThemeMotif.TWIN_SPIRAL -> emptySet()
         ThemeMotif.AURA_BEAT -> setOf("uCover")
         ThemeMotif.MOUNTAINS -> emptySet()
         ThemeMotif.SPECIMEN_BEAT -> setOf("uCover")
@@ -498,6 +500,7 @@ internal object ThemeShaders {
         ThemeMotif.SPIRIT_FOREST -> setOf("uAcc", "uBg", "uDensity", "uLod", "uRes", "uSec", "uTime")
         ThemeMotif.FESTIVAL -> setOf("uAcc", "uBg", "uDensity", "uRes", "uSec", "uTime")
         ThemeMotif.AURA_CLASH -> setOf("uAcc", "uBg", "uLod", "uRes", "uSec", "uTime")
+        ThemeMotif.TWIN_SPIRAL -> setOf("uAcc", "uBg", "uDensity", "uLod", "uRes", "uSec", "uTime")
         ThemeMotif.AURA_BEAT -> setOf("uAcc", "uBeatAge", "uBg", "uCoverSize", "uEqA", "uEqB", "uHasArt", "uIntensity", "uLod", "uMid", "uMidT", "uPlaying", "uRes", "uSec", "uTime", "uWaveH", "uWaveX", "uWaveY")
         ThemeMotif.MOUNTAINS -> setOf("uAcc", "uBass", "uBeatAge", "uBg", "uEqA", "uEqB", "uIntensity", "uLod", "uPlaying", "uRes", "uSec", "uTime", "uWaveH", "uWaveX", "uWaveY")
         ThemeMotif.SPECIMEN_BEAT -> setOf("uAcc", "uBass", "uBeatAge", "uBg", "uCoverSize", "uEqA", "uEqB", "uHasArt", "uHighT", "uIntensity", "uPlaying", "uRes", "uSec", "uTime", "uWaveH", "uWaveX", "uWaveY")
@@ -12951,6 +12954,85 @@ half4 main(float2 fc) {
     col = mix(col, BG * 0.25 + mix(A, S, step(0.0, side)) * 0.25, (1.0 - smoothstep(0.0, px, rock)) * step(rh.x, 0.25));
 
     return half4(finish(col, fc), 1.0);
+}
+"""
+
+    private const val TWIN_SPIRAL = """
+// Twin spiral: two energies, one warm and one cool, pour into each other in one great slow whirl.
+// Painted streaks run along the arms, a bright seam glows where the two meet, sparks are carried
+// inwards, and in the middle they become one light.
+
+const float TS_TWIST = 2.7;
+
+half4 main(float2 fc) {
+    float2 uv = fc / uRes.y;
+    float asp = uRes.x / uRes.y;
+    float t = uTime;
+    float3 A = uAcc.rgb;
+    float3 S = uSec.rgb;
+    float3 BG = uBg.rgb;
+    float2 c = float2(asp * 0.5 + 0.02 * sin(t * 0.13), 0.47 + 0.015 * cos(t * 0.17));
+    float2 p = uv - c;
+    p.y *= 1.12;
+    float r = length(p) + 1e-4;
+    float lr = log(r);
+    float w = TAU / 24.0; // (a whole number of turns in the clock's hour)
+
+    // The whirl's own angle: the same all along an arm.
+    float ph = atan(p.y, p.x) + TS_TWIST * lr + t * w;
+    // Slow unevenness, so the arms look painted and not turned on a lathe.
+    float2 ring = float2(cos(ph), sin(ph));
+    float wob = fbm3(ring * 1.3 + float2(lr * 1.6 + t * 0.07, 3.0 - lr)) - 0.5;
+    ph += wob * 1.5;
+    ring = float2(cos(ph), sin(ph));
+
+    // Streaks along the arms, flowing in.
+    float streak = fbm(ring * 5.5 + float2(lr * 1.1 + t * 0.12, 9.0 + lr * 0.5));
+    float fine = 0.5;
+    if (uLod < 0.5) fine = vnoise(ring * 19.0 + float2(lr * 2.2 + t * 0.2, 4.0));
+    float body = smoothstep(0.24, 0.78, streak * 0.8 + fine * 0.2);
+
+    // Which of the two: a soft border with a bright seam.
+    float side = ring.x + (streak - 0.5) * 0.5;
+    float warm = smoothstep(-0.26, 0.26, side);
+    // (A colour times itself is the deeper one of its kind: orange goes to ember red in the shade, not to brown.)
+    float3 cool = mix(BG * 0.7 + S * S * 0.20, S * 0.50 + S * S * 0.30, body);
+    float3 hot = mix(BG * 0.7 + A * A * 0.24, A * 0.44 + A * A * 0.42, body);
+    hot += float3(0.20, 0.13, 0.02) * body * body;
+    cool += float3(0.02, 0.10, 0.14) * body * body;
+    float3 col = mix(cool, hot, warm);
+    float seam = exp(-sqf(side * 7.0)) * smoothstep(0.03, 0.22, r);
+    col += mix(A, S, 0.42) * seam * (0.16 + 0.30 * body);
+
+    // Folds: the far side of every arm lies in shade.
+    float fold = 0.5 + 0.5 * sin(ph * 4.0 + 1.1 + wob * 2.0);
+    col *= 0.60 + 0.40 * fold;
+
+    // Towards the edges it sinks into the dark, so what stands on it reads well.
+    float far = smoothstep(0.16, 1.0, r);
+    col *= mix(0.92, 0.34, far);
+
+    // Sparks carried in along the arms.
+    for (int i = 0; i < 12; i++) {
+        float fi = float(i);
+        if (uLod > 0.5 && fi > 6.5) break;
+        if (fi >= 12.0 * (uDensity > 0.5 ? uDensity - 1.0 : 1.0)) break;
+        float h = hash11(fi * 3.7 + 1.0);
+        float k = fract(t * (0.035 + 0.02 * h) + hash11(fi * 9.1 + 4.0));
+        float rr = mix(1.0, 0.03, sqrt(k));
+        float an = fi * 2.399 - TS_TWIST * log(rr) - t * w;
+        float d = length(p - rr * float2(cos(an), sin(an)));
+        float on = smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.86, 1.0, k));
+        col += mix(mix(A, S, step(0.5, h)), float3(1.0), 0.45) * sqf(glow(d, 0.0032)) * on * 1.3;
+    }
+
+    // The middle, where they become one.
+    float beat = 0.88 + 0.12 * sin(t * 0.9);
+    float3 one = mix(mix(A, S, 0.45), float3(1.0), 0.55);
+    col = mix(col, one, sat(exp(-r * 21.0) * 0.95 * beat));
+    col += mix(A, S, 0.5) * exp(-r * 6.5) * 0.30 * beat;
+
+    return half4(half3(finish(col, fc)), 1.0);
 }
 """
 

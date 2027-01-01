@@ -232,12 +232,13 @@ object PresetBackgrounds {
         AppTheme.SYNTHWAVE to "Pink light on black.", AppTheme.VECTOR to "Thin glowing lines on black.", AppTheme.PS2_HAZE to "Columns in blue haze.",
         AppTheme.CIRCUIT to "Traces with current running through them.", AppTheme.HOLO_FOIL to "The shine of a disc turned in the light.",
         AppTheme.PRISM_ATRIUM to "Frames of light going into the distance.", AppTheme.ENERGY_CORE to "A core of light in the dark.",
+        AppTheme.TWIN_SPIRAL to "Fire and water whirling into one light.",
         AppTheme.BOLD_BANDS to "Flat bands of colour. It stands still.", AppTheme.XMB_WAVE to "One slow wave.", AppTheme.PLAZA to "Grey-blue with glass bubbles."
     )
 
     /** 862: what else goes where a scene goes: two of its own kind and one of another mood. */
     private val kin: Map<AppTheme, List<AppTheme>> = mapOf(
-        CHILL_MOON to listOf(CONSTELLATION, CHILL_POLAR, CHILL_DUNES), CHILL_SILK to listOf(CHILL_MESH, CALM_RIBBON, CHILL_CITY), HOLO_FOIL to listOf(PRISM_ATRIUM, CHILL_SILK, CALM_DRIFT),
+        CHILL_MOON to listOf(CONSTELLATION, CHILL_POLAR, CHILL_DUNES), CHILL_SILK to listOf(CHILL_MESH, CALM_RIBBON, CHILL_CITY), HOLO_FOIL to listOf(TWIN_SPIRAL, PRISM_ATRIUM, CALM_DRIFT),
         CHILL_MESH to listOf(CHILL_SILK, STILL_GLOW, CHILL_CLOUDS), CHILL_CLOUDS to listOf(CHILL_LIGHT, CHILL_DUNES, CHILL_MOON), CHILL_BLADES to listOf(CHILL_HEX, CHILL_SILK, AURORA),
         CHILL_PLANET to listOf(ORBIT_STATION, NEBULA, CHILL_CLOUDS), PRISM_ATRIUM to listOf(HOLO_FOIL, VECTOR, CHILL_HEX), CHILL_SHADE to listOf(CHILL_LIGHT, CAMPFIRE, STILL_DUSK),
         ORBIT_STATION to listOf(CHILL_PLANET, CONSTELLATION, CALM_DRIFT), CALM_RIBBON to listOf(XMB_WAVE, CALM_DRIFT, CHILL_POLAR), CONSTELLATION to listOf(NEBULA, CHILL_MOON, CHILL_HEX),
@@ -251,7 +252,7 @@ object PresetBackgrounds {
         CHILL_JELLY to listOf(DEEP_SEA, CHILL_KOI, CHILL_ORBS), NEBULA to listOf(CONSTELLATION, CHILL_PLANET, CHILL_RAIN), PLAZA to listOf(CHILL_ORBS, CHILL_CLOUDS, SHALLOWS),
         SHALLOWS to listOf(DEEP_SEA, CHILL_KOI, CHILL_CLOUDS), CIRCUIT to listOf(VECTOR, CHILL_HEX, ENERGY_CORE), VECTOR to listOf(SYNTHWAVE, CIRCUIT, CONSTELLATION),
         BOLD_BANDS to listOf(PIXEL_FLOW, STILL_GLOW, STILL_HORIZON), SYNTHWAVE to listOf(VECTOR, CHILL_CITY, PIXEL_VALLEY), PIXEL_WORLD to listOf(PIXEL_VALLEY, CHILL_GLADE, CHILL_CLOUDS),
-        ENERGY_CORE to listOf(CIRCUIT, NEBULA, VECTOR)
+        ENERGY_CORE to listOf(CIRCUIT, NEBULA, VECTOR), TWIN_SPIRAL to listOf(HOLO_FOIL, ENERGY_CORE, CALM_DRIFT)
     )
 
     private fun <E : Enum<E>> others(p: Features.EnumPref<E>, values: Array<E>, label: (E) -> String) = p.key to values.map { Triple(it.name, label(it), swatch(it)) }

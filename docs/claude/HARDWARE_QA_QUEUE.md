@@ -365,6 +365,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-134 Update 944, the Twin spiral background (Thor, Flip 2; QA app)
+1. Settings › Theme › Anime › Twin spiral, background Animated: it turns slowly and smoothly, no steps, no seam or jump. Frame times at rest and while going through games (HwFps idle + walk) beside Holo foil's, both at the same background quality.
+2. Names, status bar and parts readable on it in Trading cards, the Voltcap row and Timeline; the thumbnail in the theme list; the second screen with it.
+3. Put the owner's (QA app's) theme and background back.
+
 ### HW-133 Updates 940 to 943, long names beside the parts you place (LEVEL 1, QA app) - OPEN
 On the Thor and the Flip 2, five minutes. Note the parts' places first and put them back at the end.
 1. Voltcap row, Game shelf, Circuit board, Cross menu, Spotlight, Tile home: Edit Home, Achievements and Description on, Achievements put right beside the name of a game with a short name. Ten games through, short and long names: the name ends before the part and slides, its letters stay the same size, no part moves or changes size, no words on each other.

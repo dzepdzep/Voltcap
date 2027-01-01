@@ -60,7 +60,7 @@ MOTIFS = [
     ("ARENA", "arena"), ("PRISM_ATRIUM", "prism_atrium"), ("ORBIT_STATION", "orbit_station"),
     ("ART_WALL", "art_wall"), ("ART_TUNNEL", "art_tunnel"), ("POP_ART", "pop_art"), ("COVER_RIPPLE", "cover_ripple"),
     ("BLAZE_BEAT", "blaze_beat"), ("SPECIMEN_LAB", "specimen_lab"), ("MAGICAL", "magical"),
-    ("SPIRIT_FOREST", "spirit_forest"), ("FESTIVAL", "festival"), ("AURA_CLASH", "aura_clash"),
+    ("SPIRIT_FOREST", "spirit_forest"), ("FESTIVAL", "festival"), ("AURA_CLASH", "aura_clash"), ("TWIN_SPIRAL", "twin_spiral"),
     ("AURA_BEAT", "aura_beat"),
     ("MOUNTAINS", "mountains"),
     ("SPECIMEN_BEAT", "specimen_beat"),

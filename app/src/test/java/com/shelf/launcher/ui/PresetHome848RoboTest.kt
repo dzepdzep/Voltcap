@@ -169,7 +169,9 @@ internal open class PresetHome848RoboTest {
             if ("SPINES" in look) Features.spineLook.value = true
             look.firstNotNullOfOrNull { l -> Features.PlayerColour.values().firstOrNull { it.name == l } }?.let { Features.playerColour.value = it }
             val back = System.getenv("VOLTCAP_PRESETSHOT") == "back" // (858: with the background suggested with it)
-            s.value = fill(s.value, if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, a) else a)
+            s.value = fill(s.value, if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, a)
+                // (943: VOLTCAP_PRESETSCENE=TWIN_SPIRAL: that scene behind every preset.)
+                else System.getenv("VOLTCAP_PRESETSCENE")?.let { a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ANIMATED, sceneTheme = it) } ?: a)
             // (867: VOLTCAP_PRESETPLUS: these parts on as well, one press each as in Settings.)
             System.getenv("VOLTCAP_PRESETPLUS")?.split(',')?.forEach { x -> if (!HomePartsQuick.on(a.homeLayout, x)) HomePartsQuick.turn(a.homeLayout, x) }
             settle(); settle()

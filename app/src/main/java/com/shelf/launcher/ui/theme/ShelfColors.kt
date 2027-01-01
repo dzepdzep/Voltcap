@@ -184,6 +184,8 @@ enum class ThemeMotif(
     FESTIVAL,
     /** Anime: two power auras clashing at a lightning seam, shockwaves and lifting rocks. */
     AURA_CLASH,
+    /** 943: two energies, one warm and one cool, whirling into one light. */
+    TWIN_SPIRAL,
     /** Voltcap: the start-up animation as a background - sparks round the capsule, the bolt snapping in. */
     VOLT_INTRO,
     /** Music-reactive: the Voltcap capsule as a visualizer (bars out of its edges, the bolt flashing on kicks). */
@@ -511,6 +513,7 @@ enum class AppTheme(
     SPIRIT_FOREST("Spirit forest", ThemeMotif.SPIRIT_FOREST, ThemeGroup.ANIME),
     FESTIVAL("Summer festival", ThemeMotif.FESTIVAL, ThemeGroup.ANIME),
     AURA_CLASH("Aura clash", ThemeMotif.AURA_CLASH, ThemeGroup.ANIME),
+    TWIN_SPIRAL("Twin spiral", ThemeMotif.TWIN_SPIRAL, ThemeGroup.ANIME),
     COVER_WALL("Cover wall", ThemeMotif.ART_WALL, ThemeGroup.ALBUM_ART),
     COVER_TUNNEL("Cover tunnel", ThemeMotif.ART_TUNNEL, ThemeGroup.ALBUM_ART),
     POP_ART("Pop art cover", ThemeMotif.POP_ART, ThemeGroup.ALBUM_ART),
@@ -735,6 +738,7 @@ enum class AppTheme(
             MAGICAL, FESTIVAL -> MATCHA
             SPIRIT_FOREST -> TIDE
             AURA_CLASH, BLAZE_BEAT -> EMBER
+            TWIN_SPIRAL -> SYNTHWAVE
             COVER_WALL, COVER_TUNNEL, POP_ART, COVER_RIPPLE -> SYNTHWAVE
             DISC_SLEEVE, ALBUM_TIDE -> SYNTHWAVE
             STILL_DUSK, CALM_HALO -> COBALT
@@ -911,6 +915,7 @@ enum class AppTheme(
             MAGICAL -> pal(0xFF191329, 0xFF2C2344, 0xFF40335E, 0xFFFC92CF, 0xFFA2D7FC, 0xFFFFF5FC, 0xFFD2C6DC)
             SPIRIT_FOREST -> pal(0xFF07100B, 0xFF12221A, 0xFF1E362A, 0xFF92EDC7, 0xFFE5D07D, 0xFFF2FBF5, 0xFFAFC3B7)
             FESTIVAL -> pal(0xFF0A0C1F, 0xFF181B36, 0xFF262B4E, 0xFFF95E42, 0xFFFAC65F, 0xFFFFF6EE, 0xFFC5C0D0)
+            TWIN_SPIRAL -> pal(0xFF0B0A18, 0xFF1A1830, 0xFF2A2748, 0xFFFF9440, 0xFF4C8DFF, 0xFFFFF7F0, 0xFFBCB9D2)
             AURA_CLASH -> pal(0xFF0A0911, 0xFF191826, 0xFF29263C, 0xFFF9B534, 0xFF5FB7FA, 0xFFFFF8EC, 0xFFBDB9CA)
             COVER_WALL -> pal(0xFF0A0910, 0xFF1A1721, 0xFF2A2633, 0xFFFB73AF, 0xFF73D1FB, 0xFFFFF4FA, 0xFFBFB7C7)
             COVER_TUNNEL -> pal(0xFF05050A, 0xFF131320, 0xFF212133, 0xFF9C7FFB, 0xFFFA8C61, 0xFFF4F0FF, 0xFFB8B4C9)

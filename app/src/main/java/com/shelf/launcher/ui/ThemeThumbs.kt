@@ -234,6 +234,7 @@ internal fun themeIcon(theme: AppTheme): ImageVector = when (theme) {
     AppTheme.SPIRIT_FOREST -> Icons.Filled.Forest
     AppTheme.FESTIVAL -> Icons.Filled.Festival
     AppTheme.AURA_CLASH -> Icons.Filled.FlashOn
+    AppTheme.TWIN_SPIRAL -> Icons.Filled.Cyclone
     // Arena
     AppTheme.ARENA -> Icons.Filled.SportsMma
     AppTheme.SPECIMEN_LAB -> Icons.Filled.Science
