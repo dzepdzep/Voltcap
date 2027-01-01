@@ -242,7 +242,7 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("LightsPopupNone") { LightsPopup(false, 0xFFE8A33D.toInt(), 70, false, false, emptyList(), { _, _, _ -> }, { _, _ -> }, {}) }
             show("UpdatePromptDialog") { UpdatePromptDialog(AppUpdates.Release("v0.9.0", "Voltcap 0.9.0", (1..14).joinToString("\n") { "- **Point $it:** something that got better in this version, said in a sentence." }, "https://example.com/a.apk", 95_000_000L, "2026-12-26T10:00:00Z")) }
             show("LayoutEditorDialog") { LayoutEditorDialog(ScreenLayout("own", "My layout for the evening"), ScreenSetup.DUAL, {}, {}) }
-            show("GuidePickDialog") { GuidePickDialog("Chapters", (1..14).map { Triple("$it", if (it == 3) long else "Chapter $it", if (it % 2 == 0) "Page $it" else null) }, "3", {}, {}) }
+            show("GuidePickDialog") { GuidePickDialog("Chapters", (1..14).map { Triple("$it", if (it == 3) long else "Chapter $it", if (it % 2 == 0) "Page $it" else null) }, "3", {}, onPick = {}) }
             show("RecapAppsDialog") { RecapAppsDialog(YearRecap.period(YearRecap.Kind.YEAR), (games + apps).associateBy { it.stableKey }, { it ?: "Unknown" }, {}, {}) }
             show("SyncMovedDialog") { SyncMovedDialog(CloudSync.FullSyncResult(1L, mapOf("PPSSPP" to listOf("ULUS10041/DATA.BIN", "ULUS10041/ICON0.PNG"), "RetroArch" to listOf("saves/long.srm")), mapOf("RetroArch" to listOf("saves/long.srm"))), games, { "art://$it" }, {}) }
             show("SecondScreenAppPicker") { SecondScreenAppPicker(apps, {}, {}) }

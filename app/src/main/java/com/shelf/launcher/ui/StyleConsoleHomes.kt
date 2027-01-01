@@ -245,6 +245,10 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
         if (spec.head != null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             if (tickerFits(maxHeight)) FitText(spec.head, Color.White.copy(alpha = 0.72f), maxSize = 12.sp, minSize = 9.sp, maxLines = 3, wholeWords = true, slideWhenCut = true, modifier = Modifier.fillMaxWidth().padding(10.dp))
         }
+        // (921: a card with nothing of the game's to show - no achievements yet, never played - was a plain dark square: its sign, large and faint)
+        if (spec.art == null && spec.next.isEmpty() && spec.head == null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (tickerFits(maxHeight)) Icon(spec.icon, null, tint = spec.tint.copy(alpha = 0.16f), modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(minOf(maxWidth * 0.52f, maxHeight * 0.44f)))
+        }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))))
         // (810, D467 - Resume x1.3: 'Achievements' slid as 'Achieveme' in a third of the width beside the 22 dp icon. A card too
         // narrow for its title's longest word beside the icon at the readable minimum leaves the icon out - the title says what it

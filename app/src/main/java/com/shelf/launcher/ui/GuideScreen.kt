@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MenuBook
 import android.content.Intent
 import android.net.Uri
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -407,7 +410,8 @@ internal fun GuideScreen(
             title = "Where are you?",
             entries = guide.sections.map { Triple(it.id, it.title.ifBlank { "Introduction" }, it.path.dropLast(1).joinToString(" › ").ifBlank { null }) },
             currentId = curId,
-            onDismiss = { picking = 0 }
+            onDismiss = { picking = 0 },
+            icon = androidx.compose.material.icons.Icons.Filled.Bookmark
         ) { id ->
             picking = 0
             onCorrect(id)
@@ -416,14 +420,22 @@ internal fun GuideScreen(
 }
 
 @Composable
-private fun GuideRow(title: String, subtitle: String?, onClick: () -> Unit) {
+private fun GuideRow(title: String, subtitle: String?, icon: androidx.compose.ui.graphics.vector.ImageVector = androidx.compose.material.icons.Icons.Filled.MenuBook, here: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
-    Column(
+    val accent = ShelfTheme.accent
+    Row(
         Modifier.fillMaxWidth().clip(shape).background(ShelfTheme.colors.surfaceRaised).shelfClickable(shape) { onClick() }
-            .padding(horizontal = 12.dp, vertical = 9.dp)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
-        subtitle?.let { FullText(it, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false) }
+        // (921: a sign before the words; the place you're at has a tick at its end, it was a dot before its name)
+        androidx.compose.material3.Icon(icon, null, tint = if (here) accent else ShelfTheme.textMuted, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
+            subtitle?.let { FullText(it, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false) }
+        }
+        if (here) androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Check, "You are here", tint = accent, modifier = Modifier.padding(start = 8.dp).size(18.dp))
     }
 }
 
@@ -536,6 +548,7 @@ internal fun GuidePickDialog(
     entries: List<Triple<String, String, String?>>,
     currentId: String?,
     onDismiss: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = androidx.compose.material.icons.Icons.Filled.MenuBook,
     onPick: (String) -> Unit
 ) {
     val start = entries.indexOfFirst { it.first == currentId }.coerceAtLeast(0)
@@ -558,7 +571,7 @@ internal fun GuidePickDialog(
             Spacer(Modifier.height(8.dp))
             LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 itemsIndexed(entries, key = { i, e -> e.first + "#" + i }) { _, (id, label, sub) ->
-                    GuideRow((if (id == currentId) "● " else "") + label, sub) { onPick(id) }
+                    GuideRow(label, sub, icon, here = id == currentId) { onPick(id) }
                 }
             }
         }
