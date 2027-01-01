@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Adjust
@@ -981,11 +982,14 @@ internal fun LyricsStage(
                         }
                     }
                     if (np == null && idlePicture.isEmpty()) {
-                        Text(
-                            "Nothing playing. Start music in any app and it shows up here.",
-                            color = Color.White.copy(alpha = 0.5f), fontSize = sz.note, textAlign = TextAlign.Center,
-                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp)
-                        )
+                        // (923: with its sign, as every empty page - a faint line alone stood in the middle of the whole screen)
+                        Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.size(56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.MusicNote, null, tint = accent, modifier = Modifier.size(28.dp))
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text("Nothing playing. Start music in any app and it shows up here.", color = Color.White.copy(alpha = 0.8f), fontSize = sz.note, textAlign = TextAlign.Center)
+                        }
                     }
                     if (narrow) {
                         // Tall screens: the cover on top, the lyrics under it.
