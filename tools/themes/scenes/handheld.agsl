@@ -50,7 +50,7 @@ half4 main(float2 fc) {
     float scr = sdRoundBox(p - sc, float2(0.62, 0.62), 0.02);
     if (scr < 0.0) {
         float2 q = (p - sc) / 1.24 + 0.5;
-        float3 cov = sharpCover(float2(q.x, q.y * 1.12 - 0.02), A, S);
+        float3 cov = sharpCover(float2(q.x, q.y + 0.04), A, S);
         // A little equalizer strip at the bottom of the screen.
         float strip = step(0.86, q.y);
         float bi = floor(q.x * 16.0);

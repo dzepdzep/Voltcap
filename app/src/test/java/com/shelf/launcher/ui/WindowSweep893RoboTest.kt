@@ -130,6 +130,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
 
     @Test fun nothingCutOrOnEachOther() {
         TestHooks.scale.value = if (screen == "THOR_BIG") 1.6f to 1.5f else null
+        FileSelectNav.openColor = 0xFFF0B429 // (923: the lightest of its bright files; it took the colour another test had left)
         val (q, font) = SCREENS.getValue(screen); RuntimeEnvironment.setQualifiers(q); RuntimeEnvironment.setFontScale(font)
         val g = Game("Castlevania: Harmony of Despair and the Night of the Moon", "SNES", 1, SourceType.ROM, romPath = "/r/p.sfc")
         val meta = GameMetadata("p", "The night falls over the old castle once more. A young hunter takes the whip of the family and walks up the long road to the gate, alone. ".repeat(3), 1997, 88, 20, listOf("Platformer", "Action"), "QA Studio North", 12.0, 18.0, 25.0, 90)
