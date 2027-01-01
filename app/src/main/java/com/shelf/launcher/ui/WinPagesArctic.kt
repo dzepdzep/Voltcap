@@ -148,9 +148,9 @@ private fun ArcticOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 val armed = confirm.armed == i
                 ArcticBand(on, if (o.destructive) ARC_RED else a) { ink ->
                     Column {
-                        WinFullText(o.label, color = if (on) ink else if (o.destructive) ARC_RED else Color.White, fontSize = 14.sp, maxLines = 2, lineHeight = 18.sp,
+                        OptionName(o, o.label, color = if (on) ink else if (o.destructive) ARC_RED else Color.White, fontSize = 14.sp, maxLines = 2, lineHeight = 18.sp,
                             fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)
-                        o.sub?.let { WinFullText(it, color = if (on) ink.copy(alpha = 0.75f) else ARC_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = if (on) ink.copy(alpha = 0.75f) else ARC_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 8.dp, vertical = 4.dp))
                     }

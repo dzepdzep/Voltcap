@@ -271,8 +271,8 @@ private fun DiscoverSettings(ctx: WinSceneCtx, live: Boolean, rise: () -> Float,
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
-                            o.sub?.let { WinFullText(it, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                            OptionName(o, o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                            o.sub?.let { OptionSub(it, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         }
                         Text("›", color = if (on) c else Color.White.copy(alpha = 0.4f), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }

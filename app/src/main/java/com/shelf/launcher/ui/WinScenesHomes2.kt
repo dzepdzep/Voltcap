@@ -137,8 +137,16 @@ internal fun CrossOptions(ctx: WinSceneCtx) {
         if (ctx.page == WinPage.MAIN) {
             // The title and facts stay on the left, as the column of the selected item would.
             Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(end = w + 16.dp).graphicsLayer { alpha = ctx.reveal().coerceIn(0f, 1f) }) {
-                StableFullText(ctx.name, color = Color.White, fontSize = 22.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Light, reserve = false)
-                Box(Modifier.padding(vertical = 6.dp).fillMaxWidth(0.8f).height(1.dp).background(Color.White.copy(alpha = 0.5f)))
+                // (922: the game's cover beside its name - the left side was bare words.)
+                val coverSide = minOf(ctx.maxH * 0.3f, 132.dp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (ctx.cover != null && ctx.maxH >= 320.dp && ctx.maxW - w >= 340.dp && !bigPageText()) {
+                        WinCover(ctx, Modifier.size(coverSide).winCoverShape(ctx))
+                        Spacer(Modifier.width(16.dp))
+                    }
+                    StableFullText(ctx.name, color = Color.White, fontSize = 22.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Light, reserve = false, modifier = Modifier.weight(1f))
+                }
+                Box(Modifier.padding(top = 10.dp, bottom = 6.dp).fillMaxWidth(0.8f).height(1.dp).background(Color.White.copy(alpha = 0.5f)))
                 SceneFactsColumn(ctx, Color.White.copy(alpha = 0.55f), Color.White)
             }
         } else {

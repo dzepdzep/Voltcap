@@ -1510,6 +1510,10 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent, Color.Transparent))))
             }
         }
+        // (831: the genre last - it may come in a moment later, and pushed the others along.)
+        val facts = listOfNotNull(ctx.playedWords, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null, ctx.genres)
+        // (922: on a low window the facts stand at the name's right and the story beside the slides - they lay under the fold, the slides half under it.)
+        val low = ctx.maxH < 440.dp && ctx.maxW >= 560.dp && !bigPageText()
         if (ctx.page == WinPage.MAIN) {
             // The name band: its own room under the picture, an accent edge on the case's side.
             Row(Modifier.fillMaxWidth().padding(top = 10.dp).graphicsLayer {
@@ -1522,16 +1526,18 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                     // (913: a game without a picture has its console's name on the band above already)
                     Text(listOfNotNull(ctx.headConsole.takeIf { artHere || !bigPageText() }, ctx.year.known(), ctx.developer.known()).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
                 }
+                if (low) { Spacer(Modifier.width(12.dp)); CaseFlowFacts(facts.take(3), Modifier.widthIn(max = w * 0.5f)) }
             }
         }
         if (ctx.page == WinPage.MAIN && shots.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             // The screenshots, a strip of slides.
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 val all = listOf(-1) + shots.indices.toList()
                 all.forEach { i ->
                     val a = WinAction(if (i < 0) "Video" else "Screenshot ${i + 1}", androidx.compose.material.icons.Icons.Filled.Info, { shown = i })
-                    SceneControl(a, Modifier.weight(1f).aspectRatio(1.6f)) { on ->
+                    // (922: a strip of slides, no higher than one - two of them took half the window each and were cut across.)
+                    SceneControl(a, Modifier.weight(1f, fill = false).heightIn(max = if (ctx.maxH < 440.dp) 54.dp else 84.dp).aspectRatio(1.6f)) { on ->
                         Box(
                             Modifier.fillMaxSize().clip(RoundedCornerShape(5.dp)).background(Color(0xFF1B1D22))
                                 .border(if (on || shown == i) 2.dp else 1.dp, if (on) accent else if (shown == i) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.15f), RoundedCornerShape(5.dp))
@@ -1542,19 +1548,12 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                         }
                     }
                 }
+                if (low && shots.size <= 2) Box(Modifier.weight(3f).height(54.dp).padding(start = 10.dp), contentAlignment = Alignment.CenterStart) { RestStory(ctx, Color(0xFFB9BEC9), 12.sp, 16.sp, most = 3) }
             }
         }
-        if (ctx.page == WinPage.MAIN) {
-            Spacer(Modifier.height(8.dp))
-            // The facts as small glass chips.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // (831: the genre last - it may come in a moment later, and pushed the others along.)
-                listOfNotNull(ctx.playedWords, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null, ctx.genres).forEach {
-                    Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
-                        .padding(horizontal = 10.dp, vertical = 3.dp)) { Text(it, color = Color(0xFFD5D9E2), fontSize = 12.sp, maxLines = 1) }
-                }
-            }
-            ctx.summary?.let {
+        if (ctx.page == WinPage.MAIN && !(low && shots.isNotEmpty())) {
+            if (!low) { Spacer(Modifier.height(8.dp)); CaseFlowFacts(facts) }
+            if (!bigPageText() || ctx.maxH >= 440.dp) ctx.summary?.let { // (922: with large text on a low window only its first line's heads showed under the fade)
                 Spacer(Modifier.height(6.dp))
                 StoryPreview(it, 3, Color(0xFFB9BEC9), keep = ctx.held)
             }
@@ -1637,6 +1636,18 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Case flow's facts as small glass chips. */
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun CaseFlowFacts(facts: List<String>, modifier: Modifier = Modifier) {
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        facts.forEach {
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+                .padding(horizontal = 10.dp, vertical = 3.dp)) { Text(it, color = Color(0xFFD5D9E2), fontSize = 12.sp, maxLines = 1) }
         }
     }
 }
@@ -2385,7 +2396,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
                     }
                 }
 
-                } else NightPagePanel(ctx, p, live, w, h, col, hi, Modifier.then(slide(1)))
+                } else NightPagePanel(ctx, p, live, w, h, nightPageWidth(w, nightCmdW + nightCmdDrift(nightCmdRows) + 6.dp), col, hi, Modifier.then(slide(1)))
             }
         }
         // (Drawn after the panels: a panel sweeping in along the slant passes under the banner, not over it.)
@@ -2514,10 +2525,10 @@ private val NIGHT_PAGE_TOP = 80.dp
  * the menu's colours and frame - the page has the room it needs instead of the stats panel's corner.
  */
 @Composable
-private fun NightPagePanel(ctx: WinSceneCtx, p: WinPage, live: Boolean, w: Dp, h: Dp, col: com.shelf.launcher.data.Features.NmColor, hi: Color, modifier: Modifier) {
+private fun NightPagePanel(ctx: WinSceneCtx, p: WinPage, live: Boolean, w: Dp, h: Dp, panelW: Dp, col: com.shelf.launcher.data.Features.NmColor, hi: Color, modifier: Modifier) {
     Box(
         // (893: under the banner's lower edge on a low screen too - the first fact stood behind it)
-        modifier.padding(start = w * 0.03f, top = maxOf(h * 0.2f, NIGHT_PAGE_TOP)).size(w * 0.68f, minOf(h * 0.74f, h - maxOf(h * 0.2f, NIGHT_PAGE_TOP) - 4.dp)).then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
+        modifier.padding(start = w * 0.03f, top = maxOf(h * 0.2f, NIGHT_PAGE_TOP)).size(panelW, minOf(h * 0.74f, h - maxOf(h * 0.2f, NIGHT_PAGE_TOP) - 4.dp)).then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
             .clip(slantShape(0.06f)).background(Brush.horizontalGradient(listOf(Color(col.top), Color(col.bottom))))
             .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.06f)).padding(start = 30.dp, end = 26.dp, top = 12.dp, bottom = 12.dp)
     ) { OwnPageRoom(ctx, p) { NightPage(ctx, p, live, hi, Modifier.fillMaxSize()) } } // (682ae, P2 batch 7: the status screen's own pages - WinPagesNight.kt)
@@ -2603,5 +2614,9 @@ internal fun nightCommandWidth(window: androidx.compose.ui.unit.Dp, longestLabel
 /** 682ag (pure): how far right the Night command column's last key drifts - the column turns 4° about its top edge, so a key
  *  [rows] x 30 dp down moves right by that height x sin 4° (+2 dp for its slanted end). */
 internal const val NIGHT_CMD_ROWS = 7
+
+/** 922 (pure): how wide a Night page's panel is: 68 % of the window, never up to the command keys at its right ([keys] wide with their margin) - with large text Play stood on its edge. */
+internal fun nightPageWidth(window: androidx.compose.ui.unit.Dp, keys: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    minOf(window * 0.68f, window * 0.97f - keys - 6.dp)
 
 internal fun nightCmdDrift(rows: Int): androidx.compose.ui.unit.Dp = (30.dp * rows.coerceAtLeast(1)) * 0.0698f + 2.dp

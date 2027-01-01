@@ -140,14 +140,16 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                         // between its words now, a size down on the cabinet's own screens)
                         Text("INSERT COIN", color = ArcYellow, fontSize = if (ctx.page == WinPage.MAIN) line else small, style = glow,
                             lineHeight = (if (ctx.page == WinPage.MAIN) line else small) * ARCADE_LINE,
-                            modifier = Modifier.graphicsLayer { alpha = blink?.value?.let { if (it > 0.5f) 1f else 0.15f } ?: 1f })
+                            modifier = Modifier.graphicsLayer { alpha = blink?.value?.let { if (it > 0.5f) 1f else 0.4f } ?: 1f }) // (922: 0.15 read as a smudge over the line under it)
                     }
                     Spacer(Modifier.width(if (compact) 10.dp else 18.dp))
                     // (682ag: on the attract screen the menu takes 60 % - its words had 54 % at x1.3)
                     Column(Modifier.weight(if (ctx.page == WinPage.MAIN) 0.60f else 0.68f).fillMaxHeight()) {
                         if (ctx.page == WinPage.MAIN) {
                             val s = rememberScrollState()
-                            Column(Modifier.weight(1f).sceneFadeEdges(s).verticalScroll(s), verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 3.dp)) {
+                            // (922: the story under the menu, as an attract screen tells it - the tube's lower half was dark.)
+                            TopThenRest(Modifier.weight(1f).fillMaxWidth(), 10.dp, top = {
+                            Column(Modifier.sceneFadeEdges(s).verticalScroll(s), verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 3.dp)) {
                                 val rows = ctx.buttons.filter { !it.back } + ctx.tools + ctx.buttons.filter { it.back }
                                 rows.forEach { a -> ArcadeMenuRow(a, font, if (a.primary) big else line, compact) }
                                 if (ctx.chips.isNotEmpty()) {
@@ -162,6 +164,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                                     }
                                 }
                             }
+                            }, rest = { RestStory(ctx, ArcCyan.copy(alpha = 0.85f), small, small * 1.6f, Modifier.padding(start = 14.dp, end = 6.dp), family = font, words = { it.uppercase() }) })
                         } else {
                             // (682p, P2 batch 2: the cabinet's own screens - INSTRUCTIONS, HIGH SCORES, SERVICE MODE - WinPagesArcade.kt.)
                             NativePages(ctx, Modifier.weight(1f).fillMaxWidth().border(2.dp, ArcCyan.copy(alpha = 0.6f), RoundedCornerShape(4.dp)).clip(RoundedCornerShape(4.dp)),
@@ -179,7 +182,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                         }
                     }
                 }
-                Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
+                Spacer(Modifier.height(if (compact) 7.dp else 9.dp)) // (922: INSERT COIN stood on this line's heads)
                 // The bottom line: what's known about you and the game, like the high-score line.
                 Text(
                     listOfNotNull(ctx.playedWords.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null, ctx.last?.let { "LAST " + it.uppercase() })

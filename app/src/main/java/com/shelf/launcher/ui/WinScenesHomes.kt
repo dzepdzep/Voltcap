@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -148,6 +149,22 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
                                         Spacer(Modifier.width(8.dp))
                                         Text(a.label, color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                     }
+                                }
+                            }
+                        }
+                    } else if (ctx.page == WinPage.MAIN && compact) {
+                        // (922: a low window has no side column - the story and how far you are stood nowhere, and its middle was empty.)
+                        Box(Modifier.weight(1f).fillMaxWidth()) { RestStory(ctx, Color.White.copy(alpha = 0.85f), 13.sp, 18.sp, Modifier.widthIn(max = 640.dp)) }
+                        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            FullText(ctx.playedWords + (ctx.last?.let { "  ·  last " + dayInLine(it) } ?: ""), color = Color.White.copy(alpha = 0.66f), fontSize = 12.sp, maxLines = 1, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                            if (ctx.total > 0) {
+                                Spacer(Modifier.width(18.dp))
+                                Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = accent, modifier = Modifier.size(15.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("${ctx.earned} / ${ctx.total}", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.width(10.dp))
+                                Box(Modifier.width(120.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.18f))) {
+                                    Box(Modifier.fillMaxHeight().fillMaxWidth((ctx.earned.toFloat() / ctx.total).coerceIn(0f, 1f)).background(accent))
                                 }
                             }
                         }

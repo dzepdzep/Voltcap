@@ -356,8 +356,8 @@ private fun DiscSetup(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: Mod
                     Row(Modifier.fillMaxWidth().background(if (on) hi else k.tile, DiscCell)
                         .border(1.dp, if (on) hi else if (o.destructive) DiscWarn.copy(alpha = 0.5f) else k.line, DiscCell)
                         .padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        DiscKeyMark(o.destructive, if (on) k.onLit else if (o.destructive) DiscWarn else k.lcd)
-                        Spacer(Modifier.width(6.dp))
+                        OptionGlyph(o, if (on) k.onLit else if (o.destructive) DiscWarn else k.lcd, 16.dp)
+                        Spacer(Modifier.width(9.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             WinFullText(o.label.uppercase(), color = if (on) k.onLit else if (o.destructive) DiscWarn else k.lcd, fontSize = 13.sp, maxLines = 2,
                                 lineHeight = 18.sp, fontFamily = FontFamily.Monospace, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
@@ -371,18 +371,5 @@ private fun DiscSetup(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: Mod
             }
         }
         if (ctx.options.isEmpty()) Text("Nothing to set up for this game.", color = k.muted, fontSize = 13.sp, fontFamily = FontFamily.Monospace)
-    }
-}
-
-/** The deck key's mark before a Setup line: a small square, or the eject mark (a triangle over a bar) for one that removes. Drawn,
- *  so it never depends on a font having the symbol. */
-@Composable
-internal fun DiscKeyMark(eject: Boolean, color: Color) {
-    androidx.compose.foundation.Canvas(Modifier.size(14.dp)) {
-        val w = size.width; val h = size.height
-        if (!eject) { drawRect(color, topLeft = androidx.compose.ui.geometry.Offset(w * 0.2f, h * 0.2f), size = androidx.compose.ui.geometry.Size(w * 0.6f, h * 0.6f)); return@Canvas }
-        val tri = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.5f, h * 0.1f); lineTo(w * 0.92f, h * 0.6f); lineTo(w * 0.08f, h * 0.6f); close() }
-        drawPath(tri, color)
-        drawRect(color, topLeft = androidx.compose.ui.geometry.Offset(w * 0.08f, h * 0.72f), size = androidx.compose.ui.geometry.Size(w * 0.84f, h * 0.16f))
     }
 }

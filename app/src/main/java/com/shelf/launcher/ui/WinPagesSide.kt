@@ -167,8 +167,8 @@ private fun SideOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 val armed = confirm.armed == i
                 SideRow(on, a, if (o.destructive) SIDE_RED else a) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = SIDE_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
+                        o.sub?.let { OptionSub(it, color = SIDE_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(4.dp)).background(SIDE_RED.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 4.dp))
                     }

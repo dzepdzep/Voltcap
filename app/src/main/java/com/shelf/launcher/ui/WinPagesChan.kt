@@ -218,8 +218,8 @@ private fun ChanSettings(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: 
                 Column(Modifier.fillMaxWidth().clip(s).background(if (on) pal.keyOn else pal.key)
                     .border(if (on) 3.dp else 1.5.dp, if (on) edge else if (o.destructive) CHAN_RED.copy(alpha = 0.55f) else pal.edge, s)
                     .padding(horizontal = 14.dp, vertical = 7.dp)) {
-                    WinFullText(o.label, color = if (o.destructive) CHAN_RED else pal.ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 17.sp)
-                    o.sub?.let { WinFullText(it, color = pal.muted, fontSize = 12.sp, maxLines = 2, lineHeight = 15.sp) }
+                    OptionName(o, o.label, color = if (o.destructive) CHAN_RED else pal.ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 17.sp)
+                    o.sub?.let { OptionSub(it, color = pal.muted, fontSize = 12.sp, maxLines = 2, lineHeight = 15.sp) }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(50)).background(CHAN_RED).padding(horizontal = 10.dp, vertical = 4.dp))
                 }

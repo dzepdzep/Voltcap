@@ -223,7 +223,7 @@ internal open class PresetHome848RoboTest {
                 ShelfLauncherTheme(appTheme = theme, appearance = a) {
                     val st = fill(LauncherUiState(), a)
                     GameWindow(t.first, t.second, st, st.art, onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
-                        options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {}))
+                        options = REAL_OPTIONS)
                 }
             }
         }
@@ -261,3 +261,10 @@ internal class AllFiles848 : org.robolectric.shadows.ShadowEnvironment() {
 /** The same at a 4:3 handheld's screen (640 x 480 dp). */
 @Config(qualifiers = "w640dp-h480dp-land-hdpi", shadows = [AllFiles848::class])
 internal class PresetHome848bRoboTest : PresetHome848RoboTest() { override val size = "nova" }
+
+/** The options a ROM really has (gameWindowOptions), for the pictures. */
+private val REAL_OPTIONS = listOf(WinOption("Add to favorites") {}, WinOption("Game settings", "Sync, second screen, artwork, look — for this game") {},
+    WinOption("Music", "Music of its own while you're on it") {}, WinOption("Guide", "Walkthrough that follows where you are") {},
+    WinOption("Status: none", "Playing, finished, dropped or wishlist") {}, WinOption("Collections", "Add it to one of your own lists") {},
+    WinOption("Emulator for Game Boy Advance", "Which app — and core — runs this console") {}, WinOption("Achievement matching", "Hash, custom hash or game ID") {},
+    WinOption("Hide from library", destructive = true) {})

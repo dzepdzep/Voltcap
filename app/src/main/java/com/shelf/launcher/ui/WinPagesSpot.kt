@@ -204,9 +204,9 @@ private fun SpotBackstage(ctx: WinSceneCtx, live: Boolean, light: Color, modifie
                     // The work light's edge: lit on the door you're at.
                     Box(Modifier.width(4.dp).height(40.dp).background(if (on) edge else edge.copy(alpha = 0.25f)))
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp)) {
-                        WinFullText(o.label.uppercase(), color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 12.sp, maxLines = 2,
+                        OptionName(o, o.label.uppercase(), color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 12.sp, maxLines = 2,
                             fontWeight = FontWeight.Bold, lineHeight = 16.sp, letterSpacing = 1.sp)
-                        o.sub?.let { WinFullText(it, color = SPOT_DIM, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = SPOT_DIM, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         // (owner 18 Nov: confirmation text readable and spaced - on its own line, the poster's dark under it, a
                         // gap above, not cramped against the row's text)
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,

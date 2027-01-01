@@ -231,9 +231,9 @@ private fun PanelManage(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modifier: 
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().background(if (on) (if (o.destructive) PdWarn else k.lit) else k.tile)
                         .padding(horizontal = 12.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) Color.White else if (o.destructive) PdWarn.legibleOn(4.5f, listOf(k.tile.compositeOver(k.panel))) else k.ink, fontSize = 14.sp, maxLines = 2,
+                        OptionName(o, o.label, color = if (on) Color.White else if (o.destructive) PdWarn.legibleOn(4.5f, listOf(k.tile.compositeOver(k.panel))) else k.ink, fontSize = 14.sp, maxLines = 2,
                             lineHeight = 18.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
-                        o.sub?.let { WinFullText(it, color = if (on) Color.White.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = if (on) Color.White.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to remove  ·  move away to cancel", color = Color.White, fontSize = 12.sp, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp).background(PdWarn).padding(horizontal = 12.dp, vertical = 6.dp))

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -341,7 +342,7 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
         if (forConsole) SaveLookStore.setConsole(game.platform, v) else SaveLookStore.setGame(game.stableKey, v)
     }
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(paintable) { kotlinx.coroutines.delay(120); runCatching { firstFocus.requestFocus() } }
+    LaunchedEffect(paintable, obj == null) { kotlinx.coroutines.delay(120); runCatching { firstFocus.requestFocus() } }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveDialogWindow()
@@ -353,12 +354,17 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
             val stage: @Composable (Modifier) -> Unit = { m ->
                 Box(m) {
                     if (obj != null) InspectStage(obj, pose, game, icon, state, shown, mesh, Modifier.fillMaxSize())
-                    else Text(
-                        if (!ps2.done) "Reading the save's icon…" else "The Classic squares are flat save icons: there's no 3D object to inspect.",
-                        color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.align(Alignment.Center).padding(24.dp)
-                    )
+                    // (922: a save without a solid icon stands there as it is, flat - it was one line of text on an empty page)
+                    else Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        SaveIconCard(game, icon, { 0f }, Modifier.size(180.dp))
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            if (!ps2.done) "Reading the save's icon…" else "This save has no 3D icon to turn.",
+                            color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp
+                        )
+                    }
                     // (751a, rule 11: the whole hint - two lines, a readable size, then a slide)
-                    FullText(
+                    if (obj != null) FullText(
                         "Drag: turn · two fingers: move, pinch: zoom · right stick: turn · L1 + left stick: move · L2 / R2: zoom · Y: reset · X: auto-turn · B: close",
                         color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp, lineHeight = 13.sp, maxLines = 2, reserve = false,
                         modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 8.dp)
@@ -429,15 +435,15 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("View", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    if (obj != null) Text("View", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
-                    ChipFlow {
+                    if (obj != null) ChipFlow {
                         Box(if (paintable) Modifier else Modifier.focusRequester(firstFocus)) {
                             AchKey("Y", "Reset view") { pose.reset(scope) }
                         }
                         AchKey("X", if (pose.auto.value) "✓ Auto-turn" else "Auto-turn") { toggleAuto() }
                         Chip("Close (B)", accent = false, onClick = onDismiss)
-                    }
+                    } else Box(Modifier.focusRequester(firstFocus)) { Chip("Close (B)", accent = false, onClick = onDismiss) }
                 }
             }
             val boxW = maxWidth; val boxH = maxHeight

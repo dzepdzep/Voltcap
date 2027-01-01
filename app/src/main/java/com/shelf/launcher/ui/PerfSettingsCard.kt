@@ -210,7 +210,7 @@ fun PerfSettingsCard() {
             line("Battery temperature", p.batteryTempC != null)
             line("Battery power (approx.)", p.powerW != null, if (p.powerW == null) "" else "")
             Text(
-                "FPS and frame time: " + if (p.fps != null || hasDump) "available while a game started from Voltcap runs" else "see \"Why n/a?\"",
+                "FPS and frame time: " + if (p.fps != null || hasDump) "available while a game started from Voltcap runs" else "see \"Why not?\"",
                 color = if (hasDump) ShelfTheme.colors.textPrimary else ShelfTheme.textMuted, fontSize = 12.sp
             )
             FpsWhyNa(refresh)
@@ -344,13 +344,13 @@ private fun copy(context: Context, text: String) {
 }
 
 
-/** "Why n/a?": a tap shows each FPS route, whether it works on this device, and the fix. */
+/** "Why not?": a tap shows each FPS route, whether it works on this device, and the fix. */
 @Composable
 internal fun FpsWhyNa(refresh: Int = 0) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     Spacer(Modifier.height(4.dp))
-    ChipFlow { Chip(if (open) "Hide" else "Why n/a?", accent = false) { open = !open } }
+    ChipFlow { Chip(if (open) "Hide" else "Why not?", accent = false) { open = !open } }
     FormGap(4f)
     if (open) {
         val lines by produceState<List<com.shelf.launcher.data.perf.FpsDiagnosis.Line>?>(null, refresh) {

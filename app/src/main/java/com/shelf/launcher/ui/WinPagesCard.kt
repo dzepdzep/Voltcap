@@ -150,8 +150,8 @@ private fun CardRules(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color,
                 val armed = confirm.armed == i
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(if (on) frame.copy(alpha = 0.25f) else Color.Transparent)
                     .then(if (on) Modifier.border(1.dp, if (o.destructive) CARD_RED else ink, RoundedCornerShape(4.dp)) else Modifier).padding(horizontal = 6.dp, vertical = 5.dp)) {
-                    WinFullText("◆ " + o.label, color = if (o.destructive) CARD_RED else ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                    o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 14.dp)) }
+                    OptionName(o, o.label, color = if (o.destructive) CARD_RED else ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                    o.sub?.let { OptionSub(it, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(4.dp)).background(CARD_RED).padding(horizontal = 8.dp, vertical = 4.dp))
                 }

@@ -219,8 +219,8 @@ private fun DockOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                     val armed = confirm.armed == i
                     Column(Modifier.fillMaxWidth().heightIn(min = 36.dp).clip(RoundedCornerShape(9.dp)).background(if (on) Color.White.copy(alpha = 0.14f) else Color.Transparent)
                         .padding(horizontal = 10.dp, vertical = 6.dp)) {
-                        WinFullText(o.label, color = if (o.destructive) DOCK_RED else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Medium, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = DOCK_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = if (o.destructive) DOCK_RED else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Medium, lineHeight = 16.sp)
+                        o.sub?.let { OptionSub(it, color = DOCK_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(DOCK_RED.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 4.dp))
                     }

@@ -144,9 +144,9 @@ private fun StorageMenu(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                 val armed = confirm.armed == i
                 StorageRowFrame(on, red) {
                     Column {
-                        WinFullText(o.label.uppercase(), color = if (o.destructive) red else RecInk, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Black,
+                        OptionName(o, o.label.uppercase(), color = if (o.destructive) red else RecInk, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Black,
                             fontFamily = FontFamily.Monospace, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = RecMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = RecMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("PRESS A AGAIN TO CONFIRM  ·  MOVE AWAY TO CANCEL", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black,
                             fontFamily = FontFamily.Monospace, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).pixelFrame(red, 4.dp).padding(horizontal = 8.dp, vertical = 4.dp))

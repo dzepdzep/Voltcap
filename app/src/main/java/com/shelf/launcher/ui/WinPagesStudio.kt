@@ -275,9 +275,9 @@ private fun StudioActions(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modifie
                     Column(Modifier.fillMaxWidth().background(if (on) hi else k.fill, shape)
                         .border(1.dp, if (o.destructive) StudioRed else if (on) hi else k.line, shape)
                         .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) onHi else if (o.destructive) dangerOn(k.ink) else k.ink, fontSize = 15.sp, maxLines = 2,
+                        OptionName(o, o.label, color = if (on) onHi else if (o.destructive) dangerOn(k.ink) else k.ink, fontSize = 15.sp, maxLines = 2,
                             lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
-                        o.sub?.let { WinFullText(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, lineHeight = 16.sp,
                         fontWeight = FontWeight.SemiBold,

@@ -147,11 +147,18 @@ internal fun SecondGamesPage(
                     Chip(l.label, accent = l == look, modifier = Modifier.padTarget("gameslook-" + l.name) { pick() }) { pick() }
                 }
             }
+            // (922: a few consoles fill the page - five folders stood in a thin row over an empty page.)
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val (columns, cell) = folderGrid(folders.size, maxWidth.value, maxHeight.value, minSize.value, aspect, 10f)
+            // (As wide as the page: what the folders leave goes between them.)
+            // (In whole pixels, rounded down: rounded up, the last column of a full row had no room and the row lost a folder.)
+            val (cellPx, betweenPx) = with(androidx.compose.ui.platform.LocalDensity.current) { folderPixels(constraints.maxWidth, columns, cell * density, 36.dp.roundToPx()) }
+            val (cellDp, between) = with(androidx.compose.ui.platform.LocalDensity.current) { cellPx.toDp() to betweenPx.toDp() }
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = minSize),
+                columns = GridCells.FixedSize(cellDp),
                 state = gridState,
                 modifier = Modifier.fillMaxSize().padScrolls(gridState),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(between),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(folders, key = { it.platform }) { f ->
@@ -169,6 +176,7 @@ internal fun SecondGamesPage(
                     if (look == com.shelf.launcher.data.Features.FolderLook.FOLDERS) ConsoleFolder(f, Modifier.fillMaxWidth().aspectRatio(aspect), src, showMenu) { open = f }
                     else ConsoleTile(f, look, Modifier.fillMaxWidth().aspectRatio(aspect), src, showMenu) { open = f }
                 }
+            }
             }
             }
         }
@@ -211,6 +219,29 @@ internal fun SecondGamesPage(
     }
 }
 
+/**
+ * 922: how many folders beside each other on a page [w] x [h], and how wide each: the way that shows all [count] of them biggest without
+ * scrolling (up to [FOLDER_GROW] times their usual size [min]); more than fit keep the usual size and the page scrolls. Pure.
+ */
+internal fun folderGrid(count: Int, w: Float, h: Float, min: Float, aspect: Float, gap: Float): Pair<Int, Float> {
+    val most = ((w + gap) / (min + gap)).toInt().coerceAtLeast(1)
+    val usual = most to (w - gap * (most - 1)) / most
+    if (count <= 0) return usual
+    val best = (1..most).map { c ->
+        val rows = (count + c - 1) / c
+        c to minOf((w - gap * (c - 1)) / c, (h - gap * (rows - 1)) / rows * aspect, min * FOLDER_GROW)
+    }.maxByOrNull { it.second } ?: return usual
+    return if (best.second >= usual.second) best else usual
+}
+
+/** 922: a folder's width and the room between two in whole pixels, so that [columns] of them always fit in [width]. Pure. */
+internal fun folderPixels(width: Int, columns: Int, cell: Float, mostBetween: Int): Pair<Int, Int> {
+    val c = cell.toInt().coerceIn(1, width.coerceAtLeast(1))
+    return c to if (columns > 1) ((width - c * columns) / (columns - 1)).coerceIn(0, mostBetween) else 0
+}
+
+private const val FOLDER_GROW = 2.1f
+
 /** A folder in the theme's colour (a back with its tab, a lighter front) with the console's logo on the front. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -236,16 +267,18 @@ private fun ConsoleFolder(f: GamesFolder, modifier: Modifier, source: MutableInt
             val right = w * 0.96f
             val top = h * 0.06f
             val bottom = h * 0.94f
-            val r = CornerRadius(w * 0.06f)
+            val r = CornerRadius(minOf(w * 0.06f, 12.dp.toPx()))
             drawRoundRect(Color.Black.copy(alpha = 0.3f), Offset(left + w * 0.015f, top + h * 0.04f), Size(right - left, bottom - top), r)
             val path = Path().apply {
-                moveTo(left, top + h * 0.05f)
-                lineTo(left, bottom)
-                lineTo(right, bottom)
-                lineTo(right, top + h * 0.12f)
+                // (922: round as its front - square corners stood out under it on the bigger folders.)
+                val c = r.x
+                moveTo(left, top + c)
+                lineTo(left, bottom - c); quadraticTo(left, bottom, left + c, bottom)
+                lineTo(right - c, bottom); quadraticTo(right, bottom, right, bottom - c)
+                lineTo(right, top + h * 0.12f + c); quadraticTo(right, top + h * 0.12f, right - c, top + h * 0.12f)
                 lineTo(left + w * 0.42f, top + h * 0.12f)
                 lineTo(left + w * 0.35f, top)
-                lineTo(left + w * 0.05f, top)
+                lineTo(left + c, top); quadraticTo(left, top, left, top + c)
                 close()
             }
             drawPath(path, back)
@@ -274,11 +307,15 @@ private fun ConsoleFolder(f: GamesFolder, modifier: Modifier, source: MutableInt
                 plain = com.shelf.launcher.data.Features.secondFolderPlain.state.value)
             Spacer(Modifier.weight(0.16f))
         }
-        // How many games, small in the corner of the tab.
-        Text(
-            "${f.count}", color = Color.White.copy(alpha = 0.85f), fontSize = 9.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 6.dp)
-        )
+        // How many games, on the tab. (922: at a fixed 12 / 6 dp it stood half off a bigger folder's tab.)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val inset = maxWidth * 0.06f
+            val size = with(androidx.compose.ui.platform.LocalDensity.current) { (maxHeight * 0.1f).coerceIn(9.dp, 14.dp).toSp() }
+            Box(Modifier.padding(top = maxHeight * 0.06f, start = maxWidth * 0.04f).width(maxWidth * 0.36f).height(maxHeight * 0.19f), contentAlignment = Alignment.CenterStart) {
+                Text("${f.count}", color = com.shelf.launcher.ui.theme.textOn(back, Color.White), fontSize = size, lineHeight = size, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(start = inset))
+            }
+        }
     }
 }
 

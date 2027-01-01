@@ -176,8 +176,8 @@ private fun LibraryManage(ctx: WinSceneCtx, live: Boolean, panel: Color, lit: Co
                 val armed = confirm.armed == i
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(if (on) lit.copy(alpha = 0.22f) else panel)
                     .then(if (on) Modifier.border(1.dp, if (o.destructive) LIB_RED else lit, RoundedCornerShape(3.dp)) else Modifier).padding(horizontal = 10.dp, vertical = 7.dp)) {
-                    WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, lineHeight = 16.sp)
-                    o.sub?.let { WinFullText(it, color = LIB_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                    OptionName(o, o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, lineHeight = 16.sp)
+                    o.sub?.let { OptionSub(it, color = LIB_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(LIB_RED.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 4.dp))
                 }

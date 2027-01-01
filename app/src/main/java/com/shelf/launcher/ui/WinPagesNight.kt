@@ -138,9 +138,9 @@ private fun NightCommands(ctx: WinSceneCtx, live: Boolean, hi: Color, modifier: 
                 val armed = confirm.armed == i
                 NightBar(on, hi, if (o.destructive) NIGHT_RED else hi) { ink ->
                     Column {
-                        WinFullText(o.label.uppercase(), color = if (o.destructive && !on) NIGHT_RED else if (o.destructive) Color(0xFFB3261E) else ink, fontSize = 13.sp, maxLines = 2,
+                        OptionName(o, o.label.uppercase(), color = if (o.destructive && !on) NIGHT_RED else if (o.destructive) Color(0xFFB3261E) else ink, fontSize = 13.sp, maxLines = 2,
                             fontWeight = FontWeight.Black, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.65f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = ink.copy(alpha = 0.65f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(slantShape(0.1f)).background(NIGHT_RED).padding(horizontal = 10.dp, vertical = 4.dp))
                     }

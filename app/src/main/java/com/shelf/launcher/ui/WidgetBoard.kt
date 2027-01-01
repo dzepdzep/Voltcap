@@ -7,11 +7,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -65,6 +74,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -309,6 +319,9 @@ internal fun WidgetBoardPage(
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             // (Expanded never taller than the board's own room: the Thor's lower screen shows ~225 dp of it.)
             val viewH = maxHeight
+            // (922: one or two widgets left the lower half of the page empty: a quiet place that says more fit here, one press from adding them.)
+            val cols = ((maxWidth + 10.dp) / 270.dp).toInt().coerceAtLeast(1)
+            val spare = viewH - widgetBoardHeight(order.map { sizes[it] ?: WidgetSize.NORMAL }, cols).dp - 10.dp
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(260.dp),
                 state = gridState,
@@ -402,8 +415,64 @@ internal fun WidgetBoardPage(
                     }
                 }
             }
+            val more = WidgetBoardItems.BUILTINS.filter { it.first !in items }.take(if (maxWidth < 420.dp) 2 else 3)
+            if (!editing && spare >= 72.dp && more.isNotEmpty()) Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(minOf(spare, 104.dp)),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                more.forEach { (id, label) ->
+                    val add = { editing = true; WidgetBoardItems.add(id); selected = id }
+                    WidgetPlace(label, widgetIcon(id), Modifier.weight(1f).fillMaxHeight().padTarget("wb-place-$id") { add() }) { add() }
+                }
+            }
             }
         }
+    }
+}
+
+/** 922: how high a board of widgets [sizes] is with [cols] beside each other (an Expanded one takes the whole row). Pure. */
+internal fun widgetBoardHeight(sizes: List<WidgetSize>, cols: Int): Int {
+    var total = 0
+    var inRow = 0
+    var high = 0
+    fun close() { if (inRow > 0) { total += high + 10; inRow = 0; high = 0 } }
+    sizes.forEach { s ->
+        if (s == WidgetSize.EXPANDED) { close(); total += s.heightDp + 10 } else {
+            high = maxOf(high, s.heightDp)
+            if (++inRow >= cols) close()
+        }
+    }
+    close()
+    return (total - 10).coerceAtLeast(0)
+}
+
+internal fun widgetIcon(id: String): androidx.compose.ui.graphics.vector.ImageVector = when (id) {
+    WidgetBoardItems.NOW_PLAYING -> androidx.compose.material.icons.Icons.Filled.MusicNote
+    WidgetBoardItems.SYSTEM_STATS -> androidx.compose.material.icons.Icons.Filled.Speed
+    WidgetBoardItems.SCREEN_MIRROR -> androidx.compose.material.icons.Icons.Filled.Cast
+    WidgetBoardItems.VOLUME_MIXER -> androidx.compose.material.icons.Icons.Filled.Tune
+    WidgetBoardItems.SOUND_SCREENS -> androidx.compose.material.icons.Icons.Filled.VolumeUp
+    else -> androidx.compose.material.icons.Icons.Filled.Widgets
+}
+
+/** 922: an empty place on the board: one press puts that widget there (the editor opens with it, so it can be sized or taken off at once). */
+@Composable
+private fun WidgetPlace(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    val line = ShelfTheme.colors.textPrimary.copy(alpha = 0.26f)
+    Column(
+        modifier.clip(RoundedCornerShape(16.dp)).background(ShelfTheme.colors.surface.copy(alpha = 0.35f))
+            .drawBehind {
+                drawRoundRect(
+                    line, cornerRadius = androidx.compose.ui.geometry.CornerRadius(16.dp.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx())))
+                )
+            }
+            .clickable { onClick() }.padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+    ) {
+        androidx.compose.material3.Icon(icon, null, tint = ShelfTheme.accent, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.height(5.dp))
+        FullText("Add $label", color = ShelfTheme.colors.textPrimary.copy(alpha = 0.86f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -552,19 +621,21 @@ private fun SystemStatsWidget(size: WidgetSize = WidgetSize.NORMAL) {
             Spacer(Modifier.weight(1f))
             Text(clock, color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
-        StatBar("Battery", battery, batteryFraction)
+        StatBar("Battery", battery, batteryFraction, androidx.compose.material.icons.Icons.Filled.BatteryFull)
         // (Update 299: compact shows the battery and the time only.)
         if (size != WidgetSize.COMPACT) {
-            StatBar("Memory", memory, memoryFraction)
-            StatBar("Storage", storage, storageFraction)
+            StatBar("Memory", memory, memoryFraction, androidx.compose.material.icons.Icons.Filled.Memory)
+            StatBar("Storage", storage, storageFraction, androidx.compose.material.icons.Icons.Filled.Storage)
         }
     }
 }
 
 @Composable
-private fun StatBar(label: String, value: String, fraction: Float) {
+private fun StatBar(label: String, value: String, fraction: Float, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Column {
-        Row {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(icon, null, tint = ShelfTheme.accent, modifier = Modifier.size(13.dp))
+            Spacer(Modifier.width(6.dp))
             Text(label, color = ShelfTheme.textMuted, fontSize = 11.sp)
             Spacer(Modifier.weight(1f))
             Text(value, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)

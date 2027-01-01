@@ -516,10 +516,12 @@ private fun CoverMainBody(ctx: WinSceneCtx, keys: List<WinAction>, a: Color, ink
         val variant = when {
             linesH + nameMin <= room -> 0
             linesH <= room -> 1
+            // (922: no room for the lines but for the name: the name alone, not a bare column of keys)
+            nameMin <= room -> 3
             else -> 2
         }
         val head = if (variant == 2) emptyList() else subcompose("head$variant") {
-            CoverHeadLines(ctx, variant == 0, info, played, nameSize, nameLines, a, ink, muted)
+            CoverHeadLines(ctx, variant != 1, if (variant == 3) "" else info, if (variant == 3) null else played, nameSize, if (variant == 3) 1 else nameLines, a, ink, muted)
         }.map { it.measure(androidx.compose.ui.unit.Constraints(maxWidth = w, maxHeight = if (bounded) room.coerceAtLeast(0) else androidx.compose.ui.unit.Constraints.Infinity)) }
         val headH = head.sumOf { it.height }
         // More closed: the facts and story under the lines, in what is left (they give way, as before - update 471).
@@ -549,7 +551,7 @@ private fun CoverHeadLines(ctx: WinSceneCtx, name: Boolean, info: String, played
             fontWeight = FontWeight.Bold, lineHeight = nameSize * 1.2f, reserve = false)
         // (Update 471: with More open every fact moves up into two plain lines - console · year · maker · genre, then what you've
         // played. 529m: words kept together where a line can break evenly - no lone last word.)
-        Text(info, color = a, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+        if (info.isNotEmpty()) Text(info, color = a, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
             style = androidx.compose.material3.LocalTextStyle.current.copy(lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph))
         if (played != null) Text(played, color = muted, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 2.dp))

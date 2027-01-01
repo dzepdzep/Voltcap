@@ -109,7 +109,7 @@ internal fun AnimatedVisibilityScope.ArcadePage(ctx: WinSceneCtx, p: WinPage, li
 private fun ArcadeInstructions(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, line: TextUnit, small: TextUnit, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(ArcPgCyan), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("INSTRUCTIONS", color = ArcPgPink, fontSize = line, style = glow, lineHeight = line * ARCADE_LINE)
+        Text("INSTRUCTIONS", color = ArcPgPink, fontSize = line, style = glow, lineHeight = line * ARCADE_LINE, modifier = Modifier.padding(bottom = 4.dp))
         val facts = nativeFacts(ctx, setOf("Trophies"))
         // (682ag, owner review 23 Nov, RP Classic x1.3: "PLAYST / ATION / 2" beside the label and its dot leader - where the card
         // is narrow the value goes under its NAME ....., in whole words.)
@@ -231,7 +231,7 @@ private fun ArcadeService(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, line
     val focus = nativeListFocus(ctx, live)
     val confirm = rememberNativeConfirm(ctx)
     Column(modifier.nativeScroll(ArcPgCyan), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("SERVICE MODE", color = ArcPgPink, fontSize = line, style = glow, lineHeight = line * ARCADE_LINE)
+        Text("SERVICE MODE", color = ArcPgPink, fontSize = line, style = glow, lineHeight = line * ARCADE_LINE, modifier = Modifier.padding(bottom = 4.dp))
         ctx.options.forEachIndexed { i, o ->
             NativeItem(onClick = { if (confirm.press(i, o.destructive)) o.onClick() }, Modifier.fillMaxWidth(), focus = if (i == 0) focus else null, live = live) { on ->
                 androidx.compose.runtime.LaunchedEffect(on) { if (!on) confirm.leave(i) }

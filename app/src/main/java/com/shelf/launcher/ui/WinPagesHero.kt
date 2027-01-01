@@ -237,8 +237,8 @@ private fun HeroActions(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Mod
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(bg)
                         .border(1.dp, if (o.destructive) HERO_RED.copy(alpha = if (on) 1f else 0.6f) else Color.Transparent, RoundedCornerShape(50))
                         .padding(horizontal = 16.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = if (o.destructive) 0.88f else 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                        o.sub?.let { OptionSub(it, color = ink.copy(alpha = if (o.destructive) 0.88f else 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(HERO_RED).padding(horizontal = 10.dp, vertical = 4.dp))

@@ -179,8 +179,8 @@ private fun ShelfEntries(ctx: WinSceneCtx, live: Boolean, ink: Color, label: Col
                 val armed = confirm.armed == i
                 ShelfLine(on, ink, label) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) dangerOn(ink) else ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = if (o.destructive) dangerOn(ink) else ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                        o.sub?.let { OptionSub(it, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(SHELF_RED).padding(horizontal = 8.dp, vertical = 4.dp))
                     }

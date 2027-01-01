@@ -246,8 +246,8 @@ private fun TimeBranches(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Mo
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(if (on) ink.copy(alpha = 0.2f) else TIME_INK.copy(alpha = 0.05f))
                         .border(if (on) 2.dp else 1.dp, if (on) ink else ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (o.destructive) dangerOn(TIME_INK) else TIME_INK, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = if (o.destructive) dangerOn(TIME_INK) else TIME_INK, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                        o.sub?.let { OptionSub(it, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(8.dp)).background(TIME_RED).padding(horizontal = 8.dp, vertical = 4.dp))

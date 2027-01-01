@@ -176,8 +176,8 @@ private fun DashSettings(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                     .then(if (on) Modifier.border(2.dp, edge, RoundedCornerShape(8.dp)) else Modifier).padding(horizontal = 10.dp, vertical = 7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                            o.sub?.let { WinFullText(it, color = DASH_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                            OptionName(o, o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
+                            o.sub?.let { OptionSub(it, color = DASH_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         }
                         Text("›", color = DASH_MUTED, fontSize = 18.sp)
                     }

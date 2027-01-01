@@ -58,7 +58,7 @@ class Batch478Test {
     // time between its arrows, never a free half-hidden scroll, never wrapped.)
     @Test fun cinemaKeysAreOneUniformRowNeverAFreeScroll() {
         val s = src("WinScenesHomes.kt")
-        val c = s.substring(s.indexOf("internal fun CinemaPremiere"), s.indexOf("internal fun CinemaPremiere") + 12500) // (506: the premiere mark added ~400 characters; 674a: the uniform row's notes ~700)
+        val c = s.substring(s.indexOf("internal fun CinemaPremiere"), s.indexOf("internal fun CinemaPremiere") + 14500) // (506: the premiere mark added ~400 characters; 674a: the uniform row's notes ~700; 922: the story on a low window ~1600)
         assertFalse(c.contains("Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp))"))
         assertFalse(c.contains("FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp))"))
         assertTrue(c.contains("UniformKeyRow(first + rest + back, 8.dp)"))  // (674c: Play first in the row on a short window)

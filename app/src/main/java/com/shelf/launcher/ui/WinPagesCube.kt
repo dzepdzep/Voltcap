@@ -265,7 +265,7 @@ private fun CubeControls(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color
                     // The square key: pressed in (filled) while it has the focus.
                     Box(Modifier.size(22.dp).clip(RoundedCornerShape(3.dp)).background(if (on || armed) c else Color.Transparent)
                         .border(2.dp, c, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", color = if (on || armed) cubeInkOn(c) else c, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        OptionGlyph(o, if (on || armed) cubeInkOn(c) else c, 14.dp)
                     }
                     Spacer(Modifier.width(8.dp))
                     Column(Modifier.weight(1f)) {

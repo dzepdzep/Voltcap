@@ -644,9 +644,9 @@ private fun PocketOptions(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifie
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.width(3.dp).height(40.dp).background(if (on) hi else Color.Transparent))
                                 Column(Modifier.weight(1f).padding(start = 9.dp, top = 6.dp, bottom = 6.dp)) {
-                                    WinFullText(o.label, color = if (o.destructive) PocketRed else k.ink, fontSize = 15.sp, maxLines = 2, lineHeight = 19.sp,
+                                    OptionName(o, o.label, color = if (o.destructive) PocketRed else k.ink, fontSize = 15.sp, maxLines = 2, lineHeight = 19.sp,
                                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
-                                    o.sub?.let { WinFullText(it, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                                    o.sub?.let { OptionSub(it, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                                 }
                                 Text("›", color = if (on) hi else k.muted, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 8.dp))
                             }
@@ -656,9 +656,9 @@ private fun PocketOptions(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifie
                         PocketFace.QUEST -> Column(Modifier.fillMaxWidth().background(if (on) hi else k.well, shape)
                             .border(1.dp, if (o.destructive) PocketRed else if (on) hi else k.rule, shape).padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                            WinFullText(o.label, color = if (on) onHi else if (o.destructive) PocketRed else k.ink, fontSize = 15.sp, maxLines = 2,
+                            OptionName(o, o.label, color = if (on) onHi else if (o.destructive) PocketRed else k.ink, fontSize = 15.sp, maxLines = 2,
                                 lineHeight = 19.sp, fontWeight = FontWeight.Bold)
-                            o.sub?.let { WinFullText(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                            o.sub?.let { OptionSub(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         }
                     }
                     if (armed) Text(if (k.face == PocketFace.CLASSIC) "PRESS A AGAIN TO CONFIRM · MOVE AWAY TO CANCEL" else "Press A again to confirm  ·  move away to cancel",

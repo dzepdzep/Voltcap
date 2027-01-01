@@ -1276,7 +1276,7 @@ internal fun saveObjectKind(ps2Browser: Boolean, style: Features.SaveVaultStyle,
 }
 
 @Composable
-private fun SaveIconCard(
+internal fun SaveIconCard(
     game: Game, icon: String?, angle: () -> Float, modifier: Modifier = Modifier,
     /** (Update 236, #42/#43: the save's colours — its rim and back, the 3D card's shell / badge; null: the original.) */
     look: SaveLook? = null,

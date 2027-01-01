@@ -199,10 +199,10 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                 val ink = if (o.destructive) Color(0xFFFF6A70) /* (899: E50914 as writing was 3 to 1 on the dark) */ else Color.White
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(if (on) Color(0xFF333333) else Color.Transparent)
                     .padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // The service's round outlined key (filled white while it has the focus), a plus / a cross mark.
+                    // The service's round outlined key (filled white while it has the focus), the option's icon in it (922: a plus on every line).
                     Box(Modifier.size(30.dp).clip(CircleShape).background(if (on) Color.White else Color.Transparent)
                         .border(2.dp, if (on) Color.White else Color.White.copy(alpha = 0.55f), CircleShape), contentAlignment = Alignment.Center) {
-                        Text(if (o.destructive) "✕" else "+", color = if (on) Color.Black else ink, fontSize = 15.sp, fontWeight = FontWeight.Black)
+                        OptionGlyph(o, if (on) Color.Black else ink, 16.dp)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
