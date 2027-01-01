@@ -1623,7 +1623,7 @@
    "title": "GT78: Case stacks moving game to game drops to ~25-30 fps (99 frames over 33 ms in 7 s, no recording running)",
    "rule": "PERF",
    "severity": "low",
-   "status": "worked on in updates 912 and 920, not better in All (1 Jan 2027, AYN Thor, qa-921-60c34f4)",
+   "status": "much better in update 929 (1 Jan 2027, AYN Thor, qa-932-7eebdff): 24 to 37 % late instead of 99 %",
    "found": "2026-11-02 update 441 GT78 QaTrace slow-frame lines (no screenrecord)",
    "note": "Disc station (19 > 33 ms) and Classic (6) are fine without recording; recordings inflate GT78 numbers a lot (Disc station 603 > 33 ms while recording) \u2014 judge frame pacing from QaTrace without screenrecord. Odin: catswitch runs show \u22644 frames > 33 ms per layout (Classic, Cinema) \u2014 its recording hitches are recording overhead. | Update 442: NOT FIXED. Findings: (1) Case stacks idle often renders continuously (~60 frames/s, frames ~20 ms on the GT78) with no recomposition \u2014 draw-phase animation under the stage (the game clip / animated background); on a black or art background it idles at ~30 frames/s, 12 ms. (2) The theme colours glided on every game move and were read at the home-screen level by the corner visualizers (themeread trace) \u2014 FIXED: CornerVisualizers now read them themselves (colorsOf). (3) Tried an offscreen layer for the stage \u2014 no improvement (AFTER 71-160 vs BEFORE 6-365 frames over 33 ms per 6-move run), reverted. Measurements are very noisy (idle 0-300 slow frames in 5 s depending on whether the clip plays), so no claim either way. Next: find the 30 fps draw ticker present even on a black background, and gate the background clip while the stage moves. Tool: tools/qa/device/d137.sh (QaTrace counts; avoid `dumpsys gfxinfo reset` on the GT78 \u2014 it aborted Voltcap once in Android 11's HWUI JankTracker). | Update 443: idle redraws come only from the background (black background: 0 slow frames idle on Case stacks). Fixed: carousel focus pulse read in composition (re-composed the focused case 20\u00d7/s) \u2192 read while drawing; the animated theme scene holds its frame while the 3D row glides (BackdropHold). ANIMATED background moves: 52-79 frames over 33 ms per 6-move run (PULSE build 65-130). Owner's gameplay-video background: 120-160 (video not paused \u2014 still open). | Update 444: RE-MEASURED with a cadence metric (QaTrace 'cadence n= missed=' = vsyncs with no new frame while drawing). The 'frames over 33 ms' count measured latency, not dropped frames: on the GT78 every animated frame takes ~36 ms from its vsync (RenderThread issue ~15 ms) on ANY layout and background, yet frames still arrive every 16.7 ms. Case stacks, 6 steps 0.8 s apart, clip playing (USER) vs clips off (voltcap_test_novideo): 6/6/6 vs 5/7/5 missed vsyncs per run (~1 per step, ~360 frames) \u2014 the gameplay video adds no dropped frames. The one dropped frame is the step's first frame on the UI thread (composition ~15-20 ms + recording ~15 ms: the home screen recomposes when the focused game changes). Tried: the whole stage in one cached layer (no change: 298 vs 303 slow frames, same cadence) \u2014 reverted. Video background untouched. Remaining: whole-screen recomposition on focus change (LauncherScreen reads focusedIndex at the top) \u2014 a refactor, not attempted for the RC. | Update 451 (RP Classic, RC, d137.sh NOVIDEO): cadence missed per 6-move run 16 / 3 / 1, idle 2 / 2 / 0; the first frame after each move has anim 36-40 ms (the home screen recomposing: Screen=3-4, CarRun/CarP per move). Idle renders at 60 fps with gpu ~14-19 ms (the background). Not changed \u2014 no optimisation found within this batch; the root-level recomposition per focus move is the lead. | Update 452: RP Classic, no recording, 3 runs each: experiment (focus save without UI state) Screen recompositions 11/11/9 vs 9/12/9 before, missed frames 1/3/2 vs 0/1/0 \u2014 no gain, reverted. Bottleneck: the home-screen root recomposes ~1.5\u20132\u00d7 per move (state read high in LauncherScreen), not the focus save; needs a state-hoisting change, not a tweak. | Update 453: Deferred by the owner until the KONKR Pocket Advance is on USB (no other device as a substitute). Update 460b (KONKR, Case stacks, GBA, staging): 29-39 % janky, 90th 42-48 ms, slow frames render-bound (cmd 11.7 + gpu 7.3 ms avg), PSS ~650-680 MB. Not fixed. RC same script: 51/28/25 % janky, 90th 61/42/42 ms, PSS ~490-570 MB -> staging first pass smoother, later passes equal, +90-110 MB PSS from WarmCaseNeighbours (to cap). Update 461 (KONKR, cold start, 2x3 runs per build): A/B in one staging build \u2014 decoding ahead off 612-617 MB, on 637-652 MB, first pass and later passes the same; removed from Case stacks (final staging 607-636 MB). RC same script: 598-615 MB, first pass 38-46 %, later 20-47 % (90th 40-44 ms) \u2014 staging ~10-20 MB above RC; 460b's +90-110 MB was a warm-vs-cold measurement difference. Still render-bound; open. | Update 491 (KONKR v0.6.67, d137ab491.sh, GBA, 25 steps x4 walks): as set 27.1 % janky p90 101 / p99 250 ms; mirror off 23.2 % 97/250; depth off 22.9 % 61/150; as set again 22.4 % 65/150; gpu p99 9 ms in all. Not GPU-bound, run-to-run noise ~5 pp: reflections / tilt are not the cost, so no layer / picture cache. Code: each move changes dist (zIndex modifier, mirror flag) for every visible StacksItem -> all recompose per step, plus the known root recomposition. Next (needs approval): count recompositions per move, then move per-step values out of composition. Still open. | Update 492 (KONKR, carousel Case stacks, GBA, 3x20 moves, framestats): janky 30.9 % (missed deadline), p50 27.6 / p90 56.3 / p99 83.1 ms, PSS 622-652 MB. Rebuilds per move: Screen ~4, CarouselItem 33 (all visible cases ~2x) with only on/atFocus (2 each) changing; CarSame_mod ~32 (new equal Modifier). One remembered modifier: CarSame_mod 0 but CarouselItem still 33 and frames unchanged (31.4 %, p90 56.5) -> not the cause, reverted. Open; next: composition trace of one move (needs approval). | Update 493: CAUSE \u2014 Material LocalColorScheme (static CompositionLocal) got a new ColorScheme each move while colours follow the art, forcing every composable under the theme to re-run (probe with an unchanged input re-ran 31x/move; locals map changed once per move, entry = ColorScheme). Fix: Theme.kt hands Material the scheme after 900 ms of still art colours (SCHEME_SETTLE_MS). CarouselItem 33 -> 3-4.5/move; janky 33.5 -> 27.0 % (warm runs 30.3 -> 19.3 %), p90 57 -> 53 ms, p99 91 -> 80 ms. Remaining: carousel box content ~20-27 runs/move (loop only) and render cost. | Update 494: carousel box re-ran per glide frame (stage tint + ShelfTheme.accent read in composition) -> read when drawn: box 20-27 -> 2.1 runs/move, loop passes 660-825 -> ~65. Frames unchanged (warm janky 19.2 -> 21.1 %, p99 66 -> 62): render-bound (cmd 12-13 ms, gpu 7 ms per slow frame). Stopped.",
    "evidence": [
@@ -1634,7 +1634,8 @@
     "docs/qa-evidence/hw-20261231-917/RESULTS.md",
     "docs/qa-evidence/hw-20261231-918/RESULTS.md",
     "docs/qa-evidence/hw-20270101-921/RESULTS.md",
-    "docs/qa-evidence/hw-20270101-924/RESULTS.md"
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md",
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md"
    ],
    "hardware_904": "Right held 2 s, 5 times, category All (made-up games of many consoles): 104 to 127 frames, 91 to 99 % janky, 90 % of them within 85 to 101 ms. Super Nintendo alone (25 games), twice: 326 and 354 frames, 18 to 19 %, 21 to 23 ms. Voltcap row in All beside it: 21 %, 29 to 30 ms.",
    "fix": " | Update 908 (31 Dec): with many consoles every new case read its console's template, edge and logo pictures on the screen's thread (74 pictures in 40 steps in All, 39 in one console). They are kept by size and made off it now: 0 in Case stacks, Case flow and Rental shop; the logos of the library's consoles are read 2.5 s after the start. To be measured on the Thor (HW-108.2). | Update 912: one 48 MB store held the fronts (1.2 MB each) and the sides (0.3 MB each) of the cases; in All they pushed each other out and 290 pictures were painted again per pass over 64 games, on all cores. The sides have their own store, no picture is painted twice, at most three at a time, the next cases are made ahead: about 110 per pass (cloud, counted).",
@@ -1645,7 +1646,8 @@
    "hardware_921": "All, Right held 2 s, 15 holds: 79 to 99 % late, 50th 42 to 77 ms.",
    "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122).",
    "hardware_924": "held925.sh: all 98.95 % late, 64.8 ms, sync+upload 18.4; nodepth 25.7 %, nomirror 40.7 %, flat 58.0 %, nowarm 98.94 %, all2 97.85 %; Case flow 15.3 %.",
-   "attempt_929": "929: the Thor showed 18 ms of 'sync + upload' a frame, gone without the mirror or without the depth. Every spine, side and lying case is now handed to the graphics chip once as a fixed picture (immutable, HARDWARE) instead of a painted bitmap that may be sent again each frame, and spine-only cases no longer take a layer as wide as the whole case. CLOUD pictures before / after: the same but for finely smoothed edges. Whether it is faster is NOT KNOWN until held925.sh has run on the Thor (all against nogpu, HW-126)."
+   "attempt_929": "929: the Thor showed 18 ms of 'sync + upload' a frame, gone without the mirror or without the depth. Every spine, side and lying case is now handed to the graphics chip once as a fixed picture (immutable, HARDWARE) instead of a painted bitmap that may be sent again each frame, and spine-only cases no longer take a layer as wide as the whole case. CLOUD pictures before / after: the same but for finely smoothed edges. Whether it is faster is NOT KNOWN until held925.sh has run on the Thor (all against nogpu, HW-126).",
+   "hardware_932": "held925.sh, three turns: all 36.9, 24.6, 24.5 % late, nogpu 27.1, 23.9, 25.2 %; sync+upload 0.5 to 0.7 ms (qa-924: 18.4). The pair does not differ: nogpu keeps the narrower buffers."
   },
   {
    "id": "D138",
@@ -12566,14 +12568,16 @@
     "docs/qa-evidence/hw-20261231-917/RESULTS.md",
     "docs/qa-evidence/hw-20261231-918/RESULTS.md",
     "docs/qa-evidence/hw-20270101-921/RESULTS.md",
-    "docs/qa-evidence/hw-20270101-924/RESULTS.md"
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md",
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md"
    ],
    "fix": "918: the big fronts painted only for their small copy (up to 48 cases ahead, about 1.3 MB each) are given back at once instead of waiting for the garbage collector. Whether that was the 113 MB is not known: only a measurement can say. 920: the fronts of far-off games without a cover are drawn small from the start (320 wide instead of 480 and 600) and given back at once; the big drawing is neither kept nor left for the garbage collector. Tests: ManyConsoles908RoboTest.aFarGamesFrontIsDrawnSmallAndNothingElseIsKept. Not measured on hardware.",
    "hardware_918": "Right after five holds, 4 runs each, MB: qa-917 403, 431, 576, 659 (average 517); qa-918 402, 513, 518, 677 (average 528). A minute later 352 to 375 in all eight. Native Heap swings with the clearing of pictures; the 113 MB of the first measurement lie inside one build's own swing.",
    "hardware_921": "Right after five holds, three runs, MB: 623, 567, 489 (average 560; qa-918 average 528, qa-917 517); a minute later 368, 364, 368.",
    "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122).",
    "hardware_924": "Right after the held modes, MB: all 426, one 407, nomirror 481, nodepth 383, nowarm 400, flat 408, flow 531, all2 510.",
-   "attempt_929": "929: the Thor showed 18 ms of 'sync + upload' a frame, gone without the mirror or without the depth. Every spine, side and lying case is now handed to the graphics chip once as a fixed picture (immutable, HARDWARE) instead of a painted bitmap that may be sent again each frame, and spine-only cases no longer take a layer as wide as the whole case. CLOUD pictures before / after: the same but for finely smoothed edges. Whether it is faster is NOT KNOWN until held925.sh has run on the Thor (all against nogpu, HW-126)."
+   "attempt_929": "929: the Thor showed 18 ms of 'sync + upload' a frame, gone without the mirror or without the depth. Every spine, side and lying case is now handed to the graphics chip once as a fixed picture (immutable, HARDWARE) instead of a painted bitmap that may be sent again each frame, and spine-only cases no longer take a layer as wide as the whole case. CLOUD pictures before / after: the same but for finely smoothed edges. Whether it is faster is NOT KNOWN until held925.sh has run on the Thor (all against nogpu, HW-126).",
+   "hardware_932": "Right after held925.sh, MB: all 404, 424, 522, nogpu 475, 435, 394. No five-holds run as in HW-116.2, so not comparable with it."
   },
   {
    "id": "D966",
@@ -12913,9 +12917,11 @@
    "found": "1 Jan 2027, AYN Thor, qa-924-c4f3442, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-924/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StatsContent.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StatsContent.kt",
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md"
    ],
-   "fix": "929: the empty card keeps the same gap as the cards above it."
+   "fix": "929: the empty card keeps the same gap as the cards above it.",
+   "hardware_932": "NOT TESTED: the card was below the picture."
   },
   {
    "id": "D996",
@@ -12923,14 +12929,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in code (929), to be checked on the Thor",
+   "status": "fixed in update 929, verified on hardware (1 Jan 2027, AYN Thor, qa-932-7eebdff)",
    "found": "1 Jan 2027, AYN Thor, qa-924-c4f3442, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-924/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt",
-    "app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt",
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md"
    ],
-   "fix": "929: the Lyrics stage shows MusicNothingYet too (sign, line, the key to the players) and no beat status without a song."
+   "fix": "929: the Lyrics stage shows MusicNothingYet too (sign, line, the key to the players) and no beat status without a song.",
+   "hardware_932": "Record, sign, line and the music key."
   },
   {
    "id": "D997",
@@ -12941,9 +12949,42 @@
    "status": "fixed in code (931)",
    "found": "1 Jan 2027, reading the code for the PXPlay games",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/PinShortcutActivity.kt"
+    "app/src/main/java/com/shelf/launcher/ui/PinShortcutActivity.kt",
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md"
    ],
-   "fix": "931: Android's widget host opens the settings page (startAppWidgetConfigureActivityForResult) instead of an intent of Voltcap's own; cancelled leaves nothing behind."
+   "fix": "931: Android's widget host opens the settings page (startAppWidgetConfigureActivityForResult) instead of an intent of Voltcap's own; cancelled leaves nothing behind.",
+   "hardware_932": "NOT TESTED, no time left."
+  },
+  {
+   "id": "D998",
+   "title": "Edit Home: Start ends it, and the same press opens the lit game's Options (Edit Home saves on the press, the home screen acts on the release)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/HomeEdit.kt",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D999",
+   "title": "Tile home, + Add 'Play streak': ticked and shown over the console names while editing, but never on the home screen and without a word: a part without a free place is only drawn in Edit Home",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomePartsQuick.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
+   ],
+   "fix": "none yet"
   }
  ]
 }
