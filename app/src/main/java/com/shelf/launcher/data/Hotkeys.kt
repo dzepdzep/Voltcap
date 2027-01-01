@@ -36,7 +36,7 @@ enum class HotkeyAction(val label: String) {
     /** The category before / after this one (what L2 / R2 do), on any other button. */
     PREVIOUS_CATEGORY("Previous category"),
     NEXT_CATEGORY("Next category"),
-    TOGGLE_FAVORITE("Favourite / unfavourite the game"),
+    TOGGLE_FAVORITE("Favorite / unfavorite the game"),
     GAME_OPTIONS("Game options"),
     GAME_DETAILS("Open the game's details"),
     MUSIC_PLAY_PAUSE("Play / pause the music"),

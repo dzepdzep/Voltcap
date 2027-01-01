@@ -126,7 +126,7 @@ internal fun CloudSyncContent() {
         SectionLabel("Google Drive")
         MutedNote(
             when {
-                !s.connected -> "Keeps your saves, favourites and playtime the same on every device you play on. " +
+                !s.connected -> "Keeps your saves, favorites and playtime the same on every device you play on. " +
                     "Voltcap only sees the \"Voltcap Sync\" folder it makes in your Drive — nothing else there."
                 state.authProblem != null -> state.authProblem.orEmpty()
                 state.needsSignIn -> "Google wants you to confirm access again."
@@ -211,7 +211,7 @@ internal fun CloudSyncContent() {
     )
     Spacer(Modifier.height(8.dp))
     SwitchRow(
-        Icons.Filled.Star, "Sync favourites and playtime",
+        Icons.Filled.Star, "Sync favorites and playtime",
         "Also recently played, artwork picks and manual IDs. Merged, not replaced: playtime adds up across devices. " +
             "Games match when they sit at the same place inside the ROM folder on each device.",
         s.syncLauncherData,

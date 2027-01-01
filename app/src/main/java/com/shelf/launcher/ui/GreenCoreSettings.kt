@@ -22,17 +22,17 @@ internal fun GreenCoreSettings() {
     LongNote(
         "A dark green machine dashboard: a living sphere of light on the left, angled menu panels on the right — Games, " +
             "Systems, Apps, Save Vault, Music and Settings. ▲ ▼ move, A opens, B goes back to the menu. On the games: A opens " +
-            "the game, X favourite, Y achievements, L2 / R2 another category. B on the menu: Systems. Start: the game's options; R1: the quick menu (sort & filter is there); Select: Settings."
+            "the game, X favorite, Y achievements, L2 / R2 another category. B on the menu: Systems. Start: the game's options; R1: the quick menu (sort & filter is there); Select: Settings."
     )
     Spacer(Modifier.height(10.dp))
     PercentSlider(
         "Green glow intensity", Features.gcGlow.state.value, { Features.gcGlow.value = it.coerceIn(0, 100) },
-        min = 0, max = 100, valueText = { if (it == 0) "Off" else "$it%" }
+        min = 0, max = 100, valueText = { if (it == 0) "Off" else "$it %" }
     )
     Spacer(Modifier.height(6.dp))
     PercentSlider(
         "Sphere animation speed", Features.gcSphereSpeed.state.value, { Features.gcSphereSpeed.value = it.coerceIn(0, 200) },
-        min = 0, max = 200, valueText = { if (it == 0) "Still" else "$it%" }
+        min = 0, max = 200, valueText = { if (it == 0) "Still" else "$it %" }
     )
     Spacer(Modifier.height(6.dp))
     SwitchRow(
@@ -57,7 +57,7 @@ internal fun GreenCoreSettings() {
     if (Features.gcSounds.state.value || Features.gcHum.state.value) {
         PercentSlider(
             "Sound volume", Features.gcVolume.state.value, { Features.gcVolume.value = it.coerceIn(0, 100) },
-            min = 0, max = 100, valueText = { "$it%" }
+            min = 0, max = 100, valueText = { "$it %" }
         )
         Spacer(Modifier.height(6.dp))
     }

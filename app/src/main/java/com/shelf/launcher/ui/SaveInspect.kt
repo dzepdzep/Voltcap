@@ -437,15 +437,15 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text("View", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    if (obj != null) Text("View", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
-                    ChipFlow {
+                    if (obj != null) ChipFlow {
                         Box(if (paintable) Modifier else Modifier.focusRequester(firstFocus)) {
                             AchKey("Y", "Reset view") { pose.reset(scope) }
                         }
                         AchKey("X", if (pose.auto.value) "✓ Auto-turn" else "Auto-turn") { toggleAuto() }
                         Chip("Close (B)", accent = false, onClick = onDismiss)
-                    }
+                    } else Box(Modifier.focusRequester(firstFocus)) { Chip("Close (B)", accent = false, onClick = onDismiss) }
                 }
             }
             val boxW = maxWidth; val boxH = maxHeight

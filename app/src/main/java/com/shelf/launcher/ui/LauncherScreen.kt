@@ -2321,6 +2321,85 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     var secondHoverCategory by remember { mutableStateOf<GamesFolder?>(null) }
     // Update 200: "Change icon…" on a Games page folder opens Android's picture picker from here (the main screen's activity).
     FolderIconPickerHost()
+    // 836: a game (or its console) with its own second-screen page set in its profile keeps that page - the dashboard shows it.
+    @Composable
+    fun lowerPageOverridden(game: com.shelf.launcher.data.Game?): Boolean {
+        val profileVersion by viewModel.profileVersion.collectAsState()
+        val key = game?.stableKey
+        return remember(profileVersion, key) {
+            game?.let { viewModel.effectiveProfile(it) }?.secondScreenPage?.source?.let { it != com.shelf.launcher.data.ProfileSource.GLOBAL } == true
+        }
+    }
+    // 836: what a layout's lower half (LowerHalf.kt) reads: the games on screen, the one you're on, their art, and what its keys do -
+    // the same things the layout's own buttons do on the main screen.
+    @Composable
+    fun lowerCtx(): StyleCtx {
+        val layout = state.appearance.homeLayout
+        val titles = LocalTitleOptions.current
+        val games = state.visibleGames
+        val stops = remember(state.categoryOrder, state.availablePlatforms, state.collections, state.specialFilter, state.platformFilter, titles,
+            com.shelf.launcher.data.CategoryTileOrder.version.value) { styleStops(state, titles) }
+        val fresh = StyleActions(
+            select = { viewModel.setFocus(it); sounds?.play(UiSound.MOVE) },
+            open = { sounds?.play(UiSound.SELECT); openGame() },
+            play = { g -> sounds?.play(UiSound.SELECT); startGame(g) },
+            category = { steps ->
+                viewModel.jumpCategory(steps)
+                CategorySlide.step(if (steps > 0) 1 else -1)
+                sounds?.play(UiSound.MOVE)
+            },
+            // (935: as upstairs since 893 - a category picked by its name opens even when it is empty)
+            openCategory = { steps ->
+                viewModel.jumpCategory(steps, exact = true)
+                CategorySlide.step(if (steps > 0) 1 else -1)
+                sounds?.play(UiSound.MOVE)
+            },
+            achievements = { g ->
+                if (g.raGameId != null) viewingAchievementsForGame = g else if (g.hasAchievements) steamAchFor = g else hubScreen = HubScreen.ACHIEVEMENTS
+            },
+            favorite = { g -> viewModel.toggleFavorite(g); sounds?.play(UiSound.SELECT) },
+            needPhysical = { viewModel.loadPhysicalMedia(it) },
+            needMedia = { viewModel.loadMedia(it) },
+            // 838: what the companions' keys (LowerCompanions.kt) do - each the same thing its button on the main screen does
+            mediaPlayPause = { viewModel.mediaPlayPause() }, mediaNext = { viewModel.mediaNext() }, mediaPrevious = { viewModel.mediaPrevious() },
+            options = { g -> sounds?.play(UiSound.OPEN); optionsForGame = g },
+            sync = { g -> sounds?.play(UiSound.OPEN); saveSyncForGame = g },
+            profile = { sounds?.play(UiSound.OPEN); hubScreen = HubScreen.PROFILE },
+            settings = { sounds?.play(UiSound.OPEN); menuStartCategory = null; showMenu = true },
+            notifications = { sounds?.play(UiSound.OPEN); viewModel.refreshNotifications(); notificationsOnly = true; showNotifications = true },
+            cloud = { sounds?.play(UiSound.OPEN); showSyncStatus = true },
+            needAchievements = { g -> if (g.hasAchievements) viewModel.loadAchievementDetails(g) },
+            quickMenu = { sounds?.play(UiSound.OPEN); viewModel.refreshNotifications(); notificationsOnly = false; showNotifications = true },
+            stats = { sounds?.play(UiSound.OPEN); hubScreen = HubScreen.STATS },
+            achievementsHub = { sounds?.play(UiSound.OPEN); hubScreen = HubScreen.ACHIEVEMENTS },
+            needMetadata = { g -> if (state.metadataReady) viewModel.loadMetadata(g) },
+            sort = { sounds?.play(UiSound.OPEN); showSortDialog = true },
+            search = { sounds?.play(UiSound.OPEN); showSearchBar = true },
+            manual = { g -> sounds?.play(UiSound.OPEN); viewModel.openManual(g, onReady = { file -> manualFor = g to file }, onMissing = { manualMissing = g }) },
+            // (843, D630: the big player is only there with a song - without one the window closed before it opened. Then the music library, as the menus' own Music does)
+            music = { sounds?.play(UiSound.OPEN); if (viewModel.uiState.value.nowPlaying != null) showMusicPopup = true else showSpotify = true },
+            vault = { sounds?.play(UiSound.OPEN); SaveExplorerHook.open?.invoke() }
+        )
+        val latest = rememberUpdatedState(fresh)
+        val actions = remember {
+            StyleActions(
+                select = { latest.value.select(it) }, open = { latest.value.open() }, play = { latest.value.play(it) },
+                category = { latest.value.category(it) }, openCategory = { latest.value.openCategory(it) }, achievements = { latest.value.achievements(it) },
+                favorite = { latest.value.favorite(it) }, needPhysical = { latest.value.needPhysical(it) }, needMedia = { latest.value.needMedia(it) },
+                mediaPlayPause = { latest.value.mediaPlayPause() }, mediaNext = { latest.value.mediaNext() }, mediaPrevious = { latest.value.mediaPrevious() },
+                options = { latest.value.options(it) }, sync = { latest.value.sync(it) }, profile = { latest.value.profile() },
+                settings = { latest.value.settings() }, notifications = { latest.value.notifications() }, cloud = { latest.value.cloud() },
+                needAchievements = { latest.value.needAchievements(it) }, quickMenu = { latest.value.quickMenu() }, stats = { latest.value.stats() },
+                achievementsHub = { latest.value.achievementsHub() }, needMetadata = { latest.value.needMetadata(it) }, sort = { latest.value.sort() },
+                search = { latest.value.search() }, manual = { latest.value.manual(it) }, music = { latest.value.music() }, vault = { latest.value.vault() }
+            )
+        }
+        return StyleCtx(
+            state, games, state.focusedIndex.coerceIn(0, (games.size - 1).coerceAtLeast(0)), displayArt, emptyList(), actions,
+            state.appearance.cardArtFor(layout), remember(games) { mixedConsoles(games) }, stops.first, stops.second,
+            state.specialFilter?.label ?: state.platformFilter?.let { titles.console(it) } ?: "All"
+        )
+    }
     // What the second screen opens up here: its dock's screens (update 207), its cog and gear, a game picked on its Games page. 906: asked for
     // there while an app or a game had this screen too (CompanionHub comes back to Voltcap first).
     fun openPicked(g: com.shelf.launcher.data.Game) {
@@ -2412,6 +2491,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Update 158: Twin desk / Twin icons put their bottom half here (TwinScreens.kt); the game window still
             // comes here when it's set to.
             TwinScreens.ctx?.let { TwinSecondScreen(it) }
+        } else if (lowerHalfOn(state.appearance.homeLayout) && SecondScreenShown.value && !TwinScreens.dashboard &&
+            !(showDetails && state.appearance.secondDetails) && !lowerPageOverridden(game)) {
+            // 836: every other layout's own lower half (LowerHalf.kt), in the look of the game window that layout opens.
+            LowerHalfScreen(lowerCtx())
         } else {
             val key = game?.stableKey
             val profileVersion by viewModel.profileVersion.collectAsState()
@@ -2547,7 +2630,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onOpenMusicSettings = { openFromSecond(CompanionBridge.MUSIC_SETTINGS) },
                 onShortcut = dockShortcut,
                 // v0.6.67: the way back to a two-screen layout sits in the header row (it used to be a wide pill over the dock).
-                headerEnd = if (state.appearance.homeLayout.isTwin && TwinScreens.dashboard) {
+                headerEnd = if ((state.appearance.homeLayout.isTwin || lowerHalfOn(state.appearance.homeLayout)) && TwinScreens.dashboard) { // (836: the lower halves too)
                     { TwinBackButton(state.appearance.homeLayout.label, state.appearance.homeLayout) }
                 } else null,
                 options = SecondScreenOptions(
@@ -2621,7 +2704,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             SecondScreenContent()
             // (Update 180's way back to the layout is in the dashboard's header now: SecondScreenHome(headerEnd = TwinBackButton).)
             // (A look's own second screen shows instead of the dashboard: the same small button in its top corner.)
-            if (state.appearance.homeLayout.isTwin && TwinScreens.dashboard && !screensaverOn &&
+            if ((state.appearance.homeLayout.isTwin || lowerHalfOn(state.appearance.homeLayout)) && TwinScreens.dashboard && !screensaverOn &&
                 LookSecondScreen.content != null && !(showDetails && state.appearance.secondDetails)
             ) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 6.dp)) {
                 TwinBackButton(state.appearance.homeLayout.label, state.appearance.homeLayout)
@@ -3171,6 +3254,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (QA A/B: `--ez voltcap_test_panelhold false` turns it off for the session.)
         val panelHold = (showAppDrawer || showMenu || showSettings) && TestHooks.panelHold.value
         SideEffect { HomeIdle.panelHeld = panelHold; MediaClock.hold(panelHold) }
+        // 844: what is behind the home now, for the lower screen's ground (LowerGround.kt).
+        val groundColors = pickedScene?.colors ?: com.shelf.launcher.ui.theme.ShelfTheme.colors
+        SideEffect { HomeGround.tell(backgroundStyle, pickedScene?.motif ?: state.appTheme.motif, groundColors, wallpaper) }
         // The second screen only gets the scene while the animated background is on.
         if (backgroundStyle != com.shelf.launcher.data.BackgroundStyle.ANIMATED) SideEffect { SecondScene.set(null, null) }
         // This theme's own look (Settings › Appearance › Theme look): blur and dim of the backdrop, scene motion.

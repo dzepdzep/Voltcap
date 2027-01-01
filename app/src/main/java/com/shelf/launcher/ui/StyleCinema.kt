@@ -475,14 +475,14 @@ internal fun CinemaSettings() {
     StyleChoice("Billboard", Features.CnHero.values(), Features.cnHero.state.value, { it.label }) { Features.cnHero.value = it }
     StyleChoice("Tiles", Features.CnTiles.values(), Features.cnTiles.state.value, { it.label }) { Features.cnTiles.value = it }
     // (Batch 520, K1: the room between the tiles of a row; 100 % = as before.)
-    PercentSlider("Game spacing", Features.cnSpacing.state.value, { Features.cnSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+    PercentSlider("Game spacing", Features.cnSpacing.state.value, { Features.cnSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
     StyleChoice("Highlight colour", Features.CnAccent.values(), Features.cnAccent.state.value, { it.label }) { Features.cnAccent.value = it }
     Toggle(Icons.Filled.Movie, "Gameplay previews", "Rest on a game and its clip fades in over the billboard (needs Video previews on).", Features.cnPreview)
     Toggle(Icons.Filled.Movie, "Logo on the billboard", "The game's logo instead of its name, when it has one.", Features.cnLogo)
     Toggle(Icons.Filled.Movie, "Story rolls up", "A long story rolls up slowly so all of it can be read. Off: it stays at its start.", Features.cnRoll)
     SectionLabel("Rows")
     Toggle(Icons.Filled.Movie, "Continue playing", "The games you played last, newest first.", Features.cnRowContinue)
-    Toggle(Icons.Filled.Movie, "Your favourites", "The category's favourites.", Features.cnRowFav)
+    Toggle(Icons.Filled.Movie, "Your favorites", "The category's favorites.", Features.cnRowFav)
     Toggle(Icons.Filled.Movie, "Most played", "By time played.", Features.cnRowMost)
     Toggle(Icons.Filled.Movie, "Not played yet", "Games you haven't started.", Features.cnRowNew)
 }

@@ -58,7 +58,7 @@ internal fun LayoutPickerDialog(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
         ImmersiveDialogWindow()
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Box(Modifier.fillMaxWidth(0.9f).widthIn(max = 900.dp)) { ShelfCard {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Box(Modifier.fillMaxWidth(0.9f).widthIn(max = 900.dp)) { PopupCard {
             SectionLabel(title)
             MutedNote(note)
             Spacer(Modifier.height(10.dp))

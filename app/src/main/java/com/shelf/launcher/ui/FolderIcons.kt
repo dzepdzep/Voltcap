@@ -162,10 +162,10 @@ internal fun FolderIconMenu(
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onClose() },
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            Modifier.width(260.dp).clip(shape)
-                .background(ShelfTheme.colors.surface)
-                .border(1.dp, ShelfTheme.accent.copy(alpha = 0.5f), shape)
+        val look = WindowLook.current() // 844 (D632): the home layout's window
+        WindowColors(look) { Column(
+            Modifier.width(260.dp).then(if (look == WindowLook.Style.OWN) Modifier.clip(shape).background(ShelfTheme.colors.surface).border(1.dp, ShelfTheme.accent.copy(alpha = 0.5f), shape)
+                else Modifier.windowFrame(look, uiRounded(WindowLook.corner(look, 16.dp, true, com.shelf.launcher.data.Features.pixelUi.value, WindowLook.layoutCorner()))))
                 // Taps on the menu itself stay on it.
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .padding(vertical = 6.dp)
@@ -184,7 +184,7 @@ internal fun FolderIconMenu(
                 color = ShelfTheme.textMuted, fontSize = 11.sp, lineHeight = 14.sp,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
             )
-        }
+        } }
     }
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
@@ -37,6 +38,7 @@ internal class Fix883RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var surface = Color.Unspecified
+    @org.junit.After fun putBack() { Features.windowsFollowLayout.value = Features.windowsFollowLayout.default }
 
     private fun show(theme: AppTheme, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
         Features.warmUiStores(); TestHooks.previewOnly = true
@@ -72,10 +74,18 @@ internal class Fix883RoboTest {
         show(AppTheme.LOBBY) { WhoIsPlayingScreen(listOf("One", "Two"), 0, {}, {}) }
         reads("Skip", Color(0xFF15181E))
     }
-    /** A dark theme keeps its white writing exactly. */
+    /** A dark theme keeps its white writing exactly (935: with windows in their own look; one that follows the layout writes in the layout's ink, below). */
     @Test fun aDarkThemeStaysAsItWas() {
+        Features.windowsFollowLayout.value = false
         show(AppTheme.EMBER) { ControlsHelpCard(); SaveSyncDialog("k", "Star Harbour", null, {}, {}, {}, {}) }
         assertEquals(Color.White, ink("Controls")); assertEquals(Color.White, ink("Not synced yet"))
+    }
+
+    /** 935: a window that follows the layout on a dark theme: light writing that reads, too. */
+    @Test fun aDarkWindowInTheLayoutsLookReads() {
+        Features.windowsFollowLayout.value = true
+        show(AppTheme.EMBER) { ControlsHelpCard(); SaveSyncDialog("k", "Star Harbour", null, {}, {}, {}, {}) }
+        assertTrue(ink("Controls").luminance() > 0.8f); reads("Controls", surface); reads("Not synced yet", surface)
     }
 
     /** Every interface style's panel keeps the light theme's writing readable; a dark theme's panels are shaded as before. */

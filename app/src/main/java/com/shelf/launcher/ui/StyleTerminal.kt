@@ -634,7 +634,7 @@ private fun TermCrt(full: Boolean) {
 internal fun TerminalSettings() {
     MutedNote(
         "An old computer's screen: a directory listing of your games, a preview window, a command line. ▲ ▼ the cursor, " +
-            "◀ ▶ a screen at a time, A runs or goes in, B goes up a directory. C:\\ has your systems, favourites and programs."
+            "◀ ▶ a screen at a time, A runs or goes in, B goes up a directory. C:\\ has your systems, favorites and programs."
     )
     Spacer(Modifier.height(10.dp))
     StyleChoice("Monitor", Features.TmTheme.values(), Features.tmTheme.state.value, { it.label }) { Features.tmTheme.value = it }

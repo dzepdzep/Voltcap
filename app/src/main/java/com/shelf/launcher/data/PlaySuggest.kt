@@ -106,7 +106,7 @@ object PlaySuggest {
                     Mode.REDISCOVER -> {
                         if (ago == null || ago < LEFT_ALONE || (ms < 3_600_000L && !favourite)) return@mapNotNull null
                         reasons += (3f + (ms / 3_600_000f / 10f).coerceAtMost(2f)) to
-                            (if (ms >= 3_600_000L) "${ms / 3_600_000} h together, then nothing for ${monthsLabel(ago)}" else "A favourite you left alone for ${monthsLabel(ago)}")
+                            (if (ms >= 3_600_000L) "${ms / 3_600_000} h together, then nothing for ${monthsLabel(ago)}" else "A favorite you left alone for ${monthsLabel(ago)}")
                     }
                     Mode.BATTERY -> f.drain?.takeIf { it.from != PlayMeasure.From.GAMES }?.let { d ->
                         // (Only what was measured on this handheld puts a game first; the rest come after, and say so.)
@@ -129,7 +129,7 @@ object PlaySuggest {
                     }
                 } else reasons += 0.9f to "You haven't started it yet"
                 if (ms > 60L * 60 * 1000 && last != null && (now - last) / DAY > 2 && ask.mode != Mode.REDISCOVER) reasons += 0.8f to "${ms / 3_600_000} h in already"
-                if (favourite) reasons += 1.2f to "One of your favourites"
+                if (favourite) reasons += 1.2f to "One of your favorites"
                 // The time there is: a game whose usual session, or whose rest, fits it.
                 val left = f.hours?.let { h -> h - ms / 3_600_000.0 }?.takeIf { it > 0.2 }
                 if (ask.minutes > 0) {

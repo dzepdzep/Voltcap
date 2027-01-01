@@ -554,7 +554,8 @@ object Features {
      * Update 493 (Layout-aware windows, phase 1): Settings and Achievements take a window frame matching the home layout
      * where one exists (Channel grid, Cross menu); every other layout and window as before. Off by default.
      */
-    val windowsFollowLayout = BoolPref("windows_follow_layout", false)
+    // (841, owner: "if we made it we should make it default" - on unless you turned it off; a saved choice is kept.)
+    val windowsFollowLayout = BoolPref("windows_follow_layout", true)
     /**
      * The interface font (Appearance › Interface style › Font). Normal: the 32-bit font only where it fits — the
      * headings, with the 32-bit console style. 32-bit everywhere: every text in it, game names, categories and
@@ -1516,6 +1517,47 @@ object Features {
     val twinDashboardAccess = BoolPref("twin_dashboard_access", true)
     /** Update 310: optionally show standard selectable categories above the twin layout\'s lower screen. */
     val twinSharedCategories = BoolPref("twin_shared_categories", false)
+    /**
+     * 836: every layout without a two-screen design of its own draws a lower half in its own look on the second screen
+     * (ui/LowerHalf.kt) instead of the dashboard's pages; off = the dashboard, as before 836.
+     */
+    val secondOwnHalf = BoolPref("second_own_half", true)
+    /**
+     * 838: how the second screen follows the layout while you are in Voltcap. ADAPTIVE: every layout's own companion
+     * (ui/LowerCompanions.kt); DASHBOARD: the same pages whatever the layout; CUSTOM: per layout, your pick
+     * ([secondPerLayout]). Nothing is migrated: the 836 switch [secondOwnHalf] still says "dashboard or not" (off = DASHBOARD),
+     * [secondModeSaved] only tells ADAPTIVE from CUSTOM, so an older build or back-up still reads its own switch.
+     */
+    enum class SecondMode(val label: String, val blurb: String) {
+        ADAPTIVE("Adaptive companion", "Follows the layout upstairs: a remote for the TV room, the case and manual for the shelf, your saves for the memory card ..."),
+        DASHBOARD("Universal dashboard", "The same pages (Games, Art, Achievements, Music ...) whatever the layout."),
+        CUSTOM("Custom companion", "Adaptive, with your own pick for any layout.")
+    }
+    val secondModeSaved = StringPref("second_mode", "")
+    /** 838 (pure): the mode that [saved] and the 836 switch [ownHalf] mean together - the switch still decides "dashboard or not". */
+    fun secondModeOf(saved: String, ownHalf: Boolean): SecondMode =
+        if (!ownHalf) SecondMode.DASHBOARD else if (saved == SecondMode.CUSTOM.name) SecondMode.CUSTOM else SecondMode.ADAPTIVE
+    val secondMode: SecondMode get() = secondModeOf(secondModeSaved.state.value, secondOwnHalf.state.value)
+    fun setSecondMode(m: SecondMode) { secondOwnHalf.value = m != SecondMode.DASHBOARD; if (m != SecondMode.DASHBOARD) secondModeSaved.value = m.name }
+    /** 838: Custom companion - "LAYOUT=PICK" pairs joined by ';' (a pick: a companion's name, SCENE or DASH). Read by [secondPicks]. */
+    val secondPerLayout = StringPref("second_per_layout", "")
+    /** 838 (pure): [secondPerLayout] as a map; broken pairs are skipped. */
+    fun secondPicks(saved: String): Map<String, String> =
+        saved.split(';').mapNotNull { it.split('=').takeIf { p -> p.size == 2 && p[0].isNotBlank() && p[1].isNotBlank() }?.let { p -> p[0] to p[1] } }.toMap()
+    fun setSecondPick(layout: String, pick: String?) {
+        val m = secondPicks(secondPerLayout.value).toMutableMap()
+        if (pick == null) m.remove(layout) else m[layout] = pick
+        secondPerLayout.value = m.entries.joinToString(";") { it.key + "=" + it.value }
+    }
+    /** 838: what a companion shows beside its own job - "+NAME" / "-NAME" where you changed a part's own default ([secondPartOn]). */
+    val secondParts = SetPref("second_parts")
+    /** 838 (pure): the part [name] is shown - your choice in [saved], else its own [default]. */
+    fun secondPartOn(name: String, default: Boolean, saved: Set<String>): Boolean = when {
+        "+$name" in saved -> true
+        "-$name" in saved -> false
+        else -> default
+    }
+    fun setSecondPart(name: String, on: Boolean) { secondParts.value = secondParts.value - "+$name" - "-$name" + ((if (on) "+" else "-") + name) }
     // ---- Update 181: the two Pocket layouts (PocketClassic.kt, PocketRibbon.kt) ----
     enum class PocketAnim(val label: String) { NORMAL("Normal"), FAST("Fast"), OFF("Off") }
     enum class PocketArrange(val label: String) { AUTO("Two screens when there are"), STACKED("One above the other"), SIDE("Side by side") }

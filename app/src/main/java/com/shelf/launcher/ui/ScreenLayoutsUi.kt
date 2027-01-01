@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ScreenShare
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Text
@@ -401,6 +403,9 @@ private fun SecondHomeSettings(
     val slots = docked + ""
 
     SettingsHeading("While you're in Voltcap")
+    // 838: the three ways the second screen follows the layout (836's one switch is still what says "dashboard or not").
+    SecondCompanionSettings(appearance.homeLayout)
+    Spacer(Modifier.height(10.dp))
     ShelfCard {
         SectionLabel("The second screen shows")
         MutedNote("For the game you're on. You can also switch with the tabs on the second screen itself.")
@@ -569,5 +574,55 @@ private fun AppsOpenOnCard() {
             "If an app is already open on the other screen, Android may just bring that one forward. " +
                 "Voltcap opens a second copy on the screen you asked for, except for emulators."
         )
+    }
+}
+
+/**
+ * 838 (owner: "Adaptive Companion - Universal Dashboard - Custom Companion ... customize which information and functionality
+ * appear on the lower screen"): Settings > Screens > While you're in Voltcap. The mode; under Custom, your pick for the
+ * layout that is on now ([layout]); and the parts every companion can show beside its own job.
+ */
+@Composable
+private fun SecondCompanionSettings(layout: com.shelf.launcher.data.HomeLayout) {
+    val F = com.shelf.launcher.data.Features
+    val mode = F.secondMode
+    ShelfCard {
+        SectionLabel("Second screen follows the layout")
+        MutedNote("One launcher on two screens: the lower one does what the layout upstairs is missing, in its look.")
+        Spacer(Modifier.height(6.dp))
+        for (m in com.shelf.launcher.data.Features.SecondMode.entries) RadioLine(m.label, selected = mode == m, blurb = m.blurb) { F.setSecondMode(m) }
+        if (mode == com.shelf.launcher.data.Features.SecondMode.CUSTOM) {
+            Spacer(Modifier.height(10.dp))
+            SectionLabel("Companion for ${layout.label}")
+            val own = layout.companion
+            if (own == null) MutedNote("${layout.label} has a lower screen of its own design. Pick another layout to choose its companion.")
+            else {
+                MutedNote("Your pick for the layout that is on now. Switch to another layout to pick for that one.")
+                Spacer(Modifier.height(8.dp))
+                val pick = F.secondPicks(F.secondPerLayout.state.value)[layout.name]
+                ChipFlow {
+                    Chip("Its own: ${own.label}", accent = pick == null || pick == own.name) { F.setSecondPick(layout.name, null) }
+                    Chip("Scene and facts", accent = pick == LOWER_PICK_SCENE) { F.setSecondPick(layout.name, LOWER_PICK_SCENE) }
+                    Chip("Dashboard", accent = pick == LOWER_PICK_DASH) { F.setSecondPick(layout.name, LOWER_PICK_DASH) }
+                    for (k in LowerCompanion.entries) if (k != own) Chip(k.label, accent = pick == k.name) { F.setSecondPick(layout.name, k.name) }
+                }
+                val shown = LowerCompanion.entries.firstOrNull { it.name == pick } ?: own
+                if (pick != LOWER_PICK_SCENE && pick != LOWER_PICK_DASH) { Spacer(Modifier.height(6.dp)); MutedNote(shown.blurb) }
+            }
+        }
+    }
+    if (mode != com.shelf.launcher.data.Features.SecondMode.DASHBOARD) {
+        Spacer(Modifier.height(10.dp))
+        SettingsHeading("On the lower screen")
+        val saved = F.secondParts.state.value
+        for (part in LowerPart.entries) {
+            SwitchRow(
+                icon = when (part) { LowerPart.STATUS -> Icons.Filled.AccessTime; LowerPart.MUSIC -> Icons.Filled.MusicNote; LowerPart.GAMES -> Icons.Filled.ViewCarousel },
+                title = part.label, subtitle = part.blurb,
+                checked = F.secondPartOn(part.name, part.default, saved),
+                onChange = { F.setSecondPart(part.name, it) }
+            )
+            Spacer(Modifier.height(6.dp))
+        }
     }
 }

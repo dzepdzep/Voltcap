@@ -860,7 +860,11 @@ internal class StyleActions(
     val sort: () -> Unit = {},
     val search: () -> Unit = {},
     /** Update 347: the game's gameplay clip looked up (Arcade cabinets' screen), whatever Video previews is set to. */
-    val needVideo: (Game) -> Unit = {}
+    val needVideo: (Game) -> Unit = {},
+    /** 838 (the lower screen's companions, LowerCompanions.kt): the game's manual, the music player, the Save vault. */
+    val manual: (Game) -> Unit = {},
+    val music: () -> Unit = {},
+    val vault: () -> Unit = {}
 )
 
 /** One stop of the category cycle (as L2 / R2 go through them). */
@@ -946,10 +950,12 @@ internal class StyleCtx(
     var still: StyleCtx? = null
     /** What a game's picture is drawn from: this for the game you're on, [still] for the rest, so a step makes only the two that change again. */
     fun forGame(g: Game): StyleCtx = if (g.stableKey == game?.stableKey) this else still ?: this
-    fun cover(g: Game): String? = state.artOverrides[g.stableKey]?.cover ?: art[g.stableKey]?.gridUrl
-    fun wide(g: Game): String? = state.artOverrides[g.stableKey]?.wide ?: art[g.stableKey]?.wideGridUrl
-        ?: state.artOverrides[g.stableKey]?.hero ?: art[g.stableKey]?.heroUrl ?: cover(g)
-    fun backdrop(g: Game): String? = ArtPick.backdrop(g, state.artOverrides, art, state.screenshots)
+    // (835, D607: a link that failed to load this session counts as none - the next picture in line, else the place's own "no
+    // picture" look. Before, a dozen layouts kept asking for it and showed an empty tile.)
+    fun cover(g: Game): String? = (state.artOverrides[g.stableKey]?.cover ?: art[g.stableKey]?.gridUrl).loadable()
+    fun wide(g: Game): String? = state.artOverrides[g.stableKey]?.wide.loadable() ?: art[g.stableKey]?.wideGridUrl.loadable()
+        ?: state.artOverrides[g.stableKey]?.hero.loadable() ?: art[g.stableKey]?.heroUrl.loadable() ?: cover(g)
+    fun backdrop(g: Game): String? = ArtPick.backdrop(g, state.artOverrides, art, state.screenshots).loadable()
     fun logo(g: Game): String? = state.artOverrides[g.stableKey]?.logo ?: art[g.stableKey]?.logoUrl
     fun playtime(g: Game): Long? = state.playtime[g.stableKey]?.takeIf { it > 0L }
     fun lastPlayed(g: Game): Long? = state.lastPlayedAt[g.stableKey]

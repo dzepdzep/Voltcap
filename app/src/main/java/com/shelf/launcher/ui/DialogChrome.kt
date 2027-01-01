@@ -451,8 +451,8 @@ fun ShelfDialog(
     // false → the body is a plain height-bounded Column (no verticalScroll) so it can host a lazy list.
     scrollable: Boolean = true,
     // Update 493 (Layout-aware windows, phase 1): true → the frame follows the home layout when that's switched on
-    // (WindowLook). Only the windows that ask for it; every other popup keeps its frame.
-    layoutAware: Boolean = false,
+    // (WindowLook). 844 (D632): every popup, as the menus and Settings do - Save sync and "No manual yet" stayed brown in Terminal.
+    layoutAware: Boolean = true,
     /** 899 (AchBoard): the window's own first line instead of icon + title; it then takes the screen's height, its body the room between. */
     head: (@Composable () -> Unit)? = null,
     /** 899: keys that work from anywhere in the window (L1 / R1 ...), before what has the focus sees them. */
@@ -483,7 +483,7 @@ fun ShelfDialog(
                 .then(if (head != null) Modifier.height(screen.height * 0.95f) else Modifier.heightIn(max = screen.height * 0.94f))
                 .then(if (onKeys != null) Modifier.onPreviewKeyEvent { onKeys(it) } else Modifier)
                 .then(if (!scrollable) Modifier.jumpKeys() else Modifier) // (902: a list of its own)
-                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value)))
+                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value, if (layoutAware) WindowLook.layoutCorner() else null)))
         ) { WindowColors(winStyle) {
             Column(Modifier.fillMaxWidth()) {
                 if (head != null) head() else DialogHeader(icon = icon, title = title, subtitle = subtitle, onDismiss = onDismiss)
@@ -529,6 +529,9 @@ fun ShelfMenuDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("ShelfMenuDialog")
+    // (843, D627: the menus - Sort games, a game's options, a collection ... - follow the home layout as Settings does when that's on)
+    val winStyle = WindowLook.current()
+    val square = com.shelf.launcher.data.Features.pixelUi.value
     val screen = screenSizeDp()
     val sounds = LocalUiSounds.current
     LaunchedEffect(Unit) { sounds?.play(UiSound.OPEN) }
@@ -554,9 +557,8 @@ fun ShelfMenuDialog(
                 // "Download extra art?" was cut off and couldn't be reached. The whole sheet now fits the screen and the
                 // list gives up the room, scrolling, as the D-pad walks it.)
                 .heightIn(max = screen.height * MENU_SHEET_MAX_H)
-                .voltSurface(uiRounded(if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp), base = ShelfTheme.colors.surface)
-                .border(1.dp, Color.White.copy(alpha = 0.08f), uiRounded(if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp))
-        ) {
+                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (square) 0.dp else 24.dp, false, square, WindowLook.layoutCorner())))
+        ) { WindowColors(winStyle) {
             Column {
                 Row(
                     Modifier
@@ -596,7 +598,7 @@ fun ShelfMenuDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(menuScroll, androidx.compose.ui.platform.LocalView.current)) { inside { content() } } } }
             }
-        }
+        } }
     } }
 }
 
@@ -717,6 +719,20 @@ internal fun ShelfCard(content: @Composable ColumnScope.() -> Unit) {
             .padding(com.shelf.launcher.ui.theme.Ds.gap(16f)),
         content = content
     )
+}
+
+/**
+ * 844 (D632): the frame of a popup that is one card: the window of the home layout it opens over, as Settings and the game windows have it.
+ * Without one (the switch off, a layout without a look of its own) exactly [ShelfCard].
+ */
+@Composable
+internal fun PopupCard(content: @Composable ColumnScope.() -> Unit) {
+    val style = WindowLook.current()
+    if (style == WindowLook.Style.OWN) { ShelfCard(content); return }
+    com.shelf.launcher.Breadcrumbs.mark("PopupCard")
+    val square = com.shelf.launcher.data.Features.pixelUi.value
+    val shape = uiRounded(WindowLook.corner(style, if (square) 0.dp else 16.dp, true, square, WindowLook.layoutCorner()))
+    WindowColors(style) { Column(Modifier.fillMaxWidth().windowFrame(style, shape).padding(com.shelf.launcher.ui.theme.Ds.gap(16f)), content = content) }
 }
 
 @Composable

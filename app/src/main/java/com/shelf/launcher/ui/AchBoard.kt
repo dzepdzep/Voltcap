@@ -330,7 +330,7 @@ internal fun AchPane(
             AchBadge(a, if (commentsOpen || large) 40.dp else 66.dp, round = false, ring = lit)
             Spacer(Modifier.width(if (large) 9.dp else 13.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (a.isUnlocked) "UNLOCKED" else if (easiest) "LOCKED  ·  EASIEST NEXT" else "LOCKED", color = if (a.isUnlocked) lit else ShelfTheme.textMuted,
+                Text(if (a.isUnlocked) "UNLOCKED" else if (easiest) "LOCKED  ·  EASIEST NEXT" else "LOCKED", color = if (a.isUnlocked) lit.onWindow(over = glow) else ShelfTheme.textMuted,
                     fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp, maxLines = 1, softWrap = false)
                 Spacer(Modifier.height(2.dp))
                 FitText(a.title ?: "Achievement", color = ShelfTheme.colors.textPrimary, maxSize = if (commentsOpen || large) 14.sp else 17.sp, minSize = 12.sp, maxLines = if (commentsOpen || large) 2 else 3,

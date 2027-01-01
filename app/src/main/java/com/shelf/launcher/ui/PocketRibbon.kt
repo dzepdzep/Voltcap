@@ -410,7 +410,7 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
                             if (g != null && pocketUsesLook(c.type)) PocketLookArt(c, g, Modifier.fillMaxSize())
                             else if (g != null) {
                                 val url = coverOrAppIcon(g, c.cover(g))
-                                if (url != null) AsyncImage(url, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+                                if (url != null) SlotImage(url, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (835, D607)
                                 else PocketNoArt(g, Modifier.fillMaxSize())
                             } else if (st != null) {
                                 val p = st.platform

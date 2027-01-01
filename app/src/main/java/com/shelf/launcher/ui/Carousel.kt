@@ -110,7 +110,8 @@ internal fun ShelfGameArt(
     EnsureUserCovers() // (Update 235, #24: the covers you picked, for typedArtFor / CaseArt)
     val frameOn = on && look.focusBorder
     val glowOn = on && look.focusEffect != com.shelf.launcher.data.FocusEffect.NONE
-    val cover = overrides[g.stableKey]?.cover ?: art[g.stableKey]?.gridUrl
+    // (835, D607: a cover that failed to load is none - the card of a game without one, with its name. In a console case: D611.)
+    val cover = overrides[g.stableKey]?.cover.loadable() ?: art[g.stableKey]?.gridUrl.loadable()
     val gArt = artForGame(cardArtType, g.platform, LocalHiddenMedia.current, mixed, gameKey = g.stableKey)
     val frame = Modifier
         .then(if (glowOn) Modifier.softGlow(ShelfTheme.accent, 2.dp, glowK) else Modifier)
@@ -188,7 +189,8 @@ internal fun ShelfGameArt(
                     Box3D(box3d, front, isBox, gameDisplayName(g.name), Modifier.fillMaxSize(), spin = false, realSpine = ownSpine, game = g)
                 }
             } else CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), // (819: an app without art - its icon; the case stood blank)
-                caseGround(g), Modifier.fillMaxSize().padding(2.dp).awardShine(g.stableKey, on), caseModifier = frame, hidden = wrapShapePending(cover, g.platform))
+                caseGround(g), Modifier.fillMaxSize().padding(2.dp).awardShine(g.stableKey, on), caseModifier = frame, hidden = wrapShapePending(cover, g.platform),
+                title = gameDisplayName(g.name)) // (835, D611: its name in the window while it has no cover)
             // Update 141: on the console's case too. (Update 202: not over the case's own printed band — it read twice.)
             ConsoleBadge(g.platform, packageName = g.packageName, onCase = true)
         }
@@ -209,7 +211,8 @@ internal fun ShelfGameArt(
                 // shape noted below, and the slot, are the art's own.)
                 rememberStyleArtRequest(cover, trim = true), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                 // (Update 154: its shape noted, so the carousel's slot takes it — CoverAspects.)
-                onSuccess = { r -> r.painter.intrinsicSize.let { sz -> CoverAspects.note(cover, sz.width, sz.height) } }
+                onSuccess = { r -> r.painter.intrinsicSize.let { sz -> CoverAspects.note(cover, sz.width, sz.height) } },
+                onError = { StyleArtFailed.note(cover) } // (835, D607: remembered - the game is shown as one without a cover)
             )
             else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize().padding(10.dp))
             else if (ArtFallback.automatic()) NoArtCover(g, gameDisplayName(g.name), badge = true)

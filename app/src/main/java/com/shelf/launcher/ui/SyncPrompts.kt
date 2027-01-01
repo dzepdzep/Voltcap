@@ -266,7 +266,7 @@ fun SyncCornerNotice(
 
 /**
  * Drive sync in the status bar: a small animated cloud and, while something happens, a short line
- * ("Favourites and playtime…", the result for a few seconds). Tap for what happened last.
+ * ("Favorites and playtime…", the result for a few seconds). Tap for what happened last.
  */
 @Composable
 fun SyncStatusChip(
@@ -339,18 +339,20 @@ fun SyncStatusDialog(
         s.lastSyncAt > 0L -> "Last sync ${syncAgo(s.lastSyncAt)}"
         else -> "Connected · not synced yet"
     }
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    // (844, D632: this small popup follows the home layout too)
+    val winStyle = WindowLook.current()
+    val square = com.shelf.launcher.data.Features.pixelUi.value
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(if (winStyle == WindowLook.Style.OWN) 18.dp else WindowLook.corner(winStyle, if (square) 0.dp else 18.dp, true, square, WindowLook.layoutCorner()))
     com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = { sounds?.play(UiSound.BACK); onDismiss() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {
         ImmersiveDialogWindow()
-        Column(
+        WindowColors(winStyle) { Column(
             Modifier
                 .widthIn(min = 280.dp, max = 380.dp)
-                .clip(shape)
-                .background(ShelfTheme.colors.surface)
-                .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f), shape)
+                .then(if (winStyle == WindowLook.Style.OWN) Modifier.clip(shape).background(ShelfTheme.colors.surface)
+                    .border(1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f), shape) else Modifier.windowFrame(winStyle, shape))
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -411,7 +413,7 @@ fun SyncStatusDialog(
                     }
                 }
             }
-        }
+        } }
     }
     if (showMoved) SyncMovedDialog(lastFull, games, coverFor) { showMoved = false }
 }
@@ -470,7 +472,7 @@ internal fun SyncMovedDialog(
         when {
             counts == null -> MutedNote("Matching files to games…")
             tooMany -> MutedNote("Your library is too big to match files to games here — the files are counted above.")
-            rows.isEmpty() -> EmptyState("No game saves moved — only Voltcap's own data (favourites, play time, settings).", icon = androidx.compose.material.icons.Icons.Filled.CloudDone)
+            rows.isEmpty() -> EmptyState("No game saves moved — only Voltcap's own data (favorites, play time, settings).", icon = androidx.compose.material.icons.Icons.Filled.CloudDone)
         }
         rows.forEachIndexed { i, (key, n, isDown) ->
             val p = anims.getOrNull(i)?.value ?: 1f

@@ -226,13 +226,13 @@ internal fun HomeGameGrid(
                 val k = g.stableKey
                 val o = overrides[k]
                 val a = art[k]
-                val cover = liveArt(o?.cover ?: a?.gridUrl) // (884, D868: a picture that failed counts as none)
+                val cover = liveArt(o?.cover) ?: liveArt(a?.gridUrl) // (884, D868: a picture that failed counts as none)
                 // Cartridges / discs this layout leaves out: that game's cover instead.
                 val gArt = if (tiles) CardArtType.COVER else artForGame(cardArtType, g.platform, hiddenMedia, mixed, gameKey = g.stableKey)
                 val typed = typedArtFor(gArt, physicalMedia[k], screenshots[k], g.platform, k)
                 // (Update 205: the drawn piece wears its real label scan when it has one.)
                 val labelScan = if (typed == null) drawnLabelScan(physicalMedia[k], g.platform) else null
-                val url = liveArt(cardArtUrl(gArt, false, cover, liveArt(o?.wide ?: a?.wideGridUrl), liveArt(o?.hero ?: a?.heroUrl), typed))
+                val url = liveArt(cardArtUrl(gArt, false, cover, liveArt(o?.wide) ?: liveArt(a?.wideGridUrl), liveArt(o?.hero) ?: liveArt(a?.heroUrl), typed))
                 val lift by animateFloatAsState(if (on) 1f else 0f, tween(if (on) 110 else 160), label = "gridLift")
                 val corner = (if (tiles) maxOf(look.cornerDp, 14) else look.cornerDp).dp
                 val shape = uiRounded(corner)

@@ -344,7 +344,7 @@ private fun NotificationGroup(
                 modifier = Modifier.weight(1f)
             )
             if (group.any { it.isMessage }) {
-                Text("MESSAGE", color = ShelfTheme.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("MESSAGE", color = winAccentInk(), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             }
         }
         group.sortedByDescending { it.postedAt }.forEach { notification ->
@@ -494,13 +494,17 @@ internal fun QuickSheet(
             contentAlignment = Alignment.TopEnd
         ) {
             val sheetWidth = (maxWidth * 0.42f).coerceIn(336.dp, 380.dp).coerceAtMost(maxWidth - 16.dp)
-            Column(
+            // (845: the panel wears the layout's window too, as every dialog does - it alone kept the theme's ground.)
+            val winStyle = WindowLook.current()
+            val square = com.shelf.launcher.data.Features.pixelUi.value
+            val sheetShape = uiRounded(if (winStyle == WindowLook.Style.OWN) 18.dp else WindowLook.corner(winStyle, 18.dp, true, square, WindowLook.layoutCorner()))
+            WindowColors(winStyle) { Column(
                 Modifier
                     .padding(top = 6.dp, end = 6.dp)
                     .width(sheetWidth)
                     .heightIn(max = maxHeight - 12.dp)
-                    .voltSurface(uiRounded(18.dp), base = ShelfTheme.colors.surface)
-                    .border(1.dp, Color.White.copy(alpha = 0.1f), uiRounded(18.dp))
+                    .then(if (winStyle == WindowLook.Style.OWN) Modifier.voltSurface(sheetShape, base = ShelfTheme.colors.surface).border(1.dp, Color.White.copy(alpha = 0.1f), sheetShape)
+                        else Modifier.windowFrame(winStyle, sheetShape))
                     .pointerInput(Unit) { detectTapGestures { } }
                     .padding(top = if (header != null) 12.dp else 0.dp)
             ) {
@@ -512,7 +516,7 @@ internal fun QuickSheet(
                         .padding(start = 12.dp, end = 12.dp, bottom = 12.dp, top = if (header != null) 0.dp else 12.dp),
                     content = content
                 )
-            }
+            } }
         }
     } }
 }
@@ -608,9 +612,11 @@ private fun CompactNowPlaying(
         }
         Column(Modifier.weight(1f).shelfClickable { onOpenApp() }) {
             // (Update 454, D83 / rule 11: title and artist whole — two lines, a readable smaller size, then a slow slide; never "…".)
-            FullText(np.title ?: "Playing", color = panelInk(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            // (845: white only on the darkened album art - without art the words stand on the panel's own card, pale in some layouts)
+            val onArt = np.art != null && AlbumArtBlur.enabled
+            FullText(np.title ?: "Playing", color = if (onArt) Color.White else ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
             np.artist?.let {
-                FullText(it, color = panelInk().copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2)
+                FullText(it, color = if (onArt) Color.White.copy(alpha = 0.7f) else ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2)
             }
         }
         RoundStep(Icons.Filled.SkipPrevious, "Previous", onPrevious)

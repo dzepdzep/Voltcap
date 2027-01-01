@@ -932,7 +932,7 @@ object LayoutPresets {
             s.copy(cardArtType = CardArtType.CASE, cardCorners = CardCorners.ROUNDED, focusEffect = FocusEffect.GLOW)
         },
         preset("live_six", HomeLayout.LIVE, "Six even tiles",
-            "Six tiles of one size to a page instead of one big and four small: more games, no favourite.",
+            "Six tiles of one size to a page instead of one big and four small: more games, no favorite.",
             look = PresetLook(), options = liveOpts(page = Features.LivePage.SIX)) { s ->
             s.copy(cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.NONE)
         },

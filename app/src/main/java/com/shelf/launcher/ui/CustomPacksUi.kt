@@ -244,7 +244,7 @@ private fun BudgetMeter(percent: Int) {
             .fillMaxWidth()
             .height(8.dp)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.10f))
+            .background(winTint(0.10f))
     ) {
         Box(
             Modifier

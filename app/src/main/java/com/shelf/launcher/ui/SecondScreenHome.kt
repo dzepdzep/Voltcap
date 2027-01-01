@@ -40,11 +40,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FilterAlt
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -1111,10 +1111,19 @@ internal fun MusicNothingYet(apps: List<Game>, /** 929: the stage is dark whatev
     }
 }
 
+/** 847 (D654): an achievement's badge; a trophy in its place without one, or when it can't be loaded (it was an empty hole). */
+@Composable
+internal fun BadgeOrSign(url: String?, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+    val link = url.loadable()
+    Box(modifier.size(size).clip(RoundedCornerShape(8.dp)).background(ShelfTheme.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+        if (link == null) androidx.compose.material3.Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.accent.copy(alpha = 0.8f), modifier = Modifier.size(size * 0.56f))
+        else AsyncImage(model = link, contentDescription = null, modifier = Modifier.fillMaxSize(), onError = { StyleArtFailed.note(link) })
+    }
+}
+
 /** A record lying still, its label in the theme's colour. */
 @Composable
-private fun RestingRecord(modifier: Modifier) {
-    val accent = ShelfTheme.accent
+internal fun RestingRecord(modifier: Modifier, accent: Color = ShelfTheme.accent) {
     androidx.compose.foundation.Canvas(modifier) {
         val r = size.minDimension / 2f
         drawCircle(Color.Black.copy(alpha = 0.22f), r * 0.98f, center.copy(y = center.y + r * 0.03f))

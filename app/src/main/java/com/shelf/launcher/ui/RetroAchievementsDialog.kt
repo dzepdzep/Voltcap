@@ -174,7 +174,7 @@ private fun RecentAchievementRow(achievement: RaRecentAchievement) {
         }
         achievement.Points?.let {
             Spacer(Modifier.width(8.dp))
-            Text("$it pts", color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text("$it pts", color = winAccentInk(), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

@@ -674,7 +674,7 @@ private fun FittedFrame(cov: CoverTpl, fit: CaseFit) {
  * never shown whole between bars or over a blurred copy of itself.
  */
 @Composable
-private fun CoverFace(cov: CoverTpl, art: Any?, placeholder: Brush, modifier: Modifier, fit: CaseFit? = null, hidden: Boolean = false) {
+private fun CoverFace(cov: CoverTpl, art: Any?, placeholder: Brush, modifier: Modifier, fit: CaseFit? = null, hidden: Boolean = false, title: String = "") {
     // Update 141: another console's case picked for every game (R1 › Case): only its shape — its frame in one plain
     // colour, nothing printed on it — with the game's own console's logo in the frame's biggest band.
     val owner = LocalCaseOwner.current
@@ -713,7 +713,10 @@ private fun CoverFace(cov: CoverTpl, art: Any?, placeholder: Brush, modifier: Mo
             // empty strips at its sides, as the Android case had.) Update 202: plain fill-crop (object-fit: cover): scaled
             // evenly until it covers the window, centred, only the overflow cut — never stretched (the 13 % stretch and
             // the "shown whole between bars past 16 %" rule are gone). A cover of the window's own shape loses nothing.
-            if (art != null) AsyncImage(
+            // (835, D607 / D611: a cover whose link failed this session is none - the case shows the game's name, as with no cover.)
+            val dead = art is String && StyleArtFailed.has(art)
+            if (art == null || dead) { if (title.isNotBlank()) StyleNamePlate(title, lane = null) } // (the plate Game shelf, Case stacks and Coverflow show - 829)
+            else AsyncImage(
                 // (Update 147: the card's own request — a set size, so a cover already in memory shows in the first frame,
                 // and its small copy while it loads; the case used to go blank for a moment every time it came back on screen.)
                 // (Update 202: an app's icon — not a cover — is cut at most a little, else shown whole: CropLittleOrFit.)
@@ -864,7 +867,12 @@ internal fun CoverCase(
      * [wrapShapePending]): it loads invisibly — the plate shows — and appears once measured, instead of the whole wrap
      * for a moment and then its front.
      */
-    hidden: Boolean = false
+    hidden: Boolean = false,
+    /**
+     * 835 (D611, owner: "fix the rest too"): the game's name, written in the case's window while it has no cover - none found, or
+     * its link failed to load. A console case without a cover stood empty: nothing told which game it was.
+     */
+    title: String = ""
 ) {
     // Update 169: reshaped to the cover (Steam / Android cases; the consoles' with "Console cases too"), not when it's
     // drawn as another console's plain shape (R1 › Case).
@@ -874,7 +882,7 @@ internal fun CoverCase(
         val w = minOf(maxWidth, maxHeight * aspect)
         val h = w / aspect
         Box(Modifier.size(w, h).caseShadow().then(caseModifier)) {
-            CoverFace(cov, art, placeholder, Modifier.fillMaxSize(), fit, hidden)
+            CoverFace(cov, art, placeholder, Modifier.fillMaxSize(), fit, hidden, title)
             CaseSheen(Modifier.fillMaxSize())
         }
     }

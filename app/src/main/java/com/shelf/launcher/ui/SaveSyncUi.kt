@@ -75,7 +75,7 @@ fun SaveSyncBadge(
     val shape = RoundedCornerShape(50)
     val base = modifier
         .clip(shape)
-        .background(if (selected) ShelfTheme.accent.copy(alpha = 0.28f) else inkTint(0.08f))
+        .background(if (selected) ShelfTheme.accent.copy(alpha = 0.28f) else winTint(0.08f))
         .let { if (onClick != null) it.shelfClickable(shape) { onClick() } else it }
         .padding(horizontal = 10.dp, vertical = 4.dp)
     Row(base, verticalAlignment = Alignment.CenterVertically) {
@@ -84,7 +84,7 @@ fun SaveSyncBadge(
         // (751a, rule 11: the whole label - FullText fits it to a readable size, then slides)
         FullText(
             syncBadgeLabel(status),
-            color = panelInk().copy(alpha = 0.9f),
+            color = winInk(0.9f),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 2,
@@ -141,7 +141,7 @@ fun SaveSyncDialog(
                 SyncAnimation(status?.state ?: SyncState.PENDING, 64.dp, ink = panelInk())
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stateTitle(status), color = panelInk(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stateTitle(status), color = winInk(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     status?.message?.takeIf {
                         status.state in setOf(SyncState.ERROR, SyncState.OFFLINE, SyncState.CONFLICT, SyncState.NEEDS_SIGN_IN)
                     }?.let { MutedNote(it) }
@@ -161,7 +161,7 @@ fun SaveSyncDialog(
                     SyncDirection.NONE -> "Checked"
                 }
                 val files = if (status.fileCount > 0) " · ${status.fileCount} file${if (status.fileCount == 1) "" else "s"}" else ""
-                Text("$stamp (${syncAgo(last)})", color = panelInk().copy(alpha = 0.9f), fontSize = 13.sp)
+                Text("$stamp (${syncAgo(last)})", color = winInk(0.9f), fontSize = 13.sp)
                 MutedNote(dir + files)
             }
         }

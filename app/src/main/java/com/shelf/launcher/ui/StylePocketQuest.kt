@@ -921,7 +921,7 @@ private fun PqMetaLine(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean) {
         }
         if (g.stableKey in c.state.favorites) {
             Spacer(Modifier.width(12.dp))
-            Icon(Icons.Filled.Star, "Favourite", tint = pal.accent, modifier = Modifier.size(icon))
+            Icon(Icons.Filled.Star, "Favorite", tint = pal.accent, modifier = Modifier.size(icon))
         }
     }
 }
@@ -983,7 +983,7 @@ private fun PqPanelButtons(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolea
         }
         Spacer(Modifier.width(6.dp))
         val fav = g.stableKey in c.state.favorites
-        PqSquareButton(pal, if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, "Favourite", inShow && PqNav.index == 2, h) {
+        PqSquareButton(pal, if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, "Favorite", inShow && PqNav.index == 2, h) {
             PqNav.zone = PqNav.Zone.SHOW; PqNav.index = 2; live.game?.let { live.actions.favorite(it) }
         }
     }
@@ -1040,7 +1040,7 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                     is androidx.compose.ui.graphics.painter.Painter ->
                         androidx.compose.foundation.Image(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     null -> PocketNoArt(g, Modifier.fillMaxSize())
-                    else -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else -> SlotImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) // (835, D607)
                 }
             }
         }
@@ -1362,7 +1362,7 @@ internal fun pqDetailActions(c: StyleCtx, g: Game): List<PqAction> = buildList {
     val running = g.stableKey in com.shelf.launcher.data.RunningGames.keys
     val fav = g.stableKey in c.state.favorites
     add(PqAction(
-        when { running -> "Close the Running Game"; fav -> "Remove from Favourites"; else -> "Add to Favourites" },
+        when { running -> "Close the Running Game"; fav -> "Remove from Favorites"; else -> "Add to Favorites" },
         if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, if (running) "It's still open in the background" else null
     ) { c.actions.favorite(g) })
     add(PqAction("Manage Save Data", Icons.Filled.SdCard, "Back up, sync, restore") { c.actions.sync(g) })
@@ -1421,7 +1421,7 @@ private fun PqDetails(c: StyleCtx, pal: PqPalette, compact: Boolean) {
                             }
                         }
                     }
-                    PqHints(pal, compact, listOf("A" to "Select", "B" to "Back", "◀ ▶" to "Game", "X" to "Favourite"))
+                    PqHints(pal, compact, listOf("A" to "Select", "B" to "Back", "◀ ▶" to "Game", "X" to "Favorite"))
                 }
                 if (showShots) {
                     Spacer(Modifier.width(10.dp))

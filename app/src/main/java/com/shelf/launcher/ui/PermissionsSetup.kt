@@ -150,13 +150,13 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (ok) "✓" else "•",
-                        color = if (ok) ShelfTheme.accent else ShelfTheme.textMuted,
+                        color = if (ok) winAccentInk() else ShelfTheme.textMuted,
                         fontSize = 15.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.widthIn(min = 20.dp).padding(end = 8.dp)
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            p.title + when { p.required -> "  (needed)"; p.onDemand -> "  (optional)"; else -> "" },
+                            p.title + when { p.required -> " (needed)"; p.onDemand -> " (optional)"; else -> "" },
                             color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                         )
                         MutedNote(p.why)
@@ -290,7 +290,7 @@ private fun AllPermissionsCard(refresh: Int) {
             list.forEach { (name, granted, why) ->
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Top) {
-                    Text(if (granted) "✓" else "•", color = if (granted) ShelfTheme.accent else ShelfTheme.textMuted,
+                    Text(if (granted) "✓" else "•", color = if (granted) winAccentInk() else ShelfTheme.textMuted,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 20.dp).padding(end = 8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(

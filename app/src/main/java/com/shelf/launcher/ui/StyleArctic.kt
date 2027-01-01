@@ -280,6 +280,7 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
         }
         Spacer(Modifier.weight(1f))
         if (clockOn) {
+            OwnClock.Mark() // (835, D613: one clock on screen - the status bar leaves its own out while the rail shows the time, as Update 333's layouts; it read twice)
             val now = rememberMinuteNow() // (832, D596)
             val ctxA = androidx.compose.ui.platform.LocalContext.current
             val f = remember { java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(ctxA)) "HH:mm" else "h:mm", java.util.Locale.getDefault()) }
@@ -470,7 +471,7 @@ internal fun ArcticSettings() {
     Toggle(Icons.Filled.ViewQuilt, "Clock on the rail", "The time at the foot of the navigation rail.", Features.arClock)
     SectionLabel("Widgets")
     Toggle(Icons.Filled.ViewQuilt, "Continue playing", "The games you played last, newest first.", Features.arRowContinue)
-    Toggle(Icons.Filled.ViewQuilt, "Favourites", "The category's favourites.", Features.arRowFav)
+    Toggle(Icons.Filled.ViewQuilt, "Favorites", "The category's favorites.", Features.arRowFav)
     Toggle(Icons.Filled.ViewQuilt, "Most played", "By time played.", Features.arRowMost)
     Toggle(Icons.Filled.ViewQuilt, "Not played yet", "Games you haven't started.", Features.arRowNew)
 }

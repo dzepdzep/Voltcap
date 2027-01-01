@@ -534,7 +534,7 @@ private fun HubLibrary(c: StyleCtx, tint: Color, zone: Int, modifier: Modifier) 
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     HubHint("A", "Open") { live.actions.open() }
-                    HubHint("X", "Favourite") { live.game?.let { live.actions.favorite(it) } }
+                    HubHint("X", "Favorite") { live.game?.let { live.actions.favorite(it) } }
                     HubHint("Y", "Achievements") { live.game?.let { live.actions.achievements(it) } }
                 }
             }

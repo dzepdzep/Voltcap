@@ -2552,6 +2552,61 @@
    "base_commit": "claude/volt-iq-museum 7eebdffb",
    "tree_hash": "claude/volt-iq-museum 7eebdffb",
    "note": "qa-924-c4f3442 + updates 925 to 932 (HW-122, 123, 125, 126, 127); rollback qa-924-c4f3442; the full check runs on the commit that adds this row (same app code); artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-842-b28664d",
+   "apk_sha256": "5eb5fbf24d03a44b6fab832cd447b903e3f207e22168c7fdc9172bc5be4aa1f8",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53023804102)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy b28664d",
+   "tree_hash": "claude/sleepy-darwin-fo12qy b28664d",
+   "note": "dual-screen line, updates 835 to 842 (HW-61); not the museum line (qa-917-9236b5b on claude/volt-iq-museum), which goes back over it with install -r; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-843-2f0baf8",
+   "apk_sha256": "fd6d91ee342cbeb7cba7f5b32bf1b3dcb78195aecd220717777a12e46c637b31",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53035892876)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy 2f0baf8",
+   "tree_hash": "claude/sleepy-darwin-fo12qy 2f0baf8",
+   "note": "qa-842-b28664d + update 843 (the Thor's findings D626 to D631; HW-61 step 12); rollback qa-842-b28664d; the full check of the same commit is run 53035892930; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-844-d93f33e",
+   "apk_sha256": "677433ae3120fe8aeabbc2181b1942c58c6e39963015614e57e828b9830600ad",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53059506778)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy d93f33e",
+   "tree_hash": "claude/sleepy-darwin-fo12qy d93f33e",
+   "note": "qa-843-2f0baf8 + update 844 (the lower screen as a continuation, D625, D632 to D636; HW-61 step 13); rollback qa-843-2f0baf8; full check run 53059506836: 6019 tests, 3 FAIL, all in the checks themselves (no covers in the cloud; a source-text test), corrected in the commit that adds this row; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-846-21596cd",
+   "apk_sha256": "6793f09e5361424f8174575b32e8385d0f4c5fa05ee330e53e9b5ecb87290e18",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53124725864)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy 21596cd",
+   "tree_hash": "claude/sleepy-darwin-fo12qy 21596cd",
+   "note": "qa-844-d93f33e + updates 845 and 846 (D637 to D649; HW-61 step 15); rollback qa-844-d93f33e; full check run 53124725861 of the same commit: success; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-847-f453166",
+   "apk_sha256": "43d58fe3604e706d9c016afba4af6e74a24063c023db870a0e9beb45abcbc3c7",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53139019282)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy f453166e",
+   "tree_hash": "claude/sleepy-darwin-fo12qy f453166e",
+   "note": "qa-846-21596cd + update 847 (HW-61 step 16); rollback qa-846-21596cd; the full check runs on the commit that adds this row (same app code); artifact of the run (14 days)"
   }
  ]
 }

@@ -220,7 +220,7 @@ fun FirstRunDialog(
                 "Permissions" -> "A few permissions first, so Voltcap can find your games and saves."
                 "Your games" -> "Organize your games, emulators and apps, all on one shelf."
                 "Emulators" -> "Which app starts each console's games. Voltcap finds them; pick one where it says Not set."
-                "Who's playing" -> "Everyone who plays gets a profile: their own favourites, Continue playing, play time and achievements."
+                "Who's playing" -> "Everyone who plays gets a profile: their own favorites, Continue playing, play time and achievements."
                 "Your home" -> "Pick the look you like. One press puts it on; you can change it any time in Settings › Home."
                 "Saves & RomM" -> "Keep saves in step between handhelds, and download games from your own RomM server."
                 "Artwork" -> "Covers and hero art make the shelf shine. Let's fetch some!"

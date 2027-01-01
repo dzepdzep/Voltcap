@@ -53,7 +53,7 @@ class Batch496Test {
         val v = src("ui/VoltUi.kt")
         assertTrue(v.contains("val offTrack = winTint(0.10f * (1f - t))"))
         // (883: a light panel's edge in the writing colour too; a dark one keeps the white hairline.)
-        assertTrue(v.contains("val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) winTint(0.09f) else if (base.luminance() > 0.5f) inkTint(0.09f) else VoltUi.hairline"))
+        assertTrue(v.contains("val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL || LocalWindowStyle.current == WindowLook.Style.LAYOUT) winTint(0.09f) else if (base.luminance() > 0.5f) inkTint(0.09f) else VoltUi.hairline"))
     }
 
     @Test fun saveVaultFrameOnlyAndDryViewWritesNothing() {

@@ -246,7 +246,7 @@ private fun artLibRail(c: StyleCtx): List<RailAction> {
         buildList {
             fun go(i: Int) { if (stop >= 0 && i != stop) actions.openCategory(i - stop) }
             stops.indexOfFirst { it.special == null && it.platform == null }.takeIf { it >= 0 }?.let { i -> add(RailAction("All games", Icons.Filled.Apps) { go(i) }) }
-            stops.indexOfFirst { it.special == SpecialFilter.FAVORITES }.takeIf { it >= 0 }?.let { i -> add(RailAction("Favourites", stops[i].icon) { go(i) }) }
+            stops.indexOfFirst { it.special == SpecialFilter.FAVORITES }.takeIf { it >= 0 }?.let { i -> add(RailAction("Favorites", stops[i].icon) { go(i) }) }
             stops.indexOfFirst { it.special == SpecialFilter.RECENT }.takeIf { it >= 0 }?.let { i -> add(RailAction("Recent", stops[i].icon) { go(i) }) }
             add(RailAction("Search", Icons.Filled.Search) { actions.search() })
             add(RailAction("Sort", Icons.Filled.SortByAlpha) { actions.sort() })
@@ -278,7 +278,7 @@ private fun ArtLibRail(c: StyleCtx, items: List<RailAction>, accent: Color, modi
         for ((i, item) in items.withIndex()) {
             val sel = on && i == ArtLibNav.railSel
             val inCat = item.label == "All games" && c.stops.getOrNull(c.stop)?.let { s -> s.special == null && s.platform == null } == true ||
-                item.label == "Favourites" && c.stops.getOrNull(c.stop)?.special == SpecialFilter.FAVORITES ||
+                item.label == "Favorites" && c.stops.getOrNull(c.stop)?.special == SpecialFilter.FAVORITES ||
                 item.label == "Recent" && c.stops.getOrNull(c.stop)?.special == SpecialFilter.RECENT
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
@@ -518,7 +518,7 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
 @Composable
 internal fun ArtLibrarySettings() {
     LongNote(
-        "The game's art fills the screen, with the list of games on glass in front of it. A slim rail on the left (All games, Favourites, Recent, Search, Sort, Achievements, Settings), a glass " +
+        "The game's art fills the screen, with the list of games on glass in front of it. A slim rail on the left (All games, Favorites, Recent, Search, Sort, Achievements, Settings), a glass " +
             "panel with the category's games in a list that glides under a highlight, and the game's logo, facts, achievements and Play beside it. " +
             "▲ ▼ move through the list, ◀ opens the rail, ▶ goes to Play, A opens the game, L2 / R2 change category."
     )

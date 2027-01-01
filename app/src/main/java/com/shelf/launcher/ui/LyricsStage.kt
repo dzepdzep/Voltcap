@@ -1679,7 +1679,7 @@ internal fun LyricsStageSettings() {
         SectionLabel("Reactions")
         FeatureSwitch(Icons.Filled.Insights, "Effects react to music", "Particles, rings and lights grow and speed up with the bass.", F.stageFxReact)
         FeatureSwitch(Icons.Filled.BlurOn, "Background reacts to music", "The blurred cover and the cover itself pulse and zoom gently with the bass.", F.stageBgReact)
-        PercentSlider("Reaction strength", F.stageReaction.state.value, { F.stageReaction.value = it }, min = 50, max = 300, valueText = { "$it%" })
+        PercentSlider("Reaction strength", F.stageReaction.state.value, { F.stageReaction.value = it }, min = 50, max = 300, valueText = { "$it %" })
         MutedNote(
             when {
                 hasMic && AudioReactive.unsupported -> "This device doesn't share its sound, so the beat is simulated."

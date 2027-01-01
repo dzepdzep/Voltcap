@@ -55,7 +55,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.pointer.pointerInput
@@ -430,9 +429,9 @@ internal fun FileSelectSettings() {
     )
     Spacer(Modifier.height(10.dp))
     StyleChoice("Files on a page", Features.FsPage.values(), Features.fsPage.state.value, { it.label }) { Features.fsPage.value = it }
-    PercentSlider("Spacing", Features.fsSpacing.state.value, { Features.fsSpacing.value = it.coerceIn(60, 150) }, min = 60, max = 150, valueText = { "$it%" })
+    PercentSlider("Spacing", Features.fsSpacing.state.value, { Features.fsSpacing.value = it.coerceIn(60, 150) }, min = 60, max = 150, valueText = { "$it %" })
     PercentSlider("Bounce", Features.fsBounce.state.value, { Features.fsBounce.value = it.coerceIn(0, 160) }, min = 0, max = 160,
-        valueText = { if (it == 0) "Still" else "$it%" })
+        valueText = { if (it == 0) "Still" else "$it %" })
     StyleChoice("Block colours", Features.FsColors.values(), Features.fsColors.state.value, { it.label }) { Features.fsColors.value = it }
     Toggle(Icons.Filled.Texture, "Moving pattern", "A slowly drifting diamond pattern on the blue behind the blocks. Off: plain blue.", Features.fsPattern)
     Toggle(Icons.Filled.MusicNote, "Console-era blips", "A short synth blip as you move between files.", Features.fsSounds)

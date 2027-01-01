@@ -33,7 +33,8 @@ class TwinBack447Test {
         assertTrue(h.contains("endInset = headerEndInset + (if (headerEnd != null) TWIN_BACK_TARGET + 4.dp else 0.dp)"))
         assertTrue(h.contains("if (headerEnd != null) { Spacer(Modifier.width(6.dp)); headerEnd() }"))
         val l = src("ui/LauncherScreen.kt")
-        assertTrue(l.contains("headerEnd = if (state.appearance.homeLayout.isTwin && TwinScreens.dashboard)"))
+        // (836: the same way back for every layout that draws its own lower half)
+        assertTrue(l.contains("headerEnd = if ((state.appearance.homeLayout.isTwin || lowerHalfOn(state.appearance.homeLayout)) && TwinScreens.dashboard)"))
         assertTrue("no overlay over the dock any more", !l.contains("TwinBackPill("))
     }
 

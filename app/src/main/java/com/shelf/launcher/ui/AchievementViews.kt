@@ -48,6 +48,8 @@ import coil.compose.AsyncImage
 import com.shelf.launcher.data.RaAchievementDetail
 import com.shelf.launcher.ui.theme.Ds
 import com.shelf.launcher.ui.theme.ShelfTheme
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import com.shelf.launcher.ui.theme.legibleOn
 
 /*
@@ -94,6 +96,22 @@ internal enum class AchRarity(val label: String, val color: Color) {
 internal fun rarityInk(r: AchRarity): Color = ShelfTheme.colors.let { t -> androidx.compose.runtime.remember(r, t.surface, t.surfaceRaised) { rarityInkOn(r, t.surface, t.surfaceRaised) } }
 internal fun rarityInkOn(r: AchRarity, surface: Color, raised: Color): Color = r.color.legibleOn(4.5f, listOf(surface, raised))
 
+/**
+ * 843 (D628): this colour as writing on the window it stands in - deepened on a pale one until it reads ([min]); [over]: a tint laid on
+ * the window first. On a dark window it stays as it is.
+ */
+@Composable
+internal fun Color.onWindow(min: Float = 4.5f, over: Color? = null): Color {
+    val c = ShelfTheme.colors
+    val grounds = listOfNotNull(c.surface, c.surfaceRaised, over?.compositeOver(c.surface))
+    // (844: on a dark one only what can hardly be read is lightened - "Rare" on a lit row of the terminal's green)
+    if (c.surface.luminance() <= 0.5f) return androidx.compose.runtime.remember(this, grounds) { if (grounds.all { com.shelf.launcher.ui.theme.contrastRatio(this, it) >= DARK_TONE }) this else legibleOn(DARK_TONE + 0.1f, grounds) }
+    return androidx.compose.runtime.remember(this, min, grounds) { legibleOn(min + 0.1f, grounds) }
+}
+
+/** 844: how well a tone must read on a dark window before it is left alone (the row the D-pad is on is lighter by another step). */
+internal const val DARK_TONE = 4.2f
+
 private fun pctText(p: Float): String = when {
     p <= 0f -> "0%"
     p < 1f -> "<1%"
@@ -128,7 +146,7 @@ internal fun ScorecardSummary(mastered: Int, unlocked: Int, monthCount: Int, mon
 
 @Composable
 private fun SummaryCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    Column(modifier.background(Color.White.copy(alpha = 0.06f)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+    Column(modifier.background(inkTint(0.06f)).padding(horizontal = 10.dp, vertical = 8.dp)) {
         Text(label, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,6 +236,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // A battery of 10 cells.
+                val empty = inkTint(0.1f); val cap = inkTint(0.3f)
                 Canvas(Modifier.weight(1f).height(14.dp)) {
                     val cells = 10; val gap = 3f
                     val capW = 4f
@@ -234,7 +253,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(10.dp))
                 Text("${g.earned}/${g.total}", color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 Spacer(Modifier.width(8.dp))
-                Text("${(frac * 100).toInt()}%", color = charge, fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                Text("${(frac * 100).toInt()}%", color = charge.onWindow(over = charge.copy(alpha = 0.16f)), fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
             }
         }
     }

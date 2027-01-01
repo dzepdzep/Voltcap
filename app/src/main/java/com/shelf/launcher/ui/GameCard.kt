@@ -311,9 +311,9 @@ fun GameCard(
         // exists if SteamGridDB only has one of the two.
         // A per-game override always wins over whatever the scraper returned.
         // (884, D868: a picture that failed to load counts as none - the next one, or the drawn cover, never an empty card)
-        val coverUrl = liveArt(artOverride?.cover ?: art?.gridUrl)
-        val wideUrl = liveArt(artOverride?.wide ?: art?.wideGridUrl)
-        val heroUrl = liveArt(artOverride?.hero ?: art?.heroUrl)
+        val coverUrl = liveArt(artOverride?.cover) ?: liveArt(art?.gridUrl)
+        val wideUrl = liveArt(artOverride?.wide) ?: liveArt(art?.wideGridUrl)
+        val heroUrl = liveArt(artOverride?.hero) ?: liveArt(art?.heroUrl)
         // Wide 920x430 capsules mostly exist for Steam titles — most retro
         // entries on SteamGridDB only have a 600x900 cover. Heroes are wide and
         // far more commonly available, so they're the fallback before giving up
@@ -1058,7 +1058,7 @@ fun GameCard(
                         if (onToggleFavorite != null) {
                             MiniIcon(
                                 if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
-                                label = if (isFavorite) "Remove from favourites" else "Add to favourites",
+                                label = if (isFavorite) "Remove from favorites" else "Add to favorites",
                                 onClick = onToggleFavorite,
                                 tint = if (isFavorite) ShelfTheme.accent else Color.White
                             )

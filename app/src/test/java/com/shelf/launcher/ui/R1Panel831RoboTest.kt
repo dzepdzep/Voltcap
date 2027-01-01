@@ -40,7 +40,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         /** Tiles that open something, or belong to the device: not a change of the home. */
         val OPENS = listOf("Wi-Fi", "Bluetooth", "Do not disturb", "Play Spotify", "Pause music", com.shelf.launcher.data.SAVES_NAME, "Edit home", "Home parts", "Who's playing", "Layout options",
             "Rescan", "Missing art", "RomM", "Sort", "Theme", "Layout", "Look", "One screen", "Dual screen", "Art position", "Battery", "Volume", "Settings", "Android", "Edit", "Android settings")
-        val shotLayouts = setOf(HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.SPOT)
+        val shotLayouts = setOf(HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.SPOT, HomeLayout.SHOP, HomeLayout.TERMINAL, HomeLayout.BUBBLES, HomeLayout.BOX, HomeLayout.CAMERA, HomeLayout.CHAN, HomeLayout.SHELF, HomeLayout.STORAGE, HomeLayout.LIVE, HomeLayout.CINEMA)
     }
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
@@ -79,7 +79,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
     }
     // (The stores are shared by the whole test run: what the presses change is put back.)
     private val before = com.shelf.launcher.data.Features.snapshot()
-    @org.junit.After fun putBack() { com.shelf.launcher.data.Features.restore(before); R1Undo.clear() }
+    @org.junit.After fun putBack() { com.shelf.launcher.data.Features.restore(before); R1Undo.clear(); MotionPrefs.layout = HomeLayout.CLASSIC }
     private fun state(): String = look.toString() + "|" + com.shelf.launcher.data.Features.snapshot() + "|" + compose.onAllNodes(tile).fetchSemanticsNodes().map { desc(it) } + "|" + java.io.File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty().map { it.removeSuffix(".xml") }.plus("voltcap_features")
         .distinct().filter { it != "r1_tiles" }.sorted().joinToString { it + app.getSharedPreferences(it, 0).all.toSortedMap() }
 
@@ -101,7 +101,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         val bad = mutableListOf<String>()
         for (l in HomeLayout.values()) {
             if (l !in HomeLayout.pickable) continue
-            compose.runOnUiThread { look = AppearanceSettings().copy(homeLayout = l) }
+            compose.runOnUiThread { MotionPrefs.layout = l; look = AppearanceSettings().copy(homeLayout = l) } // (845: in the layout's own window)
             frames(20)
             val nodes = compose.onAllNodes(tile).fetchSemanticsNodes().filter { n -> n.size.width == n.size.height && n.size.width >= 60 }
             if (nodes.size < 8) bad += "$l: only ${nodes.size} tiles: ${nodes.map { desc(it) }}"
@@ -124,6 +124,24 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
                 hit[0].performSemanticsAction(SemanticsActions.OnClick); frames(4)
                 if (state() == before && org.robolectric.shadows.ShadowToast.getTextOfLatestToast() == null) bad += "$l: \"${name.replace('\n', ' ')}\" changed nothing"
             }
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** 845: the panel takes every layout's window - its words read on the pale ones too, and the switch off gives the plain panel back. */
+    @Test fun thePanelReadsInEveryLayoutsWindow() {
+        org.junit.Assume.assumeTrue(scale == 1f && size.startsWith("w640"))
+        show()
+        val bad = mutableListOf<String>()
+        for (l in HomeLayout.pickable) {
+            compose.runOnUiThread { MotionPrefs.layout = l; look = AppearanceSettings().copy(homeLayout = l) }
+            frames(20)
+            val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
+            val picture = hardwareShot(v)
+            val words = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true).fetchSemanticsNodes()
+                .filter { n -> n.boundsInWindow.height >= n.size.height - 2f && n.boundsInWindow.bottom < picture.height - 24f }
+            if (words.size < 8) bad += "$l: only ${words.size} words found"
+            TextContrast883.weak(words, picture, 3.0).forEach { bad += "$l: \"${it.text.replace('\n', ' ')}\" ${"%.2f".format(it.ratio)} : 1 (${it.ink} on ${it.ground})" }
         }
         assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }

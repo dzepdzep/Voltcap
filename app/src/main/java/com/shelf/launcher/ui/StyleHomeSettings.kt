@@ -180,7 +180,7 @@ internal fun StyleHomeSettings(layout: HomeLayout) {
     // Update 488 (K1): Case stacks' own room between the spines (100 % = as before).
     if (layout == HomeLayout.STACKS) {
         Spacer(Modifier.height(8.dp))
-        PercentSlider("Game spacing", Features.stacksSpacing.state.value, { Features.stacksSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+        PercentSlider("Game spacing", Features.stacksSpacing.state.value, { Features.stacksSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
     }
     // Update 104: every layout can show the game's info parts (Spotlight and Icon bar have it in their own options).
     if (layout != HomeLayout.SPOT && layout != HomeLayout.BAR) {
@@ -231,7 +231,7 @@ private fun CubeSettings() {
     StyleChoice("Cube colour", Features.CubeTint.values(), Features.cubeTint.state.value, { it.label }) { Features.cubeTint.value = it }
     PercentSlider(
         "Big cube size", Features.cubeSize.state.value, { Features.cubeSize.value = it.coerceIn(70, 115) },
-        min = 70, max = 115, valueText = { "$it%" }
+        min = 70, max = 115, valueText = { "$it %" }
     )
     Spacer(Modifier.height(8.dp))
     Toggle(
@@ -369,7 +369,7 @@ private fun CrossSettings() {
     Toggle(Icons.Filled.Waves, "Ribbons", "Slow light ribbons across the background (still with Lite effects).", Features.crossWaves)
     Slider("Size", Features.crossScale, 70, 140) { "$it%" }
     Toggle(Icons.Filled.Label, "Category name", "Under the icon you're on.", Features.crossLabels)
-    Toggle(Icons.Filled.Folder, "Consoles as folders", "Each console as a plain white folder with its logo on it (no name under it); Favourites, Recent and the other lists keep their own icons. Off: the console logos. Folder logos: Dan Patrick's v2 Platform Logos.", Features.crossFolders)
+    Toggle(Icons.Filled.Folder, "Consoles as folders", "Each console as a plain white folder with its logo on it (no name under it); Favorites, Recent and the other lists keep their own icons. Off: the console logos. Folder logos: Dan Patrick's v2 Platform Logos.", Features.crossFolders)
     if (!Features.crossFolders.state.value) Toggle(Icons.Filled.Label, "Tiles in the accent colour", "The tile behind each console logo takes the accent colour (the game's or the theme's, whichever colours follow); the logos keep their own colours. Off: plain glass tiles.", Features.crossLogoTint)
     if (!Features.crossFolders.state.value) Toggle(Icons.Filled.Label, "Cut-out logos", "The console logos as clean cut-outs: no tile behind them, just the logo's shape in white (in the accent colour with \"Tiles in the accent colour\" on). Off: logos on glass tiles.", Features.crossLogoCut)
     Toggle(Icons.Filled.Info, "Details under the game", "Time played, console and last played.", Features.crossInfo)
@@ -456,7 +456,7 @@ private fun ShelfSettings() {
     Spacer(Modifier.height(10.dp))
     StyleChoice("The games stand", Features.ShelfStand.values(), Features.shelfStand.state.value, { it.label }) { Features.shelfStand.value = it }
     // Update 487 (K1): this layout's own room between the games (100 % = as before).
-    PercentSlider("Game spacing", Features.shelfSpacing.state.value, { Features.shelfSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+    PercentSlider("Game spacing", Features.shelfSpacing.state.value, { Features.shelfSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
     MutedNote(
         when (Features.shelfStand.state.value) {
             Features.ShelfStand.SPINES -> "Spines out, like books in a bookcase: the most games per shelf."

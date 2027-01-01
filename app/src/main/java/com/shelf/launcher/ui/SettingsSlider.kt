@@ -48,7 +48,7 @@ internal fun PercentSlider(
     max: Int = 100,
     /** Report every step while dragging (live preview), not only when let go. */
     live: Boolean = false,
-    /** What the value reads as on the right (default "42%"); the label shouldn't repeat it. */
+    /** What the value reads as on the right (default "42 %"); the label shouldn't repeat it. */
     valueText: ((Int) -> String)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("PercentSlider")
@@ -102,7 +102,7 @@ internal fun PercentSlider(
             Spacer(Modifier.width(8.dp))
             // (753a, rule 11: the slider's whole value.)
             FullText(
-                valueText?.invoke(drag.roundToInt()) ?: "${drag.roundToInt()}%",
+                valueText?.invoke(drag.roundToInt()) ?: "${drag.roundToInt()} %", // (835: "42 %", as the other values in Settings are written)
                 maxLines = 1, reserve = false,
                 color = ShelfTheme.colors.textPrimary,
                 fontSize = 12.sp,

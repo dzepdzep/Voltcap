@@ -170,7 +170,7 @@ private val CATEGORIES = listOf(
     SettingsCategory("Screens", "Second screen and TV: what goes on each screen when a game starts.", Icons.AutoMirrored.Filled.ScreenShare),
     SettingsCategory("Metadata", "Artwork source, scraping and saved data.", Icons.Filled.Refresh),
     SettingsCategory("Overlay", "On top of your games: performance readout (FPS, CPU, GPU, RAM, temperature), achievements and the music player with lyrics.", Icons.Filled.Layers),
-    SettingsCategory("Sync", "Google Drive: game saves, favourites and playtime across your devices.", Icons.Filled.CloudSync),
+    SettingsCategory("Sync", "Google Drive: game saves, favorites and playtime across your devices.", Icons.Filled.CloudSync),
     SettingsCategory("Permissions", "Everything Voltcap asks Android for, in one list — allow them all in one go.", Icons.Filled.Security),
     SettingsCategory("Device", "Hardware, battery, screen rate, vendor profile and notifications.", Icons.Filled.Memory),
     SettingsCategory("Diagnostics", "Checks everything Voltcap depends on, crash reports, a report to share and Restart Voltcap.", Icons.Filled.BugReport),
@@ -191,6 +191,11 @@ internal val SETTINGS_GROUPS: List<Pair<String, String>> = listOf(
     "While you play" to "Overlay",        // Overlay
     "System & data" to "Sync"             // Sync, Permissions, Device, Diagnostics, Backup, Updates & downloads
 )
+
+/** 835 (D615): the smallest size a side-menu entry in Settings steps down to (sp) to stay on one line. */
+internal const val SETTINGS_NAV_MIN_SP = 12f
+/** 835 (D612): the search field's width in the Settings header (dp) - narrower on a narrow window, so the blurb beside it has the room. Pure. */
+internal fun settingsSearchWidth(windowDp: Float): Float = if (windowDp < 760f) 200f else 280f
 
 /** Update 490: the group header a category sits under ([SETTINGS_GROUPS]); null before the first group starts. */
 internal fun settingsGroupOf(label: String, order: List<String> = SETTINGS_CATEGORY_NAMES): String? {
@@ -435,6 +440,7 @@ fun SettingsDialog(
         ) {
         val compact = maxWidth < 640.dp || maxHeight < 440.dp
         val narrowHeader = maxWidth < 720.dp || narrowForText()
+        val windowW = maxWidth
         val winStyle = WindowLook.current()
         Box(
             Modifier
@@ -479,7 +485,7 @@ fun SettingsDialog(
                 .fillMaxWidth(if (compact) 0.98f else 0.94f)
                 .fillMaxHeight(if (compact) 0.96f else 0.94f)
                 // (Update 493: the frame follows the home layout when that's switched on — WindowLook; as before otherwise.)
-                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (compact) 16.dp else 24.dp, compact, com.shelf.launcher.data.Features.pixelUi.value)))
+                .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (compact) 16.dp else 24.dp, compact, com.shelf.launcher.data.Features.pixelUi.value, WindowLook.layoutCorner())))
         ) { WindowColors(winStyle) {
             Column(Modifier.fillMaxSize()) {
                 // Header: icon badge + title + subtitle, close button at the end.
@@ -517,7 +523,7 @@ fun SettingsDialog(
                     if (!compact) {
                         ShelfTextField(
                             searchQuery, { searchQuery = it }, "Search settings",
-                            modifier = Modifier.width(280.dp), leadingIcon = Icons.Filled.Search
+                            modifier = Modifier.width(settingsSearchWidth(windowW.value).dp), leadingIcon = Icons.Filled.Search
                         )
                         Spacer(Modifier.width(12.dp))
                     }
@@ -1383,7 +1389,7 @@ private fun ThemeContent(
         FoldGroup("Colours & look", summary = "Colours, blur, dim, motion", key = "theme_look") {
             ThemeLookCard(currentTheme)
         }
-        FoldGroup("Favourites & rotation", summary = "Themes that change by themselves", key = "theme_rotation") {
+        FoldGroup("Favorites & rotation", summary = "Themes that change by themselves", key = "theme_rotation") {
             ThemeRotationCard()
         }
         // Your own animated themes and music visualizers (a checked, size-capped text file each), and how to make one.
@@ -2911,9 +2917,9 @@ private fun BackupContent(onRunSetup: () -> Unit) {
         ) { includeGameData = !includeGameData }
         Spacer(Modifier.height(4.dp))
         MutedNote(
-            if (includeGameData) "Game details, artwork choices, favourites, playtime and achievement matches go along — " +
+            if (includeGameData) "Game details, artwork choices, favorites, playtime and achievement matches go along — " +
                 "only useful if the other device has the same games in the same folders."
-            else "Settings and accounts only. Each device keeps its own game details, favourites and playtime."
+            else "Settings and accounts only. Each device keeps its own game details, favorites and playtime."
         )
         Spacer(Modifier.height(10.dp))
         Chip(
@@ -3287,11 +3293,13 @@ private fun NavItem(entry: SettingsCategory, selected: Boolean, onClick: () -> U
             modifier = Modifier.size(18.dp)
         )
         Spacer(Modifier.width(12.dp))
-        Text(
+        // (835, D615: "Updates & downloads" was the one entry on two lines - a hair too wide at 14 sp. An entry steps down to
+        // SETTINGS_NAV_MIN_SP to keep one line like the others; at larger text it still wraps whole, never cut.)
+        FitText(
             entry.label,
             color = if (selected) onAccentColor() else ShelfTheme.colors.textPrimary,
-            fontSize = 14.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxSize = 14.sp, minSize = SETTINGS_NAV_MIN_SP.sp, maxLines = 1,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, wholeWords = true,
             // Update 202: weighted (without filling) so the update dot below always has room beside a long label.
             modifier = Modifier.weight(1f, fill = false)
         )
@@ -3787,7 +3795,7 @@ private fun RealMediaReport() {
             color = com.shelf.launcher.ui.theme.Ds.warning, fontSize = 12.sp, lineHeight = 15.sp
         )
     } else {
-        MutedNote("Nothing looked up since Voltcap started. The counts show here while Scrape spines now, Only the missing real covers or Get everything run.")
+        MutedNote("Nothing looked up since Voltcap started. The counts show here while Scrape spines now, Only the missing real covers or Fetch everything missing run.")
     }
     Spacer(Modifier.height(8.dp))
     val lib = R.library
@@ -4068,7 +4076,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
         // Update 488 (K1): Tile home's own room between the tiles (100 % = as before).
         if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.TILES) {
             PercentSlider("Game spacing", com.shelf.launcher.data.Features.tilesSpacing.state.value,
-                { com.shelf.launcher.data.Features.tilesSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" })
+                { com.shelf.launcher.data.Features.tilesSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" })
             Spacer(Modifier.height(8.dp))
         }
         // The style homes (Dashboard, Live tiles, Side menu, Cross menu, Spotlight, Icon bar): each its own options (StyleHomeSettings.kt).
@@ -4154,7 +4162,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 },
                 // The slider runs 0–100 over the size range; show the real size.
                 valueText = { v ->
-                    "${((com.shelf.launcher.data.TILE_SCALE_MIN + v * (com.shelf.launcher.data.TILE_SCALE_MAX - com.shelf.launcher.data.TILE_SCALE_MIN) / 100) / 5) * 5}%"
+                    "${((com.shelf.launcher.data.TILE_SCALE_MIN + v * (com.shelf.launcher.data.TILE_SCALE_MAX - com.shelf.launcher.data.TILE_SCALE_MIN) / 100) / 5) * 5} %"
                 }
             )
             MutedNote("Bigger tiles for small screens. The name, round buttons and category pills grow with them.")
@@ -4184,7 +4192,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             // Update 488 (K1): the Voltcap row's own room between the games (100 % = as before).
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) PercentSlider(
                 "Game spacing", com.shelf.launcher.data.Features.rowSpacing.state.value,
-                { com.shelf.launcher.data.Features.rowSpacing.value = it.coerceIn(50, 300) }, min = 50, max = 300, valueText = { "$it%" }
+                { com.shelf.launcher.data.Features.rowSpacing.value = it.coerceIn(50, 300) }, min = 50, max = 300, valueText = { "$it %" }
             )
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) FormGap(6f)
             // "Wide for the first game only" makes sense only with the game you're on at the left end.
@@ -4228,7 +4236,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 // (Batch 520, K1: the Game grid's room between the cards, 100 % = as before.)
                 if (layout == com.shelf.launcher.data.HomeLayout.GRID) PercentSlider(
                     "Game spacing", com.shelf.launcher.data.Features.gridSpacing.state.value,
-                    { com.shelf.launcher.data.Features.gridSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it%" }
+                    { com.shelf.launcher.data.Features.gridSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250, valueText = { "$it %" }
                 )
                 MutedNote(
                     if (now == 0) "Auto: as many as fit at the card size above."
@@ -4267,7 +4275,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
         }
         MutedNote(
             when (com.shelf.launcher.data.Features.mixedArt.state.value) {
-                com.shelf.launcher.ui.MixedArt.BASIC -> "Where the games come from several consoles (Recently played, Favourites, a mixed category…) box art, cartridges and discs stay as picked, each in its own shape, fitted to the same slot."
+                com.shelf.launcher.ui.MixedArt.BASIC -> "Where the games come from several consoles (Recently played, Favorites, a mixed category…) box art, cartridges and discs stay as picked, each in its own shape, fitted to the same slot."
                 com.shelf.launcher.ui.MixedArt.AS_CHOSEN -> "Mixed lists use the game look above as it is: each console's own cartridge / disc shape, so sizes can differ."
                 com.shelf.launcher.ui.MixedArt.COVER -> "Every game in a mixed list as its cover."
                 com.shelf.launcher.ui.MixedArt.CAPSULE -> "Every game in a mixed list as its wide capsule."
@@ -4625,8 +4633,8 @@ private fun CardShapeCard(appearance: AppearanceSettings, onChange: (AppearanceS
         item { m ->
             SwitchRow(
                 icon = Icons.Filled.Star,
-                title = "Favourite star",
-                subtitle = "The small star on covers of your favourites.",
+                title = "Favorite star",
+                subtitle = "The small star on covers of your favorites.",
                 checked = appearance.favoriteStar,
                 onChange = { onChange(appearance.copy(favoriteStar = it)) },
                 modifier = m
@@ -4657,7 +4665,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
             SwitchRow(
                 icon = Icons.Filled.VideogameAsset,
                 title = "Buttons on the wide capsule",
-                subtitle = "Play, favourite and ••• on the game you're on.",
+                subtitle = "Play, favorite and ••• on the game you're on.",
                 checked = appearance.bannerButtons,
                 onChange = { onChange(appearance.copy(bannerButtons = it)) },
                 modifier = m
@@ -5217,7 +5225,7 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
                 Spacer(Modifier.height(8.dp))
                 ChipFlow {
                     listOf(25, 50, 75, 100).forEach { v ->
-                        Chip("$v%", accent = appearance.soundVolume == v) { onChange(appearance.copy(soundVolume = v)) }
+                        Chip("$v %", accent = appearance.soundVolume == v) { onChange(appearance.copy(soundVolume = v)) }
                     }
                 }
             }
@@ -5782,7 +5790,7 @@ private fun ProgressRow(entry: RaCompletionEntry, onClick: (() -> Unit)? = null)
                     modifier = Modifier.weight(1f, fill = false))
                 if (award != null) {
                     Spacer(Modifier.width(6.dp))
-                    Text(award.label.uppercase(), color = ShelfTheme.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text(award.label.uppercase(), color = winAccentInk(), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Text(entry.ConsoleName ?: "", color = ShelfTheme.textMuted, fontSize = 11.sp)
@@ -5799,7 +5807,7 @@ private fun ProgressRow(entry: RaCompletionEntry, onClick: (() -> Unit)? = null)
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text("${(fraction * 100).toInt()}%", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("${(fraction * 100).toInt()} %", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text("$earned/$possible", color = ShelfTheme.textMuted, fontSize = 11.sp)
         }
     }
@@ -5839,7 +5847,7 @@ private fun AwardRow(entry: RaCompletionEntry, onClick: (() -> Unit)? = null) {
                 .background(tint.copy(alpha = 0.18f))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {
-            Text(award.label, color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(award.label, color = tint.onWindow(), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
     }
@@ -6331,7 +6339,7 @@ private fun CarouselTiltChoices() {
         ChipFlow { Chip((if (sp) "✓ " else "") + "Spines aside", accent = sp) { f.spineLook.value = !sp } }
     }
     Spacer(Modifier.height(6.dp))
-    PercentSlider("Spacing", f.carouselGap.state.value, { f.carouselGap.value = (it / 5) * 5 }, min = 60, max = 160, valueText = { "$it%" })
+    PercentSlider("Spacing", f.carouselGap.state.value, { f.carouselGap.value = (it / 5) * 5 }, min = 60, max = 160, valueText = { "$it %" })
     // Update 185: the gap set by hand alone, or wider for a short list.
     SwitchRow(
         Icons.Filled.ViewInAr, "Spread out a short list",
@@ -6687,7 +6695,7 @@ internal fun GameSizeSlider(a: AppearanceSettings, onChange: (AppearanceSettings
         if (GameSize.stepsOnly(a.homeLayout)) "Game size (fine)" else "Game size",
         GameSize.sliderPct(a).coerceIn(range),
         { GameSize.setSlider(a, (it / 5) * 5, onChange) },
-        min = range.first, max = range.last, valueText = { "$it%" }
+        min = range.first, max = range.last, valueText = { "$it %" }
     )
 }
 

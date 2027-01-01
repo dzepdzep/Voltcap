@@ -81,7 +81,7 @@ internal fun ResetAppCard() {
         SectionLabel("Reset app")
         MutedNote(
             "Reset settings puts every look and behaviour setting back to its default: layout, theme, game look, R1 tiles, " +
-                "music player, sounds. Your games, play time, favourites, collections, saved art, ROM folders and sign-ins stay. " +
+                "music player, sounds. Your games, play time, favorites, collections, saved art, ROM folders and sign-ins stay. " +
                 "Reset everything wipes Voltcap's data on this device, like a fresh install."
         )
         Spacer(Modifier.height(8.dp))
@@ -109,7 +109,7 @@ internal fun ResetAppCard() {
         }) {
                     MutedNote(
                         if (ask == 1) "Voltcap restarts with its default look and behaviour. Your library, saves and accounts are kept."
-                        else "This deletes Voltcap's data on this device: settings, play time, favourites, saved art, and sign-ins. " +
+                        else "This deletes Voltcap's data on this device: settings, play time, favorites, saved art, and sign-ins. " +
                             "Game files and saves on the device are not touched. It can't be undone."
                     )
         }
@@ -149,7 +149,7 @@ internal fun DeviceCompatCard() {
         }
         Spacer(Modifier.height(10.dp))
         MutedNote(
-            "Settings that move to another device with a backup: looks, layout, themes, categories, favourites. " +
+            "Settings that move to another device with a backup: looks, layout, themes, categories, favorites. " +
                 "Settings that only make sense here (ROM folders, emulators, second-screen layouts, R1 tile order, lights, power tuning) " +
                 "stay on this device, and sign-ins are never exported. Here: ${files.count { it == SettingsScope.GLOBAL }} portable, " +
                 "${files.count { it == SettingsScope.DEVICE }} for this device only."

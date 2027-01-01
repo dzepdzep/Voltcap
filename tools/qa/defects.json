@@ -1,5 +1,5 @@
 {
- "_about": "VoltCap defect database (tools/qa). status: open | fixed (code changed, compiled) | verified (re-run on device shows it gone) | wontfix | suspect (needs evidence). Add one entry per defect; never delete \u2014 mark it.",
+ "_about": "VoltCap defect database (tools/qa). status: open | fixed (code changed, compiled) | verified (re-run on device shows it gone) | wontfix | suspect (needs evidence). Add one entry per defect; never delete \u2014 mark it. DS607-DS656: found on the second-screen line (joined in update 935); in its code, tests and notes they are still called D607-D656, numbers this line had given to other findings.",
  "defects": [
   {
    "id": "D1",
@@ -210,7 +210,9 @@
    "severity": "medium",
    "status": "wontfix",
    "found": "suite A/B idlecalm",
-   "note": "pass 3: the background is 'Art + videos': the game's clip plays behind the row (frame-diff heatmap of a 4 s idle recording: the whole backdrop changes, ~30 fps; churn shows only the clip's clock). By design until Rest (Settings \u203a Device \u203a Battery saver). gfxinfo 'janky' % is meaningless for a 30 fps clip on a 120 Hz panel. Possible later optimisation: a SurfaceView clip would not redraw Voltcap's UI each clip frame."
+   "note": "pass 3: the background is 'Art + videos': the game's clip plays behind the row (frame-diff heatmap of a 4 s idle recording: the whole backdrop changes, ~30 fps; churn shows only the clip's clock). By design until Rest (Settings \u203a Device \u203a Battery saver). gfxinfo 'janky' % is meaningless for a 30 fps clip on a 120 Hz panel. Possible later optimisation: a SurfaceView clip would not redraw Voltcap's UI each clip frame.",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "hardware_844": "A minute untouched: Bubble home 2230 pictures on the main screen and 1377 on the lower one, Night menu 2233 and 0; 1 to 3 late. qa-842 had 49 a second. The dashboard was not measured again."
   },
   {
    "id": "D19",
@@ -13015,6 +13017,620 @@
     "app/src/main/java/com/shelf/launcher/ui/WidgetBoard.kt"
    ],
    "fix": "934: a widget still empty 1.5 / 4 / 10 s after it was put on the board gets a new view and its size again (AppWidgetView, widgetShows). Cause of the lost first picture not proven. WidgetGames931RoboTest."
+  },
+  {
+   "id": "DS607",
+   "title": "A game whose picture link fails to load (file gone, card unmounted, offline) is an empty tile with no name in the layouts that draw their own cards: Voltcap row, Grid, Airy, Bubbles, Blades, Card binder, File select, Orbit deck, Memory card, Pocket ribbon, Pocket camera, Rental shop, the TV room's tiles and plain covers (its console cases: D611)",
+   "rule": "VISUAL",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-31 whole-UI review (cloud gallery, 640 x 427 dp): two fixture games whose pictures were not there (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SlotImage.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
+    "app/src/test/java/com/shelf/launcher/ui/FailedArt835RoboTest.kt"
+   ],
+   "fix": "the shared picture slot (SlotImage), HeldImage and the 3D pieces' loader remember every failed link (StyleArtFailed, as StyleArt did since 810); StyleCtx.cover / wide / backdrop, the Voltcap row's card, Grid and the TV room count a failed link as none, so the place's own no-picture look shows (the console's picture and the name); asked again after 5 minutes"
+  },
+  {
+   "id": "DS608",
+   "title": "Side menu: the console and time played under the capsule share one line that shrinks to 6 sp - too small to read on a handheld",
+   "rule": "VISUAL",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-31 whole-UI review (cloud gallery, 640 x 427 dp, x1.0) (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleSideMenu.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SideFacts835Test.kt"
+   ],
+   "fix": "a line each (console, time played), 8.5 sp stepping down to 7 sp at the least, in the room the capsule already keeps free (160 dp as before)"
+  },
+  {
+   "id": "DS609",
+   "title": "Settings wording slips: slider values written '42%' where every other value is '42 %'; 'Settings > Updates' (the page is 'Updates & downloads', paths use the arrow); 'Build 83 - installed ?' when the install date is unknown; a note names the button 'Get everything' (it is 'Fetch everything missing'); double spaces before '(needed)' / '(optional)' in Permissions",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER of every Settings page)",
+   "found": "2026-12-31 whole-UI review (Settings sheet, 960 x 2600 dp, x1.0)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsSlider.kt",
+    "app/src/main/java/com/shelf/launcher/ui/UpdatesUi.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PermissionsSetup.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt"
+   ],
+   "fix": "the five texts corrected; words only, no setting or stored value touched"
+  },
+  {
+   "id": "DS610",
+   "title": "'Favorite' and 'Favourite' are both used in the app's texts (buttons and Settings say Favorite / Favorites, about 60 other texts say favourites; the rest of the app is British: colour, centre)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - owner 31 Dec: 'use favorite'. Every text the app shows writes Favorite / Favorites (54 lines, 28 files; no stored name, key or category id touched); the other spelling still finds the settings in the search. Rest835RoboTest.oneSpellingOnScreen",
+   "found": "2026-12-31 whole-UI review (source texts)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameOptionsDialog.kt"
+   ]
+  },
+  {
+   "id": "DS611",
+   "title": "TV room (and the other homes that stand games in the consoles' own cases): a game without a cover, or whose cover can't be loaded, is an empty case - no picture, no name (only the game you're on is named, under the TV)",
+   "rule": "R25",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - owner 31 Dec: 'fix the rest too'. The case writes the game's name in its window (the name plate Game shelf had since 829, now inside CoverCase for every layout), also when the cover's link failed. Covers, scans and custom art untouched. Cloud verified (CLOUD RENDER, TV room); the owner sees the before / after; HW-59 on a handheld",
+   "found": "2026-12-31 whole-UI review (cloud gallery, TV room, two PlayStation games whose pictures were not there) (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/Carousel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt"
+   ]
+  },
+  {
+   "id": "DS612",
+   "title": "Settings header at larger text on a small screen (640 dp wide, x1.3): the page's description beside the search field has four lines of some 22 letters and ends mid-sentence ('... size and text, effects and') on Home, Game look, Theme, Screensaver, Categories, Overlay, Updates & downloads",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER 640 x 2600 dp, x1.3: the blurb whole on Home, Theme, Categories, Updates & downloads)",
+   "found": "2026-12-31 whole-UI review, CLOUD RENDER of every Settings page at x1.3",
+   "evidence": "app/build/settings827/640x2600_x1.3 before / after; SettingsHeader835Test.kt",
+   "fix": "The blurb is a FitText (12 sp down to 9.5 sp, whole words, a fifth line, then a slide - never an end without the rest) and the search field is 200 dp instead of 280 dp on a window narrower than 760 dp (settingsSearchWidth). HW-59 step 5 on a handheld."
+  },
+  {
+   "id": "DS613",
+   "title": "Arctic hub: the time is shown twice - on the navigation rail (its own clock, on by default) and in the status bar",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER)",
+   "found": "2026-12-31 whole-UI review (cloud gallery)",
+   "evidence": "Rest835RoboTest.arcticShowsOneClock",
+   "fix": "The rail's clock marks OwnClock (Update 333's rule: one clock on screen), so the status bar leaves its own out while 'Clock on the rail' is on; off, the status bar's clock is back."
+  },
+  {
+   "id": "DS614",
+   "title": "Game windows, Achievements: a closed row's description is one line that ends at the panel's edge on the narrow pages (Game shelf, Coverflow details, Case stacks, the Pocket windows) until the row is opened",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER of every window's Achievements page, x1.0 and x1.3)",
+   "found": "2026-12-31 whole-UI review (page sheets)",
+   "evidence": "Rest835RoboTest.aClosedAchievementRowHasTwoLinesForItsDescription",
+   "fix": "WIN_ACH_REST_LINES = 2: the description of a closed row takes two lines before it slides, in the 34 windows that gave it one (the terminal keeps its one line per entry). A row whose description fits one line is as tall as before."
+  },
+  {
+   "id": "DS615",
+   "title": "Settings side menu: 'Updates & downloads' is the only entry on two lines",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER)",
+   "found": "2026-12-31 whole-UI review",
+   "evidence": "Rest835RoboTest.theSideMenusLongestEntryKeepsOneLine",
+   "fix": "The entry's name is a FitText: 14 sp down to 12 sp to keep one line; at larger text it still wraps whole."
+  },
+  {
+   "id": "DS616",
+   "title": "Circuit board at larger text: the silkscreen labels (U1, U2 ...) stand half behind the next chip",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER x1.0 / x1.3)",
+   "found": "2026-12-31 whole-UI review (D474 had left it as the board's printing)",
+   "evidence": "Rest835RoboTest.circuitLabelsFitTheGap",
+   "fix": "The label is printed in the strip between its chip and the line, at the chip's outer corner (half a chip of room) instead of beside the chip (a quarter of a chip, under the next one); circuitLabelSp keeps it 10 dp on screen at every text size, smaller on a narrow chip, none under 6.5 dp."
+  },
+  {
+   "id": "DS617",
+   "title": "Record crate's game window at larger text: the track list (the facts) shows one row and most of the next, cut above PLAY",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (835) - cloud verified (CLOUD RENDER x1.3)",
+   "found": "2026-12-31 whole-UI review (page sheets)",
+   "evidence": "Rest835RoboTest.theCratesTrackListMeasuresAWholeRow",
+   "fix": "The list's view ends on a whole row (674g), but the row was measured inside its 2 + 2 dp padding - 4 dp short. Measured with its padding."
+  },
+  {
+   "id": "DS618",
+   "title": "Regression from D614 (835): at the largest text on the smallest handheld the first achievement of a game window opens cut at the list's edge (ten layouts)",
+   "rule": "R26",
+   "severity": "high",
+   "release_blocking": true,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (836) - cloud verified (AchFirstRowRoboTest 313, AchFirstRowRpc682rRoboTest)",
+   "found": "2026-12-31 GitHub CI run 52971087566 on ebc3242b: AchFirstRowRoboTest, 28 cases at x1.3 (Side menu, Timeline, Memory card, Cardboard box, Airy home, Cube menu, Live tiles, Disc station, Layout Studio, Pocket classic). Not caught before the push: the 835 run in the cloud did not include this test.",
+   "evidence": "AchFirstRowRoboTest; Rest835RoboTest.aClosedAchievementRowHasTwoLinesForItsDescription (winAchRestLinesFor)",
+   "fix": "The description's second line (D614) is given only by a list with the room for a two-line row whole: NativeRows records its room before its rows are built (NativeRowsCtl.room), the rows ask winAchRestLines(). A lower list keeps one line that slides when the row is lit, as before 835."
+  },
+  {
+   "id": "DS619",
+   "title": "Lower screen: holding a direction asks RetroAchievements, Steam and the game databases about EVERY game you pass (nine requests for nine games), in the eight companions that show a story or achievements",
+   "rule": "PERF",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842RoboTest.onlyTheGameYouRestOnIsAskedAbout (840: Game 02 to Game 10 all asked for); docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "LowerNeeds (LowerHalf.kt): asked once you rest 0.3 s on a game, as the layouts on the upper screen do; a list that is here already is not asked for again.",
+   "hardware_842": "Tried: the log has no line for these requests."
+  },
+  {
+   "id": "DS620",
+   "title": "Lower screen: the next game's story opens where the last one had been scrolled to (Back of the case, Cover story, Sleeve notes)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842RoboTest.aNewStoryStartsAtItsTop (840: 529 px down); docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "LowerRead keeps its scroll position per text: a new text starts at its top.",
+   "hardware_842": "Tried: the notes were too short to scroll."
+  },
+  {
+   "id": "DS621",
+   "title": "Lower screen: a Steam achievement says \"null pts\" (track list) and \"null points\" (next to earn)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842RoboTest.aSteamAchievementHasNoPointsToShow",
+   "fix": "lowerPoints: no points, nothing written."
+  },
+  {
+   "id": "DS622",
+   "title": "Trophy shelf says \"Every achievement here is earned\" for a game with 3 of 40 while its list is not here yet (also offline); the card binder and the track list said \"none known\"",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842), verified on hardware (31 Dec 2026, AYN Thor, qa-842-b28664d)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842RoboTest.aListThatIsNotHereYetIsNotAFinishedOne; docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "\"Every one is earned\" only when earned = all; else lowerNoAchievements: loading / not here yet / none known.",
+   "hardware_842": "Next to earn shown, never 'every achievement earned' while some are open."
+  },
+  {
+   "id": "DS623",
+   "title": "Disc station's lower screen: \"Size\" of a game that is a folder or a cue / m3u sheet is the size of the folder entry or the sheet (4 KB, 90 bytes)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842), verified on hardware (31 Dec 2026, AYN Thor, qa-842-b28664d)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842Test.theSizeIsTheGamesOwnFile; docs/qa-evidence/hw-20261231-842/RESULTS.md",
+   "fix": "lowerFileSize: no size line for a folder or a sheet.",
+   "hardware_842": "Cue game: no Size line."
+  },
+  {
+   "id": "DS624",
+   "title": "System status says \"Not signed in\" when only Steam is connected",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (842) - cloud verified; hardware NOT TESTED (HW-61 step 11)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842Test.theWords",
+   "fix": "lowerAccounts names both."
+  },
+  {
+   "id": "DS625",
+   "title": "Pocket Quest's quest log: a tap on \"One hour in\" or \"Seasoned\" (hours played, done or not) starts the game",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame; docs/qa-evidence/hw-20261231-843/RESULTS.md; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "842: only \"Start this game once\" starts it. 844: for a game never played too - the quest says itself whether it starts the game (LowerQuest.starts). Test: LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame.",
+   "hardware_843": "Tap on 'One hour in', never played: startGame asked for (blocked). LowerCompanions2.kt: all three rows play while lastPlayed is null. A played game NOT TESTED.",
+   "hardware_844": "Never played: 'One hour in' (twice) and 'Seasoned' (twice) start nothing and open the game's window (with a window open the tap closes it), 'First steps' asks for the start (blocked). A played game NOT TESTED."
+  },
+  {
+   "id": "DS626",
+   "title": "Live tiles' lower screen: white words on the theme colour, 2.1 : 1 on Voltcap orange",
+   "rule": "VISUAL",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
+   "evidence": "LowerFixes842RoboTest.theLiveTilesPlateIsDeepEnoughForItsWords; app/build/companion838/LIVE_*.png; docs/qa-evidence/hw-20261231-842/RESULTS.md; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "The plate is deepened exactly as the layout's own tiles on the upper screen (liveTileBg, 4.5 : 1); the small words 0.92 instead of 0.78. | 843: deeper still (5.6 : 1 on the plate), so white reads 4.5 : 1 in the lighter tiles that lie on it too.",
+   "hardware_842": "Readable; white on (164,112,44).",
+   "hardware_843": "White in the tiles 5.1 : 1."
+  },
+  {
+   "id": "DS627",
+   "title": "Windows follow the home layout: 'Sort games' stays brown and orange in Terminal, Arcade, Bubble home and Card binder",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SortDialog.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: every menu window (ShelfMenuDialog: Sort games, a game's options, collections, lights ...) takes the layout's window as Settings does. Test: ThorFixes843RoboTest.theMenusWearTheLayoutsWindow.",
+   "hardware_843": "Sort games in four layouts, Options in Terminal, Arcade, Card binder."
+  },
+  {
+   "id": "DS628",
+   "title": "Windows follow the home layout, pale layouts (Bubble home, Card binder), Achievements: 'Rare' light blue 1.8 to 2.0 : 1, the empty part of the progress meter 1.0 to 1.1 : 1",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WindowLook.kt; app/src/main/java/com/shelf/launcher/ui/AchievementListDialog.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: rarity words are deepened until they read 4.5 : 1 on a pale window (Color.onWindow), the meter's outline and empty cells use the window's writing colour (inkTint). Dark windows unchanged. Test: ThorFixes843RoboTest.achievementsReadOnAPaleWindow (every layout).",
+   "hardware_843": "Rare 4.5 : 1, on the lit row 3.9; the meter's empty part can be seen."
+  },
+  {
+   "id": "DS629",
+   "title": "Pocket Quest's lower screen by pad: the lit quest's points are yellow on gold (1.4 : 1), its small line 1.9 : 1",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: every word on a lit row takes one dark or light ink that reads on the key (LowerLook.onLit, litInk); white on a pale accent key is near-black now. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen (every layout).",
+   "hardware_843": "Pocket Quest's points 11.9 : 1, Side panels' row 8.8. Lit keys: D633."
+  },
+  {
+   "id": "DS630",
+   "title": "Lower screen: 'Player' (Cinema) and the Music row (Circuit board) do nothing while no song plays: showMusicPopup is set back at once without a word",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions2.kt; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: with no song playing Player / Music open the music library, as the app's own Music button does. No automatic test (it sits in LauncherScreen).",
+   "hardware_843": "Player and Music open the music library."
+  },
+  {
+   "id": "DS631",
+   "title": "Lower screen, a game without a cover: the white name on the pale tile is faint (Spotlight, Bubble home, Magazine 2.0 : 1, Cardboard box 2.8 : 1)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (843), verified on hardware (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "found": "31 Dec 2026, AYN Thor, qa-842-b28664d, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-842/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions.kt; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "fix": "843: on a pale layout the empty tile is a plain pale one with the layout's dark ink. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen.",
+   "hardware_843": "8.7 to 12.1 : 1."
+  },
+  {
+   "id": "DS632",
+   "title": "Windows follow the home layout: Save sync, Cloud (Google Drive) and 'No manual yet' stay brown and orange in every layout (ShelfDialog without layoutAware)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
+   "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; app/src/main/java/com/shelf/launcher/ui/SaveSyncUi.kt; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: ShelfDialog and the shared popup card take the layout's window by default; white writing made for a dark window takes the window's ink. Test: Dialogs844RoboTest (every popup, words at 3 : 1 or better), PopupRest844RoboTest.",
+   "hardware_844": "Save sync and Cloud in Bubble home, Card binder, Pocket camera, Terminal; 'No manual yet' in Terminal and 18 more layouts; + Add in the same four (its 'Done': D637)."
+  },
+  {
+   "id": "DS633",
+   "title": "Lower screen: white words on pale keys: Side panels' Play 2.1 : 1, Bubble home's Start 2.3 and lit key 2.5, Disc station's lit key 2.8",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
+   "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: a lit key's word takes the ink that reads on it. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen.",
+   "hardware_844": "Side panels' Play 8.8 : 1, Bubble home's Start 7.0, Disc station's lit key dark ink. Side panels' lit ROW: D638."
+  },
+  {
+   "id": "DS634",
+   "title": "A popup with a long name in Pocket camera's typeface never came to rest: the name's box was measured over and over",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844); opens at once on hardware, at rest not settled (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
+   "found": "2026-12-31 cloud, while checking D632 (HomeAddSheet on CAMERA)",
+   "evidence": "PopupRest844RoboTest; TextLoop844RoboTest; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: the text decides once per width whether it slides (SlideRoom, steadyRoom).",
+   "hardware_844": "+ Add in Pocket camera stands 0.5 s after the press. Pictures drawn with it open: 481 in 4 s the first time, 0 in 2.5 s the second time; Card binder 0 in 4 s. Bubble home and Terminal draw by themselves behind it."
+  },
+  {
+   "id": "DS635",
+   "title": "The lower screen repeats the main one (name, cover, played, achievements, clock, battery, category, 3 / 12) and stands in another colour world than its layout",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
+   "found": "2026-12-31, the owner: \"i dont want the 2nd screen to be the same stuff as on the main screen, i want it to be more like a continuation of it\"",
+   "evidence": "cloud pairs of all 47 layouts, main screen above lower screen (StatusGallery791 thor mode + Companion838); docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: LowerGround.kt (the home's own scene runs on below, still), LowerMore.kt (pictures, story left, next achievement), every companion without its repeats. Test: Continue844RoboTest, Companion838RoboTest (no lower screen says the name, a clock, a battery or a place again).",
+   "hardware_844": "14 pairs: no name, cover, clock, battery or '3 / 12' repeated, ground continues, words readable; ten games stepped in Magazine, filmed, no flash."
+  },
+  {
+   "id": "DS636",
+   "title": "Achievements on a dark window: the rarity words on the lit row can hardly be read (Terminal: 'Rare' 2.99 : 1)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
+   "found": "2027-01-01 cloud, Dialogs844RoboTest on TERMINAL",
+   "evidence": "Dialogs844RoboTest (fails before, passes after); ThorFixes843RoboTest in every layout; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: onWindow lightens a tone that reads under 4.2 : 1 on the row; the ones that read stay as they are.",
+   "hardware_844": "'Rare' on Terminal's lit row 4.3 : 1."
+  },
+  {
+   "id": "DS637",
+   "title": "Large text: Night menu's Continue stood on the edge of its page, Rental shop's RENT & CONTINUE filled its key from edge to edge",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish922RoboTest.nightsPageStaysClearOfItsKeys",
+   "fix": "WinScenes.kt (nightPageWidth), WinScenesConsole.kt."
+  },
+  {
+   "id": "DS638",
+   "title": "Coverflow details' window: with More open the game's name was gone though there was room for it",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit.",
+   "hardware_846": "Coverflow details > More: the name stays above the keys."
+  },
+  {
+   "id": "DS640",
+   "title": "Rental shop, Cardboard box, Record crate, Storage boxes, Disc station, Game shelf: popups and Settings open in the plain dark window instead of the layout's look",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "WindowFamilies838RoboTest.theSeedAndTheSwitch (fails before); Dialogs844 on all six; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "WindowLook.styleFor: these six take the LAYOUT family.",
+   "hardware_846": "'Windows follow' on: Settings, Sort games, Achievements in Rental shop, Cardboard box, Record crate, Storage boxes, Disc station, Game shelf: their own paper, readable."
+  },
+  {
+   "id": "DS641",
+   "title": "The R1 panel kept the theme's plain window while every other window follows the layout; on a pale layout its small words were faint",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "R1Panel831RoboTest.thePanelReadsInEveryLayoutsWindow (3 : 1 in every layout); docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "NotificationsPanel.kt: WindowLook frame and colours as in DialogChrome; the small words in the window's ink; tile names in the plain face in the typewriter layouts.",
+   "hardware_846": "R1 panel in Rental shop, Cardboard box, Record crate, Storage boxes, Game shelf, Terminal, Bubble home, Pocket camera: the same look, first press, R1 / L1 pages as before."
+  },
+  {
+   "id": "DS642",
+   "title": "Pale windows: a panel's foot was shaded with as much black as a dark one's, a dirty grey",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "popup renders before and after",
+   "fix": "VoltUi.voltSurface: a pale panel is lit from above and hardly shaded."
+  },
+  {
+   "id": "DS643",
+   "title": "Live tiles: some windows (folder icon, guide, save questions) had a pale frame round a dark panel: the frame worked its colours out again from the window's own",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "R1Panel831RoboTest.thePanelReadsInEveryLayoutsWindow (Live tiles 1.2 : 1 before)",
+   "fix": "WindowLook.kt: one colour family per window (LocalLayoutTokens)."
+  },
+  {
+   "id": "DS644",
+   "title": "Category screens: Archive's labels and the game count on pale looks were faint, System Blades' name at the right stood half behind the open blade",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "popup renders before and after",
+   "fix": "CategoryLooks.kt, PlatformBrowser.kt: as on claude/volt-iq-museum since 837."
+  },
+  {
+   "id": "DS639",
+   "title": "Arcade's window: INSERT COIN blinked to nothing, so a still moment showed an empty line",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders",
+   "fix": "WinScenesArcade.kt: it blinks between bright and dim."
+  },
+  {
+   "id": "DS645",
+   "title": "Backgrounds with straight cuts, white slabs or squashed covers (twelve scenes)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "browser drawings, 1280x720; docs/qa-evidence/hw-20270101-846/RESULTS.md; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "As D982 to D984 of claude/volt-iq-museum.",
+   "hardware_846": "Leaf shade, Summer festival, Cover tunnel, Hex lattice: the scene; no straight cut seen, but the Voltcap row blurs them. Cover tunnel stands still without a song.",
+   "hardware_847": "Leaf shade, Summer festival, Cover tunnel, Hex lattice behind Case stacks, sharp: no straight cut, no white slab."
+  },
+  {
+   "id": "DS646",
+   "title": "A long song name on a label scene shrank to 18 px of 104 and was then cut with an ellipsis",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "code review; songLines tests",
+   "fix": "NowPlayingScene.songLines: two lines."
+  },
+  {
+   "id": "DS647",
+   "title": "File select: white names on yellow and pastel files, in the grid and in the window",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "contrast of the file colours (white 1.6 to 2.3 to 1); docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "StyleFileSelect.fsInk; heading and stars on a dark tab.",
+   "hardware_846": "A yellow file, its window, Details and Options: dark writing. A pastel one NOT TESTED."
+  },
+  {
+   "id": "DS648",
+   "title": "Edit Home, + Add: 'Done' at the foot of the popup is cut, only the upper half of its word shows (Bubble home, Pocket camera, Card binder, Terminal)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "found": "1 Jan 2027, AYN Thor, qa-844-d93f33e, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/HomeEdit.kt; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "846: HomeAddSheet is the shared window: its list scrolls, Done stands outside it (as on claude/volt-iq-museum since 837). ThorFixes846RoboTest.",
+   "note": "Called D637 in the Thor results of qa-844 (the number was taken here by 845 in the meantime).",
+   "hardware_846": "Bubble home, Terminal, Pocket camera: 'Done' whole, reached by the D-pad; B closes, Edit Home stays."
+  },
+  {
+   "id": "DS649",
+   "title": "Lower screen, Side panels: on the lit row of 'System status' the first word (Account, Cloud saves, Notifications, Music) stays pale on light green, 1.8 : 1",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "found": "1 Jan 2027, AYN Thor, qa-844-d93f33e, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "846: LowerCompanions3.CStatus draws a lit row with the lit row's own colours. ThorFixes846RoboTest (1.8 : 1 on the old code, as on the Thor).",
+   "note": "Called D638 in the Thor results of qa-844 (the number was taken here by 845 in the meantime).",
+   "hardware_846": "Account, Cloud saves, Notifications, Music: both words 9.0 : 1."
+  },
+  {
+   "id": "DS650",
+   "title": "Library panel, a game's window (first page, Options): the game's name is missing when its logo can't be loaded; the banner is empty (Chrono Trigger on the test library, the same after 6 s)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: the name stands wherever a logo can't be loaded (LogoElseName).",
+   "hardware_847": "Chrono Trigger: the name on the first page, after 4 s, and in Options."
+  },
+  {
+   "id": "DS651",
+   "title": "Voltcap row, a game's window: a hole of about 86 px between the name and the console (two games of two; the museum build has none)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: no reserved empty lines under a short name, in 24 window heads.",
+   "hardware_847": "Seven windows: the line under the name follows at once."
+  },
+  {
+   "id": "DS652",
+   "title": "File select, a game's window: the story stops in the middle of a sentence with room below (plain Text with maxLines; the museum branch uses StoryPreview)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenes.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: the story is a StoryPreview: whole sentences, as many as the room takes.",
+   "hardware_847": "Three files: the story ends with a whole sentence."
+  },
+  {
+   "id": "DS653",
+   "title": "Dashboard on the lower screen, Music with nothing playing: one faint line in a large dark page; with the music layout 'Lyrics stage' (the default) MusicNothingYet is never reached",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: the Lyrics stage shows MusicNothingYet too.",
+   "hardware_847": "Record, sign, line and key."
+  },
+  {
+   "id": "DS654",
+   "title": "Dashboard on the lower screen, Art of a game whose picture can't be loaded: its name on plain black, not on the console's colour",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: a cover that can't be loaded leaves the console's picture on its colour with the name over it; achievement badges that can't be loaded show a cup.",
+   "hardware_847": "The name on the console's colour."
+  },
+  {
+   "id": "DS655",
+   "title": "Dashboard on the lower screen, Achievements with the Volt look: an empty place where an achievement's badge can't be loaded (VoltAchievementBoard uses a plain AsyncImage, 847's trophy is only in SecondScreenHome)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 848), not on hardware yet",
+   "found": "1 Jan 2027, AYN Thor, qa-847-f453166, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-847/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt",
+   "fix": "848: the Volt look's badges, the unlock notice and the covers beside a game's details have a sign or the console's picture where theirs can't be loaded (BadgeOrSign, DetailPicture). ThorFixes847RoboTest."
+  },
+  {
+   "id": "DS656",
+   "title": "Pocket Quest's game window, Achievements with one line in view: the first achievement shown 41 of 60 px at the normal text size (the window became too low in update 847)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 848), not on hardware yet",
+   "found": "1 Jan 2027 cloud, full check of qa-847 (AchFirstRowRoboTest[POCKET])",
+   "evidence": "AchFirstRowRoboTest; docs/qa-evidence/hw-20270101-847/RESULTS.md names the build",
+   "fix": "848: the window's right column is at least as high as the picture beside it, the keys at the picture's foot."
+  },
+  {
+   "id": "D1002",
+   "title": "Lower screen: a category picked by its name (the channel and console lists, the two category keys) went to the next one WITH games when the picked one was empty",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 935), not on hardware yet",
+   "found": "1 Jan 2027 cloud, CategoryPick893Test on the joined lines (the main screen has had it right since 893, D899)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/CategoryPick893Test.kt"
+   ],
+   "fix": "935: LowerHalf / LowerCompanions / LowerCompanions3 pick through openCategory, and the lower screen's actions carry it."
   }
  ]
 }

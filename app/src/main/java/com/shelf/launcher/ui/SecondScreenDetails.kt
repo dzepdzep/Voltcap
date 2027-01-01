@@ -120,7 +120,7 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                                 }
                                 // (Update 202: the scan at its own shape on the see-through stage — nothing drawn round it —
                                 // with its file's flat strips trimmed, coverModel / TrimMargins.kt.)
-                                else info.caseUrl?.let { AsyncImage(coverModel(it), game.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                                else DetailPicture(info.caseUrl, game)
                             } else if (tpl != null && hasMedia) {
                                 TemplateMedia(
                                     tpl, labelScan = info.labelUrl, cover = info.coverUrl, modifier = Modifier.fillMaxSize().padding(8.dp),
@@ -129,7 +129,7 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                             } else {
                                 // (Update 202: the cover at its own shape on the see-through stage — no card, colour or bars
                                 // round it — with its file's flat strips trimmed, coverModel / TrimMargins.kt.)
-                                info.coverUrl?.let { AsyncImage(coverModel(it), game.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                                DetailPicture(info.coverUrl, game)
                             }
                         }
                     }
@@ -203,4 +203,12 @@ private fun NoGameNote() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         EmptyState("Pick a game on the main screen and everything about it shows here.", icon = androidx.compose.material.icons.Icons.Filled.SportsEsports)
     }
+}
+
+/** 848 (D655): the scan or cover beside the details; the console's picture without one, or when it can't be loaded (it was an empty half). */
+@Composable
+private fun DetailPicture(url: String?, game: com.shelf.launcher.data.Game) {
+    val link = url.loadable()
+    if (link != null) AsyncImage(coverModel(link), game.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(), onError = { StyleArtFailed.note(link) })
+    else ConsolePicture(game.platform, Modifier.fillMaxSize().padding(12.dp))
 }

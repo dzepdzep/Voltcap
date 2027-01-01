@@ -775,7 +775,8 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                             ctx.summary?.let {
                                 Spacer(Modifier.height(8.dp))
                                 // (674h: the story gives way by design where the inset has no room left - Details has it whole.)
-                                Box(Modifier.semantics { this[QaClip.GivesWay] = true }) { StoryPreview(it, if (h > 420.dp) 5 else 3, Color.White.copy(alpha = 0.92f), keep = ctx.held) }
+                                // (847, D652: whole sentences, as many as the inset has room for - it stopped in the middle of one.)
+                                Box(Modifier.weight(1f, fill = false).semantics { this[QaClip.GivesWay] = true }) { StoryPreview(it, if (h > 420.dp) 8 else 5, Color.White.copy(alpha = 0.92f), keep = ctx.held) }
                             }
                         }
                     }

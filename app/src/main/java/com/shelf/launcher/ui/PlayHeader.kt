@@ -370,7 +370,7 @@ internal fun ShowcaseHeader(
 internal val HOME_HEADER_PARTS: List<Pair<String, String>> = listOf(
     "title" to "Title", "continue" to "Continue playing line", "PLAYED" to "Played", "ACHIEVEMENTS" to "Achievements",
     "LAST PLAYED" to "Last played", "TIME TO BEAT" to "Time to beat", "SCORE" to "Score", "play" to "Play button",
-    "fav" to "★ Favourite", "details" to "ⓘ Details", "options" to "⚙ Game options", "sync" to "☁ Save sync", "source" to "Console badge"
+    "fav" to "★ Favorite", "details" to "ⓘ Details", "options" to "⚙ Game options", "sync" to "☁ Save sync", "source" to "Console badge"
 )
 
 /**

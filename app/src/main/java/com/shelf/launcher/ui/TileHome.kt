@@ -701,8 +701,8 @@ internal fun HomeTile(
         label = "tileRing"
     )
     val coverUrl = override?.cover ?: art?.gridUrl
-    val wideUrl = liveArt(override?.wide ?: art?.wideGridUrl) // (884, D868: a wide picture that failed gives way to the next)
-    val heroUrl = liveArt(override?.hero ?: art?.heroUrl)
+    val wideUrl = liveArt(override?.wide) ?: liveArt(art?.wideGridUrl) // (884, D868: a wide picture that failed gives way to the next)
+    val heroUrl = liveArt(override?.hero) ?: liveArt(art?.heroUrl)
     val url = cardArtUrl(cardArtType, false, coverUrl, wideUrl, heroUrl, typedArtUrl)
     val context = LocalContext.current
     val px = with(LocalDensity.current) { tile.roundToPx() }.coerceAtLeast(1)

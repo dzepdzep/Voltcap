@@ -194,3 +194,16 @@ internal object StyleArtFailed {
 
 /** 884 (D868): [url], or null once it failed to load - so a home draws the game as one without that picture, never an empty tile. */
 internal fun liveArt(url: String?): String? = url?.takeUnless { StyleArtFailed.has(it) }
+
+/**
+ * 835 (D607): this link, unless it failed to load this session - then none, and the place shows what it shows for a game without that
+ * picture (the console's picture and the name) instead of an empty tile. Read in composition, the place follows a failure at once.
+ */
+internal fun String?.loadable(): String? = this?.takeUnless { StyleArtFailed.has(it) }
+
+/** 835: the link a picture slot was asked to show, when it is one (a plain link or a request for one) - what [StyleArtFailed] remembers. Pure. */
+internal fun artLinkOf(model: Any?): String? = when (model) {
+    is String -> model
+    is ImageRequest -> model.data as? String
+    else -> null
+}

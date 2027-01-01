@@ -45,7 +45,7 @@ internal fun PocketQuestSettings() {
         "A full-screen game menu in the style of the great 32-bit handheld RPGs. The game you're on stands big in the middle with its " +
             "details and Play, your games along the bottom, consoles as tabs on top, pixel-art scenery behind. " +
             "◀ ▶ move · ▲ the panel and the top bar · A " + (if (Features.pqAPlays.state.value) "plays" else "opens the game window") +
-            " · Y details · X favourite · " + (if (Features.pqBumpers.state.value) "L1 / R1 (or L2 / R2) console" else "L2 / R2 console · R1 quick settings · L1 shortcuts") +
+            " · Y details · X favorite · " + (if (Features.pqBumpers.state.value) "L1 / R1 (or L2 / R2) console" else "L2 / R2 console · R1 quick settings · L1 shortcuts") +
             " · B Select a System · Start game options · Select Settings. The top bar's buttons open Select a System, search, sort & filter and the quick settings too."
     )
     Spacer(Modifier.height(12.dp))
@@ -73,7 +73,7 @@ internal fun PocketQuestSettings() {
         PqSwitch(Icons.Filled.Waves, "Animated scenery", "Clouds drift, motes, bubbles and lights move — slowly, behind everything. Off: a still picture.", Features.pqBgAnim)
         PercentSlider(
             "Parallax", Features.pqParallax.state.value, { Features.pqParallax.value = it.coerceIn(0, 100) },
-            valueText = { if (it == 0) "Off" else "$it%" }
+            valueText = { if (it == 0) "Off" else "$it %" }
         )
         Spacer(Modifier.height(10.dp))
     }
@@ -91,7 +91,7 @@ internal fun PocketQuestSettings() {
     if (Features.pqSounds.state.value) {
         PercentSlider(
             "Retro sound volume", Features.pqSoundVolume.state.value, { Features.pqSoundVolume.value = it.coerceIn(0, 100) },
-            valueText = { if (it == 0) "Muted" else "$it%" }
+            valueText = { if (it == 0) "Muted" else "$it %" }
         )
         Spacer(Modifier.height(6.dp))
         ChipFlow {

@@ -51,7 +51,7 @@ internal fun homeRows(c: StyleCtx, on: HomeRowSwitches): List<HomeRow> {
     rows += HomeRow("all", c.categoryLabel, idx.toList())
     if (on.favourites) {
         val fav = idx.filter { c.games[it].stableKey in c.state.favorites }
-        if (fav.isNotEmpty()) rows += HomeRow("fav", "Your favourites", fav)
+        if (fav.isNotEmpty()) rows += HomeRow("fav", "Your favorites", fav)
     }
     if (on.mostPlayed) {
         val most = idx.filter { (c.playtime(c.games[it]) ?: 0L) > 0L }.sortedByDescending { c.playtime(c.games[it]) ?: 0L }.take(15)

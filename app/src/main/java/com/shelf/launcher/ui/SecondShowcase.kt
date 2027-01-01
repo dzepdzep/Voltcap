@@ -89,12 +89,13 @@ private val ChargeGreen = Color(0xFF59E38A)
 /** The full-screen art behind every page (it goes grey and darker while the second screen is dimmed). */
 @Composable
 internal fun ShowcaseBackdrop(info: SecondHomeGame, sceneBehind: (@Composable () -> Unit)?) {
-    val art = info.heroUrl ?: info.wideUrl ?: info.coverUrl
+    // (847, D654: a picture that failed gives way to the next, then to the game's console - the page stood plain black.)
+    val art = info.heroUrl.loadable() ?: info.wideUrl.loadable() ?: info.coverUrl.loadable()
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (art != null) {
             androidx.compose.animation.Crossfade(art, Modifier.fillMaxSize(), androidx.compose.animation.core.tween<Float>(420), label = "showcaseArt") { url ->
                 AsyncImage(
-                    model = url, contentDescription = null, contentScale = ContentScale.Crop,
+                    model = url, contentDescription = null, contentScale = ContentScale.Crop, onError = { StyleArtFailed.note(url) },
                     modifier = Modifier.fillMaxSize().pixelArtwork().secondDimArt()
                 )
             }

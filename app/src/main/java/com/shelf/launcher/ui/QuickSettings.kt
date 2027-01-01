@@ -254,18 +254,18 @@ fun QuickSettingsCard(
     val hasLights = foundLights.isNotEmpty() || lightsSaved
     var showLights by remember { mutableStateOf(false) }
     var showOverlayLayout by remember { mutableStateOf(false) }
-    var showGameSize by remember { mutableStateOf(false) }
+    val gameSizeState = remember { mutableStateOf(false) }; var showGameSize by gameSizeState
     // Update 202: holding the Look tile — the choices of the main look in use (GameLookPopup).
     var showLookChoices by remember { mutableStateOf(false) }
     // A tile's hold list (update 104: the Player and Round shortcuts tiles): title and the choices.
     var showHomeParts by remember { mutableStateOf(false) }
-    var choiceSheet by remember { mutableStateOf<Pair<String, List<R1Choice>>?>(null) }
+    val sheetState = remember { mutableStateOf<Pair<String, List<R1Choice>>?>(null) }; var choiceSheet by sheetState
     // Update 185: presses that change the look can be undone for a few seconds (R1Undo).
     val undoScope = androidx.compose.runtime.rememberCoroutineScope()
     val liveHome = androidx.compose.runtime.rememberUpdatedState(home)
     val undoable: (String, () -> Unit) -> Unit = remember { { label, run -> r1Undoable(label, { liveHome.value?.appearance }, undoScope, run) } }
-    var showLayoutList by remember { mutableStateOf(false) }
-    var showSpacing by remember { mutableStateOf(false) }
+    val layoutListState = remember { mutableStateOf(false) }; var showLayoutList by layoutListState
+    val spacingState = remember { mutableStateOf(false) }; var showSpacing by spacingState
     val lightsTileFocus = remember { FocusRequester() }
 
     // Which tiles show and in what order (Edit: pick a tile, move it, hide / show it). Kept per device.
@@ -474,598 +474,7 @@ fun QuickSettingsCard(
             // pre-rendered 3D models it switched on are retired; the 3D cartridges looks (Game look tile, Settings › Game look)
             // draw the drawn shells with real depth. A saved tile order with "look3d" in it just skips it.)
         }
-        if (home != null) {
-            val a = home.appearance
-            // Home layout: Row → Tiles → Hero → Grid → TV room (each keeps its own look).
-            // Tap = the next layout, hold = the list of every layout (there are fifteen now).
-            add(R1Tile("layout", Icons.Filled.Dashboard, "Layout\n" + r1LayoutName(a.homeLayout.label), false, longAction = { showLayoutList = true }) {
-                val all = com.shelf.launcher.data.HomeLayout.pickable
-                home.setAppearance(a.copy(homeLayout = all[(all.indexOf(a.homeLayout) + 1) % all.size]))
-            })
-            // Update 245 (R1 Popup Style): which game window A opens in this layout — the same settings as Settings › Home ›
-            // Layout options › Game window (Features.gameWindow / classicWindowLayouts / winBanner), so the two never
-            // disagree. Tap: the next style; hold: the list. Only the styles that work today are listed; with the game
-            // window off the tile is greyed (r1TileFit) and says where to switch it on.
-            run {
-                val F = com.shelf.launcher.data.Features
-                val lname = a.homeLayout.name
-                val hereDisplay = runCatching { r1HostView.display?.displayId }.getOrNull() ?: -1
-                // (Update 421: only the styles that can work here; the row ones need a row with the game on it.)
-                val styles = PopupStyle.offered(lname, PopupStyle.hasRowNow(hereDisplay))
-                val now = PopupStyle.current(lname)
-                add(R1Tile("popupstyle", Icons.Filled.OpenInNew, "Popup\n" + now.short, false,
-                    longAction = {
-                        // (Update 409, D105: each layout keeps its own choice; "default" = what the layouts without one use.)
-                        val dflt = PopupStyle.globalDefault()
-                        choiceSheet = "Game popup · ${a.homeLayout.label}" to (
-                            listOf(R1Choice("Use the default (${dflt.short})", !PopupStyle.isOwnChoice(lname)) { PopupStyle.useDefault(lname) }) +
-                            styles.map { st -> R1Choice(st.label + " · " + PopupStyle.describe(st), PopupStyle.isOwnChoice(lname) && PopupStyle.current(lname) == st) { PopupStyle.set(lname, st) } } +
-                            (if (PopupStyle.current(lname) != PopupStyle.CLASSIC)
-                                listOf(R1Choice("Make ${PopupStyle.current(lname).short} the default for all layouts", false) { PopupStyle.setGlobalDefault(PopupStyle.current(lname)) })
-                            else emptyList()))
-                    }) {
-                    if (F.gameWindow.value) PopupStyle.set(lname, styles[(styles.indexOf(PopupStyle.current(lname)) + 1).mod(styles.size)])
-                })
-            }
-            // Update 490 (R1, owner-approved): Layout options of the layout in use — Settings › Home › Layout options, opened at
-            // that layout's own options (its "<layout> options" group where it has one). No setting of its own: nothing doubled.
-            add(R1Tile("layoutopts", Icons.Filled.Tune, "Layout\noptions", false) { home.openSettingsAt("Home", layoutOptionsTarget(a.homeLayout)) })
-            // Update 490 (R2, owner-approved): Game spacing of the layout in use — the same pref as its Settings slider
-            // (R1Spacing). Tap: the next step; hold: the slider. Only built where the layout has a spacing (r1TileFit).
-            R1Spacing.prefFor(a.homeLayout)?.let { sp ->
-                val v = sp.state.value
-                add(R1Tile("spacing", Icons.Filled.SpaceBar, "Spacing\n" + R1Spacing.label(v), false, longAction = { showSpacing = true }) {
-                    sp.value = R1Spacing.next(v).coerceIn(R1Spacing.minFor(a.homeLayout), R1Spacing.maxFor(a.homeLayout))
-                })
-            }
-            // Update 179: the two-screen layouts — the gap between their tiles (tap: the next, hold: the list).
-            // (Update 202: every tile is built; which show where is decided in r1TileFit, R1TileRules.kt.)
-            run {
-                // (Update 329, found by the R1 tile walk: Twin showcase reads Twin icons' gap (twinGap, at least 4 dp) — the
-                // tile changed Twin desk's gap there, so nothing moved.)
-                val showcase = a.homeLayout == com.shelf.launcher.data.HomeLayout.TWIN_SHOWCASE
-                val pref = if (a.homeLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS || showcase) com.shelf.launcher.data.Features.twinGap else com.shelf.launcher.data.Features.twinDeskGap
-                val gaps = TWIN_GAPS.filter { it <= (if (pref === com.shelf.launcher.data.Features.twinGap) 32 else 24) && (!showcase || it >= 4) }
-                val now = pref.state.value
-                add(R1Tile("twingap", Icons.Filled.ViewModule, "Gaps\n" + gapLabel(now), false,
-                    longAction = { choiceSheet = "Gap between tiles" to gaps.map { g -> R1Choice(gapLabel(g), now == g) { pref.value = g } } }) {
-                    pref.value = gaps[(gaps.indexOf(now).coerceAtLeast(0) + 1) % gaps.size]
-                })
-            }
-            // Options of the layout in use (they only show while that layout is the one on screen — r1TileFit).
-            run {
-                val f = com.shelf.launcher.data.Features
-                run {
-                    add(R1Tile("shelflook", Icons.Filled.ViewModule, "Shelves\n" + f.shelfLook.state.value.label, false,
-                        longAction = { f.shelfBackdrop.value = !f.shelfBackdrop.value }) {
-                        val all = com.shelf.launcher.data.Features.ShelfLook.values()
-                        f.shelfLook.value = all[(f.shelfLook.value.ordinal + 1) % all.size]
-                    })
-                    // (Update 226, #98: each Spotlight look reads different options — Big picture: where the tiles sit, the
-                    // tile names and the title; Home menu: where the tiles sit only; Row & menu: the tile names only (its
-                    // tiles always sit on top). The tile and its hold sheet offer only what the look on screen reads.)
-                    val spotLookNow = f.spotLook.state.value
-                    if (spotLookNow == com.shelf.launcher.data.Features.SpotLook.ROW_MENU) {
-                        add(R1Tile("spotlight", Icons.Filled.ViewModule, "Names\n" + when (f.spotNameAt.state.value) { com.shelf.launcher.data.Features.SpotName.RIGHT -> "beside"; com.shelf.launcher.data.Features.SpotName.BELOW -> "under"; com.shelf.launcher.data.Features.SpotName.ABOVE -> "above"; else -> "hidden" }, false,
-                            longAction = {
-                                choiceSheet = "Spotlight · tile names" to com.shelf.launcher.data.Features.SpotName.values().map { n ->
-                                    R1Choice("Tile name: " + n.label, f.spotNameAt.value == n) { f.spotNameAt.value = n }
-                                }
-                            }) {
-                            val all = com.shelf.launcher.data.Features.SpotName.values()
-                            f.spotNameAt.value = all[(f.spotNameAt.value.ordinal + 1) % all.size]
-                        })
-                    } else add(R1Tile("spotlight", Icons.Filled.ViewModule, "Tiles\n" + f.spotTilesAt.state.value.label, false,
-                        // Hold (update 104): where the names go — the tile's name and the big title.
-                        longAction = {
-                            val F = com.shelf.launcher.data.Features
-                            val sides = com.shelf.launcher.data.Features.SpotSide.values().map { n -> R1Choice("Tiles: " + n.label, F.spotTilesAt.value == n) { F.spotTilesAt.value = n } }
-                            choiceSheet = if (spotLookNow == com.shelf.launcher.data.Features.SpotLook.HOME_MENU) "Spotlight · tiles" to sides
-                            else "Spotlight · tiles & names" to (sides +
-                                com.shelf.launcher.data.Features.SpotName.values().map { n -> R1Choice("Tile name: " + n.label, F.spotNameAt.value == n) { F.spotNameAt.value = n } } +
-                                    com.shelf.launcher.data.Features.SpotAcross.values().map { n -> R1Choice("Title: " + n.label, F.spotTitleAt.value == n) { F.spotTitleAt.value = n } } +
-                                    com.shelf.launcher.data.Features.SpotAlong.values().map { n -> R1Choice("Title: " + n.label, F.spotTitleRow.value == n) { F.spotTitleRow.value = n } }
-                                )
-                        }) {
-                        f.spotTilesAt.value = if (f.spotTilesAt.value == com.shelf.launcher.data.Features.SpotSide.TOP) com.shelf.launcher.data.Features.SpotSide.BOTTOM else com.shelf.launcher.data.Features.SpotSide.TOP
-                    })
-                    add(R1Tile("bartabs", Icons.Filled.Label, if (f.barTabsCurrent.state.value) "Tab\ncategory" else "Tabs\nshortcuts", f.barTabsCurrent.state.value,
-                        // (Update 235, #08: hold — where the games sit, and the art's cut at the middle, in one sheet.)
-                        longAction = {
-                            val F = com.shelf.launcher.data.Features
-                            choiceSheet = "Icon bar · games & art" to (com.shelf.launcher.data.Features.SpotSide.values().map { n -> R1Choice("Games: " + n.label, F.barGamesAt.value == n) { F.barGamesAt.value = n } } +
-                                R1Choice("Art cut at the middle", F.barArtCut.value) { F.barArtCut.value = !F.barArtCut.value })
-                        }) {
-                        f.barTabsCurrent.value = !f.barTabsCurrent.value
-                    })
-                    // Folders → logos on tiles → logos cut out (update 104).
-                    add(R1Tile("crosscut", Icons.Filled.Label,
-                        when { f.crossFolders.state.value -> "Consoles\nfolders"; f.crossLogoCut.state.value -> "Logos\ncut out"; else -> "Logos\non tiles" }, !f.crossFolders.state.value) {
-                        when {
-                            f.crossFolders.value -> { f.crossFolders.value = false; f.crossLogoCut.value = false }
-                            !f.crossLogoCut.value -> f.crossLogoCut.value = true
-                            else -> { f.crossFolders.value = true; f.crossLogoCut.value = false }
-                        }
-                    })
-                    // (Update 202: the Voltcap row's game header — only with the header on, r1TileFit.)
-                    add(R1Tile("headertight", Icons.Filled.Label, if (f.homeHeaderTight.state.value) "Header\ntight" else "Header\nroomy", f.homeHeaderTight.state.value) {
-                        f.homeHeaderTight.value = !f.homeHeaderTight.value
-                    })
-                    // Update 202: Pocket Quest — tap: the next theme; hold: pick one.
-                    add(R1Tile("pqtheme", Icons.Filled.ViewModule, "Theme\n" + f.pqTheme.state.value.label, false,
-                        longAction = {
-                            choiceSheet = "Pocket Quest · theme" to com.shelf.launcher.data.Features.PqTheme.values().map { t -> R1Choice(t.label, f.pqTheme.value == t) { f.pqTheme.value = t } }
-                        }) {
-                        val all = com.shelf.launcher.data.Features.PqTheme.values()
-                        f.pqTheme.value = all[(f.pqTheme.value.ordinal + 1) % all.size]
-                    })
-                }
-                // The game's own cartridge / disc photo when one is found (off: Voltcap's drawn ones).
-                // (Update 202: named as Cartridges & discs' "The game's own photo" choice, which it flips; it was "Real discs /
-                // Drawn discs". Only with that look, as before — r1TileFit.)
-                // (Update 325: the "Own photos / Drawn only" tile is gone with "Drawn only" — own photos always.)
-                // The second screen as a magnifier of the main one (tap: the Magnifier page on / off, hold: start the capture).
-                // (Update 202: with a second display and the Magnifier page on; greyed while Dual screen is off — r1TileFit.)
-                run {
-                    val on = a.secondPage == com.shelf.launcher.data.SecondPage.MAGNIFIER
-                    add(R1Tile("magnifier", Icons.Filled.Cast, if (on) "Magnifier\non" else "Magnifier", on,
-                        longAction = { ScreenMirror.requestStart() }) {
-                        home.setAppearance(a.copy(secondPage = if (on) com.shelf.launcher.data.SecondPage.ART else com.shelf.launcher.data.SecondPage.MAGNIFIER))
-                    })
-                }
-                // (Update 332: "Who's playing?" — the profile selector, any time; hold: asked at start-up or not.)
-                add(R1Tile("whoplays", Icons.Filled.Person, "Who's\nplaying", false,
-                    longAction = {
-                        val asks = f.startupMode.value != com.shelf.launcher.data.Features.StartupMode.CATEGORIES
-                        f.startupMode.value = if (asks) com.shelf.launcher.data.Features.StartupMode.CATEGORIES else com.shelf.launcher.data.Features.StartupMode.PROFILES_LAYOUT
-                    }) {
-                    ProfilePicker.request = true
-                })
-            }
-            // Where the music player sits: tap = next corner, hold = move it anywhere (Edit Home).
-            // (Update 226, #98: a style home shows the player only in the status bar or where it was moved in Edit Home —
-            // the other corners drew nothing there, so the tile stepped through places that changed nothing. On style
-            // homes it's status bar → Off; hold: status bar, anywhere or off.)
-            if (a.homeLayout.styleHome) run {
-                val moved = HomeWidgets.position(HomeWidgets.MUSIC) != null
-                val off = !a.miniPlayer
-                val top = com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT
-                val inBar = !off && !moved && a.musicPlayerPosition == top
-                val where = when {
-                    off -> "Off"
-                    moved -> "Free"
-                    a.musicPlayerPosition != top -> "Hidden"
-                    !a.statusOn -> "No bar"
-                    else -> "Status bar"
-                }
-                add(R1Tile("musicspot", Icons.Filled.MusicNote, "Player\n" + where, a.miniPlayer,
-                    longAction = {
-                        choiceSheet = "Music player" to listOf(
-                            R1Choice(if (a.statusOn) "In the status bar" else "In the status bar (turn the status bar on)", inBar) {
-                                if (moved) HomeWidgets.reset(HomeWidgets.MUSIC)
-                                home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
-                            },
-                            R1Choice("Anywhere (move in Edit Home)", !off && moved) {
-                                if (off) home.setAppearance(a.copy(miniPlayer = true))
-                                HomeEditState.open()
-                            },
-                            R1Choice("Off", off) { home.setAppearance(a.copy(miniPlayer = false)) }
-                        )
-                    }) {
-                    when {
-                        // (Update 329, found by the R1 tile walk: on a style home without Voltcap's status bar — Hero tiles,
-                        // Spotlight's Home menu, Channel grid, the Pocket layouts, Twin showcase — "in the status bar" draws
-                        // nothing, so the tap only switched an invisible player on and off. There it puts the player at the
-                        // top right on its own (as moved in Edit Home, where it can go anywhere) and takes it off again.)
-                        // (Taken off in Edit Home, the player can only be in the status bar — the tile is greyed without
-                        // one, r1TileFit.)
-                        HomeWidgets.hidden(HomeWidgets.MUSIC) ->
-                            if (off || a.musicPlayerPosition != top) home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
-                            else home.setAppearance(a.copy(miniPlayer = false))
-                        !a.statusOn -> when {
-                            off -> { if (!moved) HomeWidgets.set(HomeWidgets.MUSIC, 1f, 0f); home.setAppearance(a.copy(miniPlayer = true)) }
-                            !moved -> HomeWidgets.set(HomeWidgets.MUSIC, 1f, 0f)
-                            else -> home.setAppearance(a.copy(miniPlayer = false))
-                        }
-                        off -> home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
-                        moved -> { HomeWidgets.reset(HomeWidgets.MUSIC); home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true)) }
-                        a.musicPlayerPosition != top -> home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
-                        else -> home.setAppearance(a.copy(miniPlayer = false))
-                    }
-                })
-            } else run {
-                val moved = HomeWidgets.position(HomeWidgets.MUSIC) != null
-                val where = if (moved) "Free" else a.musicPlayerPosition.label
-                val off = !a.miniPlayer
-                add(R1Tile("musicspot", Icons.Filled.MusicNote, "Player\n" + if (off) "Off" else where, a.miniPlayer,
-                    longAction = {
-                        // Hold (update 104): every place to put it, moving it anywhere, or off.
-                        val pos = com.shelf.launcher.data.MusicPlayerPosition.values().map { p ->
-                            R1Choice(p.label, !off && !moved && a.musicPlayerPosition == p) {
-                                if (moved) HomeWidgets.reset(HomeWidgets.MUSIC)
-                                home.setAppearance(a.copy(musicPlayerPosition = p, miniPlayer = true))
-                            }
-                        }
-                        choiceSheet = "Music player" to (pos + listOf(
-                            R1Choice("Anywhere (move in Edit Home)", !off && moved) {
-                                if (off) home.setAppearance(a.copy(miniPlayer = true))
-                                HomeEditState.open()
-                            },
-                            R1Choice("Off", off) { home.setAppearance(a.copy(miniPlayer = false)) }
-                        ))
-                    }) {
-                    // A tap steps through the places, then Off after the last one, then the first place again (update 125).
-                    val all = com.shelf.launcher.data.MusicPlayerPosition.values()
-                    val top = com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT
-                    when {
-                        // (Update 329, found by the R1 tile walk on the AYN Thor: with the player taken off in Edit Home (✕)
-                        // only the status bar can show it — the corners stepped through drew nothing. Then: status bar ↔ off.)
-                        HomeWidgets.hidden(HomeWidgets.MUSIC) ->
-                            if (off || a.musicPlayerPosition != top) home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
-                            else home.setAppearance(a.copy(miniPlayer = false))
-                        off -> home.setAppearance(a.copy(musicPlayerPosition = all.first(), miniPlayer = true))
-                        moved -> { HomeWidgets.reset(HomeWidgets.MUSIC); home.setAppearance(a.copy(miniPlayer = true)) }
-                        a.musicPlayerPosition.ordinal == all.lastIndex -> home.setAppearance(a.copy(miniPlayer = false))
-                        else -> home.setAppearance(a.copy(musicPlayerPosition = all[a.musicPlayerPosition.ordinal + 1], miniPlayer = true))
-                    }
-                })
-            }
-            // Endless: the row goes round from the last game to the first (off: it bumps against the end).
-            // (Update 182 greyed it out on Hero tiles, which has no Endless. Update 202: hidden there — r1TileFit.)
-            add(R1Tile("endless", Icons.Filled.Repeat, if (a.loopRow) "Endless\non" else "Endless\noff", a.loopRow,
-                // (Update 324) Hold: fill the row with repeats, or each game once.
-                longAction = {
-                    val fill = com.shelf.launcher.data.Features.endlessFill.value
-                    choiceSheet = "Endless" to listOf(
-                        R1Choice("Fill the row (games repeat)", fill) { com.shelf.launcher.data.Features.endlessFill.value = true; home.setAppearance(a.copy(loopRow = true)) },
-                        R1Choice("Each game once", !fill) { com.shelf.launcher.data.Features.endlessFill.value = false; home.setAppearance(a.copy(loopRow = true)) },
-                        R1Choice("Off", !a.loopRow) { home.setAppearance(a.copy(loopRow = false)) }
-                    )
-                }) {
-                home.setAppearance(a.copy(loopRow = !a.loopRow))
-            })
-            // The round shortcut buttons: show / hide. Hold (update 104): where they sit, folded or open, move, off.
-            // (Update 329, found by the R1 tile walk on the AYN Thor: "By the row" exists only on Tile home — on every
-            // other layout it means off, as in Settings › Home › Round shortcuts. With it the tap switched the Tile home's
-            // buttons on and off and nothing changed here. Off the Tile home the tap now shows them in a corner / takes
-            // them off this layout, like Settings does, and the tile says whether they show here.)
-            val shortcutRowHere = a.homeLayout == com.shelf.launcher.data.HomeLayout.TILES
-            val shortcutsHere = a.tileShortcuts && (shortcutRowHere || a.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.ROW)
-            add(R1Tile("roundshort", Icons.Filled.Apps, if (shortcutsHere) "Round\nshortcuts" else "Shortcuts\noff", shortcutsHere,
-                longAction = {
-                    val corner = a.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.ROW && a.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.FREE
-                    val folded = !com.shelf.launcher.data.Features.shortcutsOpen.value
-                    choiceSheet = "Round shortcuts" to (
-                        com.shelf.launcher.data.ShortcutSpot.values().filter { it != com.shelf.launcher.data.ShortcutSpot.FREE }.map { p ->
-                            R1Choice(p.label, a.tileShortcuts && a.shortcutSpot == p) { home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = p)) }
-                        } + listOf(
-                            R1Choice("Anywhere · move in Edit Home", a.tileShortcuts && a.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.FREE) {
-                                home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.FREE))
-                                HomeEditState.open()
-                            },
-                            R1Choice("In a corner: folded behind ☰", a.tileShortcuts && corner && folded) {
-                                com.shelf.launcher.data.Features.shortcutsOpen.value = false
-                                if (!corner || !a.tileShortcuts) home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.BOTTOM_RIGHT))
-                            },
-                            R1Choice("In a corner: always open", a.tileShortcuts && corner && !folded) {
-                                com.shelf.launcher.data.Features.shortcutsOpen.value = true
-                                if (!corner || !a.tileShortcuts) home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.BOTTOM_RIGHT))
-                            },
-                            R1Choice("Off", !a.tileShortcuts) { home.setAppearance(a.copy(tileShortcuts = false)) }
-                        ))
-                }) {
-                when {
-                    shortcutRowHere -> home.setAppearance(a.copy(tileShortcuts = !a.tileShortcuts))
-                    // Off on this layout (the Tile home keeps its buttons by the tiles).
-                    shortcutsHere -> home.setAppearance(a.copy(shortcutSpot = com.shelf.launcher.data.ShortcutSpot.ROW))
-                    // On: in a corner (the one picked before, else bottom right), folded behind ☰ as the hold list's.
-                    else -> home.setAppearance(a.copy(tileShortcuts = true,
-                        shortcutSpot = if (a.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW) com.shelf.launcher.data.ShortcutSpot.BOTTOM_RIGHT else a.shortcutSpot))
-                }
-            })
-            // Update 129: the Achievements tile (was Progress): where the count / progress sits on the game you're on —
-            // covers, cartridges, discs, every layout's pictures and the wide capsule alike.
-            // In the corner → Above the name → Next to the name → Under the cover → Off. Hold: the list.
-            run {
-                val achPref = com.shelf.launcher.data.Features.achPlace
-                // Update 151: the four corners are their own steps (Top left → Top right → Bottom left → Bottom right
-                // → Above → By name → Under → Off); a corner also sets the trophy corner.
-                val spot = AchSpot.of(achPref.state.value, a.trophyCorner)
-                fun put(s: AchSpot) {
-                    val p = s.place
-                    achPref.value = p
-                    val byName = p == com.shelf.launcher.data.Features.AchPlace.NAME
-                    val under = p == com.shelf.launcher.data.Features.AchPlace.UNDER
-                    if ((byName || under) && byName != home.badgeNextToTitle) home.onToggleBadgePlacement()
-                    home.setAppearance(when (p) {
-                        com.shelf.launcher.data.Features.AchPlace.CORNER ->
-                            a.copy(achievementsOnCards = true, coverAchievements = true, trophyOnBanner = true, progressOnBanner = false,
-                                trophyCorner = s.corner ?: a.trophyCorner)
-                        // (849: the top right is Automatic's own corner where a cover's foot is taken)
-                        com.shelf.launcher.data.Features.AchPlace.AUTO ->
-                            a.copy(achievementsOnCards = true, coverAchievements = true, trophyCorner = com.shelf.launcher.data.CardCorner.TOP_RIGHT)
-                        com.shelf.launcher.data.Features.AchPlace.ABOVE ->
-                            a.copy(achievementsOnCards = true, coverAchievements = true, progressOnBanner = true, progressAbove = true)
-                        com.shelf.launcher.data.Features.AchPlace.NAME, com.shelf.launcher.data.Features.AchPlace.UNDER ->
-                            a.copy(achievementsOnCards = true, coverAchievements = true, progressOnBanner = true, progressAbove = false)
-                        com.shelf.launcher.data.Features.AchPlace.OFF -> a.copy(progressOnBanner = false, trophyOnBanner = false)
-                    })
-                }
-                val all = AchSpot.values()
-                add(R1Tile("progressbar", Icons.Filled.EmojiEvents, "Achievements\n${spot.short}", spot != AchSpot.OFF,
-                    longAction = {
-                        choiceSheet = "Achievements on the game you're on" to all.map { s -> R1Choice(s.label, spot == s) { put(s) } }
-                    }) {
-                    put(all[(spot.ordinal + 1) % all.size])
-                })
-            }
-            // Game size of the layout in use (update 104: every layout, it used to only size the Voltcap row):
-            // press cycles Small / Medium / Large, hold opens a slider.
-            // (Update 329, found by the R1 tile walk: Case stacks and Grid in their Carousel view draw the carousel, which
-            // has its own Game size (Settings › Home › Carousel) and doesn't read the layout's — the tile changed nothing
-            // there. With the carousel on it steps the carousel's size.)
-            val carouselSized = (a.homeLayout == com.shelf.launcher.data.HomeLayout.STACKS || a.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) &&
-                a.homeLayout.name in com.shelf.launcher.data.Features.carouselLayouts.state.value
-            if (carouselSized) {
-                val cs = com.shelf.launcher.data.Features.carouselSize.state.value
-                val csLabel = when { cs < 93 -> "Small"; cs > 110 -> "Large"; else -> "Medium" }
-                add(R1Tile("gamesize", Icons.Filled.PhotoSizeSelectLarge, "Size\n$csLabel", false, longAction = { showGameSize = true }) {
-                    com.shelf.launcher.data.Features.carouselSize.value = GameSize.STEPS.firstOrNull { it > cs + 2 } ?: GameSize.STEPS.first()
-                })
-            } else add(R1Tile("gamesize", Icons.Filled.PhotoSizeSelectLarge, "Size\n" + GameSize.label(a), false, longAction = { showGameSize = true }) {
-                GameSize.step(a) { home.setAppearance(it) }
-            })
-            // Update 136, Art drop: how far the cover drops below the case template's top band (Box art looks) — each look its
-            // own. Update 137: the panel closes and the slider shows on the home screen, under the game (above it with the
-            // row at the bottom), changing it live.
-            // (Update 200: no longer for the 3D models' window, and the "Cart colour" tile (cartcolour) for their custom
-            // pieces is gone: the pre-rendered 3D models are retired — the 3D cartridges looks are drawn shells.)
-            // (Update 202: the case looks, where the look is drawn — r1TileFit.)
-            run {
-                // (Update 137: Art position — moved with drag / D-pad and sized with pinch / L1 R1.)
-                val moved = ArtPlace.moved(false)
-                add(R1Tile("artdrop", Icons.Filled.VerticalAlignBottom, "Art position\n" + if (moved) "Moved" else "Centred", moved) {
-                    HomeAdjust.open = HomeAdjust.Target(HomeAdjust.Kind.ART_DROP, model = false)
-                })
-            }
-            // Corners of the covers and tiles (update 104): Square → Rounded → Extra round → Capsule.
-            add(R1Tile("corners", Icons.Filled.RoundedCorner, "Corners\n" + a.cardCorners.label, a.cardCorners != com.shelf.launcher.data.CardCorners.SQUARE) {
-                val all = com.shelf.launcher.data.CardCorners.values()
-                home.setAppearance(a.copy(cardCorners = all[(a.cardCorners.ordinal + 1) % all.size]))
-            })
-            // Update 307: the category names on the home screen (Settings › Categories › On the home screen › Category
-            // name): press steps Just the current one → All categories → Off; hold: the list. Where the layout draws the
-            // category bar (r1TileFit).
-            run {
-                // (Update 315: on every layout, each keeping its own — CategoryBars; a caption is just shown or off.)
-                val lay = a.homeLayout
-                val bar = a.categoryBarHere
-                val order = com.shelf.launcher.data.CategoryBars.choices(lay)
-                fun short(b: com.shelf.launcher.data.CategoryBar) = com.shelf.launcher.data.CategoryBars.short(lay, b)
-                add(R1Tile("categories", Icons.Filled.Category, "Categories\n" + short(bar), bar != com.shelf.launcher.data.CategoryBar.OFF,
-                    longAction = {
-                        choiceSheet = "Category names · " + lay.label to order.map { b -> R1Choice(short(b), bar == b) { home.setAppearance(a.withCategoryBar(lay, b)) } }
-                    }) {
-                    home.setAppearance(a.withCategoryBar(lay, order[(order.indexOf(bar).coerceAtLeast(0) + 1) % order.size]))
-                })
-            }
-            // Where the game row sits (Voltcap row and Tile home): Top → Middle → Bottom. (Update 202: r1TileFit.)
-            run {
-                // (Update 230, #09: Hero carousel had no tile for its cover side — there this tile puts the covers on the
-                // left / right (Hero settings › Covers); the Voltcap row and Tile home keep Top → Middle → Bottom.)
-                if (a.homeLayout == com.shelf.launcher.data.HomeLayout.HERO) {
-                    val coversRight = com.shelf.launcher.data.Features.heroCoversRight.state.value
-                    // (Update 234, #30: with Covers beside the hero set to None only the info moves — it sits opposite the covers' side.)
-                    val noCovers = com.shelf.launcher.data.Features.heroSideCovers.state.value == com.shelf.launcher.data.Features.HeroSideCovers.NONE
-                    add(R1Tile("rowpos", Icons.Filled.SwapVert, if (noCovers) "Info\n" + (if (coversRight) "Left" else "Right") else "Covers\n" + if (coversRight) "Right" else "Left", false) {
-                        com.shelf.launcher.data.Features.heroCoversRight.toggle()
-                    })
-                } else
-                // (Update 315: Tile home's own place — in the middle by default; the Voltcap row keeps its own.)
-                add(R1Tile("rowpos", Icons.Filled.SwapVert, "Row\n" + a.dockHere.label, false) {
-                    // (Batch 521: on Tile home a new Row place also drops the game row's Edit Home move up / down and the
-                    // round buttons' hand-placed spot by the tiles - both stayed at their old screen spot while the tiles moved.
-                    // 718a: one shared step - rowTilePress - so the QA hook `voltcap_test_dock` runs this exact change.)
-                    home.setAppearance(rowTilePress(a, rowTileNext(a)))
-                })
-            }
-            // 723a (owner Task 2): Focus position - where the game you're on stays across the screen while you browse (the
-            // Voltcap row's / Tile home's own "Game you're on"; FocusPosTile, r1TileFit). Press: the next choice; hold: the list.
-            if (FocusPosTile.applies(a.homeLayout)) {
-                val names = FocusPosTile.choices(a)
-                val cur = FocusPosTile.current(a)
-                add(R1Tile("focuspos", Icons.Filled.CenterFocusStrong, FocusPosTile.label(a), cur > 0,
-                    longAction = {
-                        choiceSheet = "Game you're on · " + a.homeLayout.label to names.mapIndexed { i, n ->
-                            R1Choice(n, i == cur) { home.setAppearance(FocusPosTile.pick(a, i)) }
-                        }
-                    }) {
-                    home.setAppearance(FocusPosTile.next(a))
-                })
-            }
-            // RomM (update 93): browse your RomM server and download games (only once it's set up — rommSetUp, r1TileFit).
-            add(R1Tile("romm", Icons.Filled.CloudDownload, "RomM", false) { RommUi.showing = true })
-            // Update 348 (Toni: "changing carousels in Case flow is gone where it's needed the most"): Case flow's own
-            // carousel shapes on the Carousel tile — tap: the next shape, hold: the list (Layout options keeps the sliders).
-            if (a.homeLayout == com.shelf.launcher.data.HomeLayout.CASEFLOW) {
-                val now = CaseFlowShape.current()
-                add(R1Tile("carousel", Icons.Filled.ViewCarousel, "Carousel\n" + (now?.label ?: "Your own"), true,
-                    longAction = {
-                        choiceSheet = "Case flow carousel" to CaseFlowShape.values().map { v -> R1Choice(v.label, now == v) { v.apply() } }
-                    }) {
-                    val all = CaseFlowShape.values()
-                    all[((now?.ordinal ?: -1) + 1) % all.size].apply()
-                })
-            } else {
-            // Carousel look of the layout in use (TV room: Games beside the TV › Carousel).
-            val tv = a.homeLayout == com.shelf.launcher.data.HomeLayout.TV
-            val carouselOn = if (tv) com.shelf.launcher.data.Features.tvRoomGames.state.value == TvRoom.Games.CAROUSEL
-            else a.homeLayout.name in com.shelf.launcher.data.Features.carouselLayouts.state.value
-            // Hold (update 104): the carousel's view (Tucked, Record flip, Wheel, Deck, Flat row).
-            // Update 113: the hold list also has how many games show each side of the middle one (1–5).
-            val sides = com.shelf.launcher.data.Features.tvCarouselSide.state.value
-            val edge = com.shelf.launcher.data.Features.carouselEdge.state.value
-            // (Update 182 greyed it out in a layout without a carousel. Update 202: hidden there, as Settings does — r1TileFit.)
-            add(R1Tile("carousel", Icons.Filled.ViewCarousel, if (carouselOn) "Carousel\n" + com.shelf.launcher.data.Features.carouselView.state.value.label + " · " + (if (edge) "edge" else "$sides") else "Carousel", carouselOn,
-                longAction = {
-                    val turnOn = {
-                        if (!carouselOn) {
-                            if (tv) com.shelf.launcher.data.Features.tvRoomGames.value = TvRoom.Games.CAROUSEL
-                            else com.shelf.launcher.data.Features.carouselLayouts.toggle(a.homeLayout.name)
-                        }
-                    }
-                    // Update 182: "Carousel off" first (at the end it was below the screen's edge on small screens).
-                    val off = R1Choice("Carousel off", !carouselOn) {
-                        if (carouselOn) {
-                            if (tv) com.shelf.launcher.data.Features.tvRoomGames.value = TvRoom.Games.SPINES
-                            else com.shelf.launcher.data.Features.carouselLayouts.toggle(a.homeLayout.name)
-                        }
-                    }
-                    choiceSheet = "Carousel view · games each side" to (listOf(off) + CarouselView.values().map { v ->
-                        // (Update 137: the 3D-case views say where they're real cases.)
-                        R1Choice(v.label + if (v.cases) " (3D cases with a case look)" else "", com.shelf.launcher.data.Features.carouselView.value == v) {
-                            com.shelf.launcher.data.Features.carouselView.value = v
-                            // (Update 134: Arc and Turned row come with their glossy floor.)
-                            if (v.cases) { com.shelf.launcher.data.Features.carouselReflect.value = true; com.shelf.launcher.data.Features.carouselStage.value = true }
-                            turnOn()
-                        }
-                    } + (1..5).map { n ->
-                        R1Choice("$n each side", !edge && sides == n) {
-                            com.shelf.launcher.data.Features.carouselEdge.value = false
-                            com.shelf.launcher.data.Features.tvCarouselSide.value = n
-                            turnOn()
-                        }
-                    } + listOf(80, 100, 120, 140, 160).map { gp ->
-                        // Update 185: the gap between the games, right here (also Settings › Carousel › Spacing).
-                        R1Choice("Gap $gp %", com.shelf.launcher.data.Features.carouselGap.value == gp) {
-                            com.shelf.launcher.data.Features.carouselGap.value = gp
-                            turnOn()
-                        }
-                    } + R1Choice("Spread a short list",
-                        com.shelf.launcher.data.Features.carouselSpread.value) {
-                        com.shelf.launcher.data.Features.carouselSpread.value = !com.shelf.launcher.data.Features.carouselSpread.value
-                    } + R1Choice("To the edge", edge) {
-                        // Update 119: games all the way to the screen's edges.
-                        com.shelf.launcher.data.Features.carouselEdge.value = true
-                        turnOn()
-                    })
-                }) {
-                // Update 175: a tap turns the carousel on, then steps through its views (Tucked behind, Record flip, Wheel…
-                // Box flow) and round again — it used to turn the carousel off. Off: hold the tile › Carousel off.
-                if (!carouselOn) {
-                    if (tv) com.shelf.launcher.data.Features.tvRoomGames.value = TvRoom.Games.CAROUSEL
-                    else com.shelf.launcher.data.Features.carouselLayouts.toggle(a.homeLayout.name)
-                } else {
-                    val views = CarouselView.values()
-                    val next = views[(com.shelf.launcher.data.Features.carouselView.value.ordinal + 1) % views.size]
-                    com.shelf.launcher.data.Features.carouselView.value = next
-                    // (As picking it from the list: the 3D-case views come with their glossy floor.)
-                    if (next.cases) { com.shelf.launcher.data.Features.carouselReflect.value = true; com.shelf.launcher.data.Features.carouselStage.value = true }
-                }
-            })
-            }
-            // Theme: the next favourite (hold: the theme list).
-            // Update 186: what's behind the home screen, in one tap: the game's picture with its video clip → the picture
-            // only → the theme's animated background → a still background (the theme's own colour). Hold: every choice.
-            run {
-                val artLayer = a.homeLayout.styleHome && styleArtBehind(a.homeLayout)
-                val clips = (a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART || a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED) && a.videoPreviews
-                val now = when {
-                    artLayer -> if (clips) "Art +\nvideos" else "Art\nonly"
-                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && a.videoPreviews -> "Art +\nvideos"
-                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART -> "Art\nonly"
-                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED -> "Blurred\nart"
-                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED -> "Theme\nanimation"
-                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.WALLPAPER -> "Your\nwallpaper"
-                    else -> "Still\nbackground"
-                }
-                add(R1Tile("background", Icons.Filled.Wallpaper, now, a.backgroundStyle != com.shelf.launcher.data.BackgroundStyle.BLACK,
-                    longAction = {
-                        choiceSheet = "Background" to listOf(
-                            R1Choice("Game art + video clips", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && a.videoPreviews) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = true)) },
-                            R1Choice("Game art only", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && !a.videoPreviews) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = false)) },
-                            R1Choice("Blurred game art", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLURRED)) },
-                            R1Choice("Theme animation", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ANIMATED)) },
-                            R1Choice("Your wallpaper", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.WALLPAPER) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.WALLPAPER)) },
-                            R1Choice("Still background", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLACK) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)) }
-                        )
-                    }) {
-                    home.setAppearance(
-                        when {
-                            // (Update 329, found by the R1 tile walk and on the AYN Thor: a style home showing the game's art
-                            // across the whole screen (Side menu, Spotlight, Icon bar, Console hub, Resume & discover… —
-                            // their Layout options › Background) covers the theme animation and the still background, so
-                            // two of the four taps changed nothing. There the tap switches the clips on and off.)
-                            artLayer -> if (clips) a.copy(videoPreviews = false)
-                                else a.copy(backgroundStyle = if (a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED) a.backgroundStyle else com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = true)
-                            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && a.videoPreviews -> a.copy(videoPreviews = false)
-                            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART -> a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ANIMATED)
-                            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED -> a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)
-                            else -> a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = true)
-                        }
-                    )
-                })
-            }
-            // Update 196: how the game's picture fits the background in this layout — Fill the screen or the Whole picture
-            // (Layout options › Background & game names, per layout).
-            // (Update 202: hidden where the layout shows no background picture; greyed out — with why — while another
-            // background is picked, the layout draws the art itself, or the Voltcap row's games aren't at the bottom.
-            // All decided in r1TileFit, R1TileRules.kt.)
-            run {
-                com.shelf.launcher.data.Features.heroFitByLayout.state.value
-                com.shelf.launcher.data.Features.carouselLayouts.state.value
-                com.shelf.launcher.data.Features.spineLook.state.value
-                val layout = a.homeLayout
-                val fit = com.shelf.launcher.data.HeroFitPlan.of(layout, a.heroFit, a.cardArtType)
-                val whole = fit == com.shelf.launcher.data.HeroFit.WHOLE
-                add(R1Tile("herofit", Icons.Filled.AspectRatio, "Picture\n" + if (whole) "Whole" else "Fill", whole,
-                    longAction = {
-                        choiceSheet = "Background picture · ${layout.label}" to com.shelf.launcher.data.HeroFit.values().map { f ->
-                            R1Choice(f.label, f == fit) { com.shelf.launcher.data.HeroFitPlan.put(layout, f) }
-                        }
-                    }) {
-                    com.shelf.launcher.data.HeroFitPlan.put(layout, if (whole) com.shelf.launcher.data.HeroFit.FILL else com.shelf.launcher.data.HeroFit.WHOLE)
-                })
-            }
-            add(R1Tile("theme", Icons.Filled.Palette, "Theme\n" + home.themeName, false,
-                longAction = { home.openSettingsAt("Theme", "Themes") }) {
-                home.themeAction?.invoke() ?: home.openSettingsAt("Theme", "Themes")
-            })
-            // (901: the thick frame, the plain writing, the solid panels; hold: its place in Settings.)
-            val easy = com.shelf.launcher.data.Features.easyToSee
-            add(R1Tile("easysee", Icons.Filled.Visibility, "Easy to see\n" + if (easy.state.value) "On" else "Off", easy.state.value) { easy.toggle() })
-            // Update 122: where the colours come from — the theme's own, the game you're on, or the music playing (its
-            // album cover). Same as Theme › Colours follow, for the theme in use; hold: that setting.
-            home.themeKey?.let { tk ->
-                val theme = com.shelf.launcher.ui.theme.AppTheme.values().firstOrNull { it.name == tk }
-                // (Update 202: only for themes that can be recoloured — themeRecolorable, r1TileFit.)
-                if (theme != null) {
-                    val F = com.shelf.launcher.data.Features
-                    val look = F.lookFor(tk)
-                    val now = when {
-                        look.colorSource != com.shelf.launcher.data.Features.ColorSource.GAME -> 0
-                        F.artColorSource.state.value == com.shelf.launcher.data.Features.ArtColorSource.ALBUM -> 2
-                        else -> 1
-                    }
-                    add(R1Tile("colors", Icons.Filled.ColorLens, "Colours\n" + listOf("Theme", "Game", "Music")[now], now != 0,
-                        longAction = { home.openSettingsAt("Theme", "Colours follow (theme, game or music)") }) {
-                        val l = F.lookFor(tk)
-                        when ((now + 1) % 3) {
-                            0 -> if (l.colorSource != com.shelf.launcher.data.Features.ColorSource.CUSTOM) F.setLook(tk, l.copy(colorSource = com.shelf.launcher.data.Features.ColorSource.THEME))
-                            1 -> { F.setLook(tk, l.copy(colorSource = com.shelf.launcher.data.Features.ColorSource.GAME)); F.artColorSource.value = com.shelf.launcher.data.Features.ArtColorSource.GAME }
-                            else -> { F.setLook(tk, l.copy(colorSource = com.shelf.launcher.data.Features.ColorSource.GAME)); F.artColorSource.value = com.shelf.launcher.data.Features.ArtColorSource.ALBUM }
-                        }
-                    })
-                }
-            }
-            add(R1Tile("rescan", Icons.Filled.Refresh, if (home.scanning) "Scanning…" else "Rescan\nlibrary", home.scanning) {
-                if (!home.scanning) home.onRescan()
-            })
-            val scraping = home.scrapeTotal > 0
-            add(R1Tile("scrape", Icons.Filled.Image, if (scraping) "Art\n${home.scrapeDone}/${home.scrapeTotal}" else "Missing\nart", scraping) {
-                if (!scraping) home.onScrapeMissing()
-            })
-        }
+        if (home != null) HomeTiles(home, r1HostView, sheetState, gameSizeState, layoutListState, spacingState)
         // Battery: percent and time left; hold for the charge settings.
         run {
             val b = batteryNow
@@ -1283,7 +692,7 @@ fun QuickSettingsCard(
                         .shelfClickable(uiRounded(50), enabled = !undoShown) { if (!on) { R1Pages.page = i; picked = null } }
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
-                    Text(name, color = if (on) (if (lightPage()) ShelfTheme.colors.textPrimary else ShelfTheme.accent) else ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(name, color = if (on) (if (lightPage() || LocalWindowStyle.current.colored) ShelfTheme.colors.textPrimary else ShelfTheme.accent) else ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(4.dp))
             }
@@ -1503,6 +912,606 @@ fun QuickSettingsCard(
     }
 }
 
+/** The home's own tiles of the R1 panel (layout, size, spacing, looks, parts, background). 935: out of [QuickSettingsCard], which had outgrown what the compiler can hold. */
+@Composable
+@androidx.compose.runtime.NonRestartableComposable // (935: it fills its caller's list - run again on its own it would write into one that is finished)
+private fun MutableList<R1Tile>.HomeTiles(
+    home: R1Home, r1HostView: android.view.View, sheetState: androidx.compose.runtime.MutableState<Pair<String, List<R1Choice>>?>,
+    gameSizeState: androidx.compose.runtime.MutableState<Boolean>, layoutListState: androidx.compose.runtime.MutableState<Boolean>, spacingState: androidx.compose.runtime.MutableState<Boolean>
+) {
+    var choiceSheet by sheetState; var showGameSize by gameSizeState; var showLayoutList by layoutListState; var showSpacing by spacingState
+    val a = home.appearance
+    // Home layout: Row → Tiles → Hero → Grid → TV room (each keeps its own look).
+    // Tap = the next layout, hold = the list of every layout (there are fifteen now).
+    add(R1Tile("layout", Icons.Filled.Dashboard, "Layout\n" + r1LayoutName(a.homeLayout.label), false, longAction = { showLayoutList = true }) {
+        val all = com.shelf.launcher.data.HomeLayout.pickable
+        home.setAppearance(a.copy(homeLayout = all[(all.indexOf(a.homeLayout) + 1) % all.size]))
+    })
+    // Update 245 (R1 Popup Style): which game window A opens in this layout — the same settings as Settings › Home ›
+    // Layout options › Game window (Features.gameWindow / classicWindowLayouts / winBanner), so the two never
+    // disagree. Tap: the next style; hold: the list. Only the styles that work today are listed; with the game
+    // window off the tile is greyed (r1TileFit) and says where to switch it on.
+    run {
+        val F = com.shelf.launcher.data.Features
+        val lname = a.homeLayout.name
+        val hereDisplay = runCatching { r1HostView.display?.displayId }.getOrNull() ?: -1
+        // (Update 421: only the styles that can work here; the row ones need a row with the game on it.)
+        val styles = PopupStyle.offered(lname, PopupStyle.hasRowNow(hereDisplay))
+        val now = PopupStyle.current(lname)
+        add(R1Tile("popupstyle", Icons.Filled.OpenInNew, "Popup\n" + now.short, false,
+            longAction = {
+                // (Update 409, D105: each layout keeps its own choice; "default" = what the layouts without one use.)
+                val dflt = PopupStyle.globalDefault()
+                choiceSheet = "Game popup · ${a.homeLayout.label}" to (
+                    listOf(R1Choice("Use the default (${dflt.short})", !PopupStyle.isOwnChoice(lname)) { PopupStyle.useDefault(lname) }) +
+                    styles.map { st -> R1Choice(st.label + " · " + PopupStyle.describe(st), PopupStyle.isOwnChoice(lname) && PopupStyle.current(lname) == st) { PopupStyle.set(lname, st) } } +
+                    (if (PopupStyle.current(lname) != PopupStyle.CLASSIC)
+                        listOf(R1Choice("Make ${PopupStyle.current(lname).short} the default for all layouts", false) { PopupStyle.setGlobalDefault(PopupStyle.current(lname)) })
+                    else emptyList()))
+            }) {
+            if (F.gameWindow.value) PopupStyle.set(lname, styles[(styles.indexOf(PopupStyle.current(lname)) + 1).mod(styles.size)])
+        })
+    }
+    // Update 490 (R1, owner-approved): Layout options of the layout in use — Settings › Home › Layout options, opened at
+    // that layout's own options (its "<layout> options" group where it has one). No setting of its own: nothing doubled.
+    add(R1Tile("layoutopts", Icons.Filled.Tune, "Layout\noptions", false) { home.openSettingsAt("Home", layoutOptionsTarget(a.homeLayout)) })
+    // Update 490 (R2, owner-approved): Game spacing of the layout in use — the same pref as its Settings slider
+    // (R1Spacing). Tap: the next step; hold: the slider. Only built where the layout has a spacing (r1TileFit).
+    R1Spacing.prefFor(a.homeLayout)?.let { sp ->
+        val v = sp.state.value
+        add(R1Tile("spacing", Icons.Filled.SpaceBar, "Spacing\n" + R1Spacing.label(v), false, longAction = { showSpacing = true }) {
+            sp.value = R1Spacing.next(v).coerceIn(R1Spacing.minFor(a.homeLayout), R1Spacing.maxFor(a.homeLayout))
+        })
+    }
+    // Update 179: the two-screen layouts — the gap between their tiles (tap: the next, hold: the list).
+    // (Update 202: every tile is built; which show where is decided in r1TileFit, R1TileRules.kt.)
+    run {
+        // (Update 329, found by the R1 tile walk: Twin showcase reads Twin icons' gap (twinGap, at least 4 dp) — the
+        // tile changed Twin desk's gap there, so nothing moved.)
+        val showcase = a.homeLayout == com.shelf.launcher.data.HomeLayout.TWIN_SHOWCASE
+        val pref = if (a.homeLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS || showcase) com.shelf.launcher.data.Features.twinGap else com.shelf.launcher.data.Features.twinDeskGap
+        val gaps = TWIN_GAPS.filter { it <= (if (pref === com.shelf.launcher.data.Features.twinGap) 32 else 24) && (!showcase || it >= 4) }
+        val now = pref.state.value
+        add(R1Tile("twingap", Icons.Filled.ViewModule, "Gaps\n" + gapLabel(now), false,
+            longAction = { choiceSheet = "Gap between tiles" to gaps.map { g -> R1Choice(gapLabel(g), now == g) { pref.value = g } } }) {
+            pref.value = gaps[(gaps.indexOf(now).coerceAtLeast(0) + 1) % gaps.size]
+        })
+    }
+    // Options of the layout in use (they only show while that layout is the one on screen — r1TileFit).
+    run {
+        val f = com.shelf.launcher.data.Features
+        run {
+            add(R1Tile("shelflook", Icons.Filled.ViewModule, "Shelves\n" + f.shelfLook.state.value.label, false,
+                longAction = { f.shelfBackdrop.value = !f.shelfBackdrop.value }) {
+                val all = com.shelf.launcher.data.Features.ShelfLook.values()
+                f.shelfLook.value = all[(f.shelfLook.value.ordinal + 1) % all.size]
+            })
+            // (Update 226, #98: each Spotlight look reads different options — Big picture: where the tiles sit, the
+            // tile names and the title; Home menu: where the tiles sit only; Row & menu: the tile names only (its
+            // tiles always sit on top). The tile and its hold sheet offer only what the look on screen reads.)
+            val spotLookNow = f.spotLook.state.value
+            if (spotLookNow == com.shelf.launcher.data.Features.SpotLook.ROW_MENU) {
+                add(R1Tile("spotlight", Icons.Filled.ViewModule, "Names\n" + when (f.spotNameAt.state.value) { com.shelf.launcher.data.Features.SpotName.RIGHT -> "beside"; com.shelf.launcher.data.Features.SpotName.BELOW -> "under"; com.shelf.launcher.data.Features.SpotName.ABOVE -> "above"; else -> "hidden" }, false,
+                    longAction = {
+                        choiceSheet = "Spotlight · tile names" to com.shelf.launcher.data.Features.SpotName.values().map { n ->
+                            R1Choice("Tile name: " + n.label, f.spotNameAt.value == n) { f.spotNameAt.value = n }
+                        }
+                    }) {
+                    val all = com.shelf.launcher.data.Features.SpotName.values()
+                    f.spotNameAt.value = all[(f.spotNameAt.value.ordinal + 1) % all.size]
+                })
+            } else add(R1Tile("spotlight", Icons.Filled.ViewModule, "Tiles\n" + f.spotTilesAt.state.value.label, false,
+                // Hold (update 104): where the names go — the tile's name and the big title.
+                longAction = {
+                    val F = com.shelf.launcher.data.Features
+                    val sides = com.shelf.launcher.data.Features.SpotSide.values().map { n -> R1Choice("Tiles: " + n.label, F.spotTilesAt.value == n) { F.spotTilesAt.value = n } }
+                    choiceSheet = if (spotLookNow == com.shelf.launcher.data.Features.SpotLook.HOME_MENU) "Spotlight · tiles" to sides
+                    else "Spotlight · tiles & names" to (sides +
+                        com.shelf.launcher.data.Features.SpotName.values().map { n -> R1Choice("Tile name: " + n.label, F.spotNameAt.value == n) { F.spotNameAt.value = n } } +
+                            com.shelf.launcher.data.Features.SpotAcross.values().map { n -> R1Choice("Title: " + n.label, F.spotTitleAt.value == n) { F.spotTitleAt.value = n } } +
+                            com.shelf.launcher.data.Features.SpotAlong.values().map { n -> R1Choice("Title: " + n.label, F.spotTitleRow.value == n) { F.spotTitleRow.value = n } }
+                        )
+                }) {
+                f.spotTilesAt.value = if (f.spotTilesAt.value == com.shelf.launcher.data.Features.SpotSide.TOP) com.shelf.launcher.data.Features.SpotSide.BOTTOM else com.shelf.launcher.data.Features.SpotSide.TOP
+            })
+            add(R1Tile("bartabs", Icons.Filled.Label, if (f.barTabsCurrent.state.value) "Tab\ncategory" else "Tabs\nshortcuts", f.barTabsCurrent.state.value,
+                // (Update 235, #08: hold — where the games sit, and the art's cut at the middle, in one sheet.)
+                longAction = {
+                    val F = com.shelf.launcher.data.Features
+                    choiceSheet = "Icon bar · games & art" to (com.shelf.launcher.data.Features.SpotSide.values().map { n -> R1Choice("Games: " + n.label, F.barGamesAt.value == n) { F.barGamesAt.value = n } } +
+                        R1Choice("Art cut at the middle", F.barArtCut.value) { F.barArtCut.value = !F.barArtCut.value })
+                }) {
+                f.barTabsCurrent.value = !f.barTabsCurrent.value
+            })
+            // Folders → logos on tiles → logos cut out (update 104).
+            add(R1Tile("crosscut", Icons.Filled.Label,
+                when { f.crossFolders.state.value -> "Consoles\nfolders"; f.crossLogoCut.state.value -> "Logos\ncut out"; else -> "Logos\non tiles" }, !f.crossFolders.state.value) {
+                when {
+                    f.crossFolders.value -> { f.crossFolders.value = false; f.crossLogoCut.value = false }
+                    !f.crossLogoCut.value -> f.crossLogoCut.value = true
+                    else -> { f.crossFolders.value = true; f.crossLogoCut.value = false }
+                }
+            })
+            // (Update 202: the Voltcap row's game header — only with the header on, r1TileFit.)
+            add(R1Tile("headertight", Icons.Filled.Label, if (f.homeHeaderTight.state.value) "Header\ntight" else "Header\nroomy", f.homeHeaderTight.state.value) {
+                f.homeHeaderTight.value = !f.homeHeaderTight.value
+            })
+            // Update 202: Pocket Quest — tap: the next theme; hold: pick one.
+            add(R1Tile("pqtheme", Icons.Filled.ViewModule, "Theme\n" + f.pqTheme.state.value.label, false,
+                longAction = {
+                    choiceSheet = "Pocket Quest · theme" to com.shelf.launcher.data.Features.PqTheme.values().map { t -> R1Choice(t.label, f.pqTheme.value == t) { f.pqTheme.value = t } }
+                }) {
+                val all = com.shelf.launcher.data.Features.PqTheme.values()
+                f.pqTheme.value = all[(f.pqTheme.value.ordinal + 1) % all.size]
+            })
+        }
+        // The game's own cartridge / disc photo when one is found (off: Voltcap's drawn ones).
+        // (Update 202: named as Cartridges & discs' "The game's own photo" choice, which it flips; it was "Real discs /
+        // Drawn discs". Only with that look, as before — r1TileFit.)
+        // (Update 325: the "Own photos / Drawn only" tile is gone with "Drawn only" — own photos always.)
+        // The second screen as a magnifier of the main one (tap: the Magnifier page on / off, hold: start the capture).
+        // (Update 202: with a second display and the Magnifier page on; greyed while Dual screen is off — r1TileFit.)
+        run {
+            val on = a.secondPage == com.shelf.launcher.data.SecondPage.MAGNIFIER
+            add(R1Tile("magnifier", Icons.Filled.Cast, if (on) "Magnifier\non" else "Magnifier", on,
+                longAction = { ScreenMirror.requestStart() }) {
+                home.setAppearance(a.copy(secondPage = if (on) com.shelf.launcher.data.SecondPage.ART else com.shelf.launcher.data.SecondPage.MAGNIFIER))
+            })
+        }
+        // (Update 332: "Who's playing?" — the profile selector, any time; hold: asked at start-up or not.)
+        add(R1Tile("whoplays", Icons.Filled.Person, "Who's\nplaying", false,
+            longAction = {
+                val asks = f.startupMode.value != com.shelf.launcher.data.Features.StartupMode.CATEGORIES
+                f.startupMode.value = if (asks) com.shelf.launcher.data.Features.StartupMode.CATEGORIES else com.shelf.launcher.data.Features.StartupMode.PROFILES_LAYOUT
+            }) {
+            ProfilePicker.request = true
+        })
+    }
+    // Where the music player sits: tap = next corner, hold = move it anywhere (Edit Home).
+    // (Update 226, #98: a style home shows the player only in the status bar or where it was moved in Edit Home —
+    // the other corners drew nothing there, so the tile stepped through places that changed nothing. On style
+    // homes it's status bar → Off; hold: status bar, anywhere or off.)
+    if (a.homeLayout.styleHome) run {
+        val moved = HomeWidgets.position(HomeWidgets.MUSIC) != null
+        val off = !a.miniPlayer
+        val top = com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT
+        val inBar = !off && !moved && a.musicPlayerPosition == top
+        val where = when {
+            off -> "Off"
+            moved -> "Free"
+            a.musicPlayerPosition != top -> "Hidden"
+            !a.statusOn -> "No bar"
+            else -> "Status bar"
+        }
+        add(R1Tile("musicspot", Icons.Filled.MusicNote, "Player\n" + where, a.miniPlayer,
+            longAction = {
+                choiceSheet = "Music player" to listOf(
+                    R1Choice(if (a.statusOn) "In the status bar" else "In the status bar (turn the status bar on)", inBar) {
+                        if (moved) HomeWidgets.reset(HomeWidgets.MUSIC)
+                        home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
+                    },
+                    R1Choice("Anywhere (move in Edit Home)", !off && moved) {
+                        if (off) home.setAppearance(a.copy(miniPlayer = true))
+                        HomeEditState.open()
+                    },
+                    R1Choice("Off", off) { home.setAppearance(a.copy(miniPlayer = false)) }
+                )
+            }) {
+            when {
+                // (Update 329, found by the R1 tile walk: on a style home without Voltcap's status bar — Hero tiles,
+                // Spotlight's Home menu, Channel grid, the Pocket layouts, Twin showcase — "in the status bar" draws
+                // nothing, so the tap only switched an invisible player on and off. There it puts the player at the
+                // top right on its own (as moved in Edit Home, where it can go anywhere) and takes it off again.)
+                // (Taken off in Edit Home, the player can only be in the status bar — the tile is greyed without
+                // one, r1TileFit.)
+                HomeWidgets.hidden(HomeWidgets.MUSIC) ->
+                    if (off || a.musicPlayerPosition != top) home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
+                    else home.setAppearance(a.copy(miniPlayer = false))
+                !a.statusOn -> when {
+                    off -> { if (!moved) HomeWidgets.set(HomeWidgets.MUSIC, 1f, 0f); home.setAppearance(a.copy(miniPlayer = true)) }
+                    !moved -> HomeWidgets.set(HomeWidgets.MUSIC, 1f, 0f)
+                    else -> home.setAppearance(a.copy(miniPlayer = false))
+                }
+                off -> home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
+                moved -> { HomeWidgets.reset(HomeWidgets.MUSIC); home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true)) }
+                a.musicPlayerPosition != top -> home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
+                else -> home.setAppearance(a.copy(miniPlayer = false))
+            }
+        })
+    } else run {
+        val moved = HomeWidgets.position(HomeWidgets.MUSIC) != null
+        val where = if (moved) "Free" else a.musicPlayerPosition.label
+        val off = !a.miniPlayer
+        add(R1Tile("musicspot", Icons.Filled.MusicNote, "Player\n" + if (off) "Off" else where, a.miniPlayer,
+            longAction = {
+                // Hold (update 104): every place to put it, moving it anywhere, or off.
+                val pos = com.shelf.launcher.data.MusicPlayerPosition.values().map { p ->
+                    R1Choice(p.label, !off && !moved && a.musicPlayerPosition == p) {
+                        if (moved) HomeWidgets.reset(HomeWidgets.MUSIC)
+                        home.setAppearance(a.copy(musicPlayerPosition = p, miniPlayer = true))
+                    }
+                }
+                choiceSheet = "Music player" to (pos + listOf(
+                    R1Choice("Anywhere (move in Edit Home)", !off && moved) {
+                        if (off) home.setAppearance(a.copy(miniPlayer = true))
+                        HomeEditState.open()
+                    },
+                    R1Choice("Off", off) { home.setAppearance(a.copy(miniPlayer = false)) }
+                ))
+            }) {
+            // A tap steps through the places, then Off after the last one, then the first place again (update 125).
+            val all = com.shelf.launcher.data.MusicPlayerPosition.values()
+            val top = com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT
+            when {
+                // (Update 329, found by the R1 tile walk on the AYN Thor: with the player taken off in Edit Home (✕)
+                // only the status bar can show it — the corners stepped through drew nothing. Then: status bar ↔ off.)
+                HomeWidgets.hidden(HomeWidgets.MUSIC) ->
+                    if (off || a.musicPlayerPosition != top) home.setAppearance(a.copy(musicPlayerPosition = top, miniPlayer = true))
+                    else home.setAppearance(a.copy(miniPlayer = false))
+                off -> home.setAppearance(a.copy(musicPlayerPosition = all.first(), miniPlayer = true))
+                moved -> { HomeWidgets.reset(HomeWidgets.MUSIC); home.setAppearance(a.copy(miniPlayer = true)) }
+                a.musicPlayerPosition.ordinal == all.lastIndex -> home.setAppearance(a.copy(miniPlayer = false))
+                else -> home.setAppearance(a.copy(musicPlayerPosition = all[a.musicPlayerPosition.ordinal + 1], miniPlayer = true))
+            }
+        })
+    }
+    // Endless: the row goes round from the last game to the first (off: it bumps against the end).
+    // (Update 182 greyed it out on Hero tiles, which has no Endless. Update 202: hidden there — r1TileFit.)
+    add(R1Tile("endless", Icons.Filled.Repeat, if (a.loopRow) "Endless\non" else "Endless\noff", a.loopRow,
+        // (Update 324) Hold: fill the row with repeats, or each game once.
+        longAction = {
+            val fill = com.shelf.launcher.data.Features.endlessFill.value
+            choiceSheet = "Endless" to listOf(
+                R1Choice("Fill the row (games repeat)", fill) { com.shelf.launcher.data.Features.endlessFill.value = true; home.setAppearance(a.copy(loopRow = true)) },
+                R1Choice("Each game once", !fill) { com.shelf.launcher.data.Features.endlessFill.value = false; home.setAppearance(a.copy(loopRow = true)) },
+                R1Choice("Off", !a.loopRow) { home.setAppearance(a.copy(loopRow = false)) }
+            )
+        }) {
+        home.setAppearance(a.copy(loopRow = !a.loopRow))
+    })
+    // The round shortcut buttons: show / hide. Hold (update 104): where they sit, folded or open, move, off.
+    // (Update 329, found by the R1 tile walk on the AYN Thor: "By the row" exists only on Tile home — on every
+    // other layout it means off, as in Settings › Home › Round shortcuts. With it the tap switched the Tile home's
+    // buttons on and off and nothing changed here. Off the Tile home the tap now shows them in a corner / takes
+    // them off this layout, like Settings does, and the tile says whether they show here.)
+    val shortcutRowHere = a.homeLayout == com.shelf.launcher.data.HomeLayout.TILES
+    val shortcutsHere = a.tileShortcuts && (shortcutRowHere || a.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.ROW)
+    add(R1Tile("roundshort", Icons.Filled.Apps, if (shortcutsHere) "Round\nshortcuts" else "Shortcuts\noff", shortcutsHere,
+        longAction = {
+            val corner = a.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.ROW && a.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.FREE
+            val folded = !com.shelf.launcher.data.Features.shortcutsOpen.value
+            choiceSheet = "Round shortcuts" to (
+                com.shelf.launcher.data.ShortcutSpot.values().filter { it != com.shelf.launcher.data.ShortcutSpot.FREE }.map { p ->
+                    R1Choice(p.label, a.tileShortcuts && a.shortcutSpot == p) { home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = p)) }
+                } + listOf(
+                    R1Choice("Anywhere · move in Edit Home", a.tileShortcuts && a.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.FREE) {
+                        home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.FREE))
+                        HomeEditState.open()
+                    },
+                    R1Choice("In a corner: folded behind ☰", a.tileShortcuts && corner && folded) {
+                        com.shelf.launcher.data.Features.shortcutsOpen.value = false
+                        if (!corner || !a.tileShortcuts) home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.BOTTOM_RIGHT))
+                    },
+                    R1Choice("In a corner: always open", a.tileShortcuts && corner && !folded) {
+                        com.shelf.launcher.data.Features.shortcutsOpen.value = true
+                        if (!corner || !a.tileShortcuts) home.setAppearance(a.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.BOTTOM_RIGHT))
+                    },
+                    R1Choice("Off", !a.tileShortcuts) { home.setAppearance(a.copy(tileShortcuts = false)) }
+                ))
+        }) {
+        when {
+            shortcutRowHere -> home.setAppearance(a.copy(tileShortcuts = !a.tileShortcuts))
+            // Off on this layout (the Tile home keeps its buttons by the tiles).
+            shortcutsHere -> home.setAppearance(a.copy(shortcutSpot = com.shelf.launcher.data.ShortcutSpot.ROW))
+            // On: in a corner (the one picked before, else bottom right), folded behind ☰ as the hold list's.
+            else -> home.setAppearance(a.copy(tileShortcuts = true,
+                shortcutSpot = if (a.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW) com.shelf.launcher.data.ShortcutSpot.BOTTOM_RIGHT else a.shortcutSpot))
+        }
+    })
+    // Update 129: the Achievements tile (was Progress): where the count / progress sits on the game you're on —
+    // covers, cartridges, discs, every layout's pictures and the wide capsule alike.
+    // In the corner → Above the name → Next to the name → Under the cover → Off. Hold: the list.
+    run {
+        val achPref = com.shelf.launcher.data.Features.achPlace
+        // Update 151: the four corners are their own steps (Top left → Top right → Bottom left → Bottom right
+        // → Above → By name → Under → Off); a corner also sets the trophy corner.
+        val spot = AchSpot.of(achPref.state.value, a.trophyCorner)
+        fun put(s: AchSpot) {
+            val p = s.place
+            achPref.value = p
+            val byName = p == com.shelf.launcher.data.Features.AchPlace.NAME
+            val under = p == com.shelf.launcher.data.Features.AchPlace.UNDER
+            if ((byName || under) && byName != home.badgeNextToTitle) home.onToggleBadgePlacement()
+            home.setAppearance(when (p) {
+                com.shelf.launcher.data.Features.AchPlace.CORNER ->
+                    a.copy(achievementsOnCards = true, coverAchievements = true, trophyOnBanner = true, progressOnBanner = false,
+                        trophyCorner = s.corner ?: a.trophyCorner)
+                // (849: the top right is Automatic's own corner where a cover's foot is taken)
+                com.shelf.launcher.data.Features.AchPlace.AUTO ->
+                    a.copy(achievementsOnCards = true, coverAchievements = true, trophyCorner = com.shelf.launcher.data.CardCorner.TOP_RIGHT)
+                com.shelf.launcher.data.Features.AchPlace.ABOVE ->
+                    a.copy(achievementsOnCards = true, coverAchievements = true, progressOnBanner = true, progressAbove = true)
+                com.shelf.launcher.data.Features.AchPlace.NAME, com.shelf.launcher.data.Features.AchPlace.UNDER ->
+                    a.copy(achievementsOnCards = true, coverAchievements = true, progressOnBanner = true, progressAbove = false)
+                com.shelf.launcher.data.Features.AchPlace.OFF -> a.copy(progressOnBanner = false, trophyOnBanner = false)
+            })
+        }
+        val all = AchSpot.values()
+        add(R1Tile("progressbar", Icons.Filled.EmojiEvents, "Achievements\n${spot.short}", spot != AchSpot.OFF,
+            longAction = {
+                choiceSheet = "Achievements on the game you're on" to all.map { s -> R1Choice(s.label, spot == s) { put(s) } }
+            }) {
+            put(all[(spot.ordinal + 1) % all.size])
+        })
+    }
+    // Game size of the layout in use (update 104: every layout, it used to only size the Voltcap row):
+    // press cycles Small / Medium / Large, hold opens a slider.
+    // (Update 329, found by the R1 tile walk: Case stacks and Grid in their Carousel view draw the carousel, which
+    // has its own Game size (Settings › Home › Carousel) and doesn't read the layout's — the tile changed nothing
+    // there. With the carousel on it steps the carousel's size.)
+    val carouselSized = (a.homeLayout == com.shelf.launcher.data.HomeLayout.STACKS || a.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) &&
+        a.homeLayout.name in com.shelf.launcher.data.Features.carouselLayouts.state.value
+    if (carouselSized) {
+        val cs = com.shelf.launcher.data.Features.carouselSize.state.value
+        val csLabel = when { cs < 93 -> "Small"; cs > 110 -> "Large"; else -> "Medium" }
+        add(R1Tile("gamesize", Icons.Filled.PhotoSizeSelectLarge, "Size\n$csLabel", false, longAction = { showGameSize = true }) {
+            com.shelf.launcher.data.Features.carouselSize.value = GameSize.STEPS.firstOrNull { it > cs + 2 } ?: GameSize.STEPS.first()
+        })
+    } else add(R1Tile("gamesize", Icons.Filled.PhotoSizeSelectLarge, "Size\n" + GameSize.label(a), false, longAction = { showGameSize = true }) {
+        GameSize.step(a) { home.setAppearance(it) }
+    })
+    // Update 136, Art drop: how far the cover drops below the case template's top band (Box art looks) — each look its
+    // own. Update 137: the panel closes and the slider shows on the home screen, under the game (above it with the
+    // row at the bottom), changing it live.
+    // (Update 200: no longer for the 3D models' window, and the "Cart colour" tile (cartcolour) for their custom
+    // pieces is gone: the pre-rendered 3D models are retired — the 3D cartridges looks are drawn shells.)
+    // (Update 202: the case looks, where the look is drawn — r1TileFit.)
+    run {
+        // (Update 137: Art position — moved with drag / D-pad and sized with pinch / L1 R1.)
+        val moved = ArtPlace.moved(false)
+        add(R1Tile("artdrop", Icons.Filled.VerticalAlignBottom, "Art position\n" + if (moved) "Moved" else "Centred", moved) {
+            HomeAdjust.open = HomeAdjust.Target(HomeAdjust.Kind.ART_DROP, model = false)
+        })
+    }
+    // Corners of the covers and tiles (update 104): Square → Rounded → Extra round → Capsule.
+    add(R1Tile("corners", Icons.Filled.RoundedCorner, "Corners\n" + a.cardCorners.label, a.cardCorners != com.shelf.launcher.data.CardCorners.SQUARE) {
+        val all = com.shelf.launcher.data.CardCorners.values()
+        home.setAppearance(a.copy(cardCorners = all[(a.cardCorners.ordinal + 1) % all.size]))
+    })
+    // Update 307: the category names on the home screen (Settings › Categories › On the home screen › Category
+    // name): press steps Just the current one → All categories → Off; hold: the list. Where the layout draws the
+    // category bar (r1TileFit).
+    run {
+        // (Update 315: on every layout, each keeping its own — CategoryBars; a caption is just shown or off.)
+        val lay = a.homeLayout
+        val bar = a.categoryBarHere
+        val order = com.shelf.launcher.data.CategoryBars.choices(lay)
+        fun short(b: com.shelf.launcher.data.CategoryBar) = com.shelf.launcher.data.CategoryBars.short(lay, b)
+        add(R1Tile("categories", Icons.Filled.Category, "Categories\n" + short(bar), bar != com.shelf.launcher.data.CategoryBar.OFF,
+            longAction = {
+                choiceSheet = "Category names · " + lay.label to order.map { b -> R1Choice(short(b), bar == b) { home.setAppearance(a.withCategoryBar(lay, b)) } }
+            }) {
+            home.setAppearance(a.withCategoryBar(lay, order[(order.indexOf(bar).coerceAtLeast(0) + 1) % order.size]))
+        })
+    }
+    // Where the game row sits (Voltcap row and Tile home): Top → Middle → Bottom. (Update 202: r1TileFit.)
+    run {
+        // (Update 230, #09: Hero carousel had no tile for its cover side — there this tile puts the covers on the
+        // left / right (Hero settings › Covers); the Voltcap row and Tile home keep Top → Middle → Bottom.)
+        if (a.homeLayout == com.shelf.launcher.data.HomeLayout.HERO) {
+            val coversRight = com.shelf.launcher.data.Features.heroCoversRight.state.value
+            // (Update 234, #30: with Covers beside the hero set to None only the info moves — it sits opposite the covers' side.)
+            val noCovers = com.shelf.launcher.data.Features.heroSideCovers.state.value == com.shelf.launcher.data.Features.HeroSideCovers.NONE
+            add(R1Tile("rowpos", Icons.Filled.SwapVert, if (noCovers) "Info\n" + (if (coversRight) "Left" else "Right") else "Covers\n" + if (coversRight) "Right" else "Left", false) {
+                com.shelf.launcher.data.Features.heroCoversRight.toggle()
+            })
+        } else
+        // (Update 315: Tile home's own place — in the middle by default; the Voltcap row keeps its own.)
+        add(R1Tile("rowpos", Icons.Filled.SwapVert, "Row\n" + a.dockHere.label, false) {
+            // (Batch 521: on Tile home a new Row place also drops the game row's Edit Home move up / down and the
+            // round buttons' hand-placed spot by the tiles - both stayed at their old screen spot while the tiles moved.
+            // 718a: one shared step - rowTilePress - so the QA hook `voltcap_test_dock` runs this exact change.)
+            home.setAppearance(rowTilePress(a, rowTileNext(a)))
+        })
+    }
+    // 723a (owner Task 2): Focus position - where the game you're on stays across the screen while you browse (the
+    // Voltcap row's / Tile home's own "Game you're on"; FocusPosTile, r1TileFit). Press: the next choice; hold: the list.
+    if (FocusPosTile.applies(a.homeLayout)) {
+        val names = FocusPosTile.choices(a)
+        val cur = FocusPosTile.current(a)
+        add(R1Tile("focuspos", Icons.Filled.CenterFocusStrong, FocusPosTile.label(a), cur > 0,
+            longAction = {
+                choiceSheet = "Game you're on · " + a.homeLayout.label to names.mapIndexed { i, n ->
+                    R1Choice(n, i == cur) { home.setAppearance(FocusPosTile.pick(a, i)) }
+                }
+            }) {
+            home.setAppearance(FocusPosTile.next(a))
+        })
+    }
+    // RomM (update 93): browse your RomM server and download games (only once it's set up — rommSetUp, r1TileFit).
+    add(R1Tile("romm", Icons.Filled.CloudDownload, "RomM", false) { RommUi.showing = true })
+    // Update 348 (Toni: "changing carousels in Case flow is gone where it's needed the most"): Case flow's own
+    // carousel shapes on the Carousel tile — tap: the next shape, hold: the list (Layout options keeps the sliders).
+    if (a.homeLayout == com.shelf.launcher.data.HomeLayout.CASEFLOW) {
+        val now = CaseFlowShape.current()
+        add(R1Tile("carousel", Icons.Filled.ViewCarousel, "Carousel\n" + (now?.label ?: "Your own"), true,
+            longAction = {
+                choiceSheet = "Case flow carousel" to CaseFlowShape.values().map { v -> R1Choice(v.label, now == v) { v.apply() } }
+            }) {
+            val all = CaseFlowShape.values()
+            all[((now?.ordinal ?: -1) + 1) % all.size].apply()
+        })
+    } else {
+    // Carousel look of the layout in use (TV room: Games beside the TV › Carousel).
+    val tv = a.homeLayout == com.shelf.launcher.data.HomeLayout.TV
+    val carouselOn = if (tv) com.shelf.launcher.data.Features.tvRoomGames.state.value == TvRoom.Games.CAROUSEL
+    else a.homeLayout.name in com.shelf.launcher.data.Features.carouselLayouts.state.value
+    // Hold (update 104): the carousel's view (Tucked, Record flip, Wheel, Deck, Flat row).
+    // Update 113: the hold list also has how many games show each side of the middle one (1–5).
+    val sides = com.shelf.launcher.data.Features.tvCarouselSide.state.value
+    val edge = com.shelf.launcher.data.Features.carouselEdge.state.value
+    // (Update 182 greyed it out in a layout without a carousel. Update 202: hidden there, as Settings does — r1TileFit.)
+    add(R1Tile("carousel", Icons.Filled.ViewCarousel, if (carouselOn) "Carousel\n" + com.shelf.launcher.data.Features.carouselView.state.value.label + " · " + (if (edge) "edge" else "$sides") else "Carousel", carouselOn,
+        longAction = {
+            val turnOn = {
+                if (!carouselOn) {
+                    if (tv) com.shelf.launcher.data.Features.tvRoomGames.value = TvRoom.Games.CAROUSEL
+                    else com.shelf.launcher.data.Features.carouselLayouts.toggle(a.homeLayout.name)
+                }
+            }
+            // Update 182: "Carousel off" first (at the end it was below the screen's edge on small screens).
+            val off = R1Choice("Carousel off", !carouselOn) {
+                if (carouselOn) {
+                    if (tv) com.shelf.launcher.data.Features.tvRoomGames.value = TvRoom.Games.SPINES
+                    else com.shelf.launcher.data.Features.carouselLayouts.toggle(a.homeLayout.name)
+                }
+            }
+            choiceSheet = "Carousel view · games each side" to (listOf(off) + CarouselView.values().map { v ->
+                // (Update 137: the 3D-case views say where they're real cases.)
+                R1Choice(v.label + if (v.cases) " (3D cases with a case look)" else "", com.shelf.launcher.data.Features.carouselView.value == v) {
+                    com.shelf.launcher.data.Features.carouselView.value = v
+                    // (Update 134: Arc and Turned row come with their glossy floor.)
+                    if (v.cases) { com.shelf.launcher.data.Features.carouselReflect.value = true; com.shelf.launcher.data.Features.carouselStage.value = true }
+                    turnOn()
+                }
+            } + (1..5).map { n ->
+                R1Choice("$n each side", !edge && sides == n) {
+                    com.shelf.launcher.data.Features.carouselEdge.value = false
+                    com.shelf.launcher.data.Features.tvCarouselSide.value = n
+                    turnOn()
+                }
+            } + listOf(80, 100, 120, 140, 160).map { gp ->
+                // Update 185: the gap between the games, right here (also Settings › Carousel › Spacing).
+                R1Choice("Gap $gp %", com.shelf.launcher.data.Features.carouselGap.value == gp) {
+                    com.shelf.launcher.data.Features.carouselGap.value = gp
+                    turnOn()
+                }
+            } + R1Choice("Spread a short list",
+                com.shelf.launcher.data.Features.carouselSpread.value) {
+                com.shelf.launcher.data.Features.carouselSpread.value = !com.shelf.launcher.data.Features.carouselSpread.value
+            } + R1Choice("To the edge", edge) {
+                // Update 119: games all the way to the screen's edges.
+                com.shelf.launcher.data.Features.carouselEdge.value = true
+                turnOn()
+            })
+        }) {
+        // Update 175: a tap turns the carousel on, then steps through its views (Tucked behind, Record flip, Wheel…
+        // Box flow) and round again — it used to turn the carousel off. Off: hold the tile › Carousel off.
+        if (!carouselOn) {
+            if (tv) com.shelf.launcher.data.Features.tvRoomGames.value = TvRoom.Games.CAROUSEL
+            else com.shelf.launcher.data.Features.carouselLayouts.toggle(a.homeLayout.name)
+        } else {
+            val views = CarouselView.values()
+            val next = views[(com.shelf.launcher.data.Features.carouselView.value.ordinal + 1) % views.size]
+            com.shelf.launcher.data.Features.carouselView.value = next
+            // (As picking it from the list: the 3D-case views come with their glossy floor.)
+            if (next.cases) { com.shelf.launcher.data.Features.carouselReflect.value = true; com.shelf.launcher.data.Features.carouselStage.value = true }
+        }
+    })
+    }
+    // Theme: the next favourite (hold: the theme list).
+    // Update 186: what's behind the home screen, in one tap: the game's picture with its video clip → the picture
+    // only → the theme's animated background → a still background (the theme's own colour). Hold: every choice.
+    run {
+        val artLayer = a.homeLayout.styleHome && styleArtBehind(a.homeLayout)
+        val clips = (a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART || a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED) && a.videoPreviews
+        val now = when {
+            artLayer -> if (clips) "Art +\nvideos" else "Art\nonly"
+            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && a.videoPreviews -> "Art +\nvideos"
+            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART -> "Art\nonly"
+            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED -> "Blurred\nart"
+            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED -> "Theme\nanimation"
+            a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.WALLPAPER -> "Your\nwallpaper"
+            else -> "Still\nbackground"
+        }
+        add(R1Tile("background", Icons.Filled.Wallpaper, now, a.backgroundStyle != com.shelf.launcher.data.BackgroundStyle.BLACK,
+            longAction = {
+                choiceSheet = "Background" to listOf(
+                    R1Choice("Game art + video clips", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && a.videoPreviews) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = true)) },
+                    R1Choice("Game art only", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && !a.videoPreviews) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = false)) },
+                    R1Choice("Blurred game art", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLURRED)) },
+                    R1Choice("Theme animation", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ANIMATED)) },
+                    R1Choice("Your wallpaper", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.WALLPAPER) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.WALLPAPER)) },
+                    R1Choice("Still background", a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLACK) { home.setAppearance(a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)) }
+                )
+            }) {
+            home.setAppearance(
+                when {
+                    // (Update 329, found by the R1 tile walk and on the AYN Thor: a style home showing the game's art
+                    // across the whole screen (Side menu, Spotlight, Icon bar, Console hub, Resume & discover… —
+                    // their Layout options › Background) covers the theme animation and the still background, so
+                    // two of the four taps changed nothing. There the tap switches the clips on and off.)
+                    artLayer -> if (clips) a.copy(videoPreviews = false)
+                        else a.copy(backgroundStyle = if (a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED) a.backgroundStyle else com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = true)
+                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && a.videoPreviews -> a.copy(videoPreviews = false)
+                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART -> a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ANIMATED)
+                    a.backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED -> a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)
+                    else -> a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.ART, videoPreviews = true)
+                }
+            )
+        })
+    }
+    // Update 196: how the game's picture fits the background in this layout — Fill the screen or the Whole picture
+    // (Layout options › Background & game names, per layout).
+    // (Update 202: hidden where the layout shows no background picture; greyed out — with why — while another
+    // background is picked, the layout draws the art itself, or the Voltcap row's games aren't at the bottom.
+    // All decided in r1TileFit, R1TileRules.kt.)
+    run {
+        com.shelf.launcher.data.Features.heroFitByLayout.state.value
+        com.shelf.launcher.data.Features.carouselLayouts.state.value
+        com.shelf.launcher.data.Features.spineLook.state.value
+        val layout = a.homeLayout
+        val fit = com.shelf.launcher.data.HeroFitPlan.of(layout, a.heroFit, a.cardArtType)
+        val whole = fit == com.shelf.launcher.data.HeroFit.WHOLE
+        add(R1Tile("herofit", Icons.Filled.AspectRatio, "Picture\n" + if (whole) "Whole" else "Fill", whole,
+            longAction = {
+                choiceSheet = "Background picture · ${layout.label}" to com.shelf.launcher.data.HeroFit.values().map { f ->
+                    R1Choice(f.label, f == fit) { com.shelf.launcher.data.HeroFitPlan.put(layout, f) }
+                }
+            }) {
+            com.shelf.launcher.data.HeroFitPlan.put(layout, if (whole) com.shelf.launcher.data.HeroFit.FILL else com.shelf.launcher.data.HeroFit.WHOLE)
+        })
+    }
+    add(R1Tile("theme", Icons.Filled.Palette, "Theme\n" + home.themeName, false,
+        longAction = { home.openSettingsAt("Theme", "Themes") }) {
+        home.themeAction?.invoke() ?: home.openSettingsAt("Theme", "Themes")
+    })
+    // (901: the thick frame, the plain writing, the solid panels; hold: its place in Settings.)
+    val easy = com.shelf.launcher.data.Features.easyToSee
+    add(R1Tile("easysee", Icons.Filled.Visibility, "Easy to see\n" + if (easy.state.value) "On" else "Off", easy.state.value) { easy.toggle() })
+    // Update 122: where the colours come from — the theme's own, the game you're on, or the music playing (its
+    // album cover). Same as Theme › Colours follow, for the theme in use; hold: that setting.
+    home.themeKey?.let { tk ->
+        val theme = com.shelf.launcher.ui.theme.AppTheme.values().firstOrNull { it.name == tk }
+        // (Update 202: only for themes that can be recoloured — themeRecolorable, r1TileFit.)
+        if (theme != null) {
+            val F = com.shelf.launcher.data.Features
+            val look = F.lookFor(tk)
+            val now = when {
+                look.colorSource != com.shelf.launcher.data.Features.ColorSource.GAME -> 0
+                F.artColorSource.state.value == com.shelf.launcher.data.Features.ArtColorSource.ALBUM -> 2
+                else -> 1
+            }
+            add(R1Tile("colors", Icons.Filled.ColorLens, "Colours\n" + listOf("Theme", "Game", "Music")[now], now != 0,
+                longAction = { home.openSettingsAt("Theme", "Colours follow (theme, game or music)") }) {
+                val l = F.lookFor(tk)
+                when ((now + 1) % 3) {
+                    0 -> if (l.colorSource != com.shelf.launcher.data.Features.ColorSource.CUSTOM) F.setLook(tk, l.copy(colorSource = com.shelf.launcher.data.Features.ColorSource.THEME))
+                    1 -> { F.setLook(tk, l.copy(colorSource = com.shelf.launcher.data.Features.ColorSource.GAME)); F.artColorSource.value = com.shelf.launcher.data.Features.ArtColorSource.GAME }
+                    else -> { F.setLook(tk, l.copy(colorSource = com.shelf.launcher.data.Features.ColorSource.GAME)); F.artColorSource.value = com.shelf.launcher.data.Features.ArtColorSource.ALBUM }
+                }
+            })
+        }
+    }
+    add(R1Tile("rescan", Icons.Filled.Refresh, if (home.scanning) "Scanning…" else "Rescan\nlibrary", home.scanning) {
+        if (!home.scanning) home.onRescan()
+    })
+    val scraping = home.scrapeTotal > 0
+    add(R1Tile("scrape", Icons.Filled.Image, if (scraping) "Art\n${home.scrapeDone}/${home.scrapeTotal}" else "Missing\nart", scraping) {
+        if (!scraping) home.onScrapeMissing()
+    })
+}
+
 /** One R1 quick tile (id is what the order / hidden prefs store). */
 private class R1Tile(
     val id: String, val icon: ImageVector, val label: String, val on: Boolean,
@@ -1599,6 +1608,8 @@ private fun QuickTile(
             val capStyle = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
             ))
+                // (845: in a typewriter layout's window the letters are too wide for a tile - "Battery saver" slid. The names alone stay in the plain face.)
+                .let { c -> LocalPlainFace.current?.let { c.copy(fontFamily = it) } ?: c }
             val capLh = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em)
             val spaced = label.trim().contains(' ') && !label.trim().contains('\n')
             // (Update 709a, rule 11: a caption with spaces wrapped to two lines and ended in "…" when that was not enough -
@@ -2014,7 +2025,7 @@ internal fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
             LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
             Box(Modifier.focusRequester(first)) {
                 PercentSlider("Game spacing", sp.state.value, { sp.value = it.coerceIn(R1Spacing.minFor(l), R1Spacing.maxFor(l)) },
-                    min = R1Spacing.minFor(l), max = R1Spacing.maxFor(l), valueText = { "$it%" })
+                    min = R1Spacing.minFor(l), max = R1Spacing.maxFor(l), valueText = { "$it %" })
             }
     }
 }
@@ -2157,7 +2168,7 @@ internal fun carouselApplies(layout: com.shelf.launcher.data.HomeLayout): Boolea
 private fun R1UndoPill(label: String, accent: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.clip(uiRounded(50))
-            .background(if (accent) ShelfTheme.accent else Color.White.copy(alpha = 0.08f))
+            .background(if (accent) ShelfTheme.accent else inkTint(0.08f))
             .shelfClickable(uiRounded(50)) { onClick() }
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {

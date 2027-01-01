@@ -404,7 +404,9 @@ private fun RetroTv(
     place: TvRoomArt.Place
 ) {
     val k = game.stableKey
-    val hero = overrides[k]?.hero ?: art[k]?.heroUrl ?: overrides[k]?.wide ?: art[k]?.wideGridUrl ?: overrides[k]?.cover ?: art[k]?.gridUrl
+    // (835, D607: a picture that failed to load is none - the next in line, as for a game without it)
+    val hero = overrides[k]?.hero.loadable() ?: art[k]?.heroUrl.loadable() ?: overrides[k]?.wide.loadable() ?: art[k]?.wideGridUrl.loadable()
+        ?: overrides[k]?.cover.loadable() ?: art[k]?.gridUrl.loadable()
     val pictures = (shots + listOfNotNull(hero)).distinct()
     var slide by remember(k) { mutableIntStateOf(0) }
     val active = rememberIsActive()
@@ -450,7 +452,7 @@ private fun RetroTv(
                 Crossfade(targetState = pictures.getOrNull(slide % maxOf(1, pictures.size)), animationSpec = tween(500), label = "tvPicture") { url ->
                     if (url != null) {
                         val model: Any = if (url.startsWith("/")) java.io.File(url) else url
-                        AsyncImage(model, game.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+                        AsyncImage(model, game.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(), onError = { StyleArtFailed.note(url) })
                     } else if (game.sourceType == com.shelf.launcher.data.SourceType.APP) {
                         AppIconArt(game.packageName, wide = true, modifier = Modifier.fillMaxSize().background(Color.Black))
                     }
@@ -594,7 +596,7 @@ private fun CaseGrid(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (tiles) {
-                    val url = overrides[g.stableKey]?.cover ?: art[g.stableKey]?.gridUrl
+                    val url = overrides[g.stableKey]?.cover.loadable() ?: art[g.stableKey]?.gridUrl.loadable() // (835, D607)
                     val tileShape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
                     Box(
                         Modifier.fillMaxWidth().weight(1f)

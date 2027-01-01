@@ -146,6 +146,8 @@ internal open class StatusGallery791RoboTest {
         val few: Int = 0, val loop: Boolean = false,
         /** 829: [bareGames]: no picture of any kind. */
         val bare: Boolean = false,
+        /** 845: play times, details and achievements are known. */
+        val rich: Boolean = false,
         /** 821: the game look (R1 › Game look), one of [LOOKS]; empty = covers. */
         val look: String = ""
     )
@@ -182,6 +184,8 @@ internal open class StatusGallery791RoboTest {
             list += Shot(l, true, "${l}_novasteam", w = 640.dp, h = 480.dp, steamDiscs = true)
         }
         // (821: the same 4:3 screen away from the first game: a middle one, the last one, a category of 3, Endless on)
+        // (845: the main screen of a two-screen handheld with everything known about the game - to lay above its lower screen)
+        if (mode == "thor") for (l in layouts) list += Shot(l, true, "${l}_thortop", w = 960.dp, h = 540.dp, rich = true)
         if (mode == "noart") for (l in layouts) list += Shot(l, true, "${l}_noart", w = 640.dp, h = 480.dp, bare = true)
         // (noart13: the same at the largest text; noartw: a 16:9 handheld, on a game with a long name)
         if (mode == "noart13") for (l in layouts) list += Shot(l, true, "${l}_noart13", w = 640.dp, h = 480.dp, bare = true, big = true, focus = LONG)
@@ -317,6 +321,17 @@ internal open class StatusGallery791RoboTest {
         } }
     }
 
+    private fun richState(st: LauncherUiState): LauncherUiState {
+        val fg = st.visibleGames[st.focusedIndex]; val now = System.currentTimeMillis(); val day = 86_400_000L
+        fun key(n: String) = st.games.first { it.name == n }.stableKey
+        val ach = (1..12).map { i -> com.shelf.launcher.data.RaAchievementDetail(i, "Achievement $i", "What you do to earn number $i", 5 * i, null, null, if (i <= 8) "2026-11-01 10:00:00" else null, null, unlockPercent = 100f - i * 7f, displayOrder = i) }
+        val meta = com.shelf.launcher.data.GameMetadata(fg.name, "An adventure across a wide world. Gather your party, learn what happened long ago and stop it from happening again.",
+            2001, 91, 34, listOf("Role-playing", "Adventure"), "Studio North", 14.0, 24.5, 41.0, metacritic = 88, publisher = "Harbor Games")
+        return st.copy(playtime = mapOf(key("Chrono Trigger") to 80_000_000L, key("Super Metroid") to 30_000_000L, key("Advance Wars") to 4_000_000L),
+            lastPlayedAt = mapOf(key("Chrono Trigger") to now - 40 * day, key("Super Metroid") to now - day, key("Advance Wars") to now - 300 * day),
+            raAchievementDetails = mapOf(fg.stableKey to ach), favorites = setOf(key("Chrono Trigger")), metadata = mapOf(fg.stableKey to meta))
+    }
+
     @androidx.compose.runtime.Composable
     private fun Home(s: Shot) {
         val l = s.layout
@@ -326,7 +341,7 @@ internal open class StatusGallery791RoboTest {
         val st = LauncherUiState(games = games, focusedIndex = focus, appearance = a, art = art, screenshots = shots,
             // (829: the look-up answered "no scans", as the app always gets - unanswered, the Game shelf keeps its plain waiting case)
             physicalMedia = if (s.bare) games.associate { it.stableKey to emptyList() } else emptyMap(),
-            gameAppPackages = if (s.apps) TestApps.all.map { it.pkg }.toSet() else emptySet())
+            gameAppPackages = if (s.apps) TestApps.all.map { it.pkg }.toSet() else emptySet()).let { if (s.rich) richState(it) else it }
         val vis = st.visibleGames
         val fg = vis.getOrNull(st.focusedIndex)
         if (s.few < 0) androidx.compose.runtime.SideEffect { EmptyShelf.text = EmptyShelf.textFor(System.getenv("VOLTCAP_SBQUERY").orEmpty(), System.getenv("VOLTCAP_SBCAT") == null); EmptyShelf.add = {}.takeIf { EmptyShelf.text.startsWith("No games yet") } }

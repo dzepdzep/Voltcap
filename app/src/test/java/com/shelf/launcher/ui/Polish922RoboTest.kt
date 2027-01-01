@@ -126,6 +126,14 @@ class Polish922RoboTest {
         assertEquals((569.dp * 0.68f).value, nightPageWidth(569.dp, 216.dp).value, 0.1f)
     }
 
+    /** 845: free slots only where they stand whole over the words, never more than three. */
+    @Test fun theFreeSlotsStandWholeOrNotAtAll() {
+        assertEquals(3, lowerFreeSlots(230f, 240f, 62f))
+        assertEquals(2, lowerFreeSlots(140f, 240f, 62f))
+        assertEquals(0, lowerFreeSlots(50f, 240f, 62f))
+        assertEquals("no room over the words", 0, lowerFreeSlots(230f, 110f, 62f))
+    }
+
     /** 922: in whole pixels the columns fit at every width and density (rounded up, a full row lost its last folder). */
     @Test fun everyColumnOfFoldersFitsInWholePixels() {
         for (d in listOf(1f, 1.5f, 1.75f, 2f, 2.625f, 3f)) for (w in 500..1900 step 7) for (n in 1..12) {

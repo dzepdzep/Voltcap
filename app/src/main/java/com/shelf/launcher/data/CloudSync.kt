@@ -1026,7 +1026,7 @@ object CloudSync {
                     }
                 }
                 if (settings.syncLauncherData && !savesOnly && !stopRequested) {
-                    _state.update { it.copy(progress = "Favourites and playtime…") }
+                    _state.update { it.copy(progress = "Favorites and playtime…") }
                     try {
                         if (syncLauncherData(context, drive, root)) report.launcherChanged = true
                     } catch (e: LauncherDataUnreadable) {
@@ -2361,7 +2361,7 @@ object CloudSync {
     }
 
     /** Drive's launcher-data file is there but couldn't be read this time. */
-    private class LauncherDataUnreadable : Exception("Couldn't read favourites and playtime from Google Drive")
+    private class LauncherDataUnreadable : Exception("Couldn't read favorites and playtime from Google Drive")
 
     /**
      * 837 (D647): [synced] with what the player did while the sync ran on top: a star, a cover or an ID set between reading

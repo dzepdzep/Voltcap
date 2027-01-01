@@ -306,7 +306,7 @@ internal fun QuickSlider(
                 },
             contentAlignment = Alignment.CenterStart
         ) {
-            Box(Modifier.fillMaxWidth().height(if (VoltUi.on) 6.dp else 4.dp).clip(uiRounded(3.dp)).background(inkTint(0.12f))) {
+            Box(Modifier.fillMaxWidth().height(if (VoltUi.on) 6.dp else 4.dp).clip(uiRounded(3.dp)).background(winTint(0.12f))) {
                 Box(Modifier.fillMaxWidth(percent / 100f).fillMaxHeight().background(ShelfTheme.accent))
             }
         }

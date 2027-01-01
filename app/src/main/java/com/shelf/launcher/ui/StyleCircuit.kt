@@ -234,6 +234,9 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
         val chipH = ((maxHeight / 2f - 30.dp) * 0.86f * k).coerceIn(44.dp, 220.dp)
         val chipW = chipH * aspect
         val step = chipW * 0.62f
+        // (835, D616: the silkscreen label stood beside its chip, in a gap a quarter of a chip wide - "U10" and, at larger text,
+        // every label was half behind the next chip. It is printed between the chip and the line now, at the chip's outer corner
+        // (half a chip of room), as tall as that strip allows whatever the text size.)
         val busY = maxHeight / 2f
         val anchorX = maxWidth * 0.3f
         val lead = 14.dp
