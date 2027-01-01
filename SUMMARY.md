@@ -1,3 +1,12 @@
+# Update 846 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - backgrounds without straight cuts, long song names whole, easier to read names
+The part of update 923 of `claude/volt-iq-museum` that fits here. CLOUD RENDER, the backgrounds drawn in a browser; no handheld yet (HW-61 step 15).
+- **Backgrounds (D645):** straight cuts gone from Leaf shade, Night drift, Summer festival, Terra, Mountains forming, Hex lattice, Handheld boot and Summer sky; Cover tunnel's turned frames whole and without a jump; the covers on 16-bit cartridge and Handheld and the suns of Comic pages keep their shape.
+- **Long song names (D646)** on a label (tape, polaroid, holo card ...) take two lines; they shrank to a sixth and were cut with "...".
+- **File select (D647):** a name on a yellow or pastel file is dark, on the block and in its window; the page's name and the stars stand on a dark tab.
+- **Hero carousel:** the names beside the wheel are larger and brighter.
+- **Files:** `tools/themes/scenes/` (12 scenes) and ui/ThemeShaders; `ui/`: NowPlayingScene, WinScenes, WinPagesFile, StyleFileSelect, StatusLooks, HeroCarousel. Tests: SongLines923Test, ShaderCompile923RoboTest (new), Batch478Test.
+- **Checked (simulator):** every test that names a changed file, all scenes through the shader compiler, static checks strict, QA self-tests. **NOT TESTED:** on hardware.
+
 # Update 845 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - game windows without empty halves, pictures for words
 The same work as update 922 of `claude/volt-iq-museum`, carried over here; 844's new files were read through once more, nothing to correct.
 - **Popups of six more layouts wear their look (D640):** Rental shop (the yellow tag), Cardboard box, Record crate, Storage boxes, Disc station and Game shelf opened plain dark popups and Settings. They take the layout's own paper, ink, accent, frame and corner now, as the others do since 838. Case stacks, Case flow and Coverflow details have no paper of their own and keep your theme. "Windows follow the home layout" off: as before.

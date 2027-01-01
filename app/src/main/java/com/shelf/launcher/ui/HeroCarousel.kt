@@ -453,8 +453,8 @@ private fun CoverWheel(
             // screens like the Retroid Pocket Classic cut the start off). No room at all: no name.
             // (800, D436 - KONKR x1.3: 'Sonic The / Hedgehog' ran under the 3DS chip of the cover one row down - that cover sits
             // further out on the arc than this row's. Where the name's lines reach down beside it, the room ends at that cover too.)
-            val nameLineDp = ((10 + 3 * sel) * 1.2f * nameFontScale).dp
-            val nameBottom = y - 9.dp + nameLineDp * heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
+            val nameLineDp = ((HERO_NAME + 2 * sel) * 1.2f * nameFontScale).dp
+            val nameBottom = y - 9.dp + nameLineDp * heroWheelNameLines(spacing.value, (HERO_NAME + 2 * sel) * 1.2f * nameFontScale)
             val below = v + 1
             val belowShown = sideCovers == Features.HeroSideCovers.ALL && below <= last && (looping || below <= games.lastIndex)
             val (edge, nextEdge) = run {
@@ -472,15 +472,15 @@ private fun CoverWheel(
             // (Update 505, rule 11: the names beside the wheel ended in "…" after two lines ("Super Mario World 2 Yoshi'…", "The
             // Legend …" on the GT78 / Thor). A third line where the rows leave room for it — the step between rows is far more than
             // three lines at this size — so a long name is whole; the one you're on still slides when even that isn't enough.)
-            val nameLines = heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
+            val nameLines = heroWheelNameLines(spacing.value, (HERO_NAME + 2 * sel) * 1.2f * nameFontScale)
             if (nameRoom >= 36.dp) ScrollingName(
                 // (797, D436 - KONKR / RP Classic x1.3: 'Pokemo / n Silver', 'EarthBound' broke inside a word in the narrow room)
                 // (812, D469 - KONKR x1.3 on 810: the name you're on slid in its 54 dp beside the wheel and, with Lite effects, came to rest
                 // after its runs as 'Super Mar'. The big title on the right shows that name whole, so the side list keeps every name still:
                 // whole lines, condensed to fit them (FullText's still form), never a slide that stops cut.)
                 gameDisplayName(g.name), scrolling = false, lines = nameLines, wholeWords = true,
-                color = Color.White.copy(alpha = alpha * (if (sel > 0.5f) 1f else 0.72f)),
-                fontSize = (10 + 3 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
+                color = Color.White.copy(alpha = alpha * (if (sel > 0.5f) 1f else 0.9f)),
+                fontSize = (HERO_NAME + 2 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
                 textAlign = if (mirrored) TextAlign.Start else TextAlign.End,
                 modifier = Modifier
                     .offset(x = if (mirrored) nameEdge + 12.dp else 8.dp, y = y - 9.dp)
@@ -1027,6 +1027,9 @@ internal fun HeroCarouselSettings() {
     Spacer(Modifier.height(8.dp))
     OverlayPartsChoice(com.shelf.launcher.data.HomeLayout.HERO)
 }
+
+/** 846: the size of a name beside the wheel (the middle one is 2 larger); 10 and paler before - hard to read on a small screen. */
+private const val HERO_NAME = 11
 
 /** Update 505: how many lines a name beside the Hero wheel may take — 3 when the step between rows [stepDp] holds three lines
  *  of [lineDp] (and a little air), else 2 (pure; Batch505Test). */

@@ -23,7 +23,7 @@ class NativePagesFile732aTest {
         assertTrue(scene.contains("FilePage(ctx, pg, pageLive, base, tight, Modifier.fillMaxSize())"))
         assertTrue(scene.contains(".nativeBumpers(ctx)"))
         // the top row names the page after the old one has gone (rememberHeadingPage), never the shared page name / body
-        assertTrue(scene.contains("FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ink)"))
+        assertTrue(scene.contains("FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, Color.White)"))
         assertFalse(scene.contains("ctx.pageBody("))
         assertFalse(scene.contains("pageName(ctx.page)"))
         // only Performance falls back to the shared page

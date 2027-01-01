@@ -52,12 +52,12 @@ float lcdShade(float2 q, float T) {
             else if (id < 2.5) icon = step(abs(ic.x) + abs(ic.y) * 0.6, 6.0) + step(abs(ic.y) + abs(ic.x) * 0.6, 6.0) * 0.0;           // star-ish
             else if (id < 3.5) icon = step(length(ic - float2(-2.0, 4.0)), 3.0) + step(abs(ic.x - 0.5), 1.0) * step(-7.0, ic.y) * step(ic.y, 4.0) + step(abs(ic.y + 6.5), 1.0) * step(0.0, ic.x) * step(ic.x, 5.0); // note
             else if (id < 4.5) icon = step(length(ic), 6.5 + step(0.5, fract(atan(ic.y, ic.x) / TAU * 8.0)) * 1.5) * step(2.5, length(ic)); // gear
-            else icon = step(length(ic - float2(-2.6, -2.0)), 3.5) + step(length(ic - float2(2.6, -2.0)), 3.5) + step(ic.y, 6.0 - abs(ic.x) * 1.1) * step(-2.0, ic.y); // heart
+            else icon = step(length(ic - float2(-3.3, -2.0)), 3.3) + step(length(ic - float2(3.3, -2.0)), 3.3) + step(ic.y, 6.5 - abs(ic.x) * 1.2) * step(-1.0, ic.y); // heart
             if (icon > 0.5) shade = 0.0;
             // The cursor: a frame round the current icon.
             float cur = mod(floor((T - 6.0) / 1.0), 6.0);
             if (T > 6.0 && abs(id - cur) < 0.5) {
-                float2 f = abs(inC - float2(11.0, 10.0)) - float2(11.0, 10.5);
+                float2 f = abs(inC - float2(11.0, 10.0)) - float2(10.5, 9.9);
                 if (max(f.x, f.y) > -1.5 && max(f.x, f.y) < 0.0) shade = 0.0;
                 if (icon > 0.5) shade = 1.0;
             }
@@ -105,7 +105,7 @@ half4 main(float2 fc) {
         col *= 0.92 + 0.1 * (-p.y * 0.5 + 0.5) * 0.4;
         // Rim light round the top-left, shade bottom-right.
         float edge = smoothstep(-0.06, 0.0, body);
-        col = mix(col, col * (p.x + p.y > 0.0 ? 0.68 : 1.12), edge);
+        col = mix(col, col * mix(1.12, 0.68, smoothstep(-0.7, 0.7, p.x + p.y)), edge);
         col = mix(col, col * 0.75, (1.0 - smoothstep(0.0, px * 1.5, abs(p.y - 0.12))) * 0.8);
     }
     col = mix(col, shell * 0.45, (1.0 - smoothstep(0.0, px, abs(body))) * 0.6);

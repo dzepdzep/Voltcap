@@ -7682,6 +7682,39 @@
    "found": "1 Jan 2027, cloud renders (853x480)",
    "evidence": "window renders",
    "fix": "WinScenesArcade.kt: it blinks between bright and dim."
+  },
+  {
+   "id": "D645",
+   "title": "Backgrounds with straight cuts, white slabs or squashed covers (twelve scenes)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "browser drawings, 1280x720",
+   "fix": "As D982 to D984 of claude/volt-iq-museum."
+  },
+  {
+   "id": "D646",
+   "title": "A long song name on a label scene shrank to 18 px of 104 and was then cut with an ellipsis",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "code review; songLines tests",
+   "fix": "NowPlayingScene.songLines: two lines."
+  },
+  {
+   "id": "D647",
+   "title": "File select: white names on yellow and pastel files, in the grid and in the window",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "contrast of the file colours (white 1.6 to 2.3 to 1)",
+   "fix": "StyleFileSelect.fsInk; heading and stars on a dark tab."
   }
  ]
 }

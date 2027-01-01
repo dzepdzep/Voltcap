@@ -3348,7 +3348,7 @@ half4 main(float2 fc) {
 
     private const val CEL_SKY = """
 // Summer sky: a deep anime-blue sky, big cel-shaded cumulus clouds drifting by (flat bottoms,
-// bright tops, one hard shadow tone), a sun with a lens streak and ghosts, a contrail slowly
+// bright tops, one hard shadow tone), a sun with a lens streak, a contrail slowly
 // drawing itself across, birds now and then, and power lines swaying gently in the foreground.
 
 // Cloud density for one layer: puffy noise in a band standing on a flat base line (nothing
@@ -3375,19 +3375,11 @@ half4 main(float2 fc) {
     float3 hor = mix(A, float3(1.0), 0.6);
     float3 col = mix(top, hor, pow(sat(uv.y / 0.95), 1.5));
 
-    // Sun up on the right, its glow, a soft streak and lens ghosts towards the middle.
+    // Sun up on the right, its glow, a soft streak.
     float2 sc = float2(asp * 0.84, 0.14);
     float sd = length(uv - sc);
     col += mix(S, float3(1.0), 0.5) * exp(-sd * 4.5) * 0.4;
     col += float3(1.0) * exp(-abs(uv.y - sc.y) * 90.0) * exp(-abs(uv.x - sc.x) * 2.5) * 0.18;
-    float2 toC = float2(asp * 0.5, 0.5) - sc;
-    for (int k = 0; k < 3; k++) {
-        float fk = float(k);
-        float2 gp = sc + toC * (0.55 + fk * 0.45);
-        float gr = 0.025 + fk * 0.02;
-        float gd = length(uv - gp);
-        col += mix(S, A, fk * 0.4) * (1.0 - smoothstep(gr * 0.85, gr, gd)) * 0.06;
-    }
     col = mix(col, float3(1.0), 1.0 - smoothstep(0.042, 0.047, sd));
 
     // Contrail: a plane drawing a line across over 40 s, the line spreading and fading behind it.
@@ -21908,11 +21900,12 @@ half4 main(float2 fc) {
 float4 hexCell(float2 p) {
     float2 r = float2(1.0, 1.7320508);
     float2 h = r * 0.5;
-    float2 a = mod(p, r) - h;
-    float2 b = mod(p - h, r) - h;
-    float2 gv = dot(a, a) < dot(b, b) ? a : b;
-    float2 id = p - gv;
-    return float4(gv, id);
+    // (the tile's middle from its whole numbers: p - gv was a hair different from pixel to pixel, and a tile at the edge came out in two parts)
+    float2 ca = (floor(p / r) + 0.5) * r;
+    float2 cb = (floor((p - h) / r) + 1.0) * r;
+    float2 a = p - ca;
+    float2 b = p - cb;
+    return dot(a, a) < dot(b, b) ? float4(a, ca) : float4(b, cb);
 }
 
 float hexDist(float2 p) {
@@ -22347,12 +22340,12 @@ float lcdShade(float2 q, float T) {
             else if (id < 2.5) icon = step(abs(ic.x) + abs(ic.y) * 0.6, 6.0) + step(abs(ic.y) + abs(ic.x) * 0.6, 6.0) * 0.0;           // star-ish
             else if (id < 3.5) icon = step(length(ic - float2(-2.0, 4.0)), 3.0) + step(abs(ic.x - 0.5), 1.0) * step(-7.0, ic.y) * step(ic.y, 4.0) + step(abs(ic.y + 6.5), 1.0) * step(0.0, ic.x) * step(ic.x, 5.0); // note
             else if (id < 4.5) icon = step(length(ic), 6.5 + step(0.5, fract(atan(ic.y, ic.x) / TAU * 8.0)) * 1.5) * step(2.5, length(ic)); // gear
-            else icon = step(length(ic - float2(-2.6, -2.0)), 3.5) + step(length(ic - float2(2.6, -2.0)), 3.5) + step(ic.y, 6.0 - abs(ic.x) * 1.1) * step(-2.0, ic.y); // heart
+            else icon = step(length(ic - float2(-3.3, -2.0)), 3.3) + step(length(ic - float2(3.3, -2.0)), 3.3) + step(ic.y, 6.5 - abs(ic.x) * 1.2) * step(-1.0, ic.y); // heart
             if (icon > 0.5) shade = 0.0;
             // The cursor: a frame round the current icon.
             float cur = mod(floor((T - 6.0) / 1.0), 6.0);
             if (T > 6.0 && abs(id - cur) < 0.5) {
-                float2 f = abs(inC - float2(11.0, 10.0)) - float2(11.0, 10.5);
+                float2 f = abs(inC - float2(11.0, 10.0)) - float2(10.5, 9.9);
                 if (max(f.x, f.y) > -1.5 && max(f.x, f.y) < 0.0) shade = 0.0;
                 if (icon > 0.5) shade = 1.0;
             }
@@ -22400,7 +22393,7 @@ half4 main(float2 fc) {
         col *= 0.92 + 0.1 * (-p.y * 0.5 + 0.5) * 0.4;
         // Rim light round the top-left, shade bottom-right.
         float edge = smoothstep(-0.06, 0.0, body);
-        col = mix(col, col * (p.x + p.y > 0.0 ? 0.68 : 1.12), edge);
+        col = mix(col, col * mix(1.12, 0.68, smoothstep(-0.7, 0.7, p.x + p.y)), edge);
         col = mix(col, col * 0.75, (1.0 - smoothstep(0.0, px * 1.5, abs(p.y - 0.12))) * 0.8);
     }
     col = mix(col, shell * 0.45, (1.0 - smoothstep(0.0, px, abs(body))) * 0.6);
