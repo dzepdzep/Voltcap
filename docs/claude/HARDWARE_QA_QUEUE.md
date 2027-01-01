@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-133 Updates 940 to 942, long names beside the parts you place (LEVEL 1, QA app) - OPEN
+### HW-133 Updates 940 to 943, long names beside the parts you place (LEVEL 1, QA app) - OPEN
 On the Thor and the Flip 2, five minutes. Note the parts' places first and put them back at the end.
 1. Voltcap row, Game shelf, Circuit board, Cross menu, Spotlight, Tile home: Edit Home, Achievements and Description on, Achievements put right beside the name of a game with a short name. Ten games through, short and long names: the name ends before the part and slides, its letters stay the same size, no part moves or changes size, no words on each other.
 2. The same with the music player beside the name, a song playing.
@@ -375,6 +375,7 @@ On the Thor and the Flip 2, five minutes. Note the parts' places first and put t
 6. Any six popups and Settings > Home in a pale theme (Lobby): icons in place of coloured emoji, white words on blue keys.
 7. (941) Pocket Quest, Cover details, Hero carousel, Tile home: ten games through, short and long names. Only the words change: the lines under the name, Hero's panel and the letters' size stay as they are.
 8. (942) A game with a very long name: its popup in Case flow, Airy, Arctic, Storage (Flip 2 / Nova size most of all), and the second screen's lists (Night, Rental shop, Timeline, Resume): the name as large as the others, the story whole, nothing under anything.
+9. (943) Timeline by release year with the preset Release history, at a year with many games and at the last year: nothing over a cover, every year at the same height. Case flow with the music player: the line under the name whole. Circuit with the player (Thor): a gap to the covers.
 
 ### HW-132 Update 937, the game popups that look like their homes, two fuller lower pages (LEVEL 1, QA app) - OPEN
 On the Thor; points 1 and 2 also on the Flip 2. Ten minutes at most with HW-130 and HW-131 in one go.

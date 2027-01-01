@@ -271,7 +271,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
         // (Update 514: the old title is gone before the new one fades in — they overlapped for 160 ms and showed as one ghosted
         // title on the Nova; Disc Station's name does the same.)
         if (showTitle && g0 != null) {
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(titleH).nameStopsAtParts(middle = true).graphicsLayer { alpha = 1f - expand }, contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(titleH).graphicsLayer { alpha = 1f - expand }, contentAlignment = Alignment.TopCenter) {
                 GameContent(targetState = g0, label = "cfTitle", transitionSpec = { unlessCategoryChange { fadeIn(tween(200, delayMillis = 120)) togetherWith fadeOut(tween(120)) } }) { g ->
                     CaseFlowTitle(c, g)
                 }
@@ -283,10 +283,12 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
 @Composable
 private fun CaseFlowTitle(c: StyleCtx, g: Game) {
     val titles = LocalTitleOptions.current
+    // (943, D1024: each line stops for what stands beside that line - the music player beside the name squeezed the facts under it too,
+    // and "Sega Mega Drive / Genesis" slid in a slot of its own half.)
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         FullText(
             titles.display(g.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
-            maxLines = 1, textAlign = TextAlign.Center
+            maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().nameStopsAtParts(middle = true, place = "caseflow")
         )
         val bits = listOfNotNull(
             titles.console(g.platform).takeIf { it.isNotBlank() },
@@ -294,7 +296,8 @@ private fun CaseFlowTitle(c: StyleCtx, g: Game) {
             c.progress(g)?.let { (e, t) -> "$e / $t achievements" }
         )
         Spacer(Modifier.height(2.dp))
-        FullText(bits.joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 13.sp, maxLines = 1)
+        FullText(bits.joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 13.sp, maxLines = 1,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().nameStopsAtParts(middle = true, place = "caseflowFacts"))
     }
 }
 

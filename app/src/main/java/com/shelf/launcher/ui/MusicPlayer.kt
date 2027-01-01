@@ -425,21 +425,23 @@ private fun MiniPlayerBody(
         Row(verticalAlignment = Alignment.CenterVertically) {
             AlbumArt(nowPlaying.art, 22.dp)
             Spacer(Modifier.width(6.dp))
-            Column(Modifier.weight(1f)) {
+            // (943, D1025: the room of two lines each, as before - the player never changes its height - but a short name and its artist stand
+            // together in the middle of it; the name stuck to the top edge with a hole under it.)
+            Column(Modifier.weight(1f).heightIn(min = with(androidx.compose.ui.platform.LocalDensity.current) { 38.sp.toDp() }), verticalArrangement = Arrangement.Center) {
                 FullText(
                     nowPlaying.title ?: "Unknown track",
                     color = ink,
                     fontFamily = if (skin.mono) androidx.compose.ui.text.font.FontFamily.Monospace else null,
                     fontSize = 9.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.111f, androidx.compose.ui.unit.TextUnitType.Em),
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2
+                    maxLines = 2, reserve = false
                 )
                 FullText(
                     nowPlaying.artist ?: appLabel,
                     color = ink.copy(alpha = 0.7f),
                     fontFamily = if (skin.mono) androidx.compose.ui.text.font.FontFamily.Monospace else null,
                     fontSize = 8.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.125f, androidx.compose.ui.unit.TextUnitType.Em),
-                    maxLines = 2
+                    maxLines = 2, reserve = false
                 )
             }
             Spacer(Modifier.width(3.dp))

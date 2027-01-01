@@ -116,4 +116,29 @@ class PartNames940Test {
         org.junit.Assert.assertEquals(2, lowerRowName(52f, 1.3f).first)
         org.junit.Assert.assertEquals(1, lowerRowName(44f, 1.3f).first)
     }
+
+    private fun src(f: String) = java.io.File("src/main/java/com/shelf/launcher/ui/$f").readText()
+
+    /** 943 (D1024): the facts under Case flow's name stop for what stands beside them, not for what stands beside the name. */
+    @Test fun caseFlowsTwoLinesStopEachForItself() {
+        val t = src("StyleCaseFlow.kt").substringAfter("private fun CaseFlowTitle(")
+        assertEquals(2, Regex("nameStopsAtParts\\(middle = true, place = ").findAll(t).count())
+        assertEquals(0, Regex("nameStopsAtParts").findAll(src("StyleCaseFlow.kt").substringBefore("private fun CaseFlowTitle(")).count())
+    }
+
+    /** 943 (D1026): Circuit's parts start under its lower covers (72.4 % of the Thor's height, 69.5 % of the Flip 2's) and still all fit on the Flip 2. */
+    @Test fun circuitsPartsStandUnderItsCovers() {
+        val c = com.shelf.launcher.data.HomeLayout.CIRCUIT; val w = HomeWidgets
+        for ((size, end) in listOf((960f to 540f) to 0.724f, (698f to 393f) to 0.695f)) for (parts in listOf(listOf(w.PLAYER, w.PROGRESS), listOf(w.CLIP), listOf(w.NEWS))) {
+            val at = PartSpots.place(c, parts, size.first, size.second)
+            assertEquals("$size $parts", parts.toSet(), at.keys)
+            at.forEach { (k, p) -> assertTrue("$size $k ${p.room}", p.room.top >= end * size.second + 6f) }
+        }
+    }
+
+    /** 943 (D1025): the small player keeps its room for two lines each, with the words together in the middle of it. */
+    @Test fun theSmallPlayersWordsStandTogether() {
+        val t = src("MusicPlayer.kt").substringAfter("private fun MiniPlayerBody(").substringBefore("MiniControl(Icons.Filled.SkipPrevious")
+        assertTrue("heightIn(min" in t && "Arrangement.Center" in t); assertEquals(2, Regex("maxLines = 2, reserve = false").findAll(t).count())
+    }
 }

@@ -64,6 +64,8 @@ internal object PartSpots {
             }
             HomeLayout.BAR -> if (opt(f.barGamesAt) == com.shelf.launcher.data.Features.SpotSide.BOTTOM.name) return listOf(if (square) Spot(if (font > BIG) 0.585f else 0.50f, 0.09f, 0.985f, 0.67f) else Spot(0.42f, 0.10f, 0.985f, 0.68f))
             HomeLayout.ARCTIC -> if (opt(f.arNav) == com.shelf.launcher.data.Features.ArNav.OPEN.name) return if (square) emptyList() else listOf(Spot(0.72f, 0.095f, 0.985f, 0.40f))
+            // (943, D1026: on a tall screen like the Thor's its lower covers reach further down, and a player or clip lay on their edge.)
+            HomeLayout.CIRCUIT -> if (!square && font <= BIG && h >= 450f) return listOf(Spot(0.375f, 0.74f, 0.765f, 0.97f, ax = 0.5f))
             else -> Unit
         }
         if (font > BIG) (if (square) tallBig[layout] else wideBig[layout])?.let { return it }
@@ -158,7 +160,7 @@ internal object PartSpots {
         HomeLayout.ARCTIC to listOf(Spot(0.565f, 0.095f, 0.985f, 0.365f)),
         HomeLayout.CINEMA to listOf(Spot(0.565f, 0.095f, 0.985f, 0.53f)),
         HomeLayout.COVERDETAILS to listOf(Spot(0.46f, 0.325f, 0.985f, 0.50f)),
-        HomeLayout.ARTLIB to listOf(Spot(0.53f, 0.095f, 0.985f, 0.27f))
+        HomeLayout.ARTLIB to listOf(Spot(0.53f, 0.09f, 0.957f, 0.252f))
     ) }
 
     /** 864: a 16:9 handheld with large text (measured at 1.3). */

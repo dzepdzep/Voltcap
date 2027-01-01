@@ -63,6 +63,9 @@ internal open class PresetHome848RoboTest {
     /** 938: VOLTCAP_PRESETGAMES=3: a library of that many games (the one you're on among them). */
     private val few = System.getenv("VOLTCAP_PRESETGAMES")?.toIntOrNull()
     private val lib = all().let { l -> if (few == null) l else l.sortedBy { it.first != FOCUS }.take(few) }
+    /** 943: VOLTCAP_PRESETYEARS=2: the games came out in only so many years (Timeline: long rows); -3: counted the other way, the game you're on in the last one. */
+    private val years = System.getenv("VOLTCAP_PRESETYEARS")?.toIntOrNull() ?: 9
+
     /** 940: VOLTCAP_PRESETSHOT=steps: the same home with a short, a long and a very long name in front, one after the other. */
     private val steps get() = System.getenv("VOLTCAP_PRESETSHOT") == "steps"
     private fun all() = if (steps) STEPS.mapIndexed { i, n -> Triple(n, listOf("PS1", "GBA", "PS1", "SNES", "PS1", "N64")[i % 6], listOf("Castle_of_Embers", "Star_Courier", "Cloud_Garden", "Frost_Peak", "Moonlit_Harbor", "Neon_Alley")[i % 6]) }
@@ -115,7 +118,7 @@ internal open class PresetHome848RoboTest {
                 logoUrl = File(part, "logo_${lib[it].third}.png").absolutePath) },
             screenshots = each { listOf(File(art, "sna_${lib[it].third}.png").absolutePath) },
             physicalMedia = each { emptyList() }, metadataReady = false,
-            metadata = each { GameMetadata(games[it].name, STORY, 1994 + it % 9, 88, 20, listOf("Adventure", "Action"), "Studio", 12.0, 18.0, 25.0, 90) },
+            metadata = each { GameMetadata(games[it].name, STORY, 1994 + (if (years > 0) it % years else -years - 1 - it % -years), 88, 20, listOf("Adventure", "Action"), "Studio", 12.0, 18.0, 25.0, 90) },
             playtime = each { 3_600_000L * (2 + it) + 900_000L }, lastPlayedAt = each { System.currentTimeMillis() - 86_400_000L * (1 + it) },
             raProgress = each { RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 6 + it, PossibleScore = 240, ScoreAchieved = 60 + it * 10) },
             raAchievementDetails = list, raCompletionById = if ("GOLD" in look) games.indices.associate { 100 + it to com.shelf.launcher.data.RaCompletionEntry(HighestAwardKind = if (it % 2 == 0) "mastered" else "completed") } else emptyMap(), nowPlaying = com.shelf.launcher.data.NowPlaying(if ("LONG" in look) "Quiet Orbit above the Seven Drowned Cities (Extended Night Version)" else "Quiet Orbit", if ("LONG" in look) "The Night Shift Orchestra & the Harbour Choir" else "The Night Shift", "music.test", true, durationMs = 214_000)

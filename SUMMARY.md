@@ -1,3 +1,11 @@
+# Update 943 - the parts on every preset, with a full library (1 Jan 2027)
+Every layout preset with its Edit Home parts, at the Flip 2's, Nova's and Thor's size, looked through for things on top of each other.
+- **Timeline, "Release history":** with three or more games in one year the big game name lay over their covers, and the description over the next year's. No second name any more (it stands under the cover); the smaller years end before whatever you put at the foot, also for the other Timeline orders (D1027). A home that already uses this preset keeps its parts: apply it again, or take the logo off in Edit Home.
+- **Case flow:** console, time and achievements under the name stand whole again beside the music player (D1024).
+- **Small music player:** the song and its artist stand together in the middle; its size is the same (D1025).
+- **Circuit on the Thor, Artwork library:** the player and the clip keep a gap to the covers / the panel (D1026).
+- **Files:** `ui/`: StyleTimelineHistory, StyleCaseFlow, MusicPlayer, PartSpots; `data/PresetParts`. Tests: PartNames940Test, Polish922RoboTest, PresetHome848RoboTest (VOLTCAP_PRESETYEARS). **NOT TESTED:** on hardware (HW-133.9).
+
 # Update 942 - long names in the popups and on the second screen (1 Jan 2027)
 Goes with 940 and 941: the same very long name through every game popup at five screen sizes, and through every second-screen page.
 - **Second screen's lists** (most played, last started, trophies ...): a long name was written much smaller than the others. Now one size, two lines where the row has them, else it slides (D1023).

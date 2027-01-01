@@ -97,6 +97,19 @@ class Polish922RoboTest {
         assertEquals(0.dp, timelineFootRoom(1f))
     }
 
+    /** 943 (D1027): with a full library the years under the one you're on ran on behind the description / achievements at the foot. */
+    @Test fun theTimelinesSmallerRowsEndBeforeThePartsAtItsFoot() {
+        Features.overlayParts.value = ""
+        assertEquals(null, timelineFootLeft(698f))
+        Features.toggleOverlayPart(HomeLayout.TIMELINE, HomeWidgets.ACH)
+        val id = HomeWidgets.overlayId(HomeLayout.TIMELINE, HomeWidgets.ACH)
+        Features.widgetPositions.value = "$id=1.0,1.0"
+        assertEquals(698f - 300f - 14f, timelineFootLeft(698f)!!, 1f)
+        for (elsewhere in listOf("1.0,0.0", "0.0,1.0")) { Features.widgetPositions.value = "$id=$elsewhere"; assertEquals(null, timelineFootLeft(698f)) }
+        // and no preset puts a second big name where a year's covers stand
+        for (p in com.shelf.launcher.data.PresetParts.presetIds.filter { it.startsWith("tl_") }) assertTrue(p, com.shelf.launcher.data.PresetParts.of(p).none { it.part == HomeWidgets.LOGO || it.y < 0.6f })
+    }
+
     @Test fun whatWasThereBeforeTheStoryKeepsItsRoom() {
         compose.setContent { ShelfLauncherTheme {
             Box(Modifier.size(300.dp, 200.dp).testTag("page")) {

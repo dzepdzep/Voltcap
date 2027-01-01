@@ -13904,6 +13904,58 @@
     "app/build/companion838/*_The.png (CLOUD RENDER)"
    ],
    "fix": "942: one size for every name; two lines where the row has them, else it slides (lowerRowName). PartNames940Test."
+  },
+  {
+   "id": "D1024",
+   "title": "Case flow with the music player beside the name: the facts under the name slide in a slot of half their length though nothing stands beside them",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 943), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/flip2_caseflow_std.png (CLOUD RENDER)"
+   ],
+   "fix": "943: each of the two lines stops for what stands beside that line. PartNames940Test."
+  },
+  {
+   "id": "D1025",
+   "title": "The small music player: a short song name sticks to the top edge with a hole under it",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 943), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/flip2_cross_ember.png (CLOUD RENDER)"
+   ],
+   "fix": "943: the same fixed height, the name and its artist together in the middle. PartNames940Test."
+  },
+  {
+   "id": "D1026",
+   "title": "Circuit on the Thor: the music player / the clip lies on the edge of the lower covers; Artwork library's player touches its panel",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 943), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/thor_circuit_dark.png (CLOUD RENDER)"
+   ],
+   "fix": "943: Circuit's free place starts lower on a tall screen, Artwork library's is a little smaller and ends with the panel. PartNames940Test."
+  },
+  {
+   "id": "D1027",
+   "title": "Timeline, Release history preset: with three or more games in a year the big name lies over their covers, and the description over the next year's",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 943), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/flip2_tl_released.png with VOLTCAP_PRESETYEARS=2 (CLOUD RENDER)"
+   ],
+   "fix": "943: the preset has no second name; the smaller years end before what stands at the foot and the last one comes up to the top. Polish922RoboTest."
   }
  ]
 }

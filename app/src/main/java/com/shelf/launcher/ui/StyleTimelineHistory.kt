@@ -241,7 +241,10 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
             capW = minOf(maxOf(bigH * aspect * 1.5f, 150.dp), maxWidth * 0.6f),
             gutter = if (compact) 20.dp else 26.dp, gap = if (compact) 10.dp else 14.dp
         )
-        LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
+        // (943, D1027: what you placed at the foot of the screen: the smaller periods end before it, and the last one can come up to the top too.)
+        val before = timelineFootLeft(maxWidth)
+        val under = if (before == null) 0.dp else (maxHeight - words - bigH * ON_GROW).coerceAtLeast(0.dp) + 24.dp // (more than enough: it stands where every other one does)
+        LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = under)) {
             // Update 156: with Endless, item r is period r % rows of round r / rows (the time line runs on through them all).
             items(total, key = { if (loop) "${rows[it % nRows].key}#${it / nRows}" else rows[it].key }) { r ->
                 val row = rows[if (loop) r % nRows else r]
@@ -249,7 +252,7 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
                 HistoryRow(
                     c, data, mode, row, first = !loop && r == 0, last = !loop && r == rows.size - 1, on = r == focusRow,
                     place = place, keys = keys, text = text, dates = dates, inGames = inGames,
-                    geo = geo, accent = accent, compact = compact,
+                    geo = geo, accent = accent, compact = compact, cut = if (r == focusRow || before == null) 0.dp else maxWidth - before,
                     // A tap picks the round that was tapped (so the list doesn't run off to another one).
                     onPick = if (loop) ({ p -> tap.virtual = round * n + p }) else null
                 )
@@ -274,6 +277,22 @@ internal fun timelineFootRoom(fontScale: Float): Dp {
     }.dp
 }
 
+/** 943 (D1027): where the parts at the foot of the screen begin (from the left, with their gap), or null without one at its right. */
+@Composable
+private fun timelineFootLeft(w: Dp): Dp? = timelineFootLeft(w.value)?.dp
+
+internal fun timelineFootLeft(w: Float): Float? = FOOT_PARTS.mapNotNull { (id, _) ->
+    val mine = HomeWidgets.overlayId(HomeLayout.TIMELINE, id)
+    val at = if (id !in Features.overlayPartsFor(HomeLayout.TIMELINE) || HomeWidgets.hidden(mine)) null else HomeWidgets.position(mine)
+    if (at == null || at.second < 0.6f || at.first < 0.5f) null else at.first * (w - PartSpots.natural(id).first * HomeWidgets.scale(mine)) - 14f
+}.minOrNull()?.takeIf { it >= w * 0.3f }
+
+/** Its last 24 dp fade out, so a cover that runs on behind a part doesn't end like cut off. */
+private fun Modifier.softEnd(): Modifier = graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+    drawContent(); val f = (24.dp.toPx() / size.width.coerceAtLeast(1f)).coerceAtMost(1f)
+    drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(1f - f to Color.Black, 1f to Color.Transparent), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+}
+
 private val FOOT_PARTS = listOf(HomeWidgets.ACH to 142f, HomeWidgets.NEWS to 98f, HomeWidgets.DESC to 90f, HomeWidgets.PLAYER to 100f, HomeWidgets.PROGRESS to 50f, HomeWidgets.CLIP to 180f, HomeWidgets.AWARD to 70f, HomeWidgets.STREAK to 110f)
 
 /** One period: the time line and its dot in the gutter, the heading(s), and the row of games. */
@@ -282,6 +301,8 @@ private fun HistoryRow(
     c: StyleCtx, data: TimelineData, mode: Features.TimelineBy, row: HistoryPeriod, first: Boolean, last: Boolean, on: Boolean,
     place: Int, keys: List<String>, text: TimelineText, dates: Boolean, inGames: Boolean,
     geo: HistoryGeo, accent: Color, compact: Boolean,
+    /** 943: how far from the right a part stands that this period's games end before. */
+    cut: Dp = 0.dp,
     // Update 156: with Endless, told the place of a game tapped in this row before it is selected.
     onPick: ((Int) -> Unit)? = null
 ) {
@@ -342,7 +363,7 @@ private fun HistoryRow(
         val pad = if (on) maxOf(8.dp, (geo.capW - cardW) / 2f) else 8.dp
         LazyRow(
             state = rowState,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(if (cut > 0.dp) Modifier.padding(end = cut).softEnd() else Modifier),
             horizontalArrangement = Arrangement.spacedBy(geo.gap),
             // Room above for the game you're on to grow into, and at the ends for its name under it.
             contentPadding = PaddingValues(start = pad, end = pad, top = if (on) cardH * (ON_GROW - 1f) + 4.dp else 4.dp, bottom = 2.dp)

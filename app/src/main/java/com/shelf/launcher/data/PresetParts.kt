@@ -46,7 +46,7 @@ object PresetParts {
         "hub_std" to listOf(logo(0.03f, 0.15f, 0.65f), ach(1f, 0.18f)),
         "hub_boxes" to listOf(logo(0.03f, 0.15f, 0.65f), news(1f, 0.18f)),
         "tl_played" to listOf(ach(1f, 1f)),
-        "tl_released" to listOf(logo(0.75f, 0.28f, 0.9f), desc(1f, 1f)),
+        "tl_released" to listOf(desc(1f, 1f)), // (943, D1027: no second name: with three games in a year it lay over their covers)
         "tl_added" to listOf(news(1f, 1f)),
         "arctic_std" to free(HomeWidgets.ACH),
         "arctic_calm" to free(HomeWidgets.NEWS),
