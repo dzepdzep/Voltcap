@@ -313,13 +313,24 @@ private fun HeroTileRows(c: StyleCtx, rows: Int, lightUi: Boolean, modifier: Mod
             loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games,
             // (815, D496 - KONKR / RP Classic: the centred grid's resting tiles stood 3-8 dp inside the picture panel's edges;
             // they meet them now - HeroTile draws a tile at rest HERO_TILE_REST of its size)
-            restEdge = (1f - HERO_TILE_REST) / 2f
-        ) { i, m -> HeroTile(c, i, lightUi, m, tap) }
+            restEdge = (1f - HERO_TILE_REST) / 2f,
+            blanks = true // (939: a few games stood on a bare screen)
+        ) { i, m -> if (i < c.games.size) HeroTile(c, i, lightUi, m, tap) else HeroEmpty(lightUi, m) }
     }
 }
 
 /** 815 (D496): a Hero tile at rest is drawn this much of its box (the one you're on full size). */
 internal const val HERO_TILE_REST = 0.84f
+
+/** 939: a place without a game: a faint plate as big as a tile at rest. Nothing to pick. */
+@Composable
+private fun HeroEmpty(lightUi: Boolean, modifier: Modifier) {
+    val shape = RoundedCornerShape(16.dp)
+    val line = if (lightUi) Color.Black.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.08f)
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize(HERO_TILE_REST).clip(shape).background((if (lightUi) Color.White else themeDark(Color(0xFF1D222B))).copy(alpha = if (lightUi) 0.45f else 0.3f)).border(1.dp, line, shape))
+    }
+}
 
 /** One square tile in its rounded frame; the one you're on full size with the glowing ring, the others a little smaller. */
 @Composable

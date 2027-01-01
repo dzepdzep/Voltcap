@@ -255,12 +255,19 @@ private fun FilePage(c: StyleCtx, page: Int, layout: Features.FsPage, focus: Int
                     val slot = r * layout.cols + col
                     val i = page * per + slot
                     Box(Modifier.weight(1f).fillMaxHeight()) {
-                        if (i < c.games.size) key(c.games[i].stableKey) { FileBlock(c, c.games[i], i, slot, i == focus, animate) }
+                        if (i < c.games.size) key(c.games[i].stableKey) { FileBlock(c, c.games[i], i, slot, i == focus, animate) } else FileEmpty()
                     }
                 }
             }
         }
     }
+}
+
+/** 939: a file nobody has started yet: the block's place as a faint hollow (a few games left half the page bare). Nothing to pick. */
+@Composable
+private fun FileEmpty() {
+    val shape = RoundedCornerShape(18.dp)
+    Box(Modifier.fillMaxSize().padding(bottom = BLOCK_DEPTH).clip(shape).background(Color.Black.copy(alpha = 0.16f)).border(2.dp, Color.White.copy(alpha = 0.16f), shape))
 }
 
 /** One file: a chunky bevelled block with its console's name, the cover in a window, the name, stars and time played. */

@@ -60,7 +60,10 @@ internal open class PresetHome848RoboTest {
         "l_grid" to "Desert Road", "chan_std" to "Deep Blue Drift", "caseflow_std" to "Neon Alley", "stacks_std" to "Castle of Embers", "l_hero" to "Lantern Night", "l_shelf" to "Robot Parade", "l_cross" to "Star Courier",
         "l_tiles" to "Lantern Night", "l_side" to "Sunset Circuit")
 
-    private val lib = if (starter) listOf("Moonlit Harbor" to "PS1", "Sunset Circuit" to "SNES", "Star Courier" to "GBA", "Castle of Embers" to "PS1", "Deep Blue Drift" to "N64", "Neon Alley" to "Genesis",
+    /** 938: VOLTCAP_PRESETGAMES=3: a library of that many games (the one you're on among them). */
+    private val few = System.getenv("VOLTCAP_PRESETGAMES")?.toIntOrNull()
+    private val lib = all().let { l -> if (few == null) l else l.sortedBy { it.first != FOCUS }.take(few) }
+    private fun all() = if (starter) listOf("Moonlit Harbor" to "PS1", "Sunset Circuit" to "SNES", "Star Courier" to "GBA", "Castle of Embers" to "PS1", "Deep Blue Drift" to "N64", "Neon Alley" to "Genesis",
         "Pine Valley" to "GBA", "Desert Road" to "SNES", "Cloud Garden" to "PS1", "Robot Parade" to "N64", "Frost Peak" to "SNES", "Lantern Night" to "GBA").map { (n, p) -> Triple(n, p, n.replace(' ', '_')) } else listOf(
         Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
         Triple("Super Mario World", "SNES", "Super_Mario_World"), Triple("Metroid Fusion", "GBA", "Metroid_Fusion"),

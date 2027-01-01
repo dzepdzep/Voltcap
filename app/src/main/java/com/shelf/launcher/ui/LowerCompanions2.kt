@@ -789,13 +789,13 @@ internal fun lowerDice(rule: LowerDice, keys: List<String>, focus: Int, lastPlay
 
 /**
  * 844 (pure): a game for each rule, in the rules' own order. The rule with the least choice picks first (the one longest ago is one game,
- * "Surprise me" can be any), so no game is offered twice while there is another.
+ * "Surprise me" can be any), and no game is offered twice (939: with two games in the list the same cover stood there twice).
  */
 internal fun lowerPicks(keys: List<String>, from: Int, last: Map<String, Long>, favorites: Set<String>, random: (Int) -> Int): List<Pair<LowerDice, Int>> {
     val taken = HashSet<Int>(); val got = HashMap<LowerDice, Int>()
     for (r in listOf(LowerDice.OLDEST, LowerDice.FAVORITE, LowerDice.NEW, LowerDice.ANY)) {
         val free = (0..12).firstNotNullOfOrNull { n -> lowerDice(r, keys, from, last, favorites) { k -> if (n < 8) random(k) else (n - 8) % k }?.takeIf { it !in taken } }
-        (free ?: lowerDice(r, keys, from, last, favorites) { 0 })?.let { taken += it; got[r] = it }
+        free?.let { taken += it; got[r] = it }
     }
     return LowerDice.entries.mapNotNull { r -> got[r]?.let { r to it } }
 }
@@ -808,7 +808,7 @@ internal fun CDice(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     var roll by remember(keys) { mutableIntStateOf(0) }
     val from = remember(keys, roll) { c.focus }
     val picks = remember(keys, roll, c.state.lastPlayedAt, c.state.favorites) {
-        // (a rule with nothing to offer has no key; two rules never offer the same game while there is another)
+        // (a rule with nothing of its own to offer has no key)
         lowerPicks(keys, from, c.state.lastPlayedAt, c.state.favorites) { n -> kotlin.random.Random.nextInt(n) }
     }
     Column(Modifier.fillMaxSize()) {
@@ -816,6 +816,8 @@ internal fun CDice(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((r, i) in picks) LowerPick(c, i, look, "lh-dice-${r.name}", r.label, Modifier.weight(1f).fillMaxHeight()) { c.actions.select(i); roll++ }
+            // (939: one other game, or none: more of the game you're on beside it)
+            if (picks.size < 2) LowerMore(c, g, look, Modifier.weight(1f).fillMaxHeight())
         }
         Spacer(Modifier.height(6.dp))
         CBottom(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g)))

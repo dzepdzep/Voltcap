@@ -323,7 +323,9 @@ internal fun CQueue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 CGameRows(c, look, "lh-resume", resume, "Nothing played here yet.", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" }, value = { lowerAgo(now - (c.lastPlayed(it) ?: now)) },
                     under = { LowerWeek(look) })
             }
-            Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(6.dp)) {
+            // (939: every game here played: the game you're on instead of a sentence in an empty box)
+            if (fresh.isEmpty() && resume.isNotEmpty()) LowerMore(c, g, look, Modifier.weight(1f).fillMaxHeight())
+            else Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("Not played yet", look, Modifier.padding(horizontal = 8.dp))
                 CGameRows(c, look, "lh-fresh", fresh, "You have played every game here.", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" },
                     value = { game -> c.state.metadata[game.stableKey]?.releaseYear?.toString().orEmpty() }, valueDp = 44f)

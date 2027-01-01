@@ -1,3 +1,10 @@
+# Update 939 - homes and the second screen with only a few games (1 Jan 2027)
+The same free stretch. All 52 layouts on the main screen and 47 second-screen pages were drawn with a library of two games (CLOUD RENDER), the state right after the first start. Left bare, and filled as 938 did for Channel grid:
+- **File select, Hero tiles, Twin icons:** the free places of the page are faint empty files / tiles. Nothing to pick on them, and a full page looks as before. **Pocket camera (D1007):** with Endless on, the same photo stood in the album up to four times; each game is there once, the rest are empty frames.
+- **Second screen, Bubble home, Cube menu, Orbit (D1008):** "Surprise me" and "Longest ago" offered the same game side by side; never twice now, and with one other game more about the one you're on stands beside it. **Hero tiles, Resume & discover:** when every game here has been played, that stands in place of a sentence in an empty box.
+- **Update over v0.7.2, read in the code:** every setting v0.7.2 saves is still read under the same name except those of the removed power tools; the stick lights' status light kept its place and its choices; no home-app, widget or shortcut entry of the app changed its name. Not a test on a handheld.
+- **Files:** `ui/`: StyleFileSelect, StyleHeroTiles, TwinIcons, StylePocketCamera, LowerCompanions2, LowerCompanions3. Tests: FewGames939Test (new); pictures with few games: `VOLTCAP_PRESETGAMES=<n>` (PresetHome848), `VOLTCAP_LOWER_TWO=1` (Companion838). **NOT TESTED:** on hardware (HW-132 points 6 and 7).
+
 # Update 938 - Channel grid stays a full page with few games; the popups and the lower screen under random keys (1 Jan 2027)
 The same free stretch as 937. Every dialog (170 pictures), the second screen's pages in both looks, all 60 Settings pages, R1 in eleven layouts and every ready-made look at the Flip 2's size were drawn and looked through (CLOUD RENDER); what was left:
 - **Channel grid:** places without a game are faint empty channels, paged and scrolling, in every palette. One game in a category stood alone on the bare background, and "Many channels" had an empty strip at the right.

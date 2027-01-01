@@ -13683,6 +13683,32 @@
     "app/build/companion838 RESUME_thor_x13 (CLOUD RENDER)"
    ],
    "fix": "937: a row without a value gives its room to the name; a year takes 44 dp, not 88."
+  },
+  {
+   "id": "D1007",
+   "title": "Pocket camera with two to eight games and Endless on: the album beside the viewfinder shows the same game up to four times",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 939), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848 flip2_camera_std with VOLTCAP_PRESETGAMES=2 (CLOUD RENDER)"
+   ],
+   "fix": "939: albumPlace gives each other game one place, the free ones are empty frames (FewGames939Test)."
+  },
+  {
+   "id": "D1008",
+   "title": "Second screen, Bubble home, Cube menu and Orbit with two games: 'Surprise me' and 'Longest ago' offer the same game side by side",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 939), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/companion838 BUBBLES_thor_x10 with VOLTCAP_LOWER_TWO=1 (CLOUD RENDER)"
+   ],
+   "fix": "939: lowerPicks never offers a game twice; with one pick, more of the game you are on stands beside it (FewGames939Test)."
   }
  ]
 }

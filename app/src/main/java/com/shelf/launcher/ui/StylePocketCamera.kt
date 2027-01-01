@@ -410,6 +410,15 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
     }
 }
 
+/** 939: the game on place [raw] beside the one you're on ([focus] of [n]), or -1 for none: going round ([loop]), a game already nearer to it isn't shown again. */
+internal fun albumPlace(raw: Int, focus: Int, n: Int, loop: Boolean): Int {
+    if (!loop || n < 2) return if (raw in 0 until n && raw != focus) raw else -1
+    val d = raw - focus
+    // (Half of the others on each side, the odd one after.)
+    val after = n / 2
+    return if (d in 1..after || -d in 1..(n - 1 - after)) raw.mod(n) else -1
+}
+
 /** A column of the album: small dithered photos of the games at [indexes] (those past the ends left out), kept to the viewfinder's side. */
 @Composable
 private fun CameraAlbum(
@@ -420,8 +429,10 @@ private fun CameraAlbum(
     val c0 = Color(pal[0]); val c2 = Color(pal[2]); val c3 = Color(pal[3])
     Column(modifier, horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(u * 2, Alignment.CenterVertically)) {
         indexes.forEach { raw ->
-            val i = if (StyleLoop.on && n > 1) raw.mod(n) else raw
-            if (i !in 0 until n || i == c.focus) { Spacer(Modifier.size(thumb)); return@forEach }
+            // (939: with few games every photo showed once per round - the same one four times; each one once now, and a place without a
+            // photo is an empty frame of the album.)
+            val i = albumPlace(raw, c.focus, n, StyleLoop.on)
+            if (i < 0) { Canvas(Modifier.size(thumb)) { pixelFrame(u.toPx(), c0, c2, 1) }; return@forEach }
             val g = c.games[i]
             key(raw) {
                 val bmp = rememberDithered(c.cover(g), 48, 48, pal, app = g.appPackage, platform = g.platform)

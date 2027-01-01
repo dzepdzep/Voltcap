@@ -373,6 +373,7 @@ On the Thor; points 1 and 2 also on the Flip 2. Ten minutes at most with HW-130 
 4. Lower screen in Icon bar, Blades, Cross menu and Console hub: the wide Statistics tile shows the time and the last seven days; each of the eight tiles opens its page by a tap and by the lower screen's A.
 5. Lower screen in Resume & discover and Hero tiles with few games to continue: the last seven days stand under them; a press opens the calendar on the main screen, B closes it.
 6. Channel grid in a category with fewer games than places (938): faint empty channels in the free places, in the light, dark and OLED colours; the D-pad never lands on one, a tap on one does nothing, going to another category shows no flash.
+7. The same in File select, Hero tiles and Twin icons (939), and Pocket camera with two to five games and Endless on: no photo twice in the album. Second screen in Bubble home, Cube menu and Orbit in a category with two games: one pick, more about the game you're on beside it.
 
 ### HW-131 Update 936, Cube menu's game popup and the fuller lower screen (LEVEL 1, QA app, Thor) - OPEN
 1. In a category with four games of one console: Hero carousel, Cardboard box, Spotlight: the covers under "More on ..." stand two and two (a game without details), each picks its game with one tap and with the lower screen's D-pad.

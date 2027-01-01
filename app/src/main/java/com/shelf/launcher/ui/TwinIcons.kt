@@ -647,6 +647,10 @@ private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolea
             for (col in 0 until cols) {
                 val cellIdx = r * cols + col
                 val j = if (loop) cellIdx.mod(stride) else cellIdx
+                if (!loop && j >= n && r < maxOf(rows, totalRows)) {
+                    // (939: the places without a game: faint plates, so a few games don't stand on a bare tray. Nothing to pick.)
+                    key("empty$cellIdx") { TrayEmpty(Modifier.size(cell).offset { IntOffset((x0Px + col * pitchPx).roundToInt(), (insetPx + (r - scroll.value) * pitchPx).roundToInt()) }) }
+                }
                 if (j in 0 until n) {
                     val round = if (loop) Math.floorDiv(cellIdx, stride) else 0
                     key(if (loop) "${keys[j]}#$round" else keys[j]) {
@@ -668,6 +672,13 @@ private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolea
             }
         }
     }
+}
+
+/** 939: a place in the tray no game is on. */
+@Composable
+private fun TrayEmpty(modifier: Modifier) {
+    val shape = RoundedCornerShape(18)
+    Box(modifier.clip(shape).background(TraySurface.copy(alpha = 0.4f)).border(1.dp, TrayEdge.copy(alpha = if (trayDark) 0.12f else 0.55f), shape))
 }
 
 /** One square icon; the one you're on lifted and ringed in the theme's colour. */

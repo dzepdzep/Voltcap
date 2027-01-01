@@ -70,6 +70,7 @@ internal class Companion838RoboTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private val pictures = System.getenv("VOLTCAP_COMPANION")
+    private val two = System.getenv("VOLTCAP_LOWER_TWO") != null
     private val star = System.getenv("VOLTCAP_LOWER_GAME")?.takeIf { it.isNotBlank() } ?: "Golden Sun"
     private val artDir = File("build/realart")
     private val lib = listOf(
@@ -142,6 +143,9 @@ internal class Companion838RoboTest {
         // (849: a library nobody has played in yet, a game without achievements)
         if (s.bare) return full.copy(playtime = full.playtime - fg.stableKey, lastPlayedAt = full.lastPlayedAt - fg.stableKey, raAchievementDetails = emptyMap(), metadata = emptyMap(), screenshots = emptyMap(),
             art = art.mapValues { (k, a) -> if (k == fg.stableKey) a.copy(heroUrl = null) else a })
+        // (939: VOLTCAP_LOWER_TWO: a library of two games - pictures only)
+        if (two) { val own = listOf(fg, sorted.first { it.name == "Chrono Trigger" }).sortedBy { it.name.lowercase() }
+            return full.copy(games = own, focusedIndex = own.indexOf(fg), favorites = emptySet(), playtime = full.playtime.filterKeys { k -> own.any { it.stableKey == k } }, lastPlayedAt = full.lastPlayedAt.filterKeys { k -> own.any { it.stableKey == k } }) }
         return if (!s.new) full else full.copy(playtime = emptyMap(), lastPlayedAt = emptyMap(), raAchievementDetails = emptyMap(), favorites = emptySet())
     }
 
