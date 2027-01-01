@@ -846,7 +846,7 @@ private fun PqInfoLines(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
             PqDiamond(pal, Modifier.size(if (compact) 7.dp else 9.dp))
             Spacer(Modifier.width(7.dp))
             FitText(
-                titles.display(g.name), pal.ink, maxSize = if (compact) 17.sp else 25.sp, minSize = 11.sp, maxLines = 2,
+                titles.display(g.name), pal.ink, maxSize = if (compact) 17.sp else 25.sp, minSize = if (compact) 14.sp else 20.sp, maxLines = 2,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), slideWhenCut = true
             )
         }
@@ -1397,7 +1397,7 @@ private fun PqDetails(c: StyleCtx, pal: PqPalette, compact: Boolean) {
                 // Its facts and the list.
                 Column(Modifier.weight(0.44f).fillMaxHeight().pqPanel(pal, cut = 12.dp, edge = 2.dp).padding(horizontal = 14.dp, vertical = if (compact) 8.dp else 12.dp)) {
                     val titles = LocalTitleOptions.current
-                    FitText(titles.display(g.name), pal.ink, maxSize = if (compact) 16.sp else 22.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true)
+                    FitText(titles.display(g.name), pal.ink, maxSize = if (compact) 16.sp else 22.sp, minSize = if (compact) 13.sp else 18.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true)
                     PqRule(pal, Modifier.padding(top = 3.dp, bottom = 5.dp).fillMaxWidth().height(2.dp))
                     PqMetaLine(c, g, pal, compact)
                     val summary = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }

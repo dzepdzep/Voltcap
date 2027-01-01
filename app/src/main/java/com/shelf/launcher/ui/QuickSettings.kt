@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.PictureInPicture
 import com.shelf.launcher.data.categoryBarHere
 import com.shelf.launcher.data.withCategoryBar
@@ -720,7 +721,7 @@ fun QuickSettingsCard(
                     "Changed: $undoLabel", undoLabel.orEmpty(), color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 1,
                     modifier = Modifier.weight(1f).padding(end = 6.dp), reserve = false
                 )
-                R1UndoPill("↶ Undo", accent = true) { R1Undo.undo { liveHome.value?.setAppearance?.invoke(it) } }
+                R1UndoPill("Undo", accent = true, icon = Icons.AutoMirrored.Filled.Undo) { R1Undo.undo { liveHome.value?.setAppearance?.invoke(it) } }
                 Spacer(Modifier.width(6.dp))
                 R1UndoPill("✕", accent = false) { R1Undo.clear() }
             }
@@ -2165,14 +2166,18 @@ internal fun carouselApplies(layout: com.shelf.launcher.data.HomeLayout): Boolea
 
 /** Update 220: the R1 panel's Undo / ✕ — in the height of the Quick / Device tabs they sit over (Chip is taller). */
 @Composable
-private fun R1UndoPill(label: String, accent: Boolean, onClick: () -> Unit) {
+private fun R1UndoPill(label: String, accent: Boolean, icon: androidx.compose.ui.graphics.vector.ImageVector? = null, onClick: () -> Unit) {
     Box(
         Modifier.clip(uiRounded(50))
             .background(if (accent) ShelfTheme.accent else inkTint(0.08f))
             .shelfClickable(uiRounded(50)) { onClick() }
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        Text(label, color = if (accent) onAccentColor() else ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        val ink = if (accent) onAccentColor() else ShelfTheme.colors.textPrimary
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { Icon(icon, null, tint = ink, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(5.dp)) }
+            Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
     }
 }
 

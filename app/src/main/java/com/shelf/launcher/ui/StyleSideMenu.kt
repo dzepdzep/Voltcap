@@ -117,7 +117,7 @@ internal fun StyleSideMenu(c: StyleCtx, modifier: Modifier) {
 private fun SideTitle(c: StyleCtx, category: Boolean, compact: Boolean) {
     val g = c.game // (null: an empty category - its name alone)
     val size = if (compact) 13.sp else 16.sp
-    Row(Modifier.padding(start = 6.dp, end = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(start = 6.dp, end = 10.dp, bottom = 6.dp).nameStopsAtParts(), verticalAlignment = Alignment.CenterVertically) {
         if (category) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
             // (899: 'SUPER NINTENDO ENTERTAINMENT SYSTEM' slid in 38 % of the line with half of it empty: closer and a little smaller first,

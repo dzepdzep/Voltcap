@@ -143,7 +143,7 @@ internal fun CrossOptions(ctx: WinSceneCtx) {
                 val coverSide = minOf(ctx.maxH * 0.3f, 132.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (ctx.cover != null && ctx.maxH >= 320.dp && ctx.maxW - w >= 340.dp && !bigPageText()) {
-                        WinCover(ctx, Modifier.size(coverSide).winCoverShape(ctx))
+                        WinCover(ctx, Modifier.size(rememberCoverRoom(ctx, coverSide, coverSide), coverSide).winCoverShape(ctx)) // (940: no hole between a tall cover and the name)
                         Spacer(Modifier.width(16.dp))
                     }
                     StableFullText(ctx.name, color = Color.White, fontSize = 22.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Light, reserve = false, modifier = Modifier.weight(1f))
@@ -873,6 +873,8 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
             // (819: no picture - the app's icon scene / the console's plate, as the Hero home; the window was all black)
             ?: if (ArtFallback.automatic()) HeroArtlessBackdrop(ctx.g, Modifier.fillMaxSize(), scene = true, logo = true) else NoArtBanner(ctx, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.88f), Color.Black.copy(alpha = 0.55f), Color.Transparent))))
+        // (940: the story and the keys reach past that shade - white letters on a picture's bright foot; darker along the foot)
+        if (!onPage) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.48f to Color.Transparent, 0.74f to Color.Black.copy(alpha = 0.5f), 1f to Color.Black.copy(alpha = 0.8f))))
         val shade by androidx.compose.animation.core.animateFloatAsState(if (onPage) (if (tight) 0.66f else 0.3f) else 0f,
             if (rememberAnimationsEnabled()) androidx.compose.animation.core.tween(NATIVE_PAGE_MS) else androidx.compose.animation.core.snap(), label = "heroShade")
         if (shade > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = shade)))

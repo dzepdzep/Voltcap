@@ -1,5 +1,12 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Speed
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -191,19 +198,23 @@ internal fun BatterySaverIntroDialog(onSettings: () -> Unit, onDismiss: () -> Un
         }
     ) {
                 ReadStop()
-                Text(
-                    listOf(
-                        "While you play, Voltcap rests: the pictures it had loaded are given back to the emulator; your " +
-                            "saves still sync and artwork keeps downloading quietly.",
-                        "Two screens: Voltcap rests on the other screen too, and it dims there when nobody uses it. A " +
-                            "touch lights it up again.",
-                        "Below ${Features.saverLowAt.value} % (not plugged in), or with Android's Battery Saver on, the theme " +
-                            "animation holds still, covers stop moving and video clips wait.",
-                        "Games are never slowed down."
-                    ).joinToString("\n") { "•  $it" },
-                    color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 18.sp
-                )
+                // (940: a picture and a line each, not one block of dots)
+                saverPoints(Features.saverLowAt.value).forEach { (icon, what) ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(icon, size = 30.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(what, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+                    }
+                }
                 Spacer(Modifier.height(4.dp))
                 MutedNote("Settings › Device › Battery saver, or hold the Battery saver tile in R1.")
     }
 }
+
+/** 940: what the battery saver does, a picture each ([BatterySaverIntroDialog]). */
+internal fun saverPoints(lowAt: Int): List<Pair<androidx.compose.ui.graphics.vector.ImageVector, String>> = listOf(
+    Icons.Filled.SportsEsports to "While you play, Voltcap rests. Your saves still sync and artwork keeps downloading quietly.",
+    Icons.Filled.Devices to "Two screens: the other one rests and dims too when nobody uses it. A touch lights it up again.",
+    Icons.Filled.BatterySaver to "Below $lowAt % (not plugged in), or with Android's Battery Saver on, the moving background, covers and video clips hold still.",
+    Icons.Filled.Speed to "Games are never slowed down."
+)

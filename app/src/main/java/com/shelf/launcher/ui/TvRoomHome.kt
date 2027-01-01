@@ -795,7 +795,7 @@ private fun TvInfoBar(game: Game, metaAll: GameMetadata?, playtimeMs: Long?, las
     val logoW = minOf(96.dp, maxWidth * 0.24f)
     Column(
         Modifier.fillMaxSize().voltSurface(uiRounded(12.dp), base = ShelfTheme.colors.surface, alpha = if (lightPage()) 0.95f else 0.72f) // (885, D870: grey on grey in a light theme)
-            .padding(start = if (logoOn) logoW + 24.dp else 14.dp, end = if (narrow) 8.dp else 14.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = if (logoOn) logoW + 24.dp else 14.dp, end = if (narrow) 8.dp else 14.dp, top = 6.dp, bottom = 6.dp).nameStopsAtParts(),
         verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

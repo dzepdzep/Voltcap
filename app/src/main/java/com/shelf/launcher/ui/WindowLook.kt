@@ -167,10 +167,11 @@ internal fun windowTokens(
     val lightLook = light
     val panels = listOf(surface, raised)
     val ink = ink0.legibleOn(7f, listOf(surface)).legibleOn(if (EasySee.on) 7f else 4.5f, panels)
-    val acc = legibleArtAccent(accent, surface, raised)
+    val acc = legibleArtAccent(accent, surface, raised).let { if (light) whiteKeyAccent(it) else it }
     // (844, D632: on a pale window the small words also stand on a lit row and on a panel's darker foot: 2.8 to 1 there on the Channel grid)
     val muted = (muted0 ?: lerp(ink, surface, 0.28f)).legibleOn(if (EasySee.on) 7f else 4.5f, panels).let { m -> // (901)
-        if (lightLook) m.legibleOn(3.6f, listOf(lerp(surface, acc, 0.24f), lerp(raised, Color.Black, 0.15f))) else m
+        if (lightLook) m.legibleOn(3.6f, listOf(lerp(surface, acc, 0.24f), lerp(raised, Color.Black, 0.15f)))
+        else m.legibleOn(3.4f, listOf(lerp(surface, acc, 0.4f))) // (940: on a dark one too - 2.8 to 1 on Terminal's lit row)
     }
     val onAcc = textOn(acc, Color.White)
     val track = lerp(surface, ink, if (lightLook) 0.16f else 0.22f)
@@ -233,6 +234,19 @@ internal fun rememberWindowTokens(style: WindowLook.Style): ChannelWindowTokens?
 }
 
 /**
+ * 940 (pure): a pale window's accent deep enough for white writing on its keys, where it nearly was already (a mid blue, a red, a violet);
+ * black on those looked heavy. A light accent (yellow, mint, orange) stays as it is, with black on it. Only darker; the hue stays.
+ */
+internal fun whiteKeyAccent(a: Color): Color {
+    val w = com.shelf.launcher.ui.theme.contrastRatio(Color.White, a)
+    if (w < 3f) return a
+    var c = a
+    var i = 0
+    while (com.shelf.launcher.ui.theme.contrastRatio(Color.White, c) < 4.75f && i++ < 20) c = lerp(c, Color.Black, 0.03f)
+    return c
+}
+
+/**
  * 838 (pure): the colour family of a layout without one of its own, from its [LayoutWindowSeed]: the ground behind a touch
  * deeper, raised panels a touch off the ground (darker on a pale look, lighter on a dark one), the frame colour as the edge.
  */
@@ -240,7 +254,8 @@ internal fun layoutWindowTokens(seed: LayoutWindowSeed): ChannelWindowTokens {
     val s = seed.surface
     // (841: a layout that wears the theme keeps the theme's own grounds)
     val bg = seed.bg ?: if (seed.light) lerp(s, Color.Black, 0.05f) else lerp(s, Color.Black, 0.4f)
-    val raised = seed.raised ?: if (seed.light) lerp(s, Color.Black, 0.07f) else lerp(s, Color.White, 0.09f)
+    // (940: a pale look's cards take a breath of its own colour - plain black on white left them a flat grey)
+    val raised = seed.raised ?: if (seed.light) lerp(s, lerp(seed.accent, Color.Black, 0.25f), 0.07f) else lerp(s, Color.White, 0.09f)
     return windowTokens(seed.accent, bg, s, raised, seed.ink, seed.muted, seed.edge, seed.light)
 }
 

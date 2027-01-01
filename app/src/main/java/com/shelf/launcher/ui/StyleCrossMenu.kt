@@ -376,7 +376,7 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
                     square = tile, wide = !tile, corner = if (tile) 8.dp else 4.dp, focused = on, fx = StillPulse(0.4f), ring = Color.White, outline = 1.5.dp
                 )
                 Spacer(Modifier.width(gapX))
-                Column(Modifier.widthIn(max = textMax)) {
+                Column(Modifier.widthIn(max = textMax).nameStopsAtParts()) {
                     FullText(
                         titles.display(g.name), color = Color.White.copy(alpha = if (on) 1f else 0.82f),
                         fontSize = (if (on) 19.sp else 15.sp) * k, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,

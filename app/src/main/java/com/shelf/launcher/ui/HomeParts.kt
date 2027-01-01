@@ -265,14 +265,29 @@ internal fun categoryPartSpot(layout: HomeLayout, low: Boolean = false): Pair<Fl
 }
 
 @Composable
-internal fun HomeDescriptionPart(game: com.shelf.launcher.data.Game, summary: String?) {
-    FullText(
-        summary?.takeIf { it.isNotBlank() } ?: "No description for ${gameDisplayName(game.name)} yet.",
-        color = Color.White.copy(alpha = if (summary.isNullOrBlank()) 0.6f else 0.92f), fontSize = 13.sp, lineHeight = 18.sp,
-        maxLines = 6, style = nameTextStyle(NameBackdrop.SHADOW),
-        reserve = false // (868: a short story stood in a box half empty; nothing else is laid out round this part)
-    )
+internal fun HomeDescriptionPart(layout: HomeLayout, game: com.shelf.launcher.data.Game, summary: String?) {
+    // 940 (D1012): always the room of six lines - fewer where another part stands under it - with the backing round the words. A longer story
+    // rolls up slowly in it, as on Arctic and Cinema; it shrank, and then slid by on one line.
+    val own = PartRects.px[HomeWidgets.overlayId(layout, HomeWidgets.DESC)]
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val line = with(d) { 18.sp.toPx() }
+    val frame = with(d) { 22.dp.toPx() } // (the backing's own edge, top and bottom)
+    val others = PartRects.px.filterKeys { HomeWidgets.baseId(it) != HomeWidgets.DESC }.values
+    val room = own?.let { PartRects.roomBelow(it, others, gap = with(d) { 6.dp.toPx() }, least = 2 * line + frame) }
+    val lines = if (room == null) DESC_LINES else ((room - frame) / line).toInt().coerceIn(2, DESC_LINES)
+    val text = summary?.takeIf { it.isNotBlank() } ?: "No description for ${gameDisplayName(game.name)} yet."
+    val tall = with(d) { (line * lines).toDp() }
+    Box(Modifier.height(tall + with(d) { frame.toDp() })) {
+        PartBackingBox(layout) {
+            androidx.compose.material3.ProvideTextStyle(nameTextStyle(NameBackdrop.SHADOW)) {
+                RollingStory(text, Color.White.copy(alpha = if (summary.isNullOrBlank()) 0.6f else 0.92f), 13.sp, 18.sp, tall, Modifier.fillMaxWidth(), wrap = true)
+            }
+        }
+    }
 }
+
+/** 940: the lines of a story its part has room for. */
+internal const val DESC_LINES = 6
 
 /**
  * Update 116: the achievements card (Edit Home › + Add › Achievements): earned / total with a bar, the points, and

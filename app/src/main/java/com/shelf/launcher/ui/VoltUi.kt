@@ -351,6 +351,11 @@ private fun Modifier.pixelSurface(shape: Shape, base: Color, alpha: Float, edge:
 @Composable
 internal fun voltFill(vertical: Boolean = false): Brush {
     val a = ShelfTheme.accent
+    // (940: in a pale window with white on its keys the fill runs a little deeper, not paler: the last letters were the hardest to read)
+    if (LocalWindowStyle.current.colored && ShelfTheme.colors.surface.luminance() > 0.5f && onAccentColor() == Color.White) {
+        val deep = lerpColor(a, Color.Black, 0.16f)
+        return if (vertical) Brush.verticalGradient(listOf(a, deep)) else Brush.horizontalGradient(listOf(a, deep))
+    }
     val b = lerpColor(a, ShelfTheme.colors.secondary, 0.6f)
     return if (vertical) Brush.verticalGradient(listOf(lerpColor(a, Color.White, 0.12f), a, b))
     else Brush.horizontalGradient(listOf(lerpColor(a, Color.White, 0.08f), a, b))

@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -503,10 +505,7 @@ internal fun SaveExplorerDialog(
                 // a small one; without Google Drive only Close).
                 val syncChip: @Composable () -> Unit = {
                     Chip(
-                        when {
-                            cloud.running -> "⟳ Syncing…"
-                            else -> "⟳ Sync"
-                        },
+                        if (cloud.running) "Syncing…" else "Sync", icon = Icons.Filled.Sync,
                         accent = cloud.running, onClick = syncNow
                     )
                 }

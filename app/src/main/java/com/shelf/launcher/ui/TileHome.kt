@@ -402,12 +402,16 @@ internal fun TileHomeRow(
             val textStyle = uiFontStyle().merge(
                 androidx.compose.ui.text.TextStyle(fontSize = 15.sp * ts, lineHeight = 18.sp * ts, fontWeight = FontWeight.SemiBold)
             )
-            val maxNamePx = with(LocalDensity.current) { maxOf(m.tile * 2.4f, 220.dp).roundToPx() }
+            // 940 (D1010, owner 1 Jan: "fixed size, so they don't change"): over the tiles the name is one line, as wide as the screen has room for. Its
+            // width of 2.4 tiles sent a long one onto a second line, and that pushed the categories up for that game and down again for the next.
+            val nameRoom = with(LocalDensity.current) { if (nameBelow) maxOf(m.tile * 2.4f, 220.dp) else maxOf(screenWidthPx.toDp() - 16.dp, 220.dp) }
+            val nameMost = if (nameBelow) 2 else 1
+            val maxNamePx = with(LocalDensity.current) { nameRoom.roundToPx() }
             val measuredLines = remember(shownName, textStyle, maxNamePx) {
                 measurer.measure(
                     shownName,
                     textStyle,
-                    maxLines = 2,
+                    maxLines = nameMost,
                     constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxNamePx)
                 ).lineCount.coerceIn(1, 2)
             }
@@ -418,7 +422,7 @@ internal fun TileHomeRow(
                 while (fs > 11f) {
                     val r = measurer.measure(
                         shownName, textStyle.merge(androidx.compose.ui.text.TextStyle(fontSize = fs.sp * ts, lineHeight = (fs * 1.2f).sp * ts)),
-                        maxLines = 2, constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxNamePx)
+                        maxLines = nameMost, constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxNamePx)
                     )
                     if (!r.hasVisualOverflow) break
                     fs -= 1f
@@ -433,7 +437,8 @@ internal fun TileHomeRow(
             val boxH = if (lines == 1) maxOf(24.dp * ts, lineDp + 7.dp) /* (848, x1.3: a pixel short - a whole name slid) */ else maxOf(46.dp * ts, lineDp * 2 + 10.dp)
             val nameBarColor = ShelfTheme.accent
             // (523y: the game's name over the tiles fades with the row under a row-style window - the window shows the name itself.)
-            Box(Modifier.fillMaxWidth().height(boxH).then(if (ActiveWinMotion.value != com.shelf.launcher.data.Features.WinMotion.NONE)
+            var nameTop by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+            Box(Modifier.fillMaxWidth().height(boxH).onGloballyPositioned { val y = it.localToRoot(androidx.compose.ui.geometry.Offset.Zero).y; if (y != nameTop) nameTop = y }.then(if (ActiveWinMotion.value != com.shelf.launcher.data.Features.WinMotion.NONE)
                 Modifier.graphicsLayer { alpha = RowReveal.sharedAlpha() } else Modifier)) {
                 // (758a, rule 11: FullText - still sized in one go above (autoFit off, no pop-in) inside the fixed name box
                 // (reserve off, the tile row never moves); a name too long for two lines at 11 sp slides along one line.)
@@ -445,7 +450,7 @@ internal fun TileHomeRow(
                     fontSize = fitSp.sp * ts,
                     lineHeight = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Em),
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
+                    maxLines = nameMost,
                     autoFit = false, reserve = false,
                     textAlign = when (align) { 0 -> androidx.compose.ui.text.style.TextAlign.Center; 1 -> androidx.compose.ui.text.style.TextAlign.End; else -> androidx.compose.ui.text.style.TextAlign.Start },
                     style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW),
@@ -456,9 +461,15 @@ internal fun TileHomeRow(
                         // slid, so it looked blank and then popped in. Now it never drops below half and settles in 180 ms.)
                         .riseOnChange(focusedGame.stableKey, floor = 0.5f, ms = 180)
                         .padding(bottom = if (nameBelow) 0.dp else 6.dp, top = if (nameBelow) 4.dp else 0.dp)
-                        .widthIn(max = maxOf(m.tile * 2.4f, 220.dp))
+                        .widthIn(max = nameRoom)
                         .layout { measurable, constraints ->
-                            val p = measurable.measure(constraints.copy(minWidth = 0))
+                            // (940, D1011: up to the parts you put beside it)
+                            val parts = partsNamesKeepFrom()
+                            val edge = 8.dp.toPx()
+                            val (from, to) = if (parts.isEmpty()) edge to screenWidthPx - edge else PartRects.nameStretch(
+                                androidx.compose.ui.geometry.Rect(edge, nameTop, screenWidthPx - edge, nameTop + boxH.toPx()), parts,
+                                (m.start.value + nameX.value - scroll.value).dp.toPx(), gap = 10.dp.toPx(), least = NAME_LEAST.toPx(), touch = 3.dp.toPx())
+                            val p = measurable.measure(constraints.copy(minWidth = 0, maxWidth = if (parts.isEmpty()) constraints.maxWidth else minOf(constraints.maxWidth, (to - from).toInt())))
                             layout(p.width, p.height) {
                                 val tileX = (m.start.value + nameX.value - scroll.value).dp.toPx()
                                 val tileW = m.tile.toPx()
@@ -467,8 +478,7 @@ internal fun TileHomeRow(
                                     1 -> tileX + tileW - p.width
                                     else -> tileX + 2.dp.toPx()
                                 }
-                                val screenW = screenWidthPx
-                                p.place(x.coerceIn(8.dp.toPx(), maxOf(8.dp.toPx(), screenW - p.width - 8.dp.toPx())).toInt(), 0)
+                                p.place(x.coerceIn(from, maxOf(from, to - p.width)).toInt(), 0)
                             }
                         }
                         // (Sprint 527, owner's same-frame comparison: the name was still faint on a near-white clip - over a
@@ -476,7 +486,7 @@ internal fun TileHomeRow(
                         // placement above: Flip 2 t527l, drawn before it the scrim sat ~70 px left of the name it was for.)
                         .then(if (ClipBackdrop.on) Modifier.videoTextScrim() else Modifier)
                         .drawBehind {
-                            val barW = (size.width * 0.4f).coerceIn(28.dp.toPx(), size.width)
+                            val barW = nameBarWidth(size.width, 28.dp.toPx())
                             val barH = 2.5.dp.toPx()
                             val bx = when (align) { 0 -> (size.width - barW) / 2f; 1 -> size.width - barW; else -> 2.dp.toPx() }
                             drawRoundRect(
@@ -1329,3 +1339,6 @@ internal fun tilesOnceFirst(scrollPlace: Float, middle: Float, n: Int, focus: In
     if (focus > l + n - 1) l = focus - n + 1
     return l
 }
+
+/** 940 (D1009, pure): the bar under the name: two fifths of it, at least [least], never wider than the name ("Ico" is narrower than [least]: that crashed the home). */
+internal fun nameBarWidth(name: Float, least: Float): Float = maxOf(name * 0.4f, least).coerceAtMost(name.coerceAtLeast(0f))

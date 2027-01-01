@@ -218,7 +218,7 @@ private fun HeroPicture(c: StyleCtx, g: Game?, compact: Boolean, showStatus: Boo
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
         if (g != null) GameContent(
             targetState = g, contentKey = { it.stableKey }, transitionSpec = { gameSwap() }, label = "heroTilesTitle",
-            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.6f).padding(start = if (compact) 12.dp else 18.dp, bottom = if (compact) 10.dp else 16.dp)
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.6f).padding(start = if (compact) 12.dp else 18.dp, bottom = if (compact) 10.dp else 16.dp).nameStopsAtParts()
         ) { shown -> HeroTitle(c, shown, compact) }
         if (showStatus) HeroStatusPill(compact, Modifier.align(Alignment.TopEnd).padding(if (compact) 8.dp else 12.dp))
     }
@@ -237,7 +237,7 @@ private fun HeroTitle(c: StyleCtx, g: Game, compact: Boolean) {
     Column {
         val name: @Composable () -> Unit = {
             FitText(
-                titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp,
+                titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = if (compact) 16.sp else 23.sp,
                 maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
             )
         }

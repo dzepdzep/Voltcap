@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -615,7 +616,8 @@ private fun DialogHeader(icon: ImageVector, title: String, subtitle: String?, on
     ) {
         IconBadge(icon, size = 40.dp)
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
+        // (940: a title on its own stands beside the middle of its picture, not at the picture's top)
+        Column(Modifier.weight(1f).heightIn(min = 40.dp), verticalArrangement = Arrangement.Center) {
             Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = headingFont())
             if (subtitle != null) {
                 Spacer(Modifier.height(2.dp))
@@ -642,6 +644,12 @@ internal fun Modifier.tapButtonSemantics(label: String, action: () -> Unit): Mod
 @Composable
 internal fun CloseButton(onClick: () -> Unit, size: Dp = 36.dp) {
     com.shelf.launcher.Breadcrumbs.mark("CloseButton")
+    RoundKey(Icons.Filled.Close, "Close", onClick, size) // (QA pass 3: named — screen readers and the controller walk said nothing)
+}
+
+/** 940: a round button that is only a picture ([label] says its name to screen readers). */
+@Composable
+internal fun RoundKey(icon: ImageVector, label: String, onClick: () -> Unit, size: Dp = 36.dp) {
     Box(
         Modifier
             .size(size)
@@ -651,7 +659,7 @@ internal fun CloseButton(onClick: () -> Unit, size: Dp = 36.dp) {
             .shelfClickable(CircleShape) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Filled.Close, "Close", tint = ShelfTheme.textMuted, modifier = Modifier.size(size * 0.5f)) // (QA pass 3: named — screen readers and the controller walk said nothing)
+        Icon(icon, label, tint = ShelfTheme.textMuted, modifier = Modifier.size(size * 0.5f))
     }
 }
 
@@ -1202,6 +1210,34 @@ internal fun MutedNote(text: String) {
     com.shelf.launcher.Breadcrumbs.mark("MutedNote")
     // (827: a little room above - an explanation sat against the chips it explains.)
     Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
+}
+
+/**
+ * 940: a small picture and the words it belongs to, in the words' own colour. The coloured emoji that stood there before came from the
+ * phone's own font - another look on every handheld, and nothing like the rest of Voltcap. Without an [icon] only the words.
+ */
+@Composable
+internal fun IconWords(
+    icon: ImageVector?, text: String, color: Color, size: androidx.compose.ui.unit.TextUnit, weight: FontWeight = FontWeight.Normal,
+    modifier: Modifier = Modifier, maxLines: Int = 1, tint: Color = color
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(with(androidx.compose.ui.platform.LocalDensity.current) { (size * 1.2f).toDp() }))
+            Spacer(Modifier.width(5.dp))
+        }
+        FullText(text, color = color, fontSize = size, fontWeight = weight, maxLines = maxLines, reserve = false, modifier = Modifier.weight(1f, fill = false))
+    }
+}
+
+/** 940: a [MutedNote] that warns: the same small writing after the amber sign the achievements use. */
+@Composable
+internal fun WarnNote(text: String) {
+    Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.Top) {
+        Icon(Icons.Filled.Warning, null, tint = ShelfTheme.warning, modifier = Modifier.padding(top = 1.dp).size(14.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
+    }
 }
 
 /** 928 (pure): a long explanation as its first sentence and the rest; the rest is null when it is short enough to stand there whole. */

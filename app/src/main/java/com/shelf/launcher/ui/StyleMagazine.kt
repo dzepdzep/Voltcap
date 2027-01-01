@@ -381,7 +381,7 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
             val hs = if (name.length > 34) big * 0.72f else if (name.length > 22) big * 0.85f else big
             FullText(
                 name, color = Color.White, fontFamily = st.head, fontWeight = st.headWeight, fontSize = hs,
-                lineHeight = hs * 1.04f, maxLines = 3, reserve = false,
+                lineHeight = hs * 1.04f, maxLines = 3, reserve = false, modifier = Modifier.nameStopsAtParts(place = "mag"),
                 style = androidx.compose.ui.text.TextStyle(fontStyle = if (st.italicHead) FontStyle.Italic else FontStyle.Normal,
                     shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), Offset(2f, 2f), 4f))
             )

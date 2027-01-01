@@ -261,7 +261,7 @@ internal fun LowerPick(c: StyleCtx, i: Int, look: LowerLook, id: String, why: St
             else LowerInside(c, g, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(4.dp))
-        LowerText(gameDisplayName(g.name), look.ink, 12.5f, look, lines = 2, bold = true)
+        LowerText(gameDisplayName(g.name), look.ink, 12.5f, look, lines = 2, bold = true, center = true)
     }
 }
 

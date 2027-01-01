@@ -704,7 +704,7 @@ internal fun HubNameplate(ctx: WinSceneCtx) {
     }.border(2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Black.copy(alpha = 0.45f))), plate)) {
         if (art != null) {
             SmartArt(art, null, Modifier.matchParentSize(), request = rememberBackdropRequest(art), maxCrop = SmartFill.maxCropFor(art, ctx.cover))
-            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (ctx.page == WinPage.MAIN) 0.58f else 0.72f)).background(Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.35f), 1f to Color.Black.copy(alpha = 0.2f))))
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (ctx.page == WinPage.MAIN) 0.66f else 0.72f)).background(Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.35f), 1f to Color.Black.copy(alpha = 0.2f))))
         }
         Column(Modifier.heightIn(max = most)) {
         // The console's engraved nameplate across the top, its power light in the hub's colour.

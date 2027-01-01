@@ -303,7 +303,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         Crossfade(g.stableKey, Modifier.align(Alignment.BottomCenter).zIndex(4f).padding(bottom = 18.dp).fillMaxWidth(0.8f),
             animationSpec = swapFade(if (animate) 200 else 0), label = "odName") { k ->
             val gg = c.games.firstOrNull { it.stableKey == k } ?: g
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().nameStopsAtParts(middle = true, place = "orbit"), horizontalAlignment = Alignment.CenterHorizontally) {
                 // (RP Classic QA: "POKEMON SILVER VERSION (GB ..." — two lines, then shrink, then slide; R18.)
                 // (923: a short name on the lower of its two lines, by its facts, clear of the disc.)
                 Box(Modifier.fillMaxWidth().height(with(density) { (OD_NAME_LINE * 2).toDp() }), contentAlignment = Alignment.BottomCenter) { FullText(

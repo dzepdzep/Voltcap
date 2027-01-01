@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -377,7 +378,7 @@ fun SyncStatusDialog(
                     com.shelf.launcher.data.CloudSync.syncInBackground(context)
                 }
                 Spacer(Modifier.weight(1f))
-                Chip("⚙", accent = false, onClick = onOpenSettings)
+                RoundKey(androidx.compose.material.icons.Icons.Filled.Settings, "Sync settings", onOpenSettings)
             }
             if (sync.conflicts.isNotEmpty() && !sync.running) {
                 Chip("Choose which saves to keep", accent = true) { com.shelf.launcher.data.CloudSync.unsnoozeConflicts() }

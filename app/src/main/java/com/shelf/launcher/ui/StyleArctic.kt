@@ -214,7 +214,7 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
             val partsFrom = if (HomePartsQuick.auto(com.shelf.launcher.data.HomeLayout.ARCTIC).isEmpty()) null
                 else PartSpots.of(com.shelf.launcher.data.HomeLayout.ARCTIC, w.value, h.value, dens.fontScale).firstOrNull()?.let { w * it.l }
             ArcticInfo(c, g, Modifier.onGloballyPositioned { infoBottom = with(dens) { (it.positionInParent().y + it.size.height).toDp() } }
-                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen, partsFrom)), accent, compact = compactInfo)
+                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen, partsFrom)).nameStopsAtParts(), accent, compact = compactInfo)
             ArcticWidgets(c, rows, Modifier.fillMaxSize().padding(start = contentStart), h, w - contentStart, accent, top = infoBottom + 14.dp)
         }
         // The rail, over the widgets when it folds open (a soft shadow at its edge).

@@ -585,7 +585,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
         // The game's name and time played under the row (the next one's rises into place).
         val g0 = c.game
         if (g0 != null) Box(
-            Modifier.offset(x = 8.dp, y = centreY + bigH / 2 + 12.dp).width((width - 16.dp).coerceAtLeast(0.dp)).height(infoH - 8.dp)
+            Modifier.offset(x = 8.dp, y = centreY + bigH / 2 + 12.dp).width((width - 16.dp).coerceAtLeast(0.dp)).height(infoH - 8.dp).nameStopsAtParts()
                 .graphicsLayer { alpha = out.value }
         ) {
             GameContent(targetState = g0, label = "stackInfo", transitionSpec = { gameSwap() }) { shownGame ->
@@ -604,7 +604,7 @@ private fun StackInfo(c: StyleCtx, g: Game, compact: Boolean) {
     val titles = LocalTitleOptions.current
     Column {
         FitText(
-            titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1,
+            titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = if (compact) 14.sp else 17.sp, maxLines = 1,
             fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(2.dp))

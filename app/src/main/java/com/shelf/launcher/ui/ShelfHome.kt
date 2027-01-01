@@ -651,7 +651,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
         }
 
         // Footer: the game you're on and the count, like a shelf label.
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footerH), verticalArrangement = Arrangement_Center()) {
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(footerH).nameStopsAtParts(), verticalArrangement = Arrangement_Center()) {
             c.game?.let { gg ->
                 FullText(
                     LocalTitleOptions.current.display(gg.name), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,

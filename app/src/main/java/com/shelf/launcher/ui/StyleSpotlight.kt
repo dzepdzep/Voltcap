@@ -164,6 +164,7 @@ private fun SpotCinema(c: StyleCtx, modifier: Modifier) {
                 Column(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.SPOT, "title"), "Title & Play"), horizontalAlignment = hAlign) {
                     GameContent(
                         targetState = g, label = "spotTitle", contentAlignment = boxAlign,
+                        modifier = Modifier.fillMaxWidth().nameStopsAtParts(middle = across == Features.SpotAcross.CENTER),
                         transitionSpec = { gameSwap() }
                     ) { shown -> SpotTitle(c, shown, tier, boxAlign) }
                     Spacer(Modifier.height(if (compact) 8.dp else 14.dp))

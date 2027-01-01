@@ -386,6 +386,14 @@ internal fun LaneMediaArt(lane: BadgeLane, aspect: Float, round: Boolean, modifi
     }
 }
 
+/** 940: whether [pick] is drawn as a bare disc (not one in its caddy / case, nor one of your own pieces). */
+@Composable
+internal fun pickIsDisc(pick: MediaPick): Boolean {
+    if (pick.platform.startsWith(SHELL_PREFIX) || isCustomPiece(pick.platform)) return false
+    val tpl = MediaTemplates.of(pick.platform)
+    return !discCaseOn(tpl, pick.platform) && (tpl?.disc != null || (tpl?.cart == null && tpl?.label == null && pick.shell.isDisc && pick.shell != MediaShell.UMD))
+}
+
 /**
  * 821 (D529): [LaneMediaArt] for what PhysicalMedia draws for [pick] - its own shape (a shell of the library, your pack's, a
  * template's, the drawn one), round for a disc. A disc half out of its case fills the tile its own way: nothing told.
@@ -395,7 +403,7 @@ internal fun LanePickArt(lane: BadgeLane, pick: MediaPick, modifier: Modifier) {
     val own = pick.platform.startsWith(SHELL_PREFIX) || isCustomPiece(pick.platform)
     val tpl = if (own) null else MediaTemplates.of(pick.platform)
     if (!own && discCaseOn(tpl, pick.platform)) return
-    val disc = !own && (tpl?.disc != null || (tpl?.cart == null && tpl?.label == null && pick.shell.isDisc && pick.shell != MediaShell.UMD))
+    val disc = pickIsDisc(pick)
     val small = !own && pick.shell == MediaShell.MINI_DISC && !com.shelf.launcher.data.Features.bigGcDiscs.state.value
     LaneMediaArt(lane, if (disc) 1f else tpl?.cart?.aspect ?: pick.aspect, disc, modifier, frac = if (small) 0.7f else 1f,
         labelAt = if (disc) -1f else if (own) shellLabelAt(pick.platform) else tpl?.cart?.win?.getOrNull(1) ?: -1f)

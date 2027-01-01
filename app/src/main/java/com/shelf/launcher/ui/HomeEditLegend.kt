@@ -1,5 +1,15 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.UnfoldLess
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -102,17 +112,17 @@ private fun ToolbarActions() {
         horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        ToolKey("☰ Elements") { HomeEditState.elements = true }
-        ToolKey("+ Add") { HomeEditState.adding = true }
-        ToolKey("↶ Undo", enabled = HomeEditSession.undoCount > 0) { HomeEditSession.undo() }
+        ToolKey("Elements", Icons.Filled.Layers) { HomeEditState.elements = true }
+        ToolKey("Add", Icons.Filled.Add) { HomeEditState.adding = true }
+        ToolKey("Undo", Icons.AutoMirrored.Filled.Undo, enabled = HomeEditSession.undoCount > 0) { HomeEditSession.undo() }
         // (Update 241, #05: Reset this layout on the bar too — it was only in the inspector's More; one step of Undo.)
-        ToolKey("⟲ Reset layout") { HomeEditSession.resetLayout(HomeEditState.layout) }
-        ToolKey("◉ Preview") { HomeEditState.preview = true }
+        ToolKey("Reset layout", Icons.Filled.RestartAlt) { HomeEditSession.resetLayout(HomeEditState.layout) }
+        ToolKey("Preview", Icons.Filled.Visibility) { HomeEditState.preview = true }
         // (Update 325: folds the bar to the side — a tab brings it back; the ◀ ▶ beside the part's name pick parts now.)
-        ToolKey("⇲ Fold") { HomeEditState.barFolded = 1 }
-        ToolKey("✎ Adjust") { HomeEditState.inspectorTab = 0; HomeEditState.styling = HomeEditState.selected }
-        ToolKey("Discard") { if (HomeEditSession.dirty()) HomeEditState.leaving = true else HomeEditSession.save() }
-        ToolKey("✓ Done", accent = true) { HomeEditSession.save() }
+        ToolKey("Fold", Icons.Filled.UnfoldLess) { HomeEditState.barFolded = 1 }
+        ToolKey("Adjust", Icons.Filled.Tune) { HomeEditState.inspectorTab = 0; HomeEditState.styling = HomeEditState.selected }
+        ToolKey("Discard", Icons.Filled.Close) { if (HomeEditSession.dirty()) HomeEditState.leaving = true else HomeEditSession.save() }
+        ToolKey("Done", Icons.Filled.Check, accent = true) { HomeEditSession.save() }
     }
 }
 
@@ -161,17 +171,21 @@ private fun Hints(narrow: Boolean) {
 
 /** One button of the toolbar. */
 @Composable
-private fun ToolKey(label: String, accent: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+private fun ToolKey(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, accent: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         Modifier.clip(RoundedCornerShape(50))
             .background(if (accent) ShelfTheme.accent else Color.White.copy(alpha = if (enabled) 0.10f else 0.04f))
             .pointerInput(label, enabled) { detectTapGestures { if (enabled) onClick() } }
-            .padding(horizontal = 10.dp, vertical = 5.dp)
+            .padding(horizontal = 9.dp, vertical = 5.dp)
     ) {
+        // (940: real pictures; the signs "☰ ⟲ ◉ ⇲ ✎" came out of whatever font had them, each another size)
+        val ink = if (accent) onAccentColor() else ShelfTheme.colors.textPrimary.copy(alpha = if (enabled) 1f else 0.4f)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        androidx.compose.material3.Icon(icon, null, tint = ink, modifier = Modifier.size(13.dp))
         Text(
-            label, color = if (accent) onAccentColor() else ShelfTheme.colors.textPrimary.copy(alpha = if (enabled) 1f else 0.4f),
+            label, color = ink,
             fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false
-        )
+        ) }
     }
 }
 

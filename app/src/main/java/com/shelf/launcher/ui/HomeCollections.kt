@@ -7,6 +7,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -112,7 +113,9 @@ internal class RowCursor {
 @Composable
 internal fun RollingStory(
     text: String, color: Color, fontSize: TextUnit, lineHeight: TextUnit, height: Dp, modifier: Modifier = Modifier, roll: Boolean = true,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    /** 940: a story shorter than [height] takes only its own height. */
+    wrap: Boolean = false
 ) {
     val scroll: ScrollState = rememberScrollState()
     val calm = HomeIdle.calm
@@ -129,7 +132,7 @@ internal fun RollingStory(
             scroll.animateScrollTo(0, tween(600))
         }
     }
-    Box(modifier.height(height).sceneFadeEdges(scroll, 14.dp).verticalScroll(scroll, enabled = true)) {
+    Box(modifier.then(if (wrap) Modifier.heightIn(max = height) else Modifier.height(height)).sceneFadeEdges(scroll, 14.dp).verticalScroll(scroll, enabled = true)) {
         Text(text, color = color, fontSize = fontSize, lineHeight = lineHeight, fontFamily = fontFamily)
     }
 }

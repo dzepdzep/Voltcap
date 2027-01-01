@@ -63,7 +63,10 @@ internal open class PresetHome848RoboTest {
     /** 938: VOLTCAP_PRESETGAMES=3: a library of that many games (the one you're on among them). */
     private val few = System.getenv("VOLTCAP_PRESETGAMES")?.toIntOrNull()
     private val lib = all().let { l -> if (few == null) l else l.sortedBy { it.first != FOCUS }.take(few) }
-    private fun all() = if (starter) listOf("Moonlit Harbor" to "PS1", "Sunset Circuit" to "SNES", "Star Courier" to "GBA", "Castle of Embers" to "PS1", "Deep Blue Drift" to "N64", "Neon Alley" to "Genesis",
+    /** 940: VOLTCAP_PRESETSHOT=steps: the same home with a short, a long and a very long name in front, one after the other. */
+    private val steps get() = System.getenv("VOLTCAP_PRESETSHOT") == "steps"
+    private fun all() = if (steps) STEPS.mapIndexed { i, n -> Triple(n, listOf("PS1", "GBA", "PS1", "SNES", "PS1", "N64")[i % 6], listOf("Castle_of_Embers", "Star_Courier", "Cloud_Garden", "Frost_Peak", "Moonlit_Harbor", "Neon_Alley")[i % 6]) }
+        else if (starter) listOf("Moonlit Harbor" to "PS1", "Sunset Circuit" to "SNES", "Star Courier" to "GBA", "Castle of Embers" to "PS1", "Deep Blue Drift" to "N64", "Neon Alley" to "Genesis",
         "Pine Valley" to "GBA", "Desert Road" to "SNES", "Cloud Garden" to "PS1", "Robot Parade" to "N64", "Frost Peak" to "SNES", "Lantern Night" to "GBA").map { (n, p) -> Triple(n, p, n.replace(' ', '_')) } else listOf(
         Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
         Triple("Super Mario World", "SNES", "Super_Mario_World"), Triple("Metroid Fusion", "GBA", "Metroid_Fusion"),
@@ -167,6 +170,7 @@ internal open class PresetHome848RoboTest {
             // (867: VOLTCAP_PRESETPLUS: these parts on as well, one press each as in Settings.)
             System.getenv("VOLTCAP_PRESETPLUS")?.split(',')?.forEach { x -> if (!HomePartsQuick.on(a.homeLayout, x)) HomePartsQuick.turn(a.homeLayout, x) }
             settle(); settle()
+            if (steps) { stepThrough(p.id, s, dir); continue }
             val bare = System.getenv("VOLTCAP_PRESETSHOT") == "bare"
             val cut = System.getenv("VOLTCAP_PRESETSHOT") == "cut" // (853: the covers cut to fill their cards, to compare)
             if (cut) { Features.wholeCovers.value = false; settle() }
@@ -195,6 +199,48 @@ internal open class PresetHome848RoboTest {
             hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
             java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else if (back) "_back" else ""}${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             contrast(dir, p.id, listOf(compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().first()), hardwareShot(view!!))
+        }
+    }
+
+    /** 940: what lies on what, and which part moves, as the name in front gets longer: steps.txt and a picture of each. */
+    private fun stepThrough(id: String, s: kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>, dir: File) {
+        val log = File(dir, "${size}_steps.txt")
+        val d = view!!.resources.displayMetrics.density
+        // (VOLTCAP_STEPSHAND: as the owner does in Edit Home: the achievements put by hand right beside the name of a short-named game.)
+        val l = s.value.appearance.homeLayout
+        val hand = System.getenv("VOLTCAP_STEPSHAND") != null
+        fun texts() = VisibleText940.of(compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().first())
+        var before: Map<String, androidx.compose.ui.geometry.Rect>? = null
+        val order = games.sortedBy { it.name.lowercase() }
+        STEPS.forEachIndexed { n, name ->
+            s.value = s.value.copy(focusedIndex = order.indexOfFirst { it.name == name },
+                metadata = s.value.metadata.mapValues { (k, m) -> val g = games.first { it.stableKey == k }; m.copy(summary = if (STEPS.indexOf(g.name) % 3 == 1) "A short story." else STORY) })
+            settle(); hardwareShot(view!!); settle()
+            if (n == 0 && hand) {
+                Features.overlayParts.value = ""; settle()
+                val own = texts().filter { it.first.equals(name, ignoreCase = true) }.maxByOrNull { it.second.height }?.second
+                log.appendText("$id\tNAME\t0\t${own?.let { "${(it.left / d).toInt()},${(it.top / d).toInt()} ${(it.width / d).toInt()}x${(it.height / d).toInt()}" }}\n")
+                if (own == null) return
+                HomePartsQuick.turn(l, HomeWidgets.ACH); val key = HomeWidgets.overlayId(l, HomeWidgets.ACH)
+                HomeWidgets.set(key, 0f, 0f); settle(); settle()
+                val b = PartRects.at[key]; val sw = view!!.width / d; val sh = view!!.height / d
+                if (b != null) HomeWidgets.set(key, ((maxOf(own.right / d + 14f, own.left / d + 150f) - 14f) / (sw - 28f - b.width)).coerceIn(0f, 1f), ((own.top / d - 10f - 20f) / (sh - 20f - b.height)).coerceIn(0f, 1f))
+                settle(); settle()
+            }
+            val at = PartRects.at.toMap()
+            before?.let { b -> at.forEach { (k, r) -> b[k]?.let { o -> if (kotlin.math.abs(o.left - r.left) > 1.5f || kotlin.math.abs(o.top - r.top) > 1.5f) log.appendText("$id\tMOVES\t$n\t$k ${o.left.toInt()},${o.top.toInt()} -> ${r.left.toInt()},${r.top.toInt()}\n") } } }
+            before = at
+            val shown = texts()
+            if (hand) at[HomeWidgets.overlayId(l, HomeWidgets.ACH)]?.let { p -> shown.filter { it.first.equals(name, ignoreCase = true) }.forEach { (t, r) ->
+                val x = r.intersect(androidx.compose.ui.geometry.Rect(p.left * d, p.top * d, p.right * d, p.bottom * d))
+                if (x.width > 4 * d && x.height > 4 * d) log.appendText("$id\tUNDER\t$n\t'${t.take(30)}' runs ${(x.width / d).toInt()} dp under the part (${(r.left / d).toInt()},${(r.top / d).toInt()} ${(r.width / d).toInt()}x${(r.height / d).toInt()})\n")
+            } }
+            for (i in shown.indices) for (j in i + 1 until shown.size) {
+                val x = shown[i].second.intersect(shown[j].second)
+                if (shown[i].first != shown[j].first && x.width > 4 * d && x.height > 4 * d)
+                    log.appendText("$id\tOVER\t$n\t'${shown[i].first.take(40)}' on '${shown[j].first.take(40)}' ${(x.width / d).toInt()}x${(x.height / d).toInt()} at ${(x.left / d).toInt()},${(x.top / d).toInt()}\n")
+            }
+            java.io.FileOutputStream(File(dir, "${size}_${id}_step$n${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 
@@ -247,6 +293,7 @@ internal open class PresetHome848RoboTest {
 
     private companion object {
         const val FOCUS = "Metroid Fusion"
+        val STEPS = listOf("Forts", "Castlevania: Symphony of the Night", "The Legend of the Very Long Name: Chronicles of the Forgotten Kingdom - Game of the Year Edition", "Golden Sun", "Shadow of the Colossus", "Ico")
         const val LOOK_BIG = "BIG"
         val NAMES = listOf("First steps", "Quick on the draw", "No one left behind", "Every last secret", "Untouched", "The long way round")
         val ABOUT = listOf("Clear the first area without losing a life", "Beat a rival in under ten seconds", "Bring the whole crew home", "", "Finish a stage without a scratch", "Take every side road there is")
@@ -264,6 +311,10 @@ internal class AllFiles848 : org.robolectric.shadows.ShadowEnvironment() {
 /** The same at a 4:3 handheld's screen (640 x 480 dp). */
 @Config(qualifiers = "w640dp-h480dp-land-hdpi", shadows = [AllFiles848::class])
 internal class PresetHome848bRoboTest : PresetHome848RoboTest() { override val size = "nova" }
+
+/** 940: the same at the Thor's main screen (960 x 540 dp). */
+@Config(qualifiers = "w960dp-h540dp-land-hdpi", shadows = [AllFiles848::class])
+internal class PresetHome848cRoboTest : PresetHome848RoboTest() { override val size = "thor" }
 
 /** The options a ROM really has (gameWindowOptions), for the pictures. */
 private val REAL_OPTIONS = listOf(WinOption("Add to favorites") {}, WinOption("Game settings", "Sync, second screen, artwork, look — for this game") {},

@@ -1,5 +1,10 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.zIndex
 
@@ -1083,8 +1088,11 @@ private fun FocusedLine(
             }
         }
         if (playtimeMs != null) {
+            if (name != null) Spacer(Modifier.width(10.dp))
+            androidx.compose.material3.Icon(Icons.Filled.Schedule, null, tint = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f), modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(4.dp))
             androidx.compose.material3.Text(
-                (if (name != null) "   ⏱ " else "⏱ ") + com.shelf.launcher.data.PlaytimeStore.format(playtimeMs),
+                com.shelf.launcher.data.PlaytimeStore.format(playtimeMs),
                 modifier = Modifier.onGloballyPositioned { c -> GlanceOrigin.chip = GlanceOrigin.onScreen(c) },
                 color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f),
                 fontSize = androidx.compose.ui.unit.TextUnit(13f, androidx.compose.ui.unit.TextUnitType.Sp),

@@ -328,7 +328,7 @@ fun ArtworkPickerDialog(
                             ?.let { (w, h) -> ArtFit.warning(label, w, h, game) }
                     }
                     prov?.summary?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(4.dp)); MutedNote("From: $it") }
-                    fitNote?.let { Spacer(Modifier.height(4.dp)); MutedNote("⚠ $it") }
+                    fitNote?.let { Spacer(Modifier.height(4.dp)); WarnNote(it) }
                     if (mine.startsWith("file:")) {
                         Spacer(Modifier.height(6.dp))
                         Chip(if (prov == null) "Where's it from?…" else "Edit where it's from…", accent = false) { provFor = Triple(label, mine, fitNote) }
@@ -412,7 +412,7 @@ internal fun ProvenanceDialog(url: String, warning: String?, onRemove: (() -> Un
             })
         }
     ) {
-        warning?.let { MutedNote("⚠ $it"); Spacer(Modifier.height(10.dp)) }
+        warning?.let { WarnNote(it); Spacer(Modifier.height(10.dp)) }
         SectionLabel("Source")
         ChipFlow { com.shelf.launcher.data.ArtProvenance.SOURCES.forEach { s -> Chip((if (source == s) "✓ " else "") + s, accent = source == s) { source = s } } }
         Spacer(Modifier.height(8.dp))

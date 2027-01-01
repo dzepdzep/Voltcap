@@ -289,7 +289,7 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
                 val tiny = maxHeight < 96.dp
                 // (894, the largest text: the card's second line, Play and the time, lay half under its edge - then the name and Play share the one line.)
                 val oneLine = tiny && maxHeight < reservedLinesHeight(13.sp, fontWeight = FontWeight.Bold) * 2 + 32.dp
-                Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().riseOnChange(g.stableKey).padding(if (small) 8.dp else 14.dp)) {
+                Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().nameStopsAtParts().riseOnChange(g.stableKey).padding(if (small) 8.dp else 14.dp)) {
                     // (812, D484 - KONKR x1.3 on 808 and 810: under 96 dp the card dropped the game's name - only Play and TIME PLAYED
                     // were left, a 'Now playing' card that doesn't say what. The name stays at every height: one 13 sp line there.)
                     if (!oneLine) FullText(

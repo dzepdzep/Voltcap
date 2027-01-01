@@ -338,7 +338,7 @@ private fun HistoryRow(
             }
             .padding(start = geo.gutter, bottom = if (compact) 6.dp else 10.dp)
     ) {
-        HistoryHeading(row, on, accent, compact)
+        Column(Modifier.padding(start = 6.dp)) { HistoryHeading(row, on, accent, compact) } // (940: the year stood against its dot)
         val pad = if (on) maxOf(8.dp, (geo.capW - cardW) / 2f) else 8.dp
         LazyRow(
             state = rowState,

@@ -668,10 +668,15 @@ internal fun BoxScope.MovableWidget(
     if (size != IntSize.Zero) {
         val r = androidx.compose.ui.geometry.Rect(pos.x.value, pos.y.value, (pos.x + w).value, (pos.y + h).value)
         androidx.compose.runtime.SideEffect { if (PartRects.at[id] != r) PartRects.at[id] = r }
+        origin?.let { o ->
+            val k = density.density
+            val p = androidx.compose.ui.geometry.Rect(o.x + r.left * k, o.y + r.top * k, o.x + r.right * k, o.y + r.bottom * k)
+            androidx.compose.runtime.SideEffect { if (PartRects.px[id] != p) PartRects.px[id] = p }
+        }
     }
     // (715a, Task 1: where it's drawn as fractions of its zone, for the D-pad's up / down choice - HomeReach.headerAbove.)
     androidx.compose.runtime.SideEffect { PartRects.frac[id] = if (nestedAt != null) zone.fractionOf(pos.x, pos.y, w, h) else f }
-    androidx.compose.runtime.DisposableEffect(id) { onDispose { PartRects.at.remove(id); PartRects.frac.remove(id) } }
+    androidx.compose.runtime.DisposableEffect(id) { onDispose { PartRects.at.remove(id); PartRects.px.remove(id); PartRects.frac.remove(id) } }
     // Update 144: the drag reads these as they are now, so it isn't restarted (and stopped under the finger) when
     // the part changes size while it's being moved.
     val wNow by androidx.compose.runtime.rememberUpdatedState(w)
@@ -1616,6 +1621,51 @@ internal object PartRects {
     val at = mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>()
 
     /**
+     * 940 (D1011, pure): the free stretch (left, right) of the line [slot] round [x] - a name that is written at its cover, wherever that is: up to the
+     * part after it, from the part before it. A part that leaves less than [least] on that side leaves the other one, or is let be.
+     */
+    fun nameStretch(slot: androidx.compose.ui.geometry.Rect, parts: Collection<androidx.compose.ui.geometry.Rect>, x: Float, gap: Float, least: Float, touch: Float): Pair<Float, Float> {
+        var l = slot.left; var r = slot.right
+        for (p in parts.sortedBy { abs(it.center.x - x) }) {
+            if (p.width <= 0f || minOf(p.bottom, slot.bottom) - maxOf(p.top, slot.top) <= touch || p.right <= l || p.left >= r) continue
+            val before = p.left - gap - l >= least; val after = r - p.right - gap >= least
+            if (before && (x < p.center.x || !after)) r = p.left - gap else if (after) l = p.right + gap
+        }
+        return l to r
+    }
+
+    /** 940 (D1012): the largest size each part has had, by its id and text size ([SteadyPartRoom]). */
+    val most = HashMap<String, IntSize>()
+
+    /**
+     * 940 (pure): the height [own] has before the next of [others] under it (px), or null where nothing is. Only what stands under at least [least]
+     * of it counts, and what isn't beside it.
+     */
+    fun roomBelow(own: androidx.compose.ui.geometry.Rect, others: Collection<androidx.compose.ui.geometry.Rect>, gap: Float, least: Float): Float? =
+        others.filter { it.width > 0f && it.left < own.right && it.right > own.left && it.top >= own.top + least }.minOfOrNull { it.top - gap - own.top }
+
+    /** 940 (D1011): the same places in root px, for the home's own name to stop before them ([nameStopsAtParts]). */
+    val px = mutableStateMapOf<String, androidx.compose.ui.geometry.Rect>()
+
+    /**
+     * 940 (D1011, pure): the room (start, width) a name has in a line of [slot] before or between [parts]. Only what shares its height counts
+     * (more than [touch]), and only a part that leaves at least [least]: one put right over the name stays where you put it. [middle]: a centred
+     * name gives up the same on both sides, so it stays in the middle. It stays on its own side of a part - the left, or the right for a name that
+     * ends at the right ([end]) - as long as it can be read there, whatever its length, so it never changes sides from game to game.
+     */
+    fun nameRoom(slot: androidx.compose.ui.geometry.Rect, parts: Collection<androidx.compose.ui.geometry.Rect>, gap: Float, least: Float, touch: Float, middle: Boolean, end: Boolean = false): Pair<Float, Float> {
+        var l = slot.left; var r = slot.right
+        for (p in parts) {
+            if (p.width <= 0f || minOf(p.bottom, slot.bottom) - maxOf(p.top, slot.top) <= touch || p.right <= l || p.left >= r) continue
+            val before = p.left - gap - l; val after = r - (p.right + gap)
+            val left = before >= least && (!end || after < least) || middle && before >= after && before >= least
+            if (left) r = p.left - gap else if (after >= least) l = p.right + gap
+        }
+        if (middle) { val cut = maxOf(l - slot.left, slot.right - r); if (slot.width - 2 * cut >= least) { l = slot.left + cut; r = slot.right - cut } }
+        return (l - slot.left) to (r - l)
+    }
+
+    /**
      * 679c (H7 / D347, Console hub at display density 1.4): regions a LAYOUT draws itself (its own profile / clock row…),
      * root px, keyed by [layoutId]. The category title steps out of their way like it does for a part you placed: at 1.4 the
      * Hub's fixed spot (a fifth of the way down) fell inside the profile / score row and the two lay over each other.
@@ -1656,6 +1706,74 @@ internal object PartRects {
             .filter { it >= top && it + h.value <= bottom && hits(it).isEmpty() }
             .minByOrNull { abs(it - p.y.value) } ?: return want
         return zone.fractionOf(p.x, y.dp, w, h)
+    }
+}
+
+/** 940: the places of the parts a home's name keeps clear of (root px); reads state. */
+internal fun partsNamesKeepFrom(): List<androidx.compose.ui.geometry.Rect> = PartRects.px.filterKeys { notOwn(it, null) }.values.toList()
+
+/** 940: is part [id] something a name has to stop at: not the category's name, nor the name's own part ([self]) or the header it sits in. */
+private fun notOwn(id: String, self: String?): Boolean = HomeWidgets.baseId(id).let { b -> b != HomeWidgets.CATEGORY && (self == null || (b != self && b != HomeWidgets.HEADER)) }
+
+/**
+ * 940 (D1012, owner 1 Jan: "fixed size, so they don't change the size"): a part keeps the largest room it has needed so far, whatever the game
+ * in front has to say - its place is a share of the room round it, so a story of two lines, a card whose badges came later or "Play" instead of
+ * "Continue" moved it. What's in it stands at the top of that room, at the side the part was put ([fx]); its backing is only as big as the words.
+ */
+@Composable
+internal fun SteadyPartRoom(id: String, fx: Float, content: @Composable () -> Unit) {
+    val name = id + "|" + LocalDensity.current.let { "${it.density}|${it.fontScale}" }
+    Box(Modifier.layout { m, c ->
+        val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
+        val was = PartRects.most[name]
+        val most = IntSize(maxOf(was?.width ?: 0, p.width).coerceIn(c.minWidth, c.maxWidth), maxOf(was?.height ?: 0, p.height).coerceIn(c.minHeight, c.maxHeight))
+        if (most != was) PartRects.most[name] = most
+        layout(most.width, most.height) { p.place(steadyPartX(most.width, p.width, fx), 0) }
+    }) { content() }
+}
+
+/** 940 (pure): where a part [w] wide stands in its kept room: at the side it was put on, in the middle in the middle third. */
+internal fun steadyPartX(room: Int, w: Int, fx: Float): Int = when { fx < 0.34f -> 0; fx > 0.66f -> room - w; else -> (room - w) / 2 }.coerceAtLeast(0)
+
+/** 940: where the names that are made anew for every game stood last (root px). */
+internal object NamePlaces { val last = HashMap<String, androidx.compose.ui.geometry.Offset>() }
+
+/** 940: a name slides in as little as this beside a part; with less it stays as it was. */
+internal val NAME_LEAST = 46.dp
+
+/**
+ * 940 (D1011, owner 1 Jan: "sometimes if the name of the game is longer then it overlaps"): the home's own name (with the lines that belong to
+ * it) stops before the parts you put beside it - achievements, the music player, a description. A short name left room for them; a long one ran
+ * on underneath. The size of its letters and the parts stay: the name takes its second line or slides in the room there is. [middle]: a name in the
+ * middle of its line stays there. Only for a name that stands still (not for one that travels with its cover).
+ */
+@Composable
+internal fun Modifier.nameStopsAtParts(
+    middle: Boolean = false,
+    /** For a name made anew for every game: where the last one stood, so the next one starts out right. */
+    place: String? = null,
+    /** The name is a part itself (Edit Home): its own id, not in its own way. */
+    self: String? = null,
+    /** The name ends at the right of its line. */
+    end: Boolean = false,
+    /** The name is only as wide as its words and stands in the middle of the place round it (a pill): it gets narrower there. */
+    pill: Boolean = false
+): Modifier {
+    var at by remember { mutableStateOf(place?.let { NamePlaces.last[it] }) }
+    var tall by remember { mutableStateOf(0) }
+    return this.onGloballyPositioned { c -> val o = c.localToRoot(androidx.compose.ui.geometry.Offset(if (pill) (c.size.width / 2).toFloat() else 0f, 0f)); if (at != o) { at = o; if (place != null) NamePlaces.last[place] = o } }.layout { m, c ->
+        // (The parts first: without any, a name that moves isn't measured again for where it is.)
+        val o = if (PartRects.px.keys.none { notOwn(it, self) }) null else at
+        val (from, width) = if (o == null || !c.hasBoundedWidth) 0f to c.maxWidth.toFloat()
+            else PartRects.nameRoom(androidx.compose.ui.geometry.Rect(0f, 0f, c.maxWidth.toFloat(), 0f).translate(if (pill) o.x - c.maxWidth / 2f else o.x, o.y).let { it.copy(bottom = it.top + maxOf(tall, 12.dp.roundToPx())) }, PartRects.px.filterKeys { notOwn(it, self) }.values,
+                gap = 10.dp.toPx(), least = NAME_LEAST.toPx(), touch = 3.dp.toPx(), middle = middle || pill, end = end)
+        if (from <= 0f && width >= c.maxWidth) { val p = m.measure(c); if (p.height > tall) tall = p.height; layout(p.width, p.height) { p.place(0, 0) } }
+        else {
+            val w = width.toInt().coerceAtLeast(0); val x = if (pill) (from + width / 2f - c.maxWidth / 2f).roundToInt() /* (no room round the middle: beside the part) */ else from.roundToInt()
+            val p = m.measure(c.copy(minWidth = if (c.minWidth == c.maxWidth) w else 0, maxWidth = w))
+            if (p.height > tall) tall = p.height
+            layout((if (pill) p.width else x + p.width).coerceIn(c.minWidth, c.maxWidth), p.height) { p.place(x, 0) }
+        }
     }
 }
 

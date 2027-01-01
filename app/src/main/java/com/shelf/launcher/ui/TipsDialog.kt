@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,8 +65,8 @@ internal fun TipsDialog(game: Game, tips: RaGameTips, onDismiss: () -> Unit, onO
         ChipFlow {
             tips.guideUrl?.let { url ->
                 // A text guide reads inside the app (full-screen guide); a plain link opens the browser.
-                if (onOpenGuide != null) Chip("📖  Read the guide here") { onOpenGuide() }
-                Chip("📖  Open the official guide here", accent = onOpenGuide == null) {
+                if (onOpenGuide != null) Chip("Read the guide here", icon = Icons.AutoMirrored.Filled.MenuBook) { onOpenGuide() }
+                Chip("Open the official guide here", accent = onOpenGuide == null, icon = Icons.AutoMirrored.Filled.MenuBook) {
                     GuideWebActivity.open(context, url, game.stableKey, stripRegionTags(game.name))
                 }
             }

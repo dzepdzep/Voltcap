@@ -408,7 +408,7 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
         if (Features.mcTitle.state.value && g != null) {
             // (790, Status Bar 2.0: the status line sits over the game's name - the name starts under it.)
             val laneTop = (LocalStatusLane.current.reach - 6.dp).coerceAtLeast(0.dp) // (the header's own 6 dp top padding)
-            Column(Modifier.weight(0.55f).padding(top = laneTop, start = 14.dp), horizontalAlignment = Alignment.End) {
+            Column(Modifier.weight(0.55f).padding(top = laneTop, start = 14.dp).nameStopsAtParts(end = true), horizontalAlignment = Alignment.End) {
                 val l1 = save?.takeIf { !it.fromDb }?.sys?.line1?.takeIf { it.isNotBlank() }
                 val l2 = save?.takeIf { !it.fromDb }?.sys?.line2?.takeIf { it.isNotBlank() }
                 if (l1 != null) {

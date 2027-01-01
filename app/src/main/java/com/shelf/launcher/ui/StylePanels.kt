@@ -480,7 +480,7 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
         // The words for the panel you're on.
         if (on && n > 0) {
             Spacer(Modifier.height(10.dp))
-            PanelCaption(c, p, ch, real(focus), compact)
+            Box(Modifier.fillMaxWidth().nameStopsAtParts()) { PanelCaption(c, p, ch, real(focus), compact) }
         }
     }
 }

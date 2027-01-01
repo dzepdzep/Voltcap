@@ -338,7 +338,7 @@ private fun CoverHeadText(c: StyleCtx, g: Game, compact: Boolean, accent: Color,
     }) {
         FullText(
             titles.display(g.name), color = Color.White, fontSize = nameSize, fontWeight = FontWeight.Bold,
-            maxLines = 2, modifier = Modifier.fillMaxWidth(), reserve = false
+            maxLines = 2, modifier = Modifier.fillMaxWidth().nameStopsAtParts(), reserve = false
         )
         Spacer(Modifier.height(2.dp))
         Text(
@@ -368,7 +368,7 @@ private fun CoverDetailsInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Col
             if (head) {
             StableFullText(
                 titles.display(g.name), color = Color.White, fontSize = if (compact) 24.sp else if (tight) 30.sp else 36.sp, fontWeight = FontWeight.Bold,
-                maxLines = 2, modifier = Modifier.fillMaxWidth().keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, "title"))
+                maxLines = 2, modifier = Modifier.fillMaxWidth().nameStopsAtParts().keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, "title"))
             )
             Spacer(Modifier.height(4.dp))
             Text(

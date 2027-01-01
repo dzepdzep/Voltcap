@@ -265,14 +265,14 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                 targetState = g.name, label = "barName",
                 transitionSpec = spec@{ categoryQuiet()?.let { return@spec it }; androidx.compose.animation.ContentTransform(androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)), androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90))) },
                 // Update 144: on its own line the name goes under the big tile, not under the small ones (it was drawn over the art).
-                modifier = Modifier.padding(start = if (nameRoom > 0.dp) 4.dp else 2.dp + bigW + 10.dp, top = (if (nameRoom > 0.dp) big else small) + 6.dp)
+                modifier = Modifier.padding(start = if (nameRoom > 0.dp) 4.dp else 2.dp + bigW + 10.dp, top = (if (nameRoom > 0.dp) big else small) + 6.dp).nameStopsAtParts()
             ) { name ->
                 // Update 112: on a busy picture the small name sits on a dark pill (Dock › Names over pictures).
                 val pill = EasySee.on || Features.nameContrast.state.value == Features.NameContrast.PILL
                 // (809, D445 - owner: a selected tile's faded name is fine only where its whole name stands in a dedicated title area beside
                 // it. This line is that area - marked for the QA gate (QaClip.Title, QA runs only); the gate checks it is shown whole.)
-                Text(
-                    LocalTitleOptions.current.display(name), color = Color.White, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 1, softWrap = false,
+                FullText( // (940: a name longer than the line has room for slides - it ran off the screen)
+                    LocalTitleOptions.current.display(name), color = Color.White, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 1, autoFit = false, reserve = false,
                     style = nameTextStyle(NameBackdrop.SHADOW),
                     modifier = (if (pill) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.58f)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier)
                         .then(if (QaClip.litMarks) Modifier.semantics { this[QaClip.Title] = true } else Modifier)
@@ -290,10 +290,10 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
     Box(Modifier.fillMaxWidth().padding(bottom = if (compact) 8.dp else 18.dp).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.BAR, "title"), "Title & Start")) {
         // (815, D496 - KONKR / RP Classic: the title, the platform and Play stood 4 dp right of the first tile and the category tab;
         // one Bar edge now, BAR_EDGE - the tab, the tiles and this column)
-        Column(Modifier.fillMaxWidth(0.62f).padding(start = BAR_EDGE)) {
+        Column(Modifier.fillMaxWidth(0.62f).padding(start = BAR_EDGE).nameStopsAtParts(place = "bar")) {
             val name: @Composable () -> Unit = {
                 FitText(
-                    titles.display(g.name).uppercase(), color = Color.White, maxSize = if (compact) 22.sp else 32.sp, minSize = 13.sp,
+                    titles.display(g.name).uppercase(), color = Color.White, maxSize = if (compact) 22.sp else 32.sp, minSize = if (compact) 18.sp else 26.sp,
                     maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW),
                     // (778: the focused name keeps its words whole; a word too long for the line slides - the whole title readable.)
                     wholeWords = true, slideWhenCut = true

@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -598,9 +600,8 @@ fun GameDetailsOverlay(
                 // One contextual milestone (Appearance › Details window › Milestone line): only one at a time.
                 DetailsMilestoneLine(game, achievements, raProgress, raCompletion, lastPlayedAt)
                 if (!richPresence.isNullOrBlank()) {
-                    FullText(
-                        "📍  Last session: $richPresence", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp,
-                        maxLines = 2, reserve = false,
+                    IconWords(
+                        Icons.Filled.Place, "Last session: $richPresence", Color.White.copy(alpha = 0.6f), 13.sp, maxLines = 2,
                         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp)
                     )
                 }
@@ -1185,9 +1186,9 @@ private fun ProgressStrip(
             else -> {
                 val fraction = (earned.toFloat() / total).coerceIn(0f, 1f)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    FullText(
-                        "🏆  " + com.shelf.launcher.data.achievementProgress(earned, total), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                        reserve = false, modifier = Modifier.weight(1f)
+                    IconWords(
+                        Icons.Filled.EmojiEvents, com.shelf.launcher.data.achievementProgress(earned, total), Color.White, 14.sp, FontWeight.Bold,
+                        modifier = Modifier.weight(1f), tint = ShelfTheme.accent
                     )
                     Spacer(Modifier.width(8.dp))
                     FullText(

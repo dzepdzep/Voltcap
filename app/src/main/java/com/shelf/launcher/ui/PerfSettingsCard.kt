@@ -323,7 +323,7 @@ internal fun RaOverlayPartChips(
         Chip((if (cfg.raNext) "✓ " else "") + "Next achievement line", accent = cfg.raNext) { change { it.copy(raNext = !it.raNext) } }
         Chip((if (cfg.raLastUnlock) "✓ " else "") + "Last unlock", accent = cfg.raLastUnlock) { change { it.copy(raLastUnlock = !it.raLastUnlock) } }
         val showPin = com.shelf.launcher.data.Features.raShowPinned.state.value
-        Chip((if (showPin) "✓ " else "") + "📌 Pinned first", accent = showPin) {
+        Chip((if (showPin) "✓ " else "") + "Pinned first", accent = showPin) {
             com.shelf.launcher.data.Features.raShowPinned.value = !showPin
         }
     }

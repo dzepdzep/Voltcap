@@ -4977,13 +4977,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 id, defaultAlign = Alignment.CenterStart, defaultPadding = PaddingValues(0.dp),
                                 defaultFrac = flowFractions(id, floatOrigin), fixedWidth = w
                             ) {
-                                when (id) {
+                                SteadyPartRoom(id, HomeWidgets.position(id)?.first ?: 0f) { when (id) {
                                     HomeWidgets.HEADER -> HomeHeaderBlock(w != null)
                                     HomeWidgets.CATEGORY -> CategoriesBar()
                                     HomeWidgets.INFO -> RowInfoBlock(com.shelf.launcher.data.RowInfo.GAME, padEnd = !bothCards)
                                     HomeWidgets.NEWS -> RowInfoBlock(com.shelf.launcher.data.RowInfo.NEWS, padStart = !bothCards)
                                     else -> HomeHeaderBlock(false, only = id)
-                                }
+                                } }
                             }
                         }
                     }
@@ -5264,12 +5264,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             )
                             // Update 116: Play and the round buttons on their own sit right on the screen (no backing).
                             else if (part == HomeWidgets.H_PLAY || part == HomeWidgets.H_BUTTONS) HomeHeaderBlock(false, only = part)
-                            else PartBackingBox(state.appearance.homeLayout) {
+                            // (940: its own backing, in a room that stays the same for every story)
+                            else if (part == HomeWidgets.DESC) HomeDescriptionPart(state.appearance.homeLayout, focusedGame, state.metadata[focusedGame.stableKey]?.summary)
+                            else SteadyPartRoom(id, HomeWidgets.position(id)?.first ?: 0f) { PartBackingBox(state.appearance.homeLayout) {
                                 when (part) {
                                     HomeWidgets.CATEGORY -> CategoriesBar()
                                     HomeWidgets.INFO -> RowInfoBlock(com.shelf.launcher.data.RowInfo.GAME, padStart = false, padEnd = false)
                                     HomeWidgets.NEWS -> RowInfoBlock(com.shelf.launcher.data.RowInfo.NEWS, padStart = false, padEnd = false)
-                                    HomeWidgets.DESC -> HomeDescriptionPart(focusedGame, state.metadata[focusedGame.stableKey]?.summary)
                                     HomeWidgets.ACH -> HomeAchievementsPart(focusedGame, state.raAchievementDetails[focusedGame.stableKey].orEmpty(), state.raProgress[focusedGame.stableKey])
                                     HomeWidgets.PROGRESS -> HomeProgressPart(focusedGame, state.raAchievementDetails[focusedGame.stableKey].orEmpty(), state.raProgress[focusedGame.stableKey])
                                     HomeWidgets.AWARD -> HomeAwardPart(
@@ -5278,7 +5279,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     )
                                     else -> HomeHeaderBlock(false, only = part)
                                 }
-                            }
+                            } }
                         }
                     }
                 }

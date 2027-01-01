@@ -26,8 +26,9 @@ class GameDetailsFullText689aTest {
         val ellipsis = Regex("""TextOverflow\.Ellipsis.*""").findAll(s).map { it.value }.toList()
         assertEquals("only the collapsed summary (opened by More) may still end in an ellipsis", 1, ellipsis.size)
         assertTrue("that one is marked with where the full text is", ellipsis[0].contains("qa-ok: TRUNCATE") && ellipsis[0].contains("More"))
-        assertEquals("FullText uses (0 before + 11)", 11, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
-        assertEquals("every FullText keeps the window's layout (reserve = false)", 11, Regex("""reserve = false""").findAll(s).count())
+        assertEquals("FullText uses (0 before + 11)", 11, Regex("""(?<![A-Za-z])(FullText|IconWords)\(""") /* (940: IconWords = an icon and a FullText) */.findAll(s).count())
+        assertEquals("every FullText keeps the window's layout (reserve = false)", 11, Regex("""reserve = false""").findAll(s).count() + Regex("""(?<![A-Za-z])IconWords\(""").findAll(s).count())
+        assertTrue("and the words beside an icon keep it too", source("DialogChrome.kt").substringAfter("fun IconWords(").substringBefore("\n}").contains("reserve = false"))
     }
 
     @Test fun summaryIsCollapsedOnlyWhenMoreCanOpenIt() {

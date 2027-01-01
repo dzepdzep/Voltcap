@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -301,7 +303,7 @@ private fun ownWallpaper(): (@Composable () -> Unit)? {
 
 @Composable
 private fun SessionClock(clock: androidx.compose.runtime.LongState, startedAt: Long) =
-    Text("⏱ " + sessionClock(clock.longValue - startedAt), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    IconWords(Icons.Filled.Timer, sessionClock(clock.longValue - startedAt), Color.White, 12.sp, FontWeight.Bold)
 
 private fun sessionClock(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)

@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -163,9 +165,8 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                         // Update 202: the game's manual, when it has one — opens in the reader on the main screen.
                         if (rememberHasManual(game)) {
                             Spacer(Modifier.height(10.dp))
-                            Text(
-                                "📕  Read the manual",
-                                color = accentOnDark(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            IconWords(
+                                Icons.AutoMirrored.Filled.MenuBook, "Read the manual", accentOnDark(), 12.sp, FontWeight.SemiBold,
                                 modifier = Modifier.padTarget("details-manual") { com.shelf.launcher.data.ManualLinks.open?.invoke(game); SecondPad.leave() }.clip(uiRounded(10.dp)).background(Color.White.copy(alpha = 0.1f))
                                     .pointerInput(game.stableKey) { detectTapGestures { com.shelf.launcher.data.ManualLinks.open?.invoke(game) } }
                                     .padding(horizontal = 10.dp, vertical = 5.dp)

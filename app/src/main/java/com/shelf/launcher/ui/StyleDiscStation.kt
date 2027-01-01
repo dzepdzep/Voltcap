@@ -413,7 +413,7 @@ private fun DiscInfo(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier)
             .background(Brush.verticalGradient(listOf(Color(0xFF141A2A).copy(alpha = 0.42f), Color(0xFF0C111C).copy(alpha = 0.62f))))
             .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.10f), Color.Transparent)))
             .border(1.dp, Color.White.copy(alpha = 0.14f), panel)
-            .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 8.dp else 14.dp)
+            .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 8.dp else 14.dp).nameStopsAtParts()
     ) {
         Text(
             "NOW SELECTED", color = Color.White.copy(alpha = 0.7f), fontSize = if (compact) 10.sp else 12.sp,
@@ -421,7 +421,7 @@ private fun DiscInfo(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier)
         )
         Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         FitText(
-            titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 30.sp, minSize = 13.sp,
+            titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 30.sp, minSize = if (compact) 16.sp else 24.sp,
             maxLines = 2, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true // (830)
         )
         Spacer(Modifier.height(4.dp))

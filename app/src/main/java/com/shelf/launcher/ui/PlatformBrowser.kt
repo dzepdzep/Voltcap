@@ -470,16 +470,16 @@ fun PlatformBrowser(
 }
 
 @Composable
-private fun LegendItem(button: String, label: String) {
+internal fun LegendItem(button: String, label: String, /** 940: the writing's colour (the category screen stands on the theme's own ground). */ ink: Color = Color.White) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         // (Batch 521: the letter centred by its ink in a pill of fixed height.)
         Box(
-            Modifier.height(18.dp).widthIn(min = 18.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.85f))
+            Modifier.height(18.dp).widthIn(min = 18.dp).clip(RoundedCornerShape(50)).background(ink.copy(alpha = 0.85f))
                 .padding(horizontal = if (button.length > 1) 7.dp else 0.dp),
             contentAlignment = Alignment.Center
-        ) { InkGlyph(button, Color.Black, 10.dp) }
+        ) { InkGlyph(button, com.shelf.launcher.ui.theme.inkOnFill(ink), 10.dp) }
         Spacer(Modifier.width(6.dp))
-        Text(label, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = ink.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

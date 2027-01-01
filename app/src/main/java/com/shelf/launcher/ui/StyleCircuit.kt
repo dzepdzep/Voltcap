@@ -132,7 +132,7 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
                     GameContent(
                         targetState = g, label = "circuitReadout", transitionSpec = { gameSwap() },
                         contentAlignment = Alignment.BottomStart,
-                        modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.58f).editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "readout"), "Game readout")
+                        modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.58f).editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "readout"), "Game readout").nameStopsAtParts()
                     ) { shown -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomStart) { CircuitReadout(c, shown, ink, compact, bar = charge == 1) } }
                     Box(Modifier.align(Alignment.BottomEnd).editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "switch"), "Power switch, Settings & Details")) { CircuitSwitch(c, g, ink, compact) }
                 }
@@ -382,7 +382,7 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
         Modifier.widthIn(max = 460.dp).clip(shape).background(Lcd.copy(alpha = 0.9f)).border(1.dp, LcdEdge, shape)
             .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 9.dp)
     ) {
-        FitText(titles.display(g.name), LcdInk, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
+        FitText(titles.display(g.name), LcdInk, maxSize = if (compact) 16.sp else 20.sp, minSize = if (compact) 14.sp else 17.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true, extraLine = false)
         // (810 gallery, KONKR x1.3: a plain line cut 'SUPER NINTENDO ENTERTAINMENT' at the readout's edge - rule 11. The console's short
         // name where the official one doesn't fit; sliding only if even that doesn't.)
         val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase()
@@ -402,12 +402,13 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Bolt, null, tint = ink, modifier = Modifier.size(12.dp)) // (899: the sign came out as a yellow picture, pale on pale)
                 Spacer(Modifier.width(5.dp))
                 // A battery-like charge: ten cells.
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                // (940: in a narrow readout the cells get thinner - the count beside them broke into single letters)
+                Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     val lit = ((p.first.toFloat() / p.second) * 10f).toInt().coerceIn(0, 10)
-                    for (n in 0 until 10) Box(Modifier.size(9.dp, 8.dp).background(if (n < lit) ink else ink.copy(alpha = 0.15f)))
+                    for (n in 0 until 10) Box(Modifier.weight(1f, fill = false).size(9.dp, 8.dp).background(if (n < lit) ink else ink.copy(alpha = 0.15f)))
                 }
                 Spacer(Modifier.width(6.dp))
-                Text("${p.first}/${p.second}", color = LcdInk.copy(alpha = 0.8f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                Text("${p.first}/${p.second}", color = LcdInk.copy(alpha = 0.8f), fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
             }
         }
     }

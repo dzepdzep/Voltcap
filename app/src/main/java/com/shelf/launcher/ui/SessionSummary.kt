@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.SportsEsports
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -228,9 +229,9 @@ internal fun SessionStatusNote(text: String?) {
         exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkHorizontally()
     ) {
         // Rule 11 (677a): a long note slides inside its 320 dp instead of ending in "…".
-        FullText(
-            "🎮 $last", color = com.shelf.launcher.ui.theme.ShelfTheme.colors.textPrimary,
-            fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, reserve = false,
+        IconWords(
+            Icons.Filled.SportsEsports, last, com.shelf.launcher.ui.theme.ShelfTheme.colors.textPrimary,
+            12.sp, androidx.compose.ui.text.font.FontWeight.SemiBold,
             modifier = Modifier.padding(end = 8.dp).widthIn(max = 320.dp)
         )
     }
@@ -246,8 +247,5 @@ internal fun LastSessionLine(s: SessionSummary) {
         if (s.percentBefore >= 0 && s.percentAfter >= 0 && s.percentAfter != s.percentBefore) add("${s.percentBefore}% → ${s.percentAfter}%")
         s.milestone?.let { add(it) }
     }
-    androidx.compose.material3.Text(
-        "🎮  " + parts.joinToString("  ·  "), color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f),
-        fontSize = 13.sp, lineHeight = 17.sp
-    )
+    IconWords(Icons.Filled.SportsEsports, parts.joinToString("  ·  "), androidx.compose.ui.graphics.Color.White.copy(alpha = 0.75f), 13.sp, maxLines = 4)
 }

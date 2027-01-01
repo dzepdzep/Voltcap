@@ -1,0 +1,75 @@
+package com.shelf.launcher.ui
+
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Update 940 (D1009-D1012, owner 1 Jan: "sometimes if the name of the game is longer then it overlaps" / "fixed size, so they don't change the size"). */
+class PartNames940Test {
+    private val line = Rect(20f, 300f, 620f, 330f)
+    private fun room(parts: List<Rect>, middle: Boolean = false, end: Boolean = false) = PartRects.nameRoom(line, parts, gap = 10f, least = 72f, touch = 3f, middle = middle, end = end)
+
+    @Test fun aNameStopsBeforeThePartBesideIt() {
+        assertEquals("nothing beside it", 0f to 600f, room(emptyList()))
+        assertEquals("above it", 0f to 600f, room(listOf(Rect(200f, 200f, 400f, 295f))))
+        assertEquals("only a hair of its height", 0f to 600f, room(listOf(Rect(200f, 200f, 400f, 302f))))
+        assertEquals("up to the achievements", 0f to 170f, room(listOf(Rect(200f, 280f, 400f, 400f))))
+        assertEquals("a part at the left: after it", 130f to 470f, room(listOf(Rect(20f, 280f, 140f, 400f))))
+        assertEquals("between two", 130f to 260f, room(listOf(Rect(20f, 280f, 140f, 400f), Rect(420f, 280f, 600f, 400f))))
+    }
+
+    /** The side it stands on depends on the part's place only, never on the name: it must not hop from game to game. */
+    @Test fun aNameKeepsItsSideAndAPartOverItStaysWhereItWasPut() {
+        assertEquals("the left side is enough, though the right one is wider", 0f to 90f, room(listOf(Rect(120f, 280f, 200f, 400f))))
+        assertEquals("over the whole line: left alone", 0f to 600f, room(listOf(Rect(40f, 280f, 610f, 400f))))
+        assertEquals("a name that ends at the right keeps the right", 390f to 210f, room(listOf(Rect(200f, 280f, 400f, 400f)), end = true))
+    }
+
+    @Test fun aNameInTheMiddleStaysInTheMiddle() {
+        val (x, w) = room(listOf(Rect(420f, 280f, 600f, 400f)), middle = true)
+        assertEquals("as much room on both sides", x, 600f - x - w, 0.01f)
+        assertTrue("before the part", 20f + x + w <= 410f)
+    }
+
+    @Test fun aNameAtItsCoverHasTheStretchRoundThatCover() {
+        fun at(x: Float) = PartRects.nameStretch(line, listOf(Rect(250f, 280f, 400f, 400f)), x, gap = 10f, least = 72f, touch = 3f)
+        assertEquals("cover left of the part", 20f to 240f, at(60f))
+        assertEquals("cover right of it", 410f to 620f, at(500f))
+    }
+
+    @Test fun aStoryEndsBeforeThePartUnderIt() {
+        val own = Rect(20f, 100f, 300f, 230f)
+        assertNull(PartRects.roomBelow(own, listOf(Rect(320f, 180f, 500f, 300f)), gap = 6f, least = 40f))
+        assertEquals(74f, PartRects.roomBelow(own, listOf(Rect(20f, 180f, 300f, 300f)), gap = 6f, least = 40f)!!, 0.01f)
+        assertNull("beside its first line: not under it", PartRects.roomBelow(own, listOf(Rect(200f, 110f, 300f, 300f)), gap = 6f, least = 40f))
+    }
+
+    @Test fun whatAPartSaysStandsAtTheSideItWasPut() {
+        assertEquals(0, steadyPartX(200, 120, 0.1f)); assertEquals(40, steadyPartX(200, 120, 0.5f)); assertEquals(80, steadyPartX(200, 120, 0.9f))
+        assertEquals("never outside its room", 0, steadyPartX(100, 120, 0.9f))
+    }
+
+    /** "Ico" in Tile home: the bar under a name narrower than its smallest length stopped Voltcap. */
+    @Test fun theBarUnderAVeryShortNameHasALength() {
+        for (w in listOf(0f, 5f, 27f, 28f, 90f, 900f)) assertTrue("$w", nameBarWidth(w, 28f) >= 0f)
+    }
+
+    /** Resume's Achievements card: whole rows over its title - half of a third one stood on the word "Achievements". */
+    @Test fun theNextAchievementsStandWholeOverTheTitle() {
+        for (h in 112..260) assertTrue("$h dp", 8 + tickerRows(h.dp) * 26 <= h - 50)
+        assertEquals(2, tickerRows(112.dp))
+    }
+
+    /** Every home that writes the picked game's name on a line of its own keeps it clear of the parts. */
+    @Test fun everyHomeWithANameLineFollowsTheRule() {
+        val homes = listOf("ShelfHome", "StyleCircuit", "StyleSpotlight", "StyleConsoleStack", "StyleCinema", "StyleCaseFlow", "StyleHeroTiles", "StyleIconBar", "StyleArcade", "StyleArctic",
+            "StyleSideMenu", "StyleCube", "StyleRentalShop", "StylePanels", "StyleMemoryCard", "StyleAiryHome", "StyleCrossMenu", "StyleDashboard", "TvRoomHome", "TwinDesk", "TwinIcons",
+            "StyleLibrary", "StacksArch", "StyleDiscStation", "StyleOrbitDeck", "StyleBlades", "StyleMagazine", "StyleBubbles", "StyleCoverDetails", "PlayHeader")
+        val without = homes.filter { "nameStopsAtParts(" !in File("src/main/java/com/shelf/launcher/ui/$it.kt").readText() }
+        assertEquals(emptyList<String>(), without)
+    }
+}

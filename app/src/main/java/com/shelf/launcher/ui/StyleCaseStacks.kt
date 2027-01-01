@@ -204,7 +204,7 @@ private fun StacksBody(c: StyleCtx, g: Game, barOn: Boolean, toolsOn: Boolean, m
             // Without the panel the name stays above the games, as before.
             if (!barRoom) Box(
                 Modifier.fillMaxWidth().height(nameH).padding(horizontal = 16.dp)
-                    .editablePart(LayoutParts.id(HomeLayout.STACKS, "name"), "Name"),
+                    .editablePart(LayoutParts.id(HomeLayout.STACKS, "name"), "Name").nameStopsAtParts(middle = true),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 androidx.compose.runtime.key(CategorySlide.changes) { androidx.compose.animation.AnimatedContent( // (871, D823: the name in the same frame as the games)
@@ -236,7 +236,7 @@ private fun StacksName(c: StyleCtx, g: Game, compact: Boolean) {
     val titles = LocalTitleOptions.current
     Column(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         FitText(
-            titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 21.sp, minSize = 11.sp, maxLines = 1,
+            titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 21.sp, minSize = if (compact) 14.sp else 18.sp, maxLines = 1,
             fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true, reserve = true // (830)
         )
         Text(

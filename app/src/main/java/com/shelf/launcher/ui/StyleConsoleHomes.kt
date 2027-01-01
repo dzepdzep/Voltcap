@@ -179,17 +179,18 @@ internal val LockedBadgeFilter = androidx.compose.ui.graphics.ColorFilter.colorM
 private fun NextAchievementsTicker(list: List<com.shelf.launcher.data.RaAchievementDetail>, modifier: Modifier) {
     val moving = !LocalLiteEffects.current && rememberAnimationsEnabled() && !HomeIdle.calm
     val now = MediaClock.rememberFrameTime(running = moving)
-    val rowDp = 26.dp
+    val rowDp = TICKER_ROW
     val perRowMs = 2400L
     val started = remember(list) { System.nanoTime() }
-    // Update 136: fades out above the card's title, so the names sliding past never run through "Achievements 0 / 128".
+    // (Update 136: fades at its edge, so the names sliding past never run through "Achievements 0 / 128"; at rest its rows stand whole.)
     Box(
         modifier.clipToBounds()
             .graphicsLayer { alpha = 0.72f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
+                val e = 3.dp.toPx() / size.height.coerceAtLeast(1f)
                 drawRect(
-                    Brush.verticalGradient(0f to Color.Black, 0.3f to Color.Black, 0.5f to Color.Transparent),
+                    Brush.verticalGradient(0f to Color.Transparent, e to Color.Black, 1f - e to Color.Black, 1f to Color.Transparent),
                     blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
                 )
             }
@@ -203,7 +204,7 @@ private fun NextAchievementsTicker(list: List<com.shelf.launcher.data.RaAchievem
                     val ms = if (moving) (now.longValue - started).coerceAtLeast(0L) / 1_000_000L else 0L
                     val rowPx = rowDp.toPx()
                     val loop = rowPx * list.size
-                    translationY = 6.dp.toPx() - ((ms.toFloat() / perRowMs) * rowPx) % loop
+                    translationY = -((ms.toFloat() / perRowMs) * rowPx) % loop
                 }
         ) {
             shown.forEach { a ->
@@ -225,6 +226,11 @@ private fun NextAchievementsTicker(list: List<com.shelf.launcher.data.RaAchievem
 /** 849 (pure): whether a card [height] tall shows the next achievements over its title. */
 internal fun tickerFits(height: androidx.compose.ui.unit.Dp): Boolean = height >= 112.dp
 
+/** 940 (pure): the whole rows of the next achievements a card [height] tall has over its title and the line under it. */
+internal fun tickerRows(height: androidx.compose.ui.unit.Dp): Int = ((height - 60.dp) / TICKER_ROW).toInt().coerceAtLeast(1)
+
+private val TICKER_ROW = 26.dp
+
 @Composable
 private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int) {
     val shape = uiRounded(6.dp)
@@ -240,7 +246,8 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
         if (spec.art != null) AsyncImage(spec.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f })
         // (849: only in a card with room for two rows of them over its title - on the Hub's low cards one grey line stood right on "Achievements")
         if (spec.next.isNotEmpty()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-            if (tickerFits(maxHeight)) NextAchievementsTicker(spec.next, Modifier.fillMaxSize())
+            // (940: whole rows over the title - half of the last one stood on "Achievements")
+            if (tickerFits(maxHeight)) NextAchievementsTicker(spec.next, Modifier.padding(top = 8.dp).fillMaxWidth().height(TICKER_ROW * tickerRows(maxHeight)))
         }
         if (spec.head != null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             if (tickerFits(maxHeight)) FitText(spec.head, Color.White.copy(alpha = 0.72f), maxSize = 12.sp, minSize = 9.sp, maxLines = 3, wholeWords = true, slideWhenCut = true, modifier = Modifier.fillMaxWidth().padding(10.dp))

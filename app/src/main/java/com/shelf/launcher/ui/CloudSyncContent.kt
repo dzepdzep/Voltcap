@@ -268,13 +268,13 @@ internal fun CloudSyncContent() {
         }
         if (armsx2Note != null) {
             Spacer(Modifier.height(8.dp))
-            MutedNote("⚠ $armsx2Note")
+            WarnNote(armsx2Note)
         }
         // (840: the same for Peanuts Native, with the way to set it up.)
         val peanutsNote = remember(s.folders) { runCatching { com.shelf.launcher.data.SwitchSaves.problem(context, s.folders) }.getOrNull() }
         if (peanutsNote != null) {
             Spacer(Modifier.height(8.dp))
-            MutedNote("⚠ $peanutsNote")
+            WarnNote(peanutsNote)
         }
         Spacer(Modifier.height(10.dp))
         if (s.folders.isEmpty()) EmptyState("No folders yet. Add one below.")

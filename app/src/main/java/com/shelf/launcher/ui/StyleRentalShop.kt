@@ -435,7 +435,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
             }
         }
         // The shelf talker: the case you're on, in words.
-        c.game?.let { g -> ShopTalker(c, g, Modifier.align(Alignment.BottomCenter).padding(bottom = 4.dp)) }
+        c.game?.let { g -> Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 4.dp).nameStopsAtParts(middle = true), contentAlignment = Alignment.Center) { ShopTalker(c, g, Modifier) } }
         if (ShopNav.map) ShopMap(c, sc, systems, Modifier.fillMaxSize().zIndex(10f))
     }
 }

@@ -13709,6 +13709,110 @@
     "app/build/companion838 BUBBLES_thor_x10 with VOLTCAP_LOWER_TWO=1 (CLOUD RENDER)"
    ],
    "fix": "939: lowerPicks never offers a game twice; with one pick, more of the game you are on stands beside it (FewGames939Test)."
+  },
+  {
+   "id": "D1009",
+   "title": "Tile home stops Voltcap on a game with a very short name ('Ico'): the bar under the name had a least length longer than the name",
+   "rule": "R18",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848 flip2_<id>_step0..5.png and flip2_steps.txt, VOLTCAP_PRESETSHOT=steps (CLOUD RENDER)"
+   ],
+   "fix": "940: nameBarWidth never asks for more than the name has (PartNames940Test)."
+  },
+  {
+   "id": "D1010",
+   "title": "Tile home: a name on two lines pushed the categories up, from game to game",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848 flip2_<id>_step0..5.png and flip2_steps.txt, VOLTCAP_PRESETSHOT=steps (CLOUD RENDER)"
+   ],
+   "fix": "940: the name over the tiles is one line, as wide as the screen has room for; it slides when it is longer."
+  },
+  {
+   "id": "D1011",
+   "title": "Long names run on under a part put beside them (achievements, music player, description), and letters change size from game to game",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027, the owner on their handheld",
+   "evidence": [
+    "app/build/presets848 flip2_<id>_step0..5.png and flip2_steps.txt, VOLTCAP_PRESETSHOT=steps (CLOUD RENDER)"
+   ],
+   "fix": "940: nameStopsAtParts / PartRects.nameRoom in 30 homes: the name ends before the part and slides; picked names keep (nearly) one letter size. PartNames940Test; VOLTCAP_STEPSHAND=1 puts achievements beside a short name on every home."
+  },
+  {
+   "id": "D1012",
+   "title": "Parts put on the home move a little from game to game: their place is a share of the room round them, and their size followed what they say",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027, the owner on their handheld",
+   "evidence": [
+    "app/build/presets848 flip2_<id>_step0..5.png and flip2_steps.txt, VOLTCAP_PRESETSHOT=steps (CLOUD RENDER)"
+   ],
+   "fix": "940: SteadyPartRoom keeps the largest size a part had; the description always has the room of its lines and a longer story rolls in it."
+  },
+  {
+   "id": "D1013",
+   "title": "Resume & discover: half of a third achievement row stood on the word 'Achievements'",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/flip2_res_std_step2.png (CLOUD RENDER)"
+   ],
+   "fix": "940: tickerRows - whole rows only (PartNames940Test)."
+  },
+  {
+   "id": "D1014",
+   "title": "Small covers and discs: the achievement count or the console's badge over the game's title; rounding differs between the two",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848 (CLOUD RENDER)"
+   ],
+   "fix": "940: GameProgressChip atFoot / FootCount, one chipStyle (Sweep940Test)."
+  },
+  {
+   "id": "D1015",
+   "title": "Popups: Hero's words on a bright foot of the picture, Storage's keys three and one, Terminal's small text 2.8:1 on the picked row, pale windows with grey cards and black words on blue keys",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/window937 and dialogs844 (CLOUD RENDER)"
+   ],
+   "fix": "940: dark foot, storageRowOf, muted text measured on the lit row, whiteKeyAccent and tinted panels (Sweep940Test, Dialogs844)."
+  },
+  {
+   "id": "D1016",
+   "title": "Coloured emoji of the phone in Voltcap's keys and lines look different on every handheld",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 940), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/dialogs844 (CLOUD RENDER)"
+   ],
+   "fix": "940: Voltcap's own icons in 15 screens; Sweep940Test keeps new ones out."
   }
  ]
 }

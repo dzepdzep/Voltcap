@@ -539,7 +539,7 @@ private fun ArcadeShowcase(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                 androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent(
                     targetState = g, label = "arcadeInfo", transitionSpec = { gameSwap() },
                     contentAlignment = Alignment.TopStart,
-                    modifier = Modifier.weight(1f).fillMaxWidth()
+                    modifier = Modifier.weight(1f).fillMaxWidth().nameStopsAtParts()
                 ) { shown -> vcTraceC("VC:arcInfo") { ArcadeInfo(c, shown, richArcade(color), compact, plaque = short) } } }   // (short screens: the plaque's 2 lines)
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                 vcTraceC("VC:arcBtns") { ArcadeButtons(c, g, richArcade(color), compact, launch) }
@@ -876,7 +876,7 @@ private fun ArcadeInfo(c: StyleCtx, g: Game, trim: Color, compact: Boolean, plaq
     val titles = LocalTitleOptions.current
     Column(Modifier.fillMaxWidth()) {
         FitText(
-            titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = 12.sp, maxLines = if (plaque) 1 else 2,
+            titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = if (plaque) 15.sp else if (compact) 18.sp else 24.sp, maxLines = if (plaque) 1 else 2,
             fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true, reserve = !plaque
         )
         Spacer(Modifier.height(if (plaque) 1.dp else 4.dp))

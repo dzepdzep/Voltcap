@@ -757,7 +757,7 @@ private fun CubeBrowser(c: StyleCtx, chip: Boolean, chipOn: Boolean, homeOn: Boo
             if (g != null) {
                 Column(
                     Modifier.fillMaxWidth().height(infoH).padding(start = 10.dp)
-                        .editablePart(LayoutParts.id(HomeLayout.CUBE, "info"), "Title & buttons")
+                        .editablePart(LayoutParts.id(HomeLayout.CUBE, "info"), "Title & buttons").nameStopsAtParts()
                 ) {
                     FullText(
                         titles.display(g.name), color = Color.White, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.Bold,

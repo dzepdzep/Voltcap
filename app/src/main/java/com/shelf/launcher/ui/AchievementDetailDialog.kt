@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -333,7 +334,7 @@ internal fun AchievementInlineDetail(
             // The one you're working on stays visible in the in-game RetroAchievements overlay.
             val pinned = com.shelf.launcher.data.RaPin.isPinned(raGameId, achievement.id)
             Spacer(Modifier.height(6.dp))
-            Chip(if (pinned) "📌 Pinned to the in-game overlay · unpin" else "📌 Pin to the in-game overlay", accent = pinned) {
+            Chip(if (pinned) "Pinned to the in-game overlay · unpin" else "Pin to the in-game overlay", accent = pinned, icon = Icons.Filled.PushPin) {
                 com.shelf.launcher.data.RaPin.toggle(raGameId, achievement.id)
             }
         }

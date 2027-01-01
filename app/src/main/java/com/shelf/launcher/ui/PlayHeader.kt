@@ -250,18 +250,23 @@ internal fun ShowcaseHeader(
         if (slots) FlowSlot(id, m) { body() } else Box(m) { body() }
     }
     val titlePart: @Composable () -> Unit = {
-        // One line that shrinks for long names (down to ~2/3), so the header keeps its height and the
-        // row never jumps between games; only very long names take a second line.
+        // One line, so the header keeps its height and the row never jumps between games.
+        // (940, owner 1 Jan: "fixed size, so they don't change": a long name shrank to two thirds. The letters keep their size, a name too long
+        // slides, and it stops before the parts put beside it in Edit Home.)
         FitText(
-            title!!, color = Color.White, maxSize = z.title.sp, minSize = (z.title * 0.66f).sp, maxLines = 1,
+            title!!, color = Color.White, maxSize = z.title.sp, minSize = z.title.sp, maxLines = 1,
             fontWeight = FontWeight.ExtraBold, lineHeightRatio = 1.1f,
             style = uiFontStyle().merge(TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 2f), 8f))),
-            modifier = Modifier.fillMaxWidth(), slideWhenCut = true
+            modifier = Modifier.fillMaxWidth().then(if (slots || only != null) Modifier.nameStopsAtParts(self = HomeWidgets.H_TITLE) else Modifier), slideWhenCut = true, extraLine = false
         )
     }
-    val linePart: @Composable () -> Unit = { ContinueLine(lastPlayedAt, compact) }
+    // (940: the small boxes and the line over them too - they wrap or slide in the room a part beside them leaves)
+    val linePart: @Composable () -> Unit = {
+        Box(if (slots || only != null) Modifier.nameStopsAtParts(self = HomeWidgets.H_LINE) else Modifier) { ContinueLine(lastPlayedAt, compact) }
+    }
     val statsPart: @Composable () -> Unit = {
         androidx.compose.foundation.layout.FlowRow(
+            modifier = if (slots || only != null) Modifier.nameStopsAtParts(self = HomeWidgets.H_STATS) else Modifier,
             horizontalArrangement = Arrangement.spacedBy(z.gap.dp),
             verticalArrangement = Arrangement.spacedBy(z.gap.dp)
         ) {
@@ -370,7 +375,7 @@ internal fun ShowcaseHeader(
 internal val HOME_HEADER_PARTS: List<Pair<String, String>> = listOf(
     "title" to "Title", "continue" to "Continue playing line", "PLAYED" to "Played", "ACHIEVEMENTS" to "Achievements",
     "LAST PLAYED" to "Last played", "TIME TO BEAT" to "Time to beat", "SCORE" to "Score", "play" to "Play button",
-    "fav" to "★ Favorite", "details" to "ⓘ Details", "options" to "⚙ Game options", "sync" to "☁ Save sync", "source" to "Console badge"
+    "fav" to "Favorite", "details" to "Details", "options" to "Game options", "sync" to "Save sync", "source" to "Console badge"
 )
 
 /**

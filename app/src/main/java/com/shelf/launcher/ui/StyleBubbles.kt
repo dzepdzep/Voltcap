@@ -450,7 +450,7 @@ internal fun StyleBubbles(c: StyleCtx, modifier: Modifier = Modifier) {
                 // (791, Status Bar 2.0: the name keeps its place in the middle; a crowded status line compacts right of it)
                 .statusHeaderLine(keepWidth = true, align = false)) { nm ->
                 FullText(nm, color = Color(0xFF16202C), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    modifier = Modifier.widthIn(max = nameMax).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 16.dp, vertical = 5.dp))
+                    modifier = Modifier.widthIn(max = nameMax).nameStopsAtParts(pill = true).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 16.dp, vertical = 5.dp))
             }
         }
         if (o > 0.001f && g != null) LiveAreaPage(c, g, o, view == BubbleNav.View.LIVE)

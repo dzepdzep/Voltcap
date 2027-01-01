@@ -47,13 +47,15 @@ class WindowLook937RoboTest(private val layout: HomeLayout?, private val bare: B
     @Test fun window() {
         val l = layout ?: return
         Features.warmUiStores()
-        val name = if (bare) "A Quiet Little Game" else "Chrono Trigger"
-        val g = Game(name, if (bare) "N64" else "SNES", 1, SourceType.ROM, romPath = "/r/x.rom")
-        val box = File("build/realart/box_Chrono_Trigger.png"); val sna = File("build/realart/sna_Chrono_Trigger.png")
+        // (940: VOLTCAP_STARTER=Lantern_Night: one of the invented games with its drawn cover, build/starterart)
+        val own = System.getenv("VOLTCAP_STARTER")?.takeIf { it.isNotBlank() }
+        val name = if (bare) "A Quiet Little Game" else own?.replace('_', ' ') ?: "Chrono Trigger"
+        val g = Game(name, if (bare) "N64" else if (own != null) System.getenv("VOLTCAP_STARTERON") ?: "PS1" else "SNES", 1, SourceType.ROM, romPath = "/r/x.rom")
+        val box = File(if (own != null) "build/starterart/box_$own.png" else "build/realart/box_Chrono_Trigger.png"); val sna = File(if (own != null) "build/starterart/sna_$own.png" else "build/realart/sna_Chrono_Trigger.png")
         val art = if (box.exists() && !bare) mapOf(g.stableKey to GameArt(gridUrl = box.absolutePath, heroUrl = sna.absolutePath)) else emptyMap()
         // (the home has just shown the cover: its shape is known)
         if (box.exists()) android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }.also { android.graphics.BitmapFactory.decodeFile(box.absolutePath, it) }.let { CoverAspects.note(box.absolutePath, it.outWidth.toFloat(), it.outHeight.toFloat()) }
-        val ach = (1..12).map { i -> com.shelf.launcher.data.RaAchievementDetail(i, "Achievement $i", "What you do to earn number $i", 5 + i, null, null, if (i % 3 == 0) "2026-11-01 10:00:00" else null, null, unlockPercent = 10f + i, displayOrder = i) }
+        val ach = (1..12).map { i -> com.shelf.launcher.data.RaAchievementDetail(i, "Achievement $i", "What you do to earn number $i", 5 + i, if (own != null) File("build/starterart/badge${i % 12}.png").absolutePath else null, null, if (i % 3 == 0) "2026-11-01 10:00:00" else null, null, unlockPercent = 10f + i, displayOrder = i) }
         val meta = GameMetadata(name, "Three friends find a gate that leads through time. What they see at the other end of it sends them from the first people to the last day, to keep the world from ending.", 1995, 91, 34,
             listOf("Role-playing"), "Studio North", 14.0, 24.5, 41.0)
         val st = LauncherUiState(games = listOf(g), appearance = AppearanceSettings(homeLayout = l), art = art)

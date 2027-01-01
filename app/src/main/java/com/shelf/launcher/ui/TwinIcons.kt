@@ -406,7 +406,7 @@ private fun IconsCard(c: StyleCtx, compact: Boolean, modifier: Modifier) {
             Text(EmptyShelf.title, color = TrayMuted, fontSize = if (compact) 12.sp else 14.sp)
         } else {
             // (Update 307: the name and console fade over with the big icon instead of jumping to the next game's.)
-            Crossfade(targetState = g, animationSpec = swapFade(160), label = "twinCard", modifier = Modifier.weight(1f)) { cg ->
+            Crossfade(targetState = g, animationSpec = swapFade(160), label = "twinCard", modifier = Modifier.weight(1f).nameStopsAtParts()) { cg ->
                 Column(Modifier.fillMaxWidth()) {
                     FullText(
                         titles.display(cg.name), color = TrayInk, fontSize = if (compact) 13.sp else 17.sp, fontWeight = FontWeight.Bold,

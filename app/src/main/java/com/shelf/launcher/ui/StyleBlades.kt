@@ -647,7 +647,7 @@ private fun BladeGamePreview(c: StyleCtx, g: Game, p: BladePalette, compact: Boo
                 }
             }
             Spacer(Modifier.height(8.dp))
-            FullText(titles.display(g.name), color = Color.White, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            FullText(titles.display(g.name), color = Color.White, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.nameStopsAtParts())
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // (818, RP Nova: the console's short name where the whole line doesn't fit, instead of a slide.)
                 val app = g.sourceType == com.shelf.launcher.data.SourceType.APP

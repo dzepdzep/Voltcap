@@ -345,7 +345,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             @Composable fun Names(name: Modifier) {
                 FitText(
                     titles.display(g.name), color = Color.White, maxSize = if (compact || low) 15.sp else 19.sp, minSize = if (low) 10.sp else 11.sp,
-                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true, reserve = !low, modifier = name
+                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true, reserve = !low, modifier = name.nameStopsAtParts()
                 )
                 // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
                 FullTextOrShort(

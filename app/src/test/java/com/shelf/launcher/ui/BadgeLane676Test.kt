@@ -75,7 +75,7 @@ class BadgeLane676Test {
         fun src(n: String) = File(dir, n).readText()
         // the badges themselves
         assertTrue(src("ConsoleBadge.kt").split("laneBadge(lane, BadgeKind.CONSOLE").size == 3)
-        assertTrue(src("StyleHomes.kt").split("laneBadge(inLane, BadgeKind.PROGRESS").size == 3)
+        assertTrue(src("StyleHomes.kt").split("laneBadge(inLane, BadgeKind.PROGRESS").size == 4) // (940: the bar at the foot too)
         // the tiles: a lane, the tile's size and the badges handed it
         for (f in listOf("GameCard.kt", "TileHome.kt", "GridHome.kt", "StyleHomes.kt", "StyleCaseStacks.kt")) {
             val s = src(f)

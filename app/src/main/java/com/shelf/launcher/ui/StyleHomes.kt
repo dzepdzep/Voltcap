@@ -1351,9 +1351,12 @@ private fun StyleArtBody(
             // stacks already had; a layout drawn by StyleArt said the console twice)
             // (834, D604: nor over the first line of the name printed on a cartridge without a scan, where the caller names game and console right beside it)
             val printed = pick != null && labelScan == null && url == null && appIcon == null
-            ConsoleBadge(g.platform, cornerAuto = badgeAutoAt(flat), packageName = g.packageName, onCase = box3d != null || printed && !badgeOnPrint)
+            // (940: on a disc the badge lay over the title at its top - Pocket Quest, Pocket ribbon; at its foot, as on a cover)
+            val round = !printed && if (pick != null) pickIsDisc(pick) else box3d == null && realScanOf(gArt, typed, g.platform) != null && mediaRound(g.platform)
+            ConsoleBadge(g.platform, cornerAuto = badgeAutoAt(flat || round), packageName = g.packageName, onCase = box3d != null || printed && !badgeOnPrint)
             // (834, D604: a cartridge or disc without its scan has the game's name printed on it - a thin bar along the foot, not a chip over its lines)
-            StyleProgressChip(c, g, printed = printed, cover = flat, wide = styleAspect(c.type) > 1f || url == null || pick != null || box3d != null || realScanOf(gArt, typed, g.platform) != null)
+            StyleProgressChip(c, g, printed = printed, cover = flat || round, round = round,
+                wide = !round && (styleAspect(c.type) > 1f || url == null || pick != null || box3d != null || realScanOf(gArt, typed, g.platform) != null))
             StyleMetacriticChip(c, g)
         }
     }
@@ -1387,7 +1390,9 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
     /** 849: a landscape tile, or a piece standing free on its own (a case, cartridge, disc): the chip keeps its corner. */
     wide: Boolean = false,
     /** 867: the picture is the game's cover (its console badge may stand at the foot). */
-    cover: Boolean = false) {
+    cover: Boolean = false,
+    /** 940: a disc - its title stands at the top as a cover's does; the count keeps to the rim at its foot. */
+    round: Boolean = false) {
     if (LocalArtMirror.current) return
     val look = LocalCardLook.current
     if (!look.achievementsOnCards) return
@@ -1401,7 +1406,10 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
         Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(1f - nameShare), contentAlignment = Alignment.BottomEnd) { GameProgressChip(earned, total, Modifier, at = Alignment.BottomEnd) }
         return
     }
-    GameProgressChip(earned, total, Modifier.align(at), at = at, beside = badgeRoomBeside(cover, at))
+    val beside = badgeRoomBeside(cover, at)
+    // (940: as tall and wide as the tile, like the console badge's own place - so it is measured after that badge and knows its width in the same frame)
+    if (cover && !round && at == Alignment.BottomEnd && beside > 0.dp) Box(Modifier.matchParentSize()) { GameProgressChip(earned, total, Modifier.align(at), at = at, beside = beside, atFoot = true) }
+    else GameProgressChip(earned, total, Modifier.align(at), at = at, beside = beside)
 }
 
 /** Update 129: where the progress chip sits on a picture (R1 Achievements tile); null when it's off. */
@@ -1421,6 +1429,16 @@ internal fun achChipAlign(corner: com.shelf.launcher.data.CardCorner,
     }
 }
 
+/** 940: how the count stands beside the console badge at a small cover's foot. */
+internal enum class FootCount { PILL, BAR, NONE }
+
+/** 940 (pure, dp): a [tile] wide cover whose badge takes [taken] at its foot; the count's words need [need] and 10 round them at the least. */
+internal fun footCount(tile: Float, taken: Float, need: Float, mastered: Boolean): FootCount = when {
+    need + 10f <= tile - taken -> FootCount.PILL
+    !mastered && tile - taken - 5f >= 12f -> FootCount.BAR
+    else -> FootCount.NONE
+}
+
 /** Update 125: the small progress chip (bar, earned / total and share — or the mastered trophy), for any layout. */
 @Composable
 internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modifier,
@@ -1429,7 +1447,9 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
     /** 834: a piece with the name printed on it, down to its foot: the bar alone, along that foot. */
     slim: Boolean = false,
     /** 867: the width something beside it takes (a console badge at the foot): the short form where the long one wouldn't fit. */
-    beside: Dp = 0.dp) {
+    beside: Dp = 0.dp,
+    /** 940: a cover with its console badge at the foot too: the count beside that badge, else a thin bar there - never up on the title. */
+    atFoot: Boolean = false) {
     val inLane = if (at != null) lane else null
     if (total <= 0) return
     val mastered = earned >= total
@@ -1444,9 +1464,17 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
     // card too narrow even for that, the chip is the bar alone - the count is on the window and the game's line.)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val dens = androidx.compose.ui.platform.LocalDensity.current
-    val chipStyle = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+    // (940: measured and drawn in one and the same type - Hero tiles' looser letters made the pill wider than it was counted)
+    val chipStyle = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp,
+        lineHeight = androidx.compose.ui.unit.TextUnit.Unspecified)
     fun wordW(t: String): androidx.compose.ui.unit.Dp = with(dens) { measurer.measure(t, chipStyle, maxLines = 1, softWrap = false).size.width.toDp() }
     val count = "$earned/$total"
+    // (940: on the small covers of Hero tiles, the Icon bar, the Dashboard, Twin icons... the count found no room beside the console badge and
+    // stood on the game's title. The badge is measured before the count: what it really takes, not a guess.)
+    val console = remember(inLane) { androidx.compose.runtime.derivedStateOf { inLane?.boxes?.get(BadgeKind.CONSOLE) } }.value
+    val drawScale = LocalBadgeDrawScale.current
+    val foot = console.takeIf { atFoot && beside > 0.dp }
+    @Suppress("NAME_SHADOWING") val beside = if (foot == null) beside else with(dens) { (foot.mx + foot.w + foot.reach + laneGapPx(BADGE_GAP.toPx(), drawScale)).toDp() + 1.dp /* rounding */ }
     // (676a, RP Nova x1.3 Grid n676x13: "6/10 · 60%" was cut inside its own pill - the full form was estimated at its words +
     // 66 dp and needs its words + the bar (34) + the tick (9) + its padding (14) + its margin (10) = + 67 dp, so on a 116 dp
     // card the "%" was clipped. The full form only where it fits with that real width and a little room; else the compact one.)
@@ -1454,7 +1482,20 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
     val compact = maxWidth - beside < 112.dp || (!mastered && wordW("$count · $pct%") + 67.dp + 8.dp > chipW - beside)
     val word = if (mastered) "" else if (!compact) "$count · $pct%" else if (wordW(count) + 24.dp <= chipW) count else "$pct%"
     val need = if (mastered) (if (compact) 14.dp else 16.dp + wordW("MASTERED")) else wordW(word) + (if (compact) 0.dp else 42.dp)
-    val tight = need + 24.dp > chipW
+    val tight = need + 24.dp > chipW - (if (foot == null) 0.dp else beside)
+    if (foot != null && compact) when (footCount(chipW.value, beside.value, need.value, mastered)) {
+        FootCount.PILL -> Unit
+        // (no room for a bar either: the badge alone - the game's line and its window say the count)
+        FootCount.NONE -> return@BoxWithConstraints
+        FootCount.BAR -> {
+            val my = with(dens) { (foot.my + foot.h / 2).toDp() } - 2.dp
+            Box(Modifier.padding(horizontal = 5.dp, vertical = my).laneBadge(inLane, BadgeKind.PROGRESS, at ?: Alignment.BottomEnd, 5.dp, my)
+                .width(chipW - beside - 5.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black.copy(alpha = 0.62f))) {
+                Box(Modifier.fillMaxWidth(earned.toFloat() / total).fillMaxHeight().background(ShelfTheme.accent))
+            }
+            return@BoxWithConstraints
+        }
+    }
     val barOnly = !mastered && (slim || compact && need + 12.dp > chipW)
     if (barOnly) {
         Box(Modifier.padding(horizontal = 4.dp, vertical = 5.dp).laneBadge(inLane, BadgeKind.PROGRESS, at ?: Alignment.TopEnd, 4.dp, 5.dp).width((chipW - 8.dp).coerceAtLeast(8.dp)).height(4.dp).clip(RoundedCornerShape(2.dp))
@@ -1485,7 +1526,7 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
             // (0.6.17: on the smallest pictures — Twin icons, Pocket Quest's strip — "107/155" was cut to "107/1": the
             // share alone there. 672c: chosen by the words' measured width above, not 6 dp a letter.)
             // (676a: never clipped - a word that still ends up a hair too wide steps its size down, rule 11.)
-            Text(word, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false,
+            Text(word, color = Color.White, style = chipStyle, maxLines = 1, softWrap = false,
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(10.sp), maxFontSize = 10.sp))
         }
     }
@@ -2176,7 +2217,7 @@ internal fun NameUnderCard(name: String, restX: Dp, cardW: Dp, rowW: Dp, y: Dp, 
                 val at = if (place.atEnd) (x() + cardW - place.width).coerceIn(0.dp, start) else x().coerceIn(start, (rowW - 280.dp).coerceAtLeast(start))
                 androidx.compose.ui.unit.IntOffset(at.roundToPx(), y.roundToPx())
             }
-            .width(place.width)
+            .width(place.width).nameStopsAtParts(end = place.atEnd)
     )
 }
 

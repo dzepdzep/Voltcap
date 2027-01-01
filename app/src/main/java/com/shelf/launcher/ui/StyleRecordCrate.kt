@@ -769,7 +769,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
             GameContent(targetState = g, contentKey = { it.stableKey }, label = "crateInfo", transitionSpec = { gameSwap() }) { shown ->
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
-                        titles.display(shown.name), color = Color.White, maxSize = if (compact) 19.sp else 26.sp, minSize = 12.sp,
+                        titles.display(shown.name), color = Color.White, maxSize = if (compact) 19.sp else 26.sp, minSize = if (compact) 16.sp else 21.sp,
                         maxLines = 2, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true // (830)
                     )
                     Spacer(Modifier.height(3.dp))
@@ -811,7 +811,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
             ) { shown ->
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
-                        titles.display(shown.name), color = Color.White, maxSize = if (compact) 17.sp else 21.sp, minSize = 11.sp,
+                        titles.display(shown.name), color = Color.White, maxSize = if (compact) 17.sp else 21.sp, minSize = if (compact) 15.sp else 18.sp,
                         maxLines = 1, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true
                     )
                     Spacer(Modifier.height(2.dp))

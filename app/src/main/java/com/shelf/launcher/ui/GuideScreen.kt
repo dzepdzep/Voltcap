@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MenuBook
@@ -239,7 +241,7 @@ internal fun GuideScreen(
                 Text("Added by you", color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 ChipFlow {
                     added.forEach { l ->
-                        Chip("🔖 " + l.title, accent = false) {
+                        Chip(l.title, accent = false, icon = Icons.Filled.Bookmark) {
                             openGuideInBrowser(context, l.url, game.stableKey, stripRegionTags(game.name))
                         }
                     }
@@ -255,7 +257,7 @@ internal fun GuideScreen(
                 Text("Saved for offline", color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 ChipFlow {
                     saved.forEach { sv ->
-                        Chip("📥 " + sv.title, accent = false) {
+                        Chip(sv.title, accent = false, icon = Icons.Filled.DownloadDone) {
                             GuideWebActivity.open(context, "file://" + sv.file, game.stableKey, stripRegionTags(game.name))
                         }
                     }

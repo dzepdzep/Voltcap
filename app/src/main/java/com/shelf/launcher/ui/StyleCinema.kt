@@ -293,7 +293,7 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
         // The text block, rising in for each game.
         Column(
             Modifier.onGloballyPositioned { onTextBottom(with(dens) { it.size.height.toDp() }) }
-                .padding(start = 40.dp, top = textTop).widthIn(max = w * 0.46f).riseOnChange(g.stableKey, floor = 0.4f, ms = 240)
+                .padding(start = 40.dp, top = textTop).widthIn(max = w * 0.46f).nameStopsAtParts().riseOnChange(g.stableKey, floor = 0.4f, ms = 240)
         ) {
             val logo = if (Features.cnLogo.state.value) c.logo(g) else null
             Row(verticalAlignment = Alignment.CenterVertically) {

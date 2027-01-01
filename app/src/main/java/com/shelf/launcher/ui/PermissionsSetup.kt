@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -148,12 +151,7 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
                 if (i > 0) Spacer(Modifier.height(10.dp))
                 val ok = allowedNow[p] == true
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (ok) "✓" else "•",
-                        color = if (ok) winAccentInk() else ShelfTheme.textMuted,
-                        fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.widthIn(min = 20.dp).padding(end = 8.dp)
-                    )
+                    AllowedMark(ok)
                     Column(Modifier.weight(1f)) {
                         Text(
                             p.title + when { p.required -> " (needed)"; p.onDemand -> " (optional)"; else -> "" },
@@ -174,7 +172,7 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
                     }
                 }
                 if (!ok && p == VoltPermission.FPS) {
-                    Column(Modifier.padding(start = 20.dp, top = 4.dp)) {
+                    Column(Modifier.padding(start = 28.dp, top = 4.dp)) {
                         if (Permissions.canGrantDirectly) {
                             MutedNote("\"Allow everything\" above takes care of it on this handheld.")
                         } else {
@@ -290,8 +288,7 @@ private fun AllPermissionsCard(refresh: Int) {
             list.forEach { (name, granted, why) ->
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Top) {
-                    Text(if (granted) "✓" else "•", color = if (granted) winAccentInk() else ShelfTheme.textMuted,
-                        fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 20.dp).padding(end = 8.dp))
+                    AllowedMark(granted)
                     Column(Modifier.weight(1f)) {
                         Text(
                             name.substringAfterLast('.').replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() },
@@ -344,4 +341,14 @@ fun PermissionsPromptDialog(onDismiss: () -> Unit) {
     ) {
         PermissionsSetup()
     }
+}
+
+/** 940: allowed (a filled tick) or not yet (an empty ring), always as wide: the names stood 2 dp in or out with the letters "✓" and "•". */
+@Composable
+private fun AllowedMark(ok: Boolean) {
+    androidx.compose.material3.Icon(
+        if (ok) androidx.compose.material.icons.Icons.Filled.CheckCircle else androidx.compose.material.icons.Icons.Filled.RadioButtonUnchecked,
+        contentDescription = if (ok) "Allowed" else "Not allowed yet",
+        tint = if (ok) winAccentInk() else ShelfTheme.textMuted, modifier = Modifier.padding(end = 10.dp).size(18.dp)
+    )
 }

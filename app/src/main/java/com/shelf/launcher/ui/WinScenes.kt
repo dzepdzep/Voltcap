@@ -1196,7 +1196,7 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                             val wordPx = if (longest.isEmpty()) 0 else wordMeasurer.measure(longest, baseStyle.copy(fontSize = fitMin(12.sp),
                                 fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace), softWrap = false, maxLines = 1).size.width
                             val perRow = storageCellsPerRow(with(dens) { maxWidth.toPx() }, wordPx.toFloat(), with(dens) { STORAGE_CELL_CHROME.toPx() },
-                                with(dens) { 2.dp.toPx() }, storageKeysPerRow(w.value * 0.67f))
+                                with(dens) { 2.dp.toPx() }, storageKeysPerRow(w.value * 0.67f)).let { storageRowOf(it, rest.size) }
                             Column(verticalArrangement = Arrangement.spacedBy(if (close) 2.dp else 6.dp)) {
                                 rest.chunked(perRow).forEach { row ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1364,6 +1364,9 @@ private fun StackOrRow(row: Boolean, modifier: Modifier, gap: Dp, first: @Compos
 
 /** Batch 523: Storage's secondary keys per grid row - two beside the case (a window under 560 dp), else three. Pure. */
 internal fun storageKeysPerRow(windowDp: Float): Int = if (windowDp < 560f) 2 else 3
+
+/** 940 (pure): four keys stand two and two, in the columns of the line above - not three and one left over. */
+internal fun storageRowOf(perRow: Int, keys: Int): Int = if (perRow == 3 && keys == 4) 2 else perRow
 
 /** D364 (682z): a Storage menu cell's room besides its word - the pointer (16 dp) and the row's padding (4 dp each side), +2 dp for rounding. */
 internal val STORAGE_CELL_CHROME = 26.dp

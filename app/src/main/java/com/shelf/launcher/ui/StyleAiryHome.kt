@@ -207,7 +207,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         val nameW = airyNameWidth(maxWidth, lcdOn)
         FullText(
             titles.display(g.name), color = Color(0xFF2D3440), fontSize = 30.sp, fontWeight = FontWeight.Light, maxLines = 1,
-            textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.TopCenter).padding(top = with(density) { (cy - tileH / 2f - hPx * 0.15f).coerceAtLeast(8f).toDp() }).width(nameW)
+            textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.TopCenter).padding(top = with(density) { (cy - tileH / 2f - hPx * 0.15f).coerceAtLeast(8f).toDp() }).width(nameW).nameStopsAtParts(middle = true)
         )
         Row(
             Modifier.align(Alignment.TopCenter).padding(top = with(density) { (cy + tileH / 2f + hPx * 0.04f).toDp() }),

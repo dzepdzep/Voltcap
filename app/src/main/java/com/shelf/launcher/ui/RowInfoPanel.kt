@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.EmojiEvents
 import android.content.Intent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -110,26 +113,22 @@ private fun GameInfoCard(game: Game, m: GameMetadata?, progress: RaGameProgress?
             maxLines = 2,
             reserve = false
         )
-        val tiles = buildList<Pair<String, Color?>> {
-            m?.metacritic?.let { add(("MC $it") to scoreColor(it)) }
-                ?: m?.criticScore?.let { add(("Critics $it") to scoreColor(it)) }
+        val tiles = buildList<Triple<String, Color?, androidx.compose.ui.graphics.vector.ImageVector?>> {
+            m?.metacritic?.let { add(Triple("MC $it", scoreColor(it), null)) }
+                ?: m?.criticScore?.let { add(Triple("Critics $it", scoreColor(it), null)) }
             m?.normallyHours?.takeIf { it > 0 }?.let { h ->
-                add(("⏱ ${if (h < 10) String.format(java.util.Locale.US, "%.1f", h) else h.toInt().toString()} h to beat") to null)
+                add(Triple("${if (h < 10) String.format(java.util.Locale.US, "%.1f", h) else h.toInt().toString()} h to beat", null, Icons.Filled.Timer))
             }
             val possible = progress?.NumPossibleAchievements ?: 0
-            if (possible > 0) add(("🏆 " + com.shelf.launcher.data.achievementProgress(progress?.NumAchieved ?: 0, possible)) to null)
+            if (possible > 0) add(Triple(com.shelf.launcher.data.achievementProgress(progress?.NumAchieved ?: 0, possible), null, Icons.Filled.EmojiEvents))
         }
         if (tiles.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             // Onto a second line when the card is narrow (they used to be squeezed and cut).
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                tiles.forEach { (text, colour) ->
-                    FullText(
-                        text,
-                        color = if (colour != null) Color.Black else Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1, reserve = false,
+                tiles.forEach { (text, colour, icon) ->
+                    IconWords(
+                        icon, text, if (colour != null) Color.Black else Color.White, 11.sp, FontWeight.Bold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .background(colour ?: Color.White.copy(alpha = 0.12f))

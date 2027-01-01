@@ -183,10 +183,12 @@ internal fun LowerLook.type(): TextStyle = TextStyle(fontFamily = if (mono) Font
 
 /** One line of the half's text, whole: it steps down to a readable size, then slides (rule 11). */
 @Composable
-internal fun LowerText(text: String, color: Color, size: Float, look: LowerLook, modifier: Modifier = Modifier, lines: Int = 1, bold: Boolean = false) {
+internal fun LowerText(text: String, color: Color, size: Float, look: LowerLook, modifier: Modifier = Modifier, lines: Int = 1, bold: Boolean = false,
+    /** 940: a name in two lines under a picture in the middle - both lines in the middle. */
+    center: Boolean = false) {
     FitText(
         look.say(text), color = color, maxSize = size.sp, minSize = (size * 0.72f).coerceAtLeast(9.5f).sp, maxLines = lines, modifier = modifier,
-        fontWeight = if (bold) FontWeight.SemiBold else null, style = look.type(), slideWhenCut = true, wholeWords = true
+        fontWeight = if (bold) FontWeight.SemiBold else null, style = look.type().let { if (center) it.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center) else it }, slideWhenCut = true, wholeWords = true
     )
 }
 

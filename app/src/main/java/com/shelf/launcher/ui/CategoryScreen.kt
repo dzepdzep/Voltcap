@@ -317,11 +317,8 @@ fun CategoryScreen(
                     Column(Modifier.weight(1f)) {
                         Text(if (reorder) "Reorder categories" else "Choose a category", color = panelInk(), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            if (reorder) "A Pick up / put down · ◀ ▶ ▲ ▼ Move it · Drag a tile (hold) to move it · B or Start Done"
-                            else "◀ ▶ ▲ ▼ Choose · A Open · Y Options (picture, remove) · Start or hold a tile Reorder · ▲ from the top row: the buttons · B Back",
-                            color = ShelfTheme.textMuted, fontSize = 12.sp
-                        )
+                        // (940: the keys as the other category looks show them, not a sentence of arrows and dots)
+                        CategoryKeys(reorder)
                         // (Update 212: how the order works, said where it's changed.)
                         if (reorder) Text(
                             "Consoles move among the consoles. All, Favorites, Recent… and the consoles' and collections' blocks move as whole groups (Settings › Categories › Which categories).",
@@ -668,3 +665,15 @@ private fun Modifier.shadowGlow(color: Color, corner: androidx.compose.ui.unit.D
 /** 886: the lit name: the theme's accent; darker on a light theme's page, where its glow left it weak (3.2 to 4.1 : 1 on the Flip 2). */
 @Composable
 private fun litName(): Color = ShelfTheme.accent.let { a -> if (ShelfTheme.background.luminance() > 0.5f) androidx.compose.ui.graphics.lerp(a, Color.Black, 0.3f) else a }
+
+/** 940: what the category screen's keys do, in short - a key each, wrapped whole onto a second line where the room is small. */
+internal fun categoryKeys(reorder: Boolean): List<Pair<String, String>> =
+    if (reorder) listOf("A" to "Pick up / put down", "B" to "Done") else listOf("A" to "Open", "Y" to "Options", "Start" to "Move (or hold)", "B" to "Back")
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryKeys(reorder: Boolean) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        categoryKeys(reorder).forEach { (key, what) -> LegendItem(key, what, panelInk()) }
+    }
+}
