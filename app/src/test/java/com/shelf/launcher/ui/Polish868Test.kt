@@ -49,8 +49,8 @@ class Polish868Test {
         assertEquals("a square cover in a 72 x 100 frame", listOf(72, 72), CoverShape.size(72, 100, 1f, ArtFallback.WHOLE_CUT).toList())
         assertEquals("a tall one in a square frame", listOf(70, 100), CoverShape.size(100, 100, 0.7f, ArtFallback.WHOLE_CUT).toList())
         val dir = listOf("src/main/java/com/shelf/launcher/ui", "app/src/main/java/com/shelf/launcher/ui").map { java.io.File(it) }.first { it.isDirectory }
-        for ((f, n) in listOf("WinSceneFamilies.kt" to 3, "WinSceneStudio.kt" to 1, "WinScenes.kt" to 3, "WinScenesConsole.kt" to 3, "WinScenesHomes.kt" to 1,
-            "WinScenesHomes2.kt" to 5, "WinScenesMore.kt" to 2, "WinScenesStyled.kt" to 1, "WinPagesVolt.kt" to 1))
+        for ((f, n) in listOf("WinSceneFamilies.kt" to 2, "WinSceneStudio.kt" to 1, "WinScenes.kt" to 3, "WinScenesConsole.kt" to 3, "WinScenesHomes.kt" to 1,
+            "WinScenesHomes2.kt" to 7, "WinSceneChip.kt" to 1, "WinSceneCube.kt" to 1, "WinScenesMore.kt" to 2, "WinScenesStyled.kt" to 1, "WinPagesVolt.kt" to 1))
             assertEquals(f, n, Regex("\\.winCoverShape\\(ctx[,)]").findAll(java.io.File(dir, f).readText()).count())
     }
 

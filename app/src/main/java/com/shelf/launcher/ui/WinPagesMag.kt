@@ -283,12 +283,7 @@ internal fun MagNoArtCover(ctx: WinSceneCtx, st: MagStyle, modifier: Modifier) {
             val app = ctx.appPackage
             if (app != null) WinAppArt(app, Modifier.fillMaxSize())
             else if (ArtFallback.automatic()) NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { ctx.page == WinPage.MAIN }, lane = null, optional = true) // (829)
-            else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(6.dp)) {
-                Text(studioInitials(ctx.console), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials)
-                // (the console's name on the feature's big cover; the pages' small one keeps the initials alone)
-                if (ctx.page == WinPage.MAIN) WholeWordsText(ctx.console, color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, lineHeight = 13.sp,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            }
+            else NoArtWords(ctx, consoleNamedBeside = ctx.page != WinPage.MAIN) // (the console's name on the feature's big cover; the pages' small one keeps the initials alone)
         }
         // (the cover line: the issue's own strip - the game's name is the headline beside the cover, whole; on the pages' small
         // cover a long name had no room)

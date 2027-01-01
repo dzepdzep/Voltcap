@@ -210,10 +210,17 @@ internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color
     if (app != null) { WinAppArt(app, modifier); return }
     // (829: the console itself; its name under it where nothing beside the plate says it)
     if (ArtFallback.automatic()) { NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { !consoleNamedBeside }, modifier, lane = null, optional = true); return }
-    Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
+    Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) { NoArtWords(ctx, ink, consoleNamedBeside) }
+}
+
+/** The words of a plate without a picture ("Classic" missing art): whole or not there. (937: Twin screen, Arctic and Magazine wrote their own, cut at the largest text.) */
+@Composable
+internal fun NoArtWords(ctx: WinSceneCtx, ink: Color = Color.White, consoleNamedBeside: Boolean = false) {
         BoxWithConstraints(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // (937: a plate too low for one line - Record crate's little sleeve - is its colour alone)
+        val line = with(androidx.compose.ui.platform.LocalDensity.current) { (fitMin(9.sp) * 1.3f).toPx() }
+        if (constraints.maxHeight >= line) Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // (795b, D420 - RP Classic Cube x1.3: in a 92 px plate the 22 sp initials wrapped 'PS / 2' and ran out of it - one line,
             // fitted to the plate, never split.)
             FitText(studioInitials(ctx.console), ink, maxSize = 22.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Black,
@@ -240,7 +247,6 @@ internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color
                 WholeWordsText(ctx.console, color = ink.copy(alpha = 0.75f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, lineHeight = 12.sp, textAlign = TextAlign.Center)
         }
         }
-    }
 }
 
 /** 684a: the no-art plate's console caption is shown unless the window names the console beside the plate and the caption's

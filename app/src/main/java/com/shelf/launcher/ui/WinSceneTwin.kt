@@ -268,8 +268,7 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
                 // (529l: in the page strip the card is too small for the console's name - ShelfTextRoboTest x1.3 cut it in four
                 // lines; there it is the game's colour only, the name is on the Details page.)
                 if (ArtFallback.automatic()) NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { label }, lane = null, optional = true) // (829)
-                else if (label) Text(ctx.console, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(8.dp))
+                else if (label) NoArtWords(ctx)
             }
         }
     }

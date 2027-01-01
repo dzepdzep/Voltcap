@@ -315,11 +315,7 @@ internal fun CTile(look: LowerLook, id: String, icon: ImageVector, title: String
     val lit = onClick != null && SecondPad.active && SecondPad.focused == id
     val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, 12.dp))
     Column(
-        modifier.clip(shape)
-            .then(if (lit) Modifier.background(look.btnOnFill) else Modifier.background(if (look.pale) Color.White.copy(alpha = 0.6f) else Color.Black.copy(alpha = 0.32f)))
-            .border(1.dp, if (lit) look.accent else look.ink.copy(alpha = 0.14f), shape)
-            .then(if (onClick != null) Modifier.padTarget(id) { onClick() }.tapOnly { onClick() }.semantics { contentDescription = title; role = Role.Button } else Modifier)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+        modifier.cTileFrame(look, id, title, lit, shape, onClick),
         verticalArrangement = Arrangement.SpaceBetween // (844: pictures in one line, words in one line, whatever a tile says)
     ) {
         val ink = if (lit) look.btnOnInk else look.ink
@@ -332,6 +328,37 @@ internal fun CTile(look: LowerLook, id: String, icon: ImageVector, title: String
         else Column(Modifier.padding(top = 4.dp)) {
             LowerText(title, if (lit) ink else look.muted, 12f, look)
             LowerText(value, ink, 16f, look, lines = 2, bold = true)
+        }
+    }
+}
+
+@Composable
+private fun Modifier.cTileFrame(look: LowerLook, id: String, title: String, lit: Boolean, shape: androidx.compose.ui.graphics.Shape, onClick: (() -> Unit)?): Modifier =
+    clip(shape).then(if (lit) Modifier.background(look.btnOnFill) else Modifier.background(if (look.pale) Color.White.copy(alpha = 0.6f) else Color.Black.copy(alpha = 0.32f)))
+        .border(1.dp, if (lit) look.accent else look.ink.copy(alpha = 0.14f), shape)
+        .then(if (onClick != null) Modifier.padTarget(id) { onClick() }.tapOnly { onClick() }.semantics { contentDescription = title; role = Role.Button } else Modifier)
+        .padding(horizontal = 8.dp, vertical = 6.dp)
+
+/** 937: the statistics as a tile two wide: the time played, and this week's seven days under it where the tile has the room. */
+@Composable
+private fun CWeekTile(look: LowerLook, total: Long, modifier: Modifier, onClick: () -> Unit) {
+    val id = "lh-s-stats"
+    val lit = SecondPad.active && SecondPad.focused == id
+    val ink = if (lit) look.btnOnInk else look.ink
+    val book = rememberPlayBook()
+    BoxWithConstraints(modifier.cTileFrame(look, id, "Statistics", lit, RoundedCornerShape(look.corner.coerceIn(0.dp, 12.dp)), onClick)) {
+        val f = LocalDensity.current.fontScale
+        val week = maxHeight >= (56f * f + 46f).dp && maxWidth >= 190.dp
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
+                LowerBadge(Icons.Filled.BarChart, look, lit, (if (week) this@BoxWithConstraints.maxHeight - 52.dp else this@BoxWithConstraints.maxHeight).coerceIn(28.dp, 64.dp))
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    LowerText("Statistics", if (lit) ink else look.muted, 12f, look)
+                    LowerText(if (total > 0L) stylePlaytime(total, played = true) else "Nothing yet", ink, 18f, look, bold = true)
+                    book?.takeIf { it.streak > 0 }?.let { LowerText(streakWords(it.streak, it.playedToday(), it.best).first, if (lit) ink else look.muted, 12f, look) }
+                }
+            }
+            if (week) WeekDots(book, ink, dot = 20.dp, modifier = Modifier.fillMaxWidth(), spread = true)
         }
     }
 }
@@ -354,16 +381,6 @@ private fun CPictureTile(look: LowerLook, id: String, icon: ImageVector, title: 
             .padding(start = 10.dp, end = 10.dp, top = 18.dp, bottom = 8.dp)) {
             LowerText(title, Color.White.copy(alpha = 0.85f), 12f, look)
             LowerText(value, Color.White, 16f, look, bold = true)
-        }
-    }
-}
-
-@Composable
-private fun CTileGrid(tiles: List<@Composable (Modifier) -> Unit>, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (line in tiles.chunked(4)) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (t in line) t(Modifier.weight(1f).fillMaxHeight())
-            repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -404,16 +421,22 @@ internal fun CSystem(c: StyleCtx, g: Game, look: LowerLook) {
     val total = remember(c.state.playtime) { c.state.playtime.values.sum() }
     val earned = remember(c.state.raProgress) { c.state.raProgress.values.sumOf { it.NumAchieved ?: 0 } }
     Column(Modifier.fillMaxSize()) {
-        CTileGrid(listOf(
-            { m -> CTile(look, "lh-s-profile", Icons.Filled.Person, "Profile", c.state.raUsername?.takeIf { it.isNotBlank() } ?: "Not signed in", m) { c.actions.profile() } },
-            { m -> CTile(look, "lh-s-notif", Icons.Filled.Notifications, "Notifications", if (notes == 0) "None" else "$notes", m) { c.actions.notifications() } },
-            { m -> CTile(look, "lh-s-search", Icons.Filled.Search, "Search", "Find a game", m) { c.actions.search() } },
-            { m -> CTile(look, "lh-s-sort", Icons.AutoMirrored.Filled.Sort, "Sort", c.state.effectiveSortMode.short, m) { c.actions.sort() } },
-            { m -> CTile(look, "lh-s-stats", Icons.Filled.BarChart, "Statistics", total.takeIf { it > 0L }?.let { stylePlaytime(it, played = true) } ?: "Nothing yet", m) { c.actions.stats() } },
-            { m -> CTile(look, "lh-s-hub", Icons.Filled.EmojiEvents, "All achievements", earned.takeIf { it > 0 }?.let { "$it earned" } ?: "See the lists", m) { c.actions.achievementsHub() } },
-            { m -> CTile(look, "lh-s-cloud", Icons.Filled.Cloud, "Cloud saves", "Status", m) { c.actions.cloud() } },
-            { m -> CTile(look, "lh-s-settings", Icons.Filled.Settings, "Settings", c.state.appearance.homeLayout.label, m) { c.actions.settings() } }
-        ), Modifier.fillMaxWidth().weight(1f))
+        // (937: eight tiles of the same size were a lot of empty plate - the week is in the wide one now, the plain ways in are smaller)
+        val gap = Arrangement.spacedBy(6.dp)
+        Row(Modifier.fillMaxWidth().weight(1.1f), horizontalArrangement = gap) {
+            CWeekTile(look, total, Modifier.weight(2f).fillMaxHeight()) { c.actions.stats() }
+            CTile(look, "lh-s-hub", Icons.Filled.EmojiEvents, "All achievements", earned.takeIf { it > 0 }?.let { "$it earned" } ?: "See the lists", Modifier.weight(1f).fillMaxHeight()) { c.actions.achievementsHub() }
+            CTile(look, "lh-s-profile", Icons.Filled.Person, "Profile", c.state.raUsername?.takeIf { it.isNotBlank() } ?: "Not signed in", Modifier.weight(1f).fillMaxHeight()) { c.actions.profile() }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = gap) {
+            val m = Modifier.weight(1f).fillMaxHeight()
+            CTile(look, "lh-s-search", Icons.Filled.Search, "Search", "Find a game", m) { c.actions.search() }
+            CTile(look, "lh-s-sort", Icons.AutoMirrored.Filled.Sort, "Sort", c.state.effectiveSortMode.short, m) { c.actions.sort() }
+            CTile(look, "lh-s-notif", Icons.Filled.Notifications, "Notifications", if (notes == 0) "None" else "$notes", m) { c.actions.notifications() }
+            CTile(look, "lh-s-cloud", Icons.Filled.Cloud, "Cloud saves", "Status", m) { c.actions.cloud() }
+            CTile(look, "lh-s-settings", Icons.Filled.Settings, "Settings", "Open", m) { c.actions.settings() }
+        }
         Spacer(Modifier.height(6.dp))
         CLastKeys(c, g, look)
     }

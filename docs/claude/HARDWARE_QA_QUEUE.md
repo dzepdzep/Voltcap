@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-132 Update 937, the game popups that look like their homes, two fuller lower pages (LEVEL 1, QA app) - OPEN
+On the Thor; points 1 and 2 also on the Flip 2. Ten minutes at most with HW-130 and HW-131 in one go.
+1. Circuit board, a game's popup: the cover sits as a chip beside the sheet, current runs in the wires, the achievements are a row of cells. Open and close five games: no flash, the cover there at once. L1 / R1 through its four pages. Popclip on each page; late frames (`gfxinfo`) while it stands, beside another popup's (the current is drawn every frame).
+2. Spotlight, Live tiles, Icon bar, Resume & discover, Timeline, Orbit, Memory card, Panel dashboard, Console hub: open one game each, a picture, popclip on the first page. The cover stands right beside the words, every key is on screen without arrows, nothing overlaps.
+3. The same on a game nothing is known about (no cover, no story): the console's picture or the sheet, no big empty box.
+4. Lower screen in Icon bar, Blades, Cross menu and Console hub: the wide Statistics tile shows the time and the last seven days; each of the eight tiles opens its page by a tap and by the lower screen's A.
+5. Lower screen in Resume & discover and Hero tiles with few games to continue: the last seven days stand under them; a press opens the calendar on the main screen, B closes it.
+
 ### HW-131 Update 936, Cube menu's game popup and the fuller lower screen (LEVEL 1, QA app, Thor) - OPEN
 1. In a category with four games of one console: Hero carousel, Cardboard box, Spotlight: the covers under "More on ..." stand two and two (a game without details), each picks its game with one tap and with the lower screen's D-pad.
 2. Cinema, Card binder, Terminal and Green Core on a game you never played: covers at the foot; going from game to game they keep their size and place.

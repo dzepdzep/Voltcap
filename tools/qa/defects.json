@@ -13657,6 +13657,32 @@
     "app/src/test/java/com/shelf/launcher/data/Streams932Test.kt"
    ],
    "fix": "936: ContinueApps.unnamed takes the app's own sessions out too; playedApp gives its name and icon."
+  },
+  {
+   "id": "D1005",
+   "title": "Game popups with Missing art on Classic, no cover, the largest text: the console's name was cut or broken in the small plate (Twin screen, Arctic, Magazine, Record crate)",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 937), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt (nothingCutWithClassicMissingArt)"
+   ],
+   "fix": "937: one shared plate (NoArtWords): whole words or none; a plate too low for a line is its colour alone. The sweep now runs with both settings of Missing art."
+  },
+  {
+   "id": "D1006",
+   "title": "Lower screen, Resume & discover and Hero tiles: an empty column beside 'Not played yet' squeezed the names - small, and sliding at large text",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 937), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/companion838 RESUME_thor_x13 (CLOUD RENDER)"
+   ],
+   "fix": "937: a row without a value gives its room to the name; a year takes 44 dp, not 88."
   }
  ]
 }

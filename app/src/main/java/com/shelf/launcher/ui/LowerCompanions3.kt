@@ -51,13 +51,15 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun CGameRows(
     c: StyleCtx, look: LowerLook, id: String, order: List<Int>, empty: String, modifier: Modifier,
-    lead: (Int, Game) -> String, value: (Game) -> String, share: ((Game) -> Float?)? = null, /** 848: covers under a list too short for its room. */ rest: Boolean = false
+    lead: (Int, Game) -> String, value: (Game) -> String, share: ((Game) -> Float?)? = null, /** 848: covers under a list too short for its room. */ rest: Boolean = false,
+    /** 937: this under it instead. */ under: (@Composable () -> Unit)? = null,
+    /** 937: the room of [value] at a row's end; a row without one gives it to the name. */ valueDp: Float = 88f
 ) {
     val leadW = (26f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
-    val valueW = (88f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+    val valueW = (valueDp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     if (order.isEmpty() && rest) LowerNothing(c, look, empty, modifier)
     else if (order.isEmpty()) Box(modifier.padding(8.dp)) { LowerText(empty, look.muted, 13f, look, lines = 3) }
-    else CList(order.size, LOWER_ROW_DP.dp, modifier, upTo = LOWER_ROW_HIGH, rest = if (rest) { { LowerRest(c, look, it) } } else null) { n ->
+    else CList(order.size, LOWER_ROW_DP.dp, modifier, upTo = LOWER_ROW_HIGH, rest = if (under != null) { { Box(it, contentAlignment = Alignment.BottomCenter) { under() } } } else if (rest) { { LowerRest(c, look, it) } } else null) { n ->
         order[n].let { i ->
             val game = c.games[i]
             val first = lead(n, game)
@@ -72,7 +74,8 @@ internal fun CGameRows(
                         }
                     }
                 }
-                Box(Modifier.width(valueW).padding(start = 6.dp), contentAlignment = Alignment.CenterEnd) { LowerText(value(game), ink, 12.5f, look) }
+                val end = value(game)
+                if (end.isNotBlank()) Box(Modifier.width(valueW).padding(start = 6.dp), contentAlignment = Alignment.CenterEnd) { LowerText(end, ink, 12.5f, look) }
             }
         }
     }
@@ -317,12 +320,13 @@ internal fun CQueue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             if (resume.isEmpty()) LowerMore(c, g, look, Modifier.weight(1f).fillMaxHeight())
             else Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("Continue", look, Modifier.padding(horizontal = 8.dp))
-                CGameRows(c, look, "lh-resume", resume, "Nothing played here yet.", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" }, value = { lowerAgo(now - (c.lastPlayed(it) ?: now)) })
+                CGameRows(c, look, "lh-resume", resume, "Nothing played here yet.", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" }, value = { lowerAgo(now - (c.lastPlayed(it) ?: now)) },
+                    under = { LowerWeek(look) })
             }
             Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("Not played yet", look, Modifier.padding(horizontal = 8.dp))
                 CGameRows(c, look, "lh-fresh", fresh, "You have played every game here.", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" },
-                    value = { game -> c.state.metadata[game.stableKey]?.releaseYear?.toString().orEmpty() })
+                    value = { game -> c.state.metadata[game.stableKey]?.releaseYear?.toString().orEmpty() }, valueDp = 44f)
             }
         }
         Spacer(Modifier.height(6.dp))

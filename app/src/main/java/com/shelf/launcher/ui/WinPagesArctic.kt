@@ -164,13 +164,5 @@ private fun ArcticOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
 /** 682y: Arctic's poster without a picture - the console's initials big, its name under them in the drawer's own type. */
 @Composable
 internal fun ArcticNoArt(ctx: WinSceneCtx, modifier: Modifier) {
-    val app = ctx.appPackage
-    if (app != null) { WinAppArt(app, modifier); return }
-    if (ArtFallback.automatic()) { NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console, modifier, lane = null, optional = true); return } // (829)
-    Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(10.dp)) {
-            Text(studioInitials(ctx.console), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-            Text(ctx.console, color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium)
-        }
-    }
+    SceneNoArt(ctx, modifier)
 }

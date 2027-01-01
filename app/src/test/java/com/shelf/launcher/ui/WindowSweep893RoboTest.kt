@@ -128,7 +128,17 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
         return bad
     }
 
-    @Test fun nothingCutOrOnEachOther() {
+    @Test fun nothingCutOrOnEachOther() = sweep(com.shelf.launcher.data.Features.MissingArt.AUTOMATIC)
+
+    /** 937 (D1005): "Classic" missing art, at the largest text: six windows cut the console's name on the small plate where the cover would be. */
+    @Test fun nothingCutWithClassicMissingArt() {
+        org.junit.Assume.assumeTrue(screen == "THOR_BIG")
+        sweep(com.shelf.launcher.data.Features.MissingArt.AS_DESIGNED)
+    }
+    @org.junit.After fun artBack() { com.shelf.launcher.data.Features.missingArt.value = com.shelf.launcher.data.Features.missingArt.default }
+
+    private fun sweep(art: com.shelf.launcher.data.Features.MissingArt) {
+        com.shelf.launcher.data.Features.missingArt.value = art
         TestHooks.scale.value = if (screen == "THOR_BIG") 1.6f to 1.5f else null
         FileSelectNav.openColor = 0xFFF0B429 // (923: the lightest of its bright files; it took the colour another test had left)
         CoverFlight.headRight = null // (923: where a home drawn by another test ended its title)

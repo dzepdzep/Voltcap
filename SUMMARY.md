@@ -1,3 +1,14 @@
+# Update 937 - every game popup looks like its home, two fuller lower pages, next release's notes (1 Jan 2027)
+Owner: "Since I cannot do anything at my laptop for the next 12 hours ... can you please do everything in the meantime and then we'll test tomorrow". All 53 popups were drawn beside their homes; the ones that were plainer than their home were redone or filled:
+- **Circuit board:** the board runs over the whole screen and the cover sits on it as a chip beside the sheet, with current flowing in and the achievements as a row of cells (`WinSceneChip.kt`). Keys in the board's own color.
+- **Spotlight:** the first page is a bill: cover, title, facts and story; without art the console stands in the light. **Live tiles:** the facts are flat tiles of their own, like the home's. **Console hub:** the plate stands on the game's picture, as its home does (metal where there is none).
+- **Icon bar, Resume & discover, Timeline, Orbit, Memory card, Panel dashboard, Case flow's neighbors:** wider, a larger cover, the story or achievements bar where there was empty plate, all keys without arrows.
+- **Every popup that lists facts:** a small sign beside each fact and a bar for the achievements. Covers stand right beside the words whatever their shape (`rememberCoverRoom`).
+- **Lower screen:** Icon bar, Blades, Cross menu and Console hub have a wide Statistics tile with the time and the last seven days in place of eight equal tiles; Resume & discover and Hero tiles show the last seven days under a short Continue list.
+- **Library:** the cover stands beside the numbers and the story, as in its home's panel. **Rental shop:** what the game is about, on the tag.
+- **D1005:** without covers and with Missing art on Classic the console's name was cut in the small plates of six popups at the largest text; whole or not there now. **D1006:** names in the lower screen's "Not played yet" list get the whole row.
+- `docs/claude/RELEASE_NEXT_NOTES.md`: the release notes since v0.7.2 and the way to the release. Nothing merged or published.
+
 # Update 936 - Cube menu's game popup redone, fuller second screen; recaps count PXPlay's own time (1 Jan 2027; in qa-936-c9acc5b, the joined test build)
 Owner: "keep imprvoing the 2dns creen"; "Can it somehow read as well whta ive pkayed from pxplay".
 - **Cube menu's game popup (owner: "i dont liek the cubr game poipup ... somethign liek thethe first screen on it"):** it is Cube menu's own violet room now, over the whole screen, with the game's cover on the glass cube. The cube turns to the page you are on; a tap on its top opens Details, on its right side Achievements (with how many you have), on the small cube Options, on the cover the game. Name, facts and keys stand beside it, a size larger. The cover flies from the row, lands on the cube's front and turns with it, and back (`WinSceneCube.kt`; the old slab is gone).

@@ -1126,6 +1126,9 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
+                // (937: what the game is about, on a tag with the room for it)
+                if (!short && h >= 440.dp) ctx.summary?.let { Box(Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 3.dp)) { StoryPreview(it, 3, ink.copy(alpha = 0.85f),
+                    style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 14.sp)), keep = ctx.held) } }
                 Spacer(Modifier.height(if (short) 4.dp else 8.dp))
                 // (Update 467, popup gate: on the KONKR the last row — BACK — ended 10 dp under the tag's foot; short tags
                 // space the rows closer and make them 24 dp, still a whole touch size.)

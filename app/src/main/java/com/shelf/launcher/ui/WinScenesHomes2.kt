@@ -815,16 +815,24 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
         }
         Column(Modifier.padding(14.dp).weight(1f, fill = ctx.page != WinPage.MAIN)) {
             if (ctx.page == WinPage.MAIN) {
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    listOf("LAST PLAYED" to (ctx.last ?: "Never"), "PLAY TIME" to ctx.timeFact, "ACHIEVEMENTS" to (if (ctx.total > 0) "${ctx.earned}/${ctx.total}" else "—")).forEach { (l, v) ->
-                        Column { Text(l, color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, letterSpacing = 1.sp); Text(v, color = Color.White, fontSize = 13.sp) }
+                // (937: the game's cover at the left, as in the panel of its home - the numbers and the story had a wide empty bar to themselves)
+                val withCover = (ctx.cover != null || ctx.held) && ctx.maxH >= 430.dp && w >= 600.dp && !bigPageText()
+                Row { if (withCover) {
+                    Box(Modifier.size(rememberCoverRoom(ctx, 124.dp, 124.dp), 124.dp).winCoverShape(ctx, 0f, 0f).clip(RoundedCornerShape(4.dp))) { WinCover(ctx, Modifier.fillMaxSize()) }
+                    Spacer(Modifier.width(14.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        listOf("LAST PLAYED" to (ctx.last ?: "Never"), "PLAY TIME" to ctx.timeFact, "ACHIEVEMENTS" to (if (ctx.total > 0) "${ctx.earned}/${ctx.total}" else "—")).forEach { (l, v) ->
+                            Column { Text(l, color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, letterSpacing = 1.sp); Text(v, color = Color.White, fontSize = 13.sp) }
+                        }
                     }
-                }
-                if (ctx.total > 0 || ctx.trophiesRoom) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(track)) {
-                    Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().background(if (done) com.shelf.launcher.ui.theme.Ds.gold else green))
-                }
-                // (674g, KONKR x1.3 k674f with More open: no room left for the story - it gives way by design (Details has it whole).)
-                ctx.summary?.let { Box(Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) { StoryPreview(it, 4, Color.White.copy(alpha = 0.72f), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 14.sp)), keep = ctx.held) } }
+                    if (ctx.total > 0 || ctx.trophiesRoom) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(track)) {
+                        Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().background(if (done) com.shelf.launcher.ui.theme.Ds.gold else green))
+                    }
+                    // (674g, KONKR x1.3 k674f with More open: no room left for the story - it gives way by design (Details has it whole).)
+                    ctx.summary?.let { Box(Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) { StoryPreview(it, 4, Color.White.copy(alpha = 0.72f), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 14.sp)), keep = ctx.held) } }
+                } }
             } else {
                 // (682w: the page's sections under a tab strip - ABOUT THIS GAME, ACHIEVEMENTS, MANAGE - WinPagesLibrary.kt.)
                 LibraryTabs(ctx, green)
