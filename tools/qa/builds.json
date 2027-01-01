@@ -2134,6 +2134,17 @@
    "base_commit": "claude/sleepy-darwin-fo12qy 21596cd",
    "tree_hash": "claude/sleepy-darwin-fo12qy 21596cd",
    "note": "qa-844-d93f33e + updates 845 and 846 (D637 to D649; HW-61 step 15); rollback qa-844-d93f33e; full check run 53124725861 of the same commit: success; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-847-f453166",
+   "apk_sha256": "43d58fe3604e706d9c016afba4af6e74a24063c023db870a0e9beb45abcbc3c7",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53139019282)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy f453166e",
+   "tree_hash": "claude/sleepy-darwin-fo12qy f453166e",
+   "note": "qa-846-21596cd + update 847 (HW-61 step 16); rollback qa-846-21596cd; the full check runs on the commit that adds this row (same app code); artifact of the run (14 days)"
   }
  ]
 }
