@@ -1,3 +1,12 @@
+# Update 926 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - homes without games, and three small looks (NOT in qa-924-c4f3442)
+- **A home without games (D990):** a card with a picture, what is the matter and what to do about it, in all 53 layouts; it was one small grey line, in Hero nothing at all. An empty library has "Add games" on it, and A goes to the ROM folders too (closing them leads back to the home). Pocket classic, Pocket ribbon, Green Core, Pocket Quest and Cube menu keep their own menu on A.
+- **Dashboard without games (D991):** the category's name no longer lies on the title.
+- **Achievements as badges:** the percentage stands directly under the name, without an empty line between.
+- **A save without a 3D icon:** one calm page, no bare panel beside it.
+- **Panel dashboard:** the next channel's name can be read, the stray light bar under it is gone.
+- **Files:** `ui/`: StyleHomes, LauncherScreen, LauncherUiFlags, BadgeWall, SaveInspect, StylePanels, StyleBlades, StyleBubbles, StyleCinema, StyleArctic, StyleDashboard, StyleHeroTiles, StyleMagazine, StylePocketCamera, StylePocketQuest, StyleRentalShop, StyleTerminal, TwinDesk, TwinIcons, TwinShowcase. Tests: EmptyHome926RoboTest (new), StatusGallery791RoboTest (mode "none").
+- **Checked (simulator):** the tests that name these files, static checks strict. CLOUD RENDER of all 53 homes without games. **NOT TESTED:** on hardware (HW-123).
+
 # Update 925 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - a measuring tool for Case stacks, two small looks (NOT in qa-924-c4f3442)
 - **Case stacks with a direction held (D137, D965): no fix, the cause is not found.** CLOUD: the home's own work per frame is the same in All and in one console, and no picture is made on the screen's thread. Instead of a third guess there is a 3-minute check for the Thor: `tools/qa/device/held925.sh` switches one thing off at a time, `framestats.py --stages` names the slow part of a frame (HW-122). It has not run on a device yet.
 - **Choose a category (D989):** a picture that can't be read no longer leaves an empty place, the category's symbol stands there.

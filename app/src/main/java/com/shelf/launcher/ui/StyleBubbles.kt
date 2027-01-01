@@ -238,6 +238,7 @@ internal fun bubblesKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
     // (Update 462: Start and Select are the home screen's — game options and Settings — on every layout; InputContract.)
     val view = BubbleNav.view
     val isA = k == Key.ButtonA || k == Key.Enter || k == Key.DirectionCenter
+    if (isA && view == BubbleNav.View.BUBBLES && c.games.isEmpty() && EmptyShelf.wantsA) return false // (926)
     if (isA) {
         if (up && !event.nativeKeyEvent.isCanceled) when (view) {
             BubbleNav.View.BUBBLES -> if (c.games.isNotEmpty()) bubblesOpenLive()

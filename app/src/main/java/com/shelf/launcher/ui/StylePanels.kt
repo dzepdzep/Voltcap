@@ -226,7 +226,7 @@ internal fun panelsKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
             return take()
         }
         Key.ButtonX, Key.ButtonY -> return if (ch == PanelNav.GAMES && c.games.isNotEmpty()) false else take()
-        else -> return if (isA && c.games.isEmpty()) take() else false
+        else -> return if (isA && c.games.isEmpty() && !EmptyShelf.wantsA) take() else false
     }
 }
 
@@ -331,9 +331,10 @@ internal fun StylePanels(c: StyleCtx, modifier: Modifier = Modifier) {
                             val s = 1f - 0.32f * abs(d).coerceAtMost(1f)
                             scaleX = s; scaleY = s
                             transformOrigin = TransformOrigin(0f, 0.5f)
-                            alpha = (1f - abs(d) * 0.62f).coerceIn(0f, 1f)
+                            alpha = (1f - abs(d) * 0.4f).coerceIn(0f, 1f) // (926: the next channel's name can be read, it was 0.38)
                             compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
                         }
+                        // (926: below, the name alone: the lit top edge of its panels still read as a stray bar.)
                         // (Update 346: a channel above / below shows its name and the edge of its panels fading out — not the
                         // blank tops of its panels cut off by the screen, which read as grey placeholder bars.)
                         .drawWithContent {
@@ -344,7 +345,7 @@ internal fun StylePanels(c: StyleCtx, modifier: Modifier = Modifier) {
                                 val h = size.height
                                 val keep = androidx.compose.ui.graphics.Color.Black
                                 val gone = androidx.compose.ui.graphics.Color.Black.copy(alpha = 1f - t)
-                                val brush = if (d > 0f) Brush.verticalGradient(0f to keep, nameKeep to keep, nameKeep + 0.09f to gone, 1f to gone, startY = 0f, endY = h)
+                                val brush = if (d > 0f) Brush.verticalGradient(0f to keep, nameKeep to keep, nameKeep + 0.02f to gone, 1f to gone, startY = 0f, endY = h)
                                 else Brush.verticalGradient(0f to gone, 0.5f to gone, 0.8f to keep, 1f to keep, startY = 0f, endY = h)
                                 drawRect(brush, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
                             }
@@ -435,7 +436,7 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
                 }
             }
         ) {
-            if (n == 0) Text(EmptyShelf.text, color = p.sub, fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterStart))
+            if (n == 0) EmptyShelfLine(Modifier.align(Alignment.CenterStart))
             // (Pass 5, D57: as above — the panels in view derived, their place read while laid out and drawn.)
             val shownRange by remember(scroll, n, loop) { androidx.compose.runtime.derivedStateOf {
                 if (loop) kotlin.math.floor(scroll.value - 1f).toInt()..kotlin.math.floor(scroll.value + 6f).toInt()

@@ -47,6 +47,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
@@ -326,7 +328,8 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
     val titles = LocalTitleOptions.current
     Box(Modifier.fillMaxSize().clipToBounds()) {
         if (g == null) {
-            Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
+            // (926: the words stand on the other half; here a picture instead of saying it twice)
+            androidx.compose.material3.Icon(Icons.Filled.SportsEsports, null, tint = Color.White.copy(alpha = 0.22f), modifier = Modifier.size(96.dp).align(Alignment.Center))
             return@Box
         }
         val url = showPicture(c, g)
@@ -438,7 +441,7 @@ internal fun TwinShowcaseBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
             }
             if (n == 0) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Text(EmptyShelf.text, color = ShowMuted, fontSize = 13.sp)
+                    EmptyShelfLine(Modifier.padding(8.dp))
                 }
             } else {
                 ShowGrid(c, keys, rows, Modifier.fillMaxWidth().weight(1f))

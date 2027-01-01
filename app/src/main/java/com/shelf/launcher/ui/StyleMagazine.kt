@@ -180,7 +180,7 @@ internal fun magazineKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean 
             return take()
         }
         Key.DirectionDown -> { if (first) reach(false); return take() }
-        else -> return if (n == 0 && (isA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
+        else -> return if (n == 0 && (isA && !EmptyShelf.wantsA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
     }
 }
 

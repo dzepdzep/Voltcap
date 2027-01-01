@@ -279,7 +279,7 @@ internal fun bladesKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
             return take()
         }
         Key.ButtonX, Key.ButtonY -> return if (b == BladesNav.GAMES && c.games.isNotEmpty()) false else take()
-        else -> return if (isA && c.games.isEmpty()) take() else false
+        else -> return if (isA && c.games.isEmpty() && !EmptyShelf.wantsA) take() else false
     }
 }
 
@@ -558,7 +558,7 @@ private fun BladeGames(c: StyleCtx, p: BladePalette, compact: Boolean) {
         Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
         // (No early return out of the Column, an inline composable: HANDOVER rule 12.)
         if (c.games.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp) }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyShelfLine() }
         } else Row(Modifier.fillMaxSize()) {
             BladeGameList(c, p, compact, Modifier.weight(0.47f).fillMaxHeight())
             Spacer(Modifier.width(if (compact) 10.dp else 18.dp))

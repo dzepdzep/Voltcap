@@ -12853,6 +12853,28 @@
    "found": "1 Jan 2027, code review after cloud pictures without consoles (those were only taken too early)",
    "evidence": "LookPicture925RoboTest (fails on the old code)",
    "fix": "CategoryLooks.kt, LookPicture: the category's symbol stands there when the picture can't be measured."
+  },
+  {
+   "id": "D990",
+   "title": "A home without a single game: one small grey line on an empty screen, in Hero nothing at all; A did nothing; while the library is still being read an empty dark plate",
+   "severity": "medium",
+   "rule": "other",
+   "release_blocking": false,
+   "status": "fixed in update 926 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders of all 53 homes without games",
+   "evidence": "EmptyHome926RoboTest (every home says so; A opens the ROM folders in 48, the other 5 have their own menu on A)",
+   "fix": "StyleHomes.kt EmptyShelfLine: one card with a picture, what is the matter and what to do about it, and 'Add games' for an empty library; Hero, Blades, Panels, Rental shop, Hero tiles, the Twins, Terminal, Pocket camera, Pocket Quest use it or its words."
+  },
+  {
+   "id": "D991",
+   "title": "Dashboard without games: 'All games' lies on the title",
+   "severity": "small",
+   "rule": "other",
+   "release_blocking": false,
+   "status": "fixed in update 926 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud render",
+   "evidence": "empty926/DASH picture",
+   "fix": "StyleDashboard.kt: the category keeps its own place there."
   }
  ]
 }

@@ -43,6 +43,8 @@ internal class LauncherUiFlags(viewModel: LauncherViewModel, context: Context, i
     var dsCaseForGame by mutableStateOf<com.shelf.launcher.data.Game?>(null)
     var optionsForGame by mutableStateOf<com.shelf.launcher.data.Game?>(null)
     var showLibraryDialog by mutableStateOf(false)
+    /** 926: the ROM folders opened from an empty home: closing them leads back there, not to Settings. */
+    var libraryFromHome = false
     var showAddSteamGameDialog by mutableStateOf(false)
     var showAchievementsDialog by mutableStateOf(false)
     var configuringPlatform by mutableStateOf<String?>(null)

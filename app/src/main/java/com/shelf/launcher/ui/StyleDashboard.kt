@@ -121,6 +121,8 @@ internal fun StyleDashboard(c: StyleCtx, modifier: Modifier) {
                 val g = c.game
                 // Plain if / else, never an early return@Column (it unbalances Compose's groups, see AppIcons.kt).
                 if (g == null) {
+                    // (926: an empty category keeps its name here; the home's own one came instead and lay on the title)
+                    if (CategoryTitle.captionOn(c.state.appearance)) { CategoryTitle.Native(); PanelLabel(c.categoryLabel, Color.White) }
                     StyleEmpty(Modifier.weight(1f))
                 } else {
                     if (Features.dashHero.state.value) {

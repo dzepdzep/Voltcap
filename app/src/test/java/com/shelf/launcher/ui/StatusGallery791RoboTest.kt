@@ -191,6 +191,8 @@ internal open class StatusGallery791RoboTest {
             list += Shot(l, true, "${l}_few2", w = 853.dp, h = 480.dp, few = 2)
             list += Shot(l, true, "${l}_few4", w = 853.dp, h = 480.dp, few = 4)
         }
+        // (926: a library / category without a single game)
+        if (mode == "none") for (l in layouts) list += Shot(l, true, "${l}_none", w = 853.dp, h = 480.dp, few = -1)
         // (847: with VOLTCAP_SBART on a folder of very light pictures: do the names still read?)
         if (mode == "light") for (l in layouts) list += Shot(l, true, "${l}_light", w = 853.dp, h = 480.dp, focus = "Metroid Fusion")
         if (mode == "hd") for (l in layouts) list += Shot(l, true, "${l}_hd", w = 640.dp, h = 480.dp)
@@ -318,7 +320,7 @@ internal open class StatusGallery791RoboTest {
     @androidx.compose.runtime.Composable
     private fun Home(s: Shot) {
         val l = s.layout
-        val games = (if (s.bare) bareGames else if (s.steamDiscs) steamGames else if (s.apps) appGames else games).let { if (s.few > 0) it.take(s.few) else it }
+        val games = (if (s.bare) bareGames else if (s.steamDiscs) steamGames else if (s.apps) appGames else games).let { if (s.few != 0) it.take(maxOf(0, s.few)) else it }
         val focus = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == s.focus }.coerceAtLeast(0)
         val a = AppearanceSettings(homeLayout = l, loopRow = s.loop).let { look(it, s.look) }.let { if (s.steamDiscs) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.DISC) else it }
         val st = LauncherUiState(games = games, focusedIndex = focus, appearance = a, art = art, screenshots = shots,
@@ -327,6 +329,7 @@ internal open class StatusGallery791RoboTest {
             gameAppPackages = if (s.apps) TestApps.all.map { it.pkg }.toSet() else emptySet())
         val vis = st.visibleGames
         val fg = vis.getOrNull(st.focusedIndex)
+        if (s.few < 0) androidx.compose.runtime.SideEffect { EmptyShelf.text = EmptyShelf.textFor(System.getenv("VOLTCAP_SBQUERY").orEmpty(), System.getenv("VOLTCAP_SBCAT") == null); EmptyShelf.add = {}.takeIf { EmptyShelf.text.startsWith("No games yet") } }
         val dens = androidx.compose.ui.platform.LocalDensity.current
         val place = if (a.statusOn) statusPlacementNow(l) else StatusPlacement.BAND
         // (the scene's right edge in root px: the scene sits at the window's top left)

@@ -240,29 +240,32 @@ private fun BadgeTile(
                 ) { Text("NEW", color = Color.Black, fontSize = 8.sp, fontWeight = FontWeight.Black) }
             }
         }
-        if (showName) {
-            Spacer(Modifier.height(5.dp))
-            // Long names wrap to three lines and shrink a little instead of being cut off.
-            FitText(
-                item.title, color = if (item.unlocked) style.text else ShelfTheme.textMuted,
-                maxSize = 11.sp, minSize = 8.sp, maxLines = 3, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 26.dp), style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)), slideWhenCut = true
-            )
-        }
-        // Percentage (share of players) and the count / points line, each switchable.
-        val pct = if (showPct) item.percent?.let { p -> if (p < 1f && p > 0f) "<1 %" else "${p.toInt()} %" } else null
-        val count = if (showCount) item.points?.let { "$it pts" } ?: item.note else null
-        // (915: at large text the two on a line of their own - "18 % · 10 pts" slid under every badge at once)
-        val two = bigPageText() && pct != null && count != null
-        val sub = listOfNotNull(pct, count).joinToString(if (two) "\n" else " · ").ifEmpty { null }
-        if (sub != null) {
-            if (!showName) Spacer(Modifier.height(4.dp))
-            // (757a, rule 11: shown whole - readable size, then a slow slide - instead of ending in "…".)
-            FullText(
-                sub,
-                color = if (item.percent != null && item.percent < 5f && pct != null) GOLD else ShelfTheme.textMuted,
-                fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontFamily = style.font, maxLines = if (two) 2 else 1
-            )
+        // (926: the two-line room of a name is kept under the percentage, not between the two)
+        Column(Modifier.fillMaxWidth().then(if (showName) Modifier.heightIn(min = if (showPct || showCount) 44.dp else 31.dp) else Modifier), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (showName) {
+                Spacer(Modifier.height(5.dp))
+                // Long names wrap to three lines and shrink a little instead of being cut off.
+                FitText(
+                    item.title, color = if (item.unlocked) style.text else ShelfTheme.textMuted,
+                    maxSize = 11.sp, minSize = 8.sp, maxLines = 3, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(), style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)), slideWhenCut = true
+                )
+            }
+            // Percentage (share of players) and the count / points line, each switchable.
+            val pct = if (showPct) item.percent?.let { p -> if (p < 1f && p > 0f) "<1 %" else "${p.toInt()} %" } else null
+            val count = if (showCount) item.points?.let { "$it pts" } ?: item.note else null
+            // (915: at large text the two on a line of their own - "18 % · 10 pts" slid under every badge at once)
+            val two = bigPageText() && pct != null && count != null
+            val sub = listOfNotNull(pct, count).joinToString(if (two) "\n" else " · ").ifEmpty { null }
+            if (sub != null) {
+                if (!showName) Spacer(Modifier.height(4.dp))
+                // (757a, rule 11: shown whole - readable size, then a slow slide - instead of ending in "…".)
+                FullText(
+                    sub,
+                    color = if (item.percent != null && item.percent < 5f && pct != null) GOLD else ShelfTheme.textMuted,
+                    fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(), fontFamily = style.font, maxLines = if (two) 2 else 1
+                )
+            }
         }
     }
 }

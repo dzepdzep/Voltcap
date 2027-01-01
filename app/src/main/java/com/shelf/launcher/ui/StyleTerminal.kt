@@ -186,7 +186,7 @@ internal fun terminalKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean 
     if (isB) return if (first && termBack()) take() else if (dir == TermNav.Dir.GAMES) take() else false
     val page = (TermNav.rows - 1).coerceAtLeast(1)
     val d = when (k) { Key.DirectionUp -> -1; Key.DirectionDown -> 1; Key.DirectionLeft -> -page; Key.DirectionRight -> page; else -> 0 }
-    if (d == 0) return if (dir == TermNav.Dir.GAMES && c.games.isNotEmpty()) false else if (isA || k == Key.ButtonX || k == Key.ButtonY) take() else false
+    if (d == 0) return if (dir == TermNav.Dir.GAMES && c.games.isNotEmpty()) false else if (isA && !(dir == TermNav.Dir.GAMES && EmptyShelf.wantsA) || k == Key.ButtonX || k == Key.ButtonY) take() else false
     when (dir) {
         TermNav.Dir.GAMES -> {
             val n = c.games.size
@@ -504,6 +504,12 @@ private fun TermListing(c: StyleCtx, tc: TermColors, style: TextStyle, lineH: an
             }
             val pos = if (count > 0) "  [${sel + 1}/$count]" else ""
             Text(" " + count + (if (TermNav.dir == TermNav.Dir.GAMES) " file(s)" else " item(s)") + pos, style = style.copy(color = tc.dim), maxLines = 1)
+            // (926: an empty folder says why, and what to do about it)
+            if (count == 0 && TermNav.dir == TermNav.Dir.GAMES && EmptyShelf.text.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Text(EmptyShelf.title, style = style, modifier = Modifier.padding(start = 8.dp))
+                Text(EmptyShelf.hint, style = style.copy(color = tc.dim), modifier = Modifier.padding(start = 8.dp))
+            }
         }
     }
 }

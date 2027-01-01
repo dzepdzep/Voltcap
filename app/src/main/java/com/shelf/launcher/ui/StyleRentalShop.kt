@@ -173,7 +173,7 @@ internal fun rentalShopKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolea
             else if (first) reach(false)
             return take()
         }
-        else -> return if (n == 0 && (isA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
+        else -> return if (n == 0 && (isA && !EmptyShelf.wantsA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
     }
 }
 
@@ -366,7 +366,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                     Offset(0f, unitTop), Size(size.width, unitBot - unitTop))
             }
             if (n == 0) {
-                Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, modifier = Modifier.align(Alignment.Center))
+                EmptyShelfLine(Modifier.align(Alignment.Center))
             } else Box(Modifier.fillMaxSize().graphicsLayer { val v = walk(); translationX = v * 64.dp.toPx(); alpha = 1f - abs(v) * 0.75f }) {
                 // (842, D716: the column the wall has reached, not where it is on every frame - every case was made again ~40 times a step.)
                 val camCol by remember(cam) { androidx.compose.runtime.derivedStateOf { cam.value.toInt() } }

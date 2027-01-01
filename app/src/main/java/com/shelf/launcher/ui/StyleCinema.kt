@@ -136,7 +136,7 @@ internal fun cinemaKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
             if (!CinemaNav.cursor.across(rows, 1, select) && first) reach(false)
             return take()
         }
-        else -> return if (rows.isEmpty() && (isA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
+        else -> return if (rows.isEmpty() && (isA && !EmptyShelf.wantsA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
     }
 }
 

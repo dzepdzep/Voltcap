@@ -557,7 +557,9 @@ private fun PqBrowse(
 private fun PqEmpty(pal: PqPalette, modifier: Modifier) {
     Box(modifier.pqPanel(pal, cut = 14.dp, edge = 2.dp), contentAlignment = Alignment.Center) {
         Text(
-            (if (Features.pqBumpers.state.value) "No games here.\nL1 / R1 or the tabs above for another console." else "No games here.\nL2 / R2 or the tabs above for another console."), color = pal.muted, fontSize = 14.sp,
+            // (926: no games at all: where to add them, not "another console")
+            if (EmptyShelf.add != null) EmptyShelf.title + "\n" + EmptyShelf.hint
+            else (if (Features.pqBumpers.state.value) "No games here.\nL1 / R1 or the tabs above for another console." else "No games here.\nL2 / R2 or the tabs above for another console."), color = pal.muted, fontSize = 14.sp,
             textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp)
         )
     }

@@ -362,6 +362,8 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
                             if (!ps2.done) "Reading the save's icon…" else "This save has no 3D icon to turn.",
                             color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp
                         )
+                        Spacer(Modifier.height(12.dp))
+                        Box(Modifier.focusRequester(firstFocus)) { Chip("Close (B)", accent = false, onClick = onDismiss) }
                     }
                     // (751a, rule 11: the whole hint - two lines, a readable size, then a slide)
                     if (obj != null) FullText(
@@ -435,19 +437,21 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    if (obj != null) Text("View", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("View", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
-                    if (obj != null) ChipFlow {
+                    ChipFlow {
                         Box(if (paintable) Modifier else Modifier.focusRequester(firstFocus)) {
                             AchKey("Y", "Reset view") { pose.reset(scope) }
                         }
                         AchKey("X", if (pose.auto.value) "✓ Auto-turn" else "Auto-turn") { toggleAuto() }
                         Chip("Close (B)", accent = false, onClick = onDismiss)
-                    } else Box(Modifier.focusRequester(firstFocus)) { Chip("Close (B)", accent = false, onClick = onDismiss) }
+                    }
                 }
             }
             val boxW = maxWidth; val boxH = maxHeight
-            if (wide) Row(Modifier.fillMaxSize()) {
+            // (926: nothing to turn or colour: one page, no bare panel beside it)
+            if (obj == null) stage(Modifier.fillMaxSize())
+            else if (wide) Row(Modifier.fillMaxSize()) {
                 stage(Modifier.weight(1f).fillMaxHeight())
                 panel(Modifier.width((boxW * 0.36f).coerceIn(260.dp, 400.dp)).fillMaxHeight())
             } else Column(Modifier.fillMaxSize()) {

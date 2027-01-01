@@ -483,7 +483,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // (Sprint 528: nothing is said about an empty shelf until the saved library has been read - see libraryLoaded)
     val emptyLine = if (!state.libraryLoaded && state.searchQuery.isBlank()) "" else
         EmptyShelf.textFor(state.searchQuery, state.games.none { it.sourceType != com.shelf.launcher.data.SourceType.APP })
-    SideEffect { if (EmptyShelf.text != emptyLine) EmptyShelf.text = emptyLine }
+    // (926: an empty library: the card's key and A go straight to the ROM folders)
+    val addGames = remember { { flags.libraryFromHome = true; showLibraryDialog = true } }
+    SideEffect {
+        if (EmptyShelf.text != emptyLine) EmptyShelf.text = emptyLine
+        val add = addGames.takeIf { emptyLine.startsWith("No games yet") }
+        if (EmptyShelf.add !== add) EmptyShelf.add = add
+    }
     // 0.6.17: the Metacritic chip on the wide / row cards reads the details from here (GameCard).
     SideEffect { if (MetacriticCards.metadata !== state.metadata) MetacriticCards.metadata = state.metadata }
     val focusedGame = visibleGames.getOrNull(state.focusedIndex)
@@ -4429,7 +4435,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     Spacer(Modifier.height(4.dp))
                 }
                 if (visibleGames.isEmpty()) {
-                    EmptyShelfLine(Modifier.padding(24.dp))
+                    StyleEmpty(Modifier.padding(24.dp)) // (926: in the middle, as in every other home)
                 } else if (com.shelf.launcher.data.HomeLayout.GRID.name in com.shelf.launcher.data.Features.carouselLayouts.state.value) GameCarousel(
                     // Grid › Carousel look: one game big in the middle, the next ones each side behind it, its name under it.
                     games = visibleGames, focus = state.focusedIndex, art = displayArt, overrides = state.artOverrides,
@@ -4929,6 +4935,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 kotlinx.coroutines.delay(500)
                 if (g.hasAchievements) viewModel.loadAchievementDetails(g)
             }
+            if (visibleGames.isEmpty()) StyleEmpty() // (926, D990: Hero said nothing at all: a black screen)
             HeroCarouselLayer(
                 games = visibleGames, focused = state.focusedIndex, page = heroPage,
                 coverFor = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
@@ -6361,7 +6368,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 viewModel.loadRecentAchievements(minutesBack = 10_080)
             },
             initialCategory = menuStartCategory ?: uiState.categories.lastSettingsSection,
-            onOpenRomLibrary = { showMenu = false; showLibraryDialog = true },
+            onOpenRomLibrary = { showMenu = false; flags.libraryFromHome = false; showLibraryDialog = true },
             onOpenSteamGames = { showMenu = false; showAddSteamGameDialog = true },
             onOpenShortcuts = { showMenu = false; showShortcuts = true },
             onOpenSteamGridDb = { showMenu = false; showSettings = true },
@@ -6839,7 +6846,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             onScan = { paths, deep -> viewModel.scanLibraryFolders(paths, deep) },
             onUnhideApp = { packageName -> viewModel.unhideApp(packageName) },
             onMakeM3u = { viewModel.makeMissingM3u() },
-            onDismiss = { showLibraryDialog = false; showMenu = true }
+            onDismiss = { showLibraryDialog = false; if (flags.libraryFromHome) flags.libraryFromHome = false else showMenu = true }
         )
     }
 
@@ -7673,7 +7680,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             if (focusedGame != null) {
                                 sounds?.play(UiSound.SELECT)
                                 openGame()
-                            }
+                            } else EmptyShelf.add?.let { sounds?.play(UiSound.SELECT); it() } // (926)
                             true
                         } else false
                     }

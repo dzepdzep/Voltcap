@@ -138,7 +138,7 @@ internal fun arcticKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
         Key.DirectionRight -> { if (!ArcticNav.cursor.along(rows, 1, select) && first) EdgeBump.hit(1); return take() }
         Key.DirectionUp -> { if (!ArcticNav.cursor.across(rows, -1, select) && first) reach(true); return take() }
         Key.DirectionDown -> { if (!ArcticNav.cursor.across(rows, 1, select) && first) reach(false); return take() }
-        else -> return if (rows.isEmpty() && (isA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
+        else -> return if (rows.isEmpty() && (isA && !EmptyShelf.wantsA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
     }
 }
 

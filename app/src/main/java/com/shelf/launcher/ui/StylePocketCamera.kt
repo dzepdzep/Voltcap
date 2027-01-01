@@ -128,7 +128,7 @@ internal fun pocketCameraKey(event: KeyEvent, reach: (Boolean) -> Boolean): Bool
             pcSound(KitSound.SPECIAL, UiSound.MOVE)
             return take()
         }
-        else -> return if (n == 0 && (k == Key.ButtonA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
+        else -> return if (n == 0 && (k == Key.ButtonA && !EmptyShelf.wantsA || k == Key.ButtonX || k == Key.ButtonY)) take() else false
     }
 }
 
@@ -223,7 +223,11 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
         }
     ) {
         if (g == null) {
-            Text(EmptyShelf.text.uppercase(), color = c3, fontFamily = font, fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
+            // (926: with what to do about it, in this camera's own letters)
+            androidx.compose.foundation.layout.Column(Modifier.align(Alignment.Center).padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(EmptyShelf.title.uppercase(), color = c3, fontFamily = font, fontSize = 16.sp, lineHeight = 22.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(EmptyShelf.hint.uppercase(), color = c3, fontFamily = font, fontSize = 11.sp, lineHeight = 17.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+            }
             return@BoxWithConstraints
         }
         val wPx = with(density) { maxWidth.toPx() }

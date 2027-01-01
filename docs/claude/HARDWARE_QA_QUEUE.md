@@ -365,6 +365,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-123 Update 926, homes without games (LEVEL 1, QA app) - OPEN - needs a build after qa-924
+1. Hide the games by a search for a word that fits nothing, in five homes (Hero, Grid, Panels, Dashboard, Twin desk): the card with the magnifying glass and "No games match", whole; B or clearing the search brings the games back.
+2. An empty category (Favorites without a favourite): "Nothing in this category yet", L2 / R2 go on.
+3. Only if the QA app's library is empty anyway (never empty it for this): "No games yet", A and a tap on Add games open the ROM folders, B leads back to the home.
+4. Achievements as badges: the percentage directly under the name. Panels: "Systems" below can be read.
 ### HW-122 Case stacks with Right held: where the time goes (D137, D965; LEVEL 1, QA app, AYN Thor) - OPEN - a measurement, about 3 minutes
 Works with qa-924-c4f3442 (its hooks are in it already); the script and the reader are in the branch since update 925.
 1. Push `tools/qa/device/held925.sh`, `vqa.sh` and `qaguard.sh` into one folder on the device, `sh held925.sh held1`. Made-up covers as in the runs before. It saves the settings first and puts them back. If `vqa.sh hold` can't hold a direction on this device, use the way of the earlier D137 runs, the same for every mode.

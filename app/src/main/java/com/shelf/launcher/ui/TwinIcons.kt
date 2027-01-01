@@ -403,7 +403,7 @@ private fun IconsCard(c: StyleCtx, compact: Boolean, modifier: Modifier) {
         Box(Modifier.size(if (compact) 8.dp else 10.dp).clip(CircleShape).background(accent))
         Spacer(Modifier.width(10.dp))
         if (g == null) {
-            Text(EmptyShelf.text, color = TrayMuted, fontSize = if (compact) 12.sp else 14.sp)
+            Text(EmptyShelf.title, color = TrayMuted, fontSize = if (compact) 12.sp else 14.sp)
         } else {
             // (Update 307: the name and console fade over with the big icon instead of jumping to the next game's.)
             Crossfade(targetState = g, animationSpec = swapFade(160), label = "twinCard", modifier = Modifier.weight(1f)) { cg ->
@@ -461,7 +461,7 @@ internal fun TwinIconsBottom(c: StyleCtx, modifier: Modifier, framed: Boolean) {
                 CatGrid(c, cols, Modifier.fillMaxWidth().height(gridH))
             } else if (n == 0) {
                 Box(Modifier.fillMaxWidth().height(gridH), contentAlignment = Alignment.Center) {
-                    Text(EmptyShelf.text, color = TrayMuted, fontSize = 13.sp)
+                    EmptyShelfLine(Modifier.padding(8.dp))
                 }
             } else {
                 TrayGrid(c, keys, tap, loop, v, cols, inGames, Modifier.fillMaxWidth().height(gridH))

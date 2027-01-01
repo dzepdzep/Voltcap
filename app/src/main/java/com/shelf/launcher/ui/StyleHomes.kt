@@ -8,10 +8,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +39,8 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material.icons.filled.TrendingUp
@@ -2037,6 +2043,19 @@ internal object EmptyShelf {
         libraryEmpty -> "No games yet — add your ROM folder in Settings › Library › ROM folders."
         else -> "Nothing in this category yet."
     }
+
+    /** 926: opens the ROM folder window; only while the library itself is empty (the card's key, and A on the home). */
+    var add by androidx.compose.runtime.mutableStateOf<(() -> Unit)?>(null)
+    /** 926: A on a home without a game is the home's then (it goes to the ROM folders): the layouts that take their own keys let it pass. */
+    val wantsA: Boolean get() = add != null
+    /** What is the matter, and what to do about it: the two parts of [text]. */
+    val title: String get() = text.substringBefore(" — ")
+    val hint: String get() = when {
+        " — " in text -> text.substringAfter(" — ").replaceFirstChar { it.uppercase() }
+        text.startsWith("No games match") -> "Try a shorter word, or clear the search."
+        text.isBlank() -> ""
+        else -> "L2 and R2 take you to the next category."
+    }
 }
 
 /** The empty shelf's line in a style home. */
@@ -2052,10 +2071,51 @@ internal fun StyleEmpty(modifier: Modifier = Modifier) {
  * as the home's other small labels over pictures - readable on every theme, wallpaper and scene.
  */
 @Composable
-internal fun EmptyShelfLine(modifier: Modifier = Modifier) = Text(
-    EmptyShelf.text, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp,
-    modifier = modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF14171C).copy(alpha = 0.78f)).padding(horizontal = 14.dp, vertical = 8.dp)
-)
+internal fun EmptyShelfLine(modifier: Modifier = Modifier) {
+    // (926: a picture, what is the matter and what to do about it - it was one small grey line on an empty screen, and the first thing a
+    // new player sees. Nothing at all while the library is still being read: it drew an empty plate then.)
+    if (EmptyShelf.text.isNotBlank()) androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val icon = when {
+            EmptyShelf.add != null || EmptyShelf.text.startsWith("No games yet") -> Icons.Filled.CreateNewFolder
+            EmptyShelf.text.startsWith("No games match") -> Icons.Filled.SearchOff
+            else -> Icons.Filled.SportsEsports
+        }
+        val flat = maxHeight < (if (EmptyShelf.add != null) 212.dp else 160.dp) // (a low place: the picture beside the words)
+        val plate = Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0xFF14171C).copy(alpha = 0.86f))
+            .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(18.dp))
+        val accent = ShelfTheme.accent
+        val picture: @Composable () -> Unit = {
+            Box(Modifier.size(if (flat) 40.dp else 56.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = accent, modifier = Modifier.size(if (flat) 22.dp else 30.dp))
+            }
+        }
+        val words: @Composable (androidx.compose.ui.text.style.TextAlign) -> Unit = { al ->
+            Text(EmptyShelf.title, color = Color.White, fontSize = if (flat) 15.sp else 18.sp, lineHeight = if (flat) 19.sp else 23.sp, fontWeight = FontWeight.SemiBold, textAlign = al)
+            val hint = if (EmptyShelf.add != null) "Choose the folder your games are in." else EmptyShelf.hint
+            if (hint.isNotBlank()) {
+                Spacer(Modifier.height(3.dp))
+                Text(hint, color = Color.White.copy(alpha = 0.78f), fontSize = 13.sp, lineHeight = 18.sp, textAlign = al)
+            }
+        }
+        val key: @Composable () -> Unit = {
+            EmptyShelf.add?.let { go ->
+                Text("Add games", color = Color(0xFF14171C), fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(CircleShape).background(Color.White).clickable { go() }.padding(horizontal = 18.dp, vertical = 9.dp))
+            }
+        }
+        if (flat) Row(plate.widthIn(max = 460.dp).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            picture()
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f, fill = false)) { words(androidx.compose.ui.text.style.TextAlign.Start) }
+            if (EmptyShelf.add != null) { Spacer(Modifier.width(12.dp)); key() }
+        } else Column(plate.widthIn(max = 380.dp).padding(horizontal = 26.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            picture()
+            Spacer(Modifier.height(12.dp))
+            words(androidx.compose.ui.text.style.TextAlign.Center)
+            if (EmptyShelf.add != null) { Spacer(Modifier.height(14.dp)); key() }
+        }
+    }
+}
 
 
 /** 0.6.17: a game's Metacritic score — its details (RAWG), else your scores file; null when neither has one. */
