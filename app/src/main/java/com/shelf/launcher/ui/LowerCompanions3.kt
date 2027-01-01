@@ -356,9 +356,10 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             CCaption("System status", look, Modifier.padding(horizontal = 8.dp))
             CList(lines.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f), upTo = LOWER_ROW_HIGH) { n ->
                 lines[n].let { l ->
+                    val plain = look
                     @Composable
-                    fun body(ink: androidx.compose.ui.graphics.Color) {
-                        lowerFactIcon(l.label)?.let { Icon(it, null, tint = if (ink == look.ink) look.accent else ink, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)) }
+                    fun body(ink: androidx.compose.ui.graphics.Color, look: LowerLook) { // (846, D649: the lit row's own look - its first word stayed pale on light green)
+                        lowerFactIcon(l.label)?.let { Icon(it, null, tint = if (ink == plain.ink) plain.accent else ink, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)) }
                         Box(Modifier.width(labelW)) { LowerText(l.label, look.muted, 12f, look) }
                         Column(Modifier.weight(1f)) {
                             LowerText(l.value, ink, 13.5f, look)
@@ -370,8 +371,8 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                         }
                     }
                     // (a readout is a line; one that opens something is a key)
-                    if (l.run != null) CRow(look, l.id, "${l.label}: ${l.value}", onClick = l.run) { ink, look -> body(ink) }
-                    else Row(Modifier.fillMaxWidth().height(LocalLowerRow.current).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { body(look.ink) }
+                    if (l.run != null) CRow(look, l.id, "${l.label}: ${l.value}", onClick = l.run) { ink, lit -> body(ink, lit) }
+                    else Row(Modifier.fillMaxWidth().height(LocalLowerRow.current).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { body(look.ink, look) }
                 }
             }
         }

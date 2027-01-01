@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
@@ -979,10 +980,9 @@ internal fun BoxScope.HomeEditBar() {
  */
 @Composable
 internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        PopupCard {
-            SectionLabel("Add to the home screen")
+    // (846, D648 - Thor: "Done" stood at the foot of a card that doesn't scroll and was cut in half. The shared window scrolls, its
+    // button stands outside that; as on claude/volt-iq-museum since 837.)
+    ShelfDialog(icon = Icons.Filled.Add, title = "Add to the home screen", subtitle = layout.label, onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) {
             MutedNote("Pick what to show; it appears on this layout and can be moved and resized. Its red ✕ takes it off again.")
             Spacer(androidx.compose.ui.Modifier.height(8.dp))
             val on = Features.overlayPartsFor(layout)
@@ -1009,9 +1009,6 @@ internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss:
                 Spacer(androidx.compose.ui.Modifier.height(6.dp))
                 ChipFlow { gone.forEach { id -> Chip("↺ " + HomeWidgets.label(id), accent = false) { HomeEditSession.push("show"); HomeWidgets.restore(id) } } }
             }
-            Spacer(androidx.compose.ui.Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth()) { Chip("Done", modifier = Modifier.align(Alignment.CenterEnd), onClick = onDismiss) }
-        }
     }
 }
 

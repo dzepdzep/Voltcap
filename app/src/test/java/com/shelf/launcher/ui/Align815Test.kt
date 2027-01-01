@@ -56,7 +56,7 @@ class Align815Test {
         // 815b: the kept chip's width is followed inside one run (re-aim after each glide), never as a restart key - a growing
         // selected tab restarted the effect every frame and held 'All' off screen (RP Classic Library, 6650000)
         assertTrue(t.contains("LaunchedEffect(keep.intValue, viewW.intValue, count) {"))
-        assertTrue(t.contains("snapshotFlow { keptW.intValue }.collect { aim() }"))
+        assertTrue(t.contains("snapshotFlow { listOf(keptW.intValue, laidOut.intValue, scroll.maxValue, if (scroll.isScrollInProgress) 1 else 0) }.collect {")) // (924: and whenever the strip rests)
         assertTrue(!t.contains("count, keptW.intValue)"))
     }
 

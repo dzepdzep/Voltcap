@@ -210,7 +210,9 @@
    "severity": "medium",
    "status": "wontfix",
    "found": "suite A/B idlecalm",
-   "note": "pass 3: the background is 'Art + videos': the game's clip plays behind the row (frame-diff heatmap of a 4 s idle recording: the whole backdrop changes, ~30 fps; churn shows only the clip's clock). By design until Rest (Settings \u203a Device \u203a Battery saver). gfxinfo 'janky' % is meaningless for a 30 fps clip on a 120 Hz panel. Possible later optimisation: a SurfaceView clip would not redraw Voltcap's UI each clip frame."
+   "note": "pass 3: the background is 'Art + videos': the game's clip plays behind the row (frame-diff heatmap of a 4 s idle recording: the whole backdrop changes, ~30 fps; churn shows only the clip's clock). By design until Rest (Settings \u203a Device \u203a Battery saver). gfxinfo 'janky' % is meaningless for a 30 fps clip on a 120 Hz panel. Possible later optimisation: a SurfaceView clip would not redraw Voltcap's UI each clip frame.",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "hardware_844": "A minute untouched: Bubble home 2230 pictures on the main screen and 1377 on the lower one, Night menu 2233 and 0; 1 to 3 late. qa-842 had 49 a second. The dashboard was not measured again."
   },
   {
    "id": "D19",
@@ -7461,11 +7463,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
-   "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame; docs/qa-evidence/hw-20261231-843/RESULTS.md",
+   "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame; docs/qa-evidence/hw-20261231-843/RESULTS.md; docs/qa-evidence/hw-20270101-844/RESULTS.md",
    "fix": "842: only \"Start this game once\" starts it. 844: for a game never played too - the quest says itself whether it starts the game (LowerQuest.starts). Test: LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame.",
-   "hardware_843": "Tap on 'One hour in', never played: startGame asked for (blocked). LowerCompanions2.kt: all three rows play while lastPlayed is null. A played game NOT TESTED."
+   "hardware_843": "Tap on 'One hour in', never played: startGame asked for (blocked). LowerCompanions2.kt: all three rows play while lastPlayed is null. A played game NOT TESTED.",
+   "hardware_844": "Never played: 'One hour in' (twice) and 'Seasoned' (twice) start nothing and open the game's window (with a window open the tap closes it), 'First steps' asks for the start (blocked). A played game NOT TESTED."
   },
   {
    "id": "D626",
@@ -7546,10 +7549,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
    "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; app/src/main/java/com/shelf/launcher/ui/SaveSyncUi.kt",
-   "fix": "844: ShelfDialog and the shared popup card take the layout's window by default; white writing made for a dark window takes the window's ink. Test: Dialogs844RoboTest (every popup, words at 3 : 1 or better), PopupRest844RoboTest."
+   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; app/src/main/java/com/shelf/launcher/ui/SaveSyncUi.kt; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: ShelfDialog and the shared popup card take the layout's window by default; white writing made for a dark window takes the window's ink. Test: Dialogs844RoboTest (every popup, words at 3 : 1 or better), PopupRest844RoboTest.",
+   "hardware_844": "Save sync and Cloud in Bubble home, Card binder, Pocket camera, Terminal; 'No manual yet' in Terminal and 18 more layouts; + Add in the same four (its 'Done': D637)."
   },
   {
    "id": "D633",
@@ -7557,10 +7561,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
    "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
-   "fix": "844: a lit key's word takes the ink that reads on it. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen."
+   "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: a lit key's word takes the ink that reads on it. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen.",
+   "hardware_844": "Side panels' Play 8.8 : 1, Bubble home's Start 7.0, Disc station's lit key dark ink. Side panels' lit ROW: D638."
   },
   {
    "id": "D634",
@@ -7568,10 +7573,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844); opens at once on hardware, at rest not settled (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
    "found": "2026-12-31 cloud, while checking D632 (HomeAddSheet on CAMERA)",
-   "evidence": "PopupRest844RoboTest; TextLoop844RoboTest",
-   "fix": "844: the text decides once per width whether it slides (SlideRoom, steadyRoom)."
+   "evidence": "PopupRest844RoboTest; TextLoop844RoboTest; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: the text decides once per width whether it slides (SlideRoom, steadyRoom).",
+   "hardware_844": "+ Add in Pocket camera stands 0.5 s after the press. Pictures drawn with it open: 481 in 4 s the first time, 0 in 2.5 s the second time; Card binder 0 in 4 s. Bubble home and Terminal draw by themselves behind it."
   },
   {
    "id": "D635",
@@ -7579,10 +7585,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
    "found": "2026-12-31, the owner: \"i dont want the 2nd screen to be the same stuff as on the main screen, i want it to be more like a continuation of it\"",
-   "evidence": "cloud pairs of all 47 layouts, main screen above lower screen (StatusGallery791 thor mode + Companion838)",
-   "fix": "844: LowerGround.kt (the home's own scene runs on below, still), LowerMore.kt (pictures, story left, next achievement), every companion without its repeats. Test: Continue844RoboTest, Companion838RoboTest (no lower screen says the name, a clock, a battery or a place again)."
+   "evidence": "cloud pairs of all 47 layouts, main screen above lower screen (StatusGallery791 thor mode + Companion838); docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: LowerGround.kt (the home's own scene runs on below, still), LowerMore.kt (pictures, story left, next achievement), every companion without its repeats. Test: Continue844RoboTest, Companion838RoboTest (no lower screen says the name, a clock, a battery or a place again).",
+   "hardware_844": "14 pairs: no name, cover, clock, battery or '3 / 12' repeated, ground continues, words readable; ten games stepped in Magazine, filmed, no flash."
   },
   {
    "id": "D636",
@@ -7590,10 +7597,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), verified on hardware (1 Jan 2027, AYN Thor, qa-844-d93f33e)",
    "found": "2027-01-01 cloud, Dialogs844RoboTest on TERMINAL",
-   "evidence": "Dialogs844RoboTest (fails before, passes after); ThorFixes843RoboTest in every layout",
-   "fix": "844: onWindow lightens a tone that reads under 4.2 : 1 on the row; the ones that read stay as they are."
+   "evidence": "Dialogs844RoboTest (fails before, passes after); ThorFixes843RoboTest in every layout; docs/qa-evidence/hw-20270101-844/RESULTS.md",
+   "fix": "844: onWindow lightens a tone that reads under 4.2 : 1 on the row; the ones that read stay as they are.",
+   "hardware_844": "'Rare' on Terminal's lit row 4.3 : 1."
   },
   {
    "id": "D637",
@@ -7715,6 +7723,30 @@
    "found": "1 Jan 2027, cloud renders",
    "evidence": "contrast of the file colours (white 1.6 to 2.3 to 1)",
    "fix": "StyleFileSelect.fsInk; heading and stars on a dark tab."
+  },
+  {
+   "id": "D648",
+   "title": "Edit Home, + Add: 'Done' at the foot of the popup is cut, only the upper half of its word shows (Bubble home, Pocket camera, Card binder, Terminal)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "found": "1 Jan 2027, AYN Thor, qa-844-d93f33e, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/HomeEdit.kt; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+   "fix": "846: HomeAddSheet is the shared window: its list scrolls, Done stands outside it (as on claude/volt-iq-museum since 837). ThorFixes846RoboTest.",
+   "note": "Called D637 in the Thor results of qa-844 (the number was taken here by 845 in the meantime)."
+  },
+  {
+   "id": "D649",
+   "title": "Lower screen, Side panels: on the lit row of 'System status' the first word (Account, Cloud saves, Notifications, Music) stays pale on light green, 1.8 : 1",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "found": "1 Jan 2027, AYN Thor, qa-844-d93f33e, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt",
+   "fix": "846: LowerCompanions3.CStatus draws a lit row with the lit row's own colours. ThorFixes846RoboTest (1.8 : 1 on the old code, as on the Thor).",
+   "note": "Called D638 in the Thor results of qa-844 (the number was taken here by 845 in the meantime)."
   }
  ]
 }

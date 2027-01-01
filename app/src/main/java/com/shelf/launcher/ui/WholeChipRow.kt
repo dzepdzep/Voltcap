@@ -22,7 +22,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.stopScroll
 
 /*
  * 810 (D475 / D472 / D462 / D466, owner 2 Dec: "remove the '+N' hidden-category counters; one shared smoothly scrolling strip -
@@ -141,7 +145,10 @@ internal fun WholeChipRow(
     // The chip kept whole: the one that changed last - the row's own ([focused]) or the one holding real D-pad focus.
     val keep = remember { mutableIntStateOf(focused) }
     val keptW = remember { mutableIntStateOf(0) } // (815, D498: the kept chip's width - it re-aims the strip when the chip grows)
-    if (focused >= 0 && keep.intValue != focused) keep.intValue = focused // (812, D488: the same frame, not one effect later)
+    // (919: only when the row's own chip has changed. It was put back at every redraw, so a chip the D-pad was on was never the kept
+    // one: it stood where Android had scrolled it to, half under the fade, and the strip never came back to its own chip.)
+    val own = remember { intArrayOf(focused) }
+    if (own[0] != focused) { own[0] = focused; if (focused >= 0) keep.intValue = focused } // (812, D488: the same frame, not one effect later)
     val density = LocalDensity.current
     val fade56 = with(density) { GlidingChips.FADE_DP.dp.toPx() }
     val ring = with(density) { StripScroll.RING.roundToPx() }
@@ -150,11 +157,17 @@ internal fun WholeChipRow(
     // chip's width, and a selected tab that grows (its game count comes in) restarted it every frame, cancelling each glide before
     // it moved). The width is followed INSIDE one run: the strip aims once, then re-aims after each new width is laid out (D498:
     // the kept chip may take the whole strip), one move after another - a growing chip never cancels the glide.
+    // 918 (D964, Thor: "Rediscover" lit but half under the fade): the light arriving on the chip scrolls it "just into view" and that
+    // stopped the strip's own glide for good. When something else took the strip - not your finger - it aims again once that has stopped.
+    val dragged = remember { booleanArrayOf(false) }
+    androidx.compose.runtime.LaunchedEffect(scroll) { scroll.interactionSource.interactions.collect { if (it is androidx.compose.foundation.interaction.DragInteraction.Start) dragged[0] = true } }
+    val lit = remember { booleanArrayOf(false) }
+    val back = remember { mutableIntStateOf(0) } // (919: counted up when the light leaves the strip - lit and left within one frame, [keep] is the same as before)
     androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count) {
         val f = keep.intValue
         if (f !in 0 until count || viewW.intValue <= 0) return@LaunchedEffect
         androidx.compose.runtime.snapshotFlow { laidOut.intValue }.first { f < widths.size && widths[f] > 0 }
-        suspend fun aim() {
+        suspend fun glide() {
             if (f >= widths.size || widths[f] <= 0) return
             val margin = StripScroll.keptFade(StripScroll.fadePx(fade56, viewW.intValue), viewW.intValue, widths[f]).toInt()
             val target = StripScroll.target(lefts[f], widths[f], viewW.intValue, scroll.value, margin).coerceIn(0, scroll.maxValue)
@@ -166,9 +179,30 @@ internal fun WholeChipRow(
                 else scroll.animateScrollTo(target, androidx.compose.animation.core.tween(ChipGlide.MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             }
         }
+        suspend fun aim() {
+            dragged[0] = false
+            repeat(4) {
+                try { glide(); return } catch (e: kotlinx.coroutines.CancellationException) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (dragged[0]) return
+                    androidx.compose.runtime.snapshotFlow { scroll.isScrollInProgress }.first { !it }
+                }
+            }
+        }
+        // (919: the light left the strip: Android's own scroll to the chip it had lit is still on its way - it ends, and the strip aims)
+        launch { androidx.compose.runtime.snapshotFlow { back.intValue }.drop(1).collect { if (!dragged[0]) scroll.stopScroll(); aim() } }
         aim()
         first[0] = false
-        androidx.compose.runtime.snapshotFlow { keptW.intValue }.collect { aim() } // (sequential: waits for the glide above)
+        // (sequential: waits for the glide above. 924, D966 - Thor: "What should I play?" opened again stood on Continue Adventure with
+        // Travel out of sight: the light had touched that tab and left within one frame, the strip looked before Android's own scroll to it
+        // had begun, and nothing looked again. Now it looks whenever the strip has come to rest or its chips have moved - unless your finger
+        // put it there. It ends: a chip that stands whole moves nothing.)
+        var seenW = keptW.intValue
+        androidx.compose.runtime.snapshotFlow { listOf(keptW.intValue, laidOut.intValue, scroll.maxValue, if (scroll.isScrollInProgress) 1 else 0) }.collect {
+            val grew = keptW.intValue != seenW; seenW = keptW.intValue
+            if (it[3] == 0 && !lit[0] && !dragged[0] && own[0] in 0 until count && keep.intValue != own[0]) keep.intValue = own[0] // (no light on the strip: your own chip)
+            if (grew || (it[3] == 0 && !dragged[0])) aim()
+        }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); first[0] = false }
     androidx.compose.foundation.layout.BoxWithConstraints(
@@ -208,7 +242,10 @@ internal fun WholeChipRow(
         val maxChip = with(density) { (constraints.maxWidth - 2 * StripScroll.fadePx(fade56, constraints.maxWidth)).toInt().coerceAtLeast(1).toDp() }
         val maxKept = with(density) { constraints.maxWidth.coerceAtLeast(1).toDp() }
         androidx.compose.foundation.layout.Row(
-            Modifier.horizontalScroll(scroll).padding(start = startPadding, end = endPadding),
+            // (919: opening a window lights one of its first chips for a moment; the strip went there and stayed, the chip you're on out of
+            // sight - "What should I play?" opened on Travel. Once the light has left the strip, it is that chip again.)
+            Modifier.onFocusChanged { if (it.hasFocus) lit[0] = true else if (lit[0]) { lit[0] = false; if (focused in 0 until count) { keep.intValue = focused; back.intValue++ } } }
+                .horizontalScroll(scroll).padding(start = startPadding, end = endPadding),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing, align),
             verticalAlignment = Alignment.CenterVertically
         ) {

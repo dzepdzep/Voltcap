@@ -4,7 +4,11 @@ The part of update 923 of `claude/volt-iq-museum` that fits here. CLOUD RENDER, 
 - **Long song names (D646)** on a label (tape, polaroid, holo card ...) take two lines; they shrank to a sixth and were cut with "...".
 - **File select (D647):** a name on a yellow or pastel file is dark, on the block and in its window; the page's name and the stars stand on a dark tab.
 - **Hero carousel:** the names beside the wheel are larger and brighter.
-- **Files:** `tools/themes/scenes/` (12 scenes) and ui/ThemeShaders; `ui/`: NowPlayingScene, WinScenes, WinPagesFile, StyleFileSelect, StatusLooks, HeroCarousel. Tests: SongLines923Test, ShaderCompile923RoboTest (new), Batch478Test.
+- **From the AYN Thor (qa-844-d93f33e, QA device, 0 crashes, docs/qa-evidence/hw-20270101-844):** verified: D625 (never played), D632, D633, D635, D636. Its two new ones, called D637 and D638 there, are D648 and D649 here:
+  - **Edit Home, + Add (D648):** "Done" was cut in half; it stands under the scrolling list now.
+  - **Side panels, lower screen (D649):** both words of a lit status row are dark on the light green.
+- **Strips of tabs** bring the one you are on back into view whenever they come to rest (924 of the other branch).
+- **Files:** `tools/themes/scenes/` (12 scenes) and ui/ThemeShaders; `ui/`: HomeEdit, LowerCompanions3, WholeChipRow, NowPlayingScene, WinScenes, WinPagesFile, StyleFileSelect, StatusLooks, HeroCarousel. Tests: ThorFixes846RoboTest, StripRest924RoboTest, SongLines923Test, ShaderCompile923RoboTest (new), Batch478Test.
 - **Checked (simulator):** every test that names a changed file, all scenes through the shader compiler, static checks strict, QA self-tests. **NOT TESTED:** on hardware.
 
 # Update 845 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - game windows without empty halves, pictures for words
