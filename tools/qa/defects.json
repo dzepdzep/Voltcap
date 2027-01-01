@@ -7700,11 +7700,12 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (846), on hardware only looked at blurred (1 Jan 2027, AYN Thor, qa-846-21596cd)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "browser drawings, 1280x720; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "evidence": "browser drawings, 1280x720; docs/qa-evidence/hw-20270101-846/RESULTS.md; docs/qa-evidence/hw-20270101-847/RESULTS.md",
    "fix": "As D982 to D984 of claude/volt-iq-museum.",
-   "hardware_846": "Leaf shade, Summer festival, Cover tunnel, Hex lattice: the scene; no straight cut seen, but the Voltcap row blurs them. Cover tunnel stands still without a song."
+   "hardware_846": "Leaf shade, Summer festival, Cover tunnel, Hex lattice: the scene; no straight cut seen, but the Voltcap row blurs them. Cover tunnel stands still without a song.",
+   "hardware_847": "Leaf shade, Summer festival, Cover tunnel, Hex lattice behind Case stacks, sharp: no straight cut, no white slab."
   },
   {
    "id": "D646",
@@ -7761,10 +7762,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in code (847), to be checked on the Thor",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
-   "fix": "847: the name stands wherever a logo can't be loaded (LogoElseName)."
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: the name stands wherever a logo can't be loaded (LogoElseName).",
+   "hardware_847": "Chrono Trigger: the name on the first page, after 4 s, and in Options."
   },
   {
    "id": "D651",
@@ -7772,10 +7774,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in code (847), to be checked on the Thor",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
-   "fix": "847: no reserved empty lines under a short name, in 24 window heads."
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: no reserved empty lines under a short name, in 24 window heads.",
+   "hardware_847": "Seven windows: the line under the name follows at once."
   },
   {
    "id": "D652",
@@ -7783,10 +7786,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in code (847), to be checked on the Thor",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
-   "fix": "847: the story is a StoryPreview: whole sentences, as many as the room takes."
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenes.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: the story is a StoryPreview: whole sentences, as many as the room takes.",
+   "hardware_847": "Three files: the story ends with a whole sentence."
   },
   {
    "id": "D653",
@@ -7794,10 +7798,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in code (847), to be checked on the Thor",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt",
-   "fix": "847: the Lyrics stage shows MusicNothingYet too."
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: the Lyrics stage shows MusicNothingYet too.",
+   "hardware_847": "Record, sign, line and key."
   },
   {
    "id": "D654",
@@ -7805,10 +7810,22 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in code (847), to be checked on the Thor",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (847), verified on hardware (1 Jan 2027, AYN Thor, qa-847-f453166)",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt",
-   "fix": "847: a cover that can't be loaded leaves the console's picture on its colour with the name over it; achievement badges that can't be loaded show a cup."
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; docs/qa-evidence/hw-20270101-847/RESULTS.md",
+   "fix": "847: a cover that can't be loaded leaves the console's picture on its colour with the name over it; achievement badges that can't be loaded show a cup.",
+   "hardware_847": "The name on the console's colour."
+  },
+  {
+   "id": "D655",
+   "title": "Dashboard on the lower screen, Achievements with the Volt look: an empty place where an achievement's badge can't be loaded (VoltAchievementBoard uses a plain AsyncImage, 847's trophy is only in SecondScreenHome)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-847-f453166, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-847/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenVolt.kt",
+   "fix": "none yet"
   }
  ]
 }
