@@ -7620,10 +7620,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, cloud renders (853x480)",
-   "evidence": "window renders",
-   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit."
+   "evidence": "window renders; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit.",
+   "hardware_846": "Coverflow details > More: the name stays above the keys."
   },
   {
    "id": "D640",
@@ -7631,10 +7632,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, cloud renders (853x480)",
-   "evidence": "WindowFamilies838RoboTest.theSeedAndTheSwitch (fails before); Dialogs844 on all six",
-   "fix": "WindowLook.styleFor: these six take the LAYOUT family."
+   "evidence": "WindowFamilies838RoboTest.theSeedAndTheSwitch (fails before); Dialogs844 on all six; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "WindowLook.styleFor: these six take the LAYOUT family.",
+   "hardware_846": "'Windows follow' on: Settings, Sort games, Achievements in Rental shop, Cardboard box, Record crate, Storage boxes, Disc station, Game shelf: their own paper, readable."
   },
   {
    "id": "D641",
@@ -7642,10 +7644,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, cloud renders (853x480)",
-   "evidence": "R1Panel831RoboTest.thePanelReadsInEveryLayoutsWindow (3 : 1 in every layout)",
-   "fix": "NotificationsPanel.kt: WindowLook frame and colours as in DialogChrome; the small words in the window's ink; tile names in the plain face in the typewriter layouts."
+   "evidence": "R1Panel831RoboTest.thePanelReadsInEveryLayoutsWindow (3 : 1 in every layout); docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "NotificationsPanel.kt: WindowLook frame and colours as in DialogChrome; the small words in the window's ink; tile names in the plain face in the typewriter layouts.",
+   "hardware_846": "R1 panel in Rental shop, Cardboard box, Record crate, Storage boxes, Game shelf, Terminal, Bubble home, Pocket camera: the same look, first press, R1 / L1 pages as before."
   },
   {
    "id": "D642",
@@ -7697,10 +7700,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), on hardware only looked at blurred (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "browser drawings, 1280x720",
-   "fix": "As D982 to D984 of claude/volt-iq-museum."
+   "evidence": "browser drawings, 1280x720; docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "As D982 to D984 of claude/volt-iq-museum.",
+   "hardware_846": "Leaf shade, Summer festival, Cover tunnel, Hex lattice: the scene; no straight cut seen, but the Voltcap row blurs them. Cover tunnel stands still without a song."
   },
   {
    "id": "D646",
@@ -7719,10 +7723,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "contrast of the file colours (white 1.6 to 2.3 to 1)",
-   "fix": "StyleFileSelect.fsInk; heading and stars on a dark tab."
+   "evidence": "contrast of the file colours (white 1.6 to 2.3 to 1); docs/qa-evidence/hw-20270101-846/RESULTS.md",
+   "fix": "StyleFileSelect.fsInk; heading and stars on a dark tab.",
+   "hardware_846": "A yellow file, its window, Details and Options: dark writing. A pastel one NOT TESTED."
   },
   {
    "id": "D648",
@@ -7730,11 +7735,12 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, AYN Thor, qa-844-d93f33e, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/HomeEdit.kt; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/HomeEdit.kt; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; docs/qa-evidence/hw-20270101-846/RESULTS.md",
    "fix": "846: HomeAddSheet is the shared window: its list scrolls, Done stands outside it (as on claude/volt-iq-museum since 837). ThorFixes846RoboTest.",
-   "note": "Called D637 in the Thor results of qa-844 (the number was taken here by 845 in the meantime)."
+   "note": "Called D637 in the Thor results of qa-844 (the number was taken here by 845 in the meantime).",
+   "hardware_846": "Bubble home, Terminal, Pocket camera: 'Done' whole, reached by the D-pad; B closes, Edit Home stays."
   },
   {
    "id": "D649",
@@ -7742,11 +7748,67 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed on claude/sleepy-darwin-fo12qy (846), waits for the hardware check (HW-61 step 15)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (846), verified on hardware (1 Jan 2027, AYN Thor, qa-846-21596cd)",
    "found": "1 Jan 2027, AYN Thor, qa-844-d93f33e, PRODUCTION untouched",
-   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt",
+   "evidence": "docs/qa-evidence/hw-20270101-844/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/LowerCompanions3.kt; docs/qa-evidence/hw-20270101-846/RESULTS.md",
    "fix": "846: LowerCompanions3.CStatus draws a lit row with the lit row's own colours. ThorFixes846RoboTest (1.8 : 1 on the old code, as on the Thor).",
-   "note": "Called D638 in the Thor results of qa-844 (the number was taken here by 845 in the meantime)."
+   "note": "Called D638 in the Thor results of qa-844 (the number was taken here by 845 in the meantime).",
+   "hardware_846": "Account, Cloud saves, Notifications, Music: both words 9.0 : 1."
+  },
+  {
+   "id": "D650",
+   "title": "Library panel, a game's window (first page, Options): the game's name is missing when its logo can't be loaded; the banner is empty (Chrono Trigger on the test library, the same after 6 s)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
+   "fix": "none yet"
+  },
+  {
+   "id": "D651",
+   "title": "Voltcap row, a game's window: a hole of about 86 px between the name and the console (two games of two; the museum build has none)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+   "fix": "none yet"
+  },
+  {
+   "id": "D652",
+   "title": "File select, a game's window: the story stops in the middle of a sentence with room below (plain Text with maxLines; the museum branch uses StoryPreview)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+   "fix": "none yet"
+  },
+  {
+   "id": "D653",
+   "title": "Dashboard on the lower screen, Music with nothing playing: one faint line in a large dark page; with the music layout 'Lyrics stage' (the default) MusicNothingYet is never reached",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt",
+   "fix": "none yet"
+  },
+  {
+   "id": "D654",
+   "title": "Dashboard on the lower screen, Art of a game whose picture can't be loaded: its name on plain black, not on the console's colour",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
+   "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt",
+   "fix": "none yet"
   }
  ]
 }
