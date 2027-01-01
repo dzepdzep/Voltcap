@@ -1,3 +1,11 @@
+# Update 938 - Channel grid stays a full page with few games; the popups and the lower screen under random keys (1 Jan 2027)
+The same free stretch as 937. Every dialog (170 pictures), the second screen's pages in both looks, all 60 Settings pages, R1 in eleven layouts and every ready-made look at the Flip 2's size were drawn and looked through (CLOUD RENDER); what was left:
+- **Channel grid:** places without a game are faint empty channels, paged and scrolling, in every palette. One game in a category stood alone on the bare background, and "Many channels" had an empty strip at the right.
+- **Circuit board's popup:** the first achievement lights the first cell (1 of 24 showed none). "Colours follow the album cover" is spelled like the rest of Settings.
+- **The week's flames** (lower pages, Stats, the widget, Play streak) are there at once when a page comes up again; they came up grey and lit a moment later. Another player's are never shown for yours, and changing the player reads them anew.
+- **New test, Monkey937RoboTest:** every popup and every lower screen gets random keys and taps while the cover, the facts, the achievements and the library come and go; a short round always runs, `VOLTCAP_MONKEY=<steps>` makes it long. Nothing crashed, nor did the homes.
+- **Files:** `ui/`: StyleConsoleHomes, PlayCalendarScreen, WinSceneChip, LyricsStage, SettingsIndex. Tests: Monkey937RoboTest (new), PlayCalendar930RoboTest (one new), Companion838RoboTest (waits for the page it asked for; the calendar read in the background now always ends on the main thread, which made two of its tests fail by chance), Dialogs844RoboTest (left out a style the app draws elsewhere). **NOT TESTED:** on hardware (HW-132.6).
+
 # Update 937 - every game popup looks like its home, two fuller lower pages, next release's notes (1 Jan 2027)
 Owner: "Since I cannot do anything at my laptop for the next 12 hours ... can you please do everything in the meantime and then we'll test tomorrow". All 53 popups were drawn beside their homes; the ones that were plainer than their home were redone or filled:
 - **Circuit board:** the board runs over the whole screen and the cover sits on it as a chip beside the sheet, with current flowing in and the achievements as a row of cells (`WinSceneChip.kt`). Keys in the board's own color.

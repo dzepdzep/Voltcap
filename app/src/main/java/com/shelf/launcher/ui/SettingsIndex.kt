@@ -1131,7 +1131,7 @@ internal object SettingsIndex {
         E("Background reacts to music", "Screens", null, "second_look", "Second screen art & music"),
         E("Reaction strength", "Screens", null, "second_look", "Second screen art & music"),
         E("Background (music stage)", "Screens", null, "second_look", "Second screen art & music"),
-        E("Colors follow the album cover", "Screens", null, "second_look", "Second screen art & music"),
+        E("Colours follow the album cover", "Screens", null, "second_look", "Second screen art & music"),
         E("Background blur", "Screens", null, "second_look", "Second screen art & music"),
         E("Background brightness", "Screens", null, "second_look", "Second screen art & music"),
         E("Idle (music stage)", "Screens", null, "second_look", "Second screen art & music"),

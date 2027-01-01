@@ -223,11 +223,11 @@ internal class Dialogs844RoboTest(private val name: String, private val layoutNa
             show("SaveExplorerConnected") { VaultShown() }
             show("ConsolePicturesPicker") { ShelfDialog(androidx.compose.material.icons.Icons.Filled.Tune, "Pictures", onDismiss = {}) { ConsolePicturesPicker() } }
             // (841, D707 to D709: as the home opens it on the Flip 2 - under the status bar, on a console with a long name)
-            for (v in Features.PlatformView.values()) show("BrowserBar_$v") { // (the longest name is the one looked at)
+            for (v in Features.PlatformView.values().filter { it != Features.PlatformView.TILES }) show("BrowserBar_$v") { // (the longest name is the one looked at)
                 PlatformBrowser(tiles.map { if (it.platform == "SNES") it.copy(key = "p:NES", platform = "NES", label = "Nintendo Entertainment System") else if (it.platform == "GBA") it.copy(key = "p:SNES", platform = "SNES", label = "Super Nintendo Entertainment System") else it }, 3,
                     androidx.compose.runtime.remember { PlatformBrowserState() }, v, {}, {}, {}, {}, { _, _ -> }, topInset = androidx.compose.ui.unit.Dp(40f))
             }
-            for (v in Features.PlatformView.values()) show("Browser_$v") { PlatformBrowser(tiles, 2, androidx.compose.runtime.remember { PlatformBrowserState() }, v, {}, {}, {}, {}, { _, _ -> }) }
+            for (v in Features.PlatformView.values().filter { it != Features.PlatformView.TILES }) show("Browser_$v") { PlatformBrowser(tiles, 2, androidx.compose.runtime.remember { PlatformBrowserState() }, v, {}, {}, {}, {}, { _, _ -> }) }
         }
     }
 

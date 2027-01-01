@@ -134,7 +134,7 @@ internal fun ChipCharge(ctx: WinSceneCtx, trace: Color, silk: Color) {
     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Filled.Bolt, null, tint = trace, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(6.dp))
-        val lit = (ctx.earnedShare * 10f).toInt().coerceIn(0, 10)
+        val lit = (ctx.earnedShare * 10f).toInt().coerceIn(if (ctx.earned > 0) 1 else 0, 10) // (one of many is a cell too; all ten only when it is all)
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) { for (n in 0 until 10) Box(Modifier.size(13.dp, 9.dp).background(if (n < lit) trace else trace.copy(alpha = 0.15f))) }
         Spacer(Modifier.width(8.dp))
         Text(if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else WIN_NO_FACT, color = silk.copy(alpha = 0.85f), fontSize = 11.sp, fontFamily = FontFamily.Monospace, softWrap = false)

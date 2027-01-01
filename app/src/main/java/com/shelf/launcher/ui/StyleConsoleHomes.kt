@@ -616,8 +616,8 @@ internal fun StyleChannelGrid(c: StyleCtx, modifier: Modifier) {
                     count = c.games.size, focus = c.focus, rows = rows, cols = cols, gap = 8.dp,
                     modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds().categorySlide().graphicsLayer { scaleX = pageK; scaleY = pageK }.padding(horizontal = 14.dp, vertical = 6.dp),
                     // Update 156: Endless on: the strip carries on with the first columns again after the last.
-                    loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games
-                ) { i, m -> ChanTile(c, i, light, m, select, open) }
+                    loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games, blanks = true
+                ) { i, m -> if (i < c.games.size) ChanTile(c, i, light, m, select, open) else ChanEmpty(light, m) }
             } else {
                 // A new page slides in from the side (update 104), it used to just appear.
                 androidx.compose.runtime.key(CategorySlide.changes) { androidx.compose.animation.AnimatedContent( // (871, D823: anew for a new category)
@@ -636,7 +636,7 @@ internal fun StyleChannelGrid(c: StyleCtx, modifier: Modifier) {
                                 val i = page * per + r * cols + cc
                                 val g = c.games.getOrNull(i)
                                 if (g == null) {
-                                    Spacer(Modifier.weight(1f))
+                                    ChanEmpty(light, Modifier.weight(1f).fillMaxHeight())
                                 } else {
                                     ChanTile(c, i, light, Modifier.weight(1f).fillMaxHeight(), select, open)
                                 }
@@ -649,6 +649,15 @@ internal fun StyleChannelGrid(c: StyleCtx, modifier: Modifier) {
             ChannelBar(c, light, barH, page, pages)
         }
     }
+}
+
+/** 938: a channel with no game on it: a faint plate, so a few games still stand in a whole page of channels (it was bare background). Nothing to pick. */
+@Composable
+private fun ChanEmpty(light: Boolean, modifier: Modifier) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(modifier.clip(shape)
+        .background((if (light) chanColors().surface else chanShade(Color(0xFF1D222B))).copy(alpha = if (light && !chanOled()) 0.45f else 0.4f))
+        .border(1.5.dp, (if (chanOled()) Color(0xFF3A414C) else if (light) chanColors().edge else Color(0xFFB9C3D0)).copy(alpha = if (light) 0.55f else 0.28f), shape))
 }
 
 /** One of the Channel grid's tiles (game [i]): its wide art in a rounded white (or dark) frame, its name on the one you're on. */
@@ -718,6 +727,8 @@ internal fun ContinuousGrid(
      * them), the gap growing by the few dp the old centring left over. Null: centred, as before (Channel's grid).
      */
     restEdge: Float? = null,
+    /** 938: the places no game is on are given to [cell] too (an index >= [count]), up to the columns in view. */
+    blanks: Boolean = false,
     cell: @Composable (Int, Modifier) -> Unit
 ) {
     val focusCol = focus / rows.coerceAtLeast(1)
@@ -770,7 +781,7 @@ internal fun ContinuousGrid(
         // Square cells: the block of columns in the middle (like the paged grid).
         val left = if (spread != null) spread.first.dp else if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
         val top = if (square) (maxHeight - (h * rows + gap * (rows - 1))) / 2 else 0.dp
-        val shownCols = if (fill) maxOf(totalCols, viewCols) else totalCols
+        val shownCols = if (fill || blanks) maxOf(totalCols, viewCols) else totalCols
         // (Update 156: going round, the columns before the first / after the last are the games again, [col] counted
         // on round; each keeps its own key so nothing already on screen is drawn anew.)
         val firstCol by androidx.compose.runtime.remember(scroll, start, run, viewCols) { androidx.compose.runtime.derivedStateOf { kotlin.math.floor(stripAt()).toInt() } }
@@ -779,7 +790,7 @@ internal fun ContinuousGrid(
         // (Update 246, #60: the cells picked before the loop — a `continue` in it made Compose give each pass its own
         // group, so a scroll by a column threw every cell away and built it again.)
         val cells = (from..to).flatMap { col -> (0 until rows).map { r -> col to r } }
-            .filter { (col, r) -> (if (looping) col.mod(totalCols) else col) * rows + r < count || fill }
+            .filter { (col, r) -> (if (looping) col.mod(totalCols) else col) * rows + r < count || fill || blanks }
         for ((col, r) in cells) {
             val i = (if (looping) col.mod(totalCols) else col) * rows + r
             androidx.compose.runtime.key(col * rows + r) {

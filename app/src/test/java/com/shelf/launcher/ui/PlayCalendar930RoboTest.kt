@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.graphics.Bitmap
 import android.os.Looper
 import android.os.SystemClock
@@ -112,6 +114,23 @@ internal class PlayCalendar930RoboTest {
     /** Every day of the month is there with its number whole. */
     private fun whole() {
         for (d in listOf("1", "15", "31")) { val n = compose.onAllNodes(hasText(d), useUnmergedTree = true).fetchSemanticsNodes(); assertTrue("day $d", n.isNotEmpty()); n.forEach { assertEquals("day $d is cut", it.size.width.toFloat(), it.boundsInRoot.width, 1f); assertEquals("day $d is cut", it.size.height.toFloat(), it.boundsInRoot.height, 1f) } }
+    }
+
+    /** 938: a card that comes up again has its week at once (it came up grey and lit a moment later); another player's isn't shown for it. */
+    @Test fun theWeekIsThereAtOnceTheSecondTime() {
+        val seen = ArrayList<PlayCalendar.Book?>(); var on by androidx.compose.runtime.mutableStateOf(true)
+        val before = com.shelf.launcher.data.Profiles.activeId.value
+        try {
+            compose.setContent { if (on) { val b = rememberPlayBook(); seen += b } }
+            repeat(40) { if (seen.last() == null) { Thread.sleep(25); frames(2) } }
+            org.junit.Assert.assertNotNull("read", seen.last())
+            compose.runOnUiThread { on = false }; frames(3); seen.clear()
+            compose.runOnUiThread { on = true }; frames(1)
+            org.junit.Assert.assertNotNull("there in the first frame", seen.first())
+            compose.runOnUiThread { on = false }; frames(3); seen.clear()
+            compose.runOnUiThread { com.shelf.launcher.data.Profiles.activeId.value = before + 7; on = true }; frames(1)
+            org.junit.Assert.assertNull("another player's", seen.first())
+        } finally { com.shelf.launcher.data.Profiles.activeId.value = before }
     }
 
     @Test fun theCardInStats() {

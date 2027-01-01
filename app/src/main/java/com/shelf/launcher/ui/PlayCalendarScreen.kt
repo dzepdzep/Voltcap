@@ -400,14 +400,24 @@ private fun DayBadges(unlocks: List<PlayCalendar.Unlock>) {
     }
 }
 
-/** The calendar for a small card: read when it comes up, and again each time you come back to Voltcap. */
+/**
+ * The calendar for a small card: read when it comes up, and again each time you come back to Voltcap or another player takes over.
+ * (938: it starts with what was read last for this player - the week's flames came up grey and lit a moment later on every page.)
+ */
 @Composable
 internal fun rememberPlayBook(): PlayCalendar.Book? {
     val context = LocalContext.current
-    return produceState<PlayCalendar.Book?>(null, com.shelf.launcher.data.Features.recapOtherDevices.state.value, rememberIsActive()) {
-        value = withContext(Dispatchers.IO) { runCatching { PlayCalendar.load(context) }.getOrNull() } ?: value
+    val player = com.shelf.launcher.data.Profiles.activeId.value
+    return produceState(lastPlayBook?.takeIf { it.first == player }?.second, com.shelf.launcher.data.Features.recapOtherDevices.state.value, rememberIsActive(), player) {
+        val read = withContext(Dispatchers.IO) { runCatching { PlayCalendar.load(context) }.getOrNull() }
+        withContext(Dispatchers.Main.immediate) { // (the app is there already; a test's clock would hand it over on the reading thread)
+            if (read != null) { lastPlayBook = player to read; value = read } else if (lastPlayBook?.first != player) value = null
+        }
     }.value
 }
+
+/** The calendar read last and whose it is (main thread only). */
+private var lastPlayBook: Pair<Int, PlayCalendar.Book>? = null
 
 /** The last seven days as round marks, today ringed. */
 @Composable

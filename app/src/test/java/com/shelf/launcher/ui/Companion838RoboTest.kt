@@ -97,6 +97,16 @@ internal class Companion838RoboTest {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
     }
+    /** What [Scene] last put on the screen. */
+    private var drawn: Shot? = null
+    /**
+     * 938: the page asked for is on the screen. (A page with the play calendar reads it in the background; the test clock lets that read end on its
+     * own thread, in the middle of the next page's change, and that page then came later than the twelve frames - by chance, with other tests beside it.)
+     */
+    private fun arrived() {
+        repeat(100) { if (drawn !== shot) { Thread.sleep(10); frames(2) } }
+        assertTrue("${shot?.name} never came", drawn === shot)
+    }
     private fun settleLoads() { frames(30); repeat(10) { Thread.sleep(40); frames(3) }; frames(20) }
 
     @org.junit.Before fun warm() {
@@ -148,6 +158,7 @@ internal class Companion838RoboTest {
     @androidx.compose.runtime.Composable
     private fun Scene(s: Shot) {
         host = androidx.compose.ui.platform.LocalView.current.rootView
+        androidx.compose.runtime.SideEffect { drawn = s }
         val d0 = androidx.compose.ui.platform.LocalDensity.current
         val dens = androidx.compose.ui.unit.Density(d0.density, d0.fontScale * s.font)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) { Box(Modifier.size(s.w, s.h)) {
@@ -378,7 +389,7 @@ internal class Companion838RoboTest {
         compose.setContent { shot?.let { Scene(it) } }
         SecondScreenShown.value = true
         val at = sorted.indexOfFirst { it.name == "Golden Sun" }
-        fun on(l: HomeLayout, music: Boolean = false) { shot = Shot(l, 553.dp, 482.dp, 1f, "Golden Sun", "keys_$l", music); frames(12); log.clear() }
+        fun on(l: HomeLayout, music: Boolean = false) { shot = Shot(l, 553.dp, 482.dp, 1f, "Golden Sun", "keys_$l", music); frames(12); arrived(); log.clear() }
         fun did(vararg what: String) { assertEquals(shot!!.layout.name, what.toList(), log.toList()); log.clear() }
         // every companion: Play plays, the category keys step, the Dashboard is one key away, the controller finds a key
         for (comp in LowerCompanion.entries) {

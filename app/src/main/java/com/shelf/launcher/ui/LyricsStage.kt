@@ -1695,7 +1695,7 @@ internal fun LyricsStageSettings() {
         Spacer(Modifier.height(12.dp))
 
         SectionLabel("Background")
-        FeatureSwitch(Icons.Filled.Palette, "Colors follow the album cover", "The effects, the glow of the lyrics and the timeline take the cover's colours. Off: soft white and blue.", F.stageCoverColors)
+        FeatureSwitch(Icons.Filled.Palette, "Colours follow the album cover", "The effects, the glow of the lyrics and the timeline take the cover's colours. Off: soft white and blue.", F.stageCoverColors)
         PercentSlider("Background blur", F.stageBgBlur.state.value, { F.stageBgBlur.value = it }, min = 0, max = 60, valueText = { if (it == 0) "Sharp" else "$it" })
         PercentSlider("Background brightness", F.stageBgBright.state.value, { F.stageBgBright.value = it }, min = 20, max = 100)
         Spacer(Modifier.height(12.dp))
