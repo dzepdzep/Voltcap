@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-127 Update 931, games out of PXPlay (LEVEL 1, QA app) - OPEN - needs the build after qa-924 and PXPlay 9 on the handheld (the owner's own, paired with the console)
+### HW-127 Update 931, games out of PXPlay (LEVEL 1, QA app) - OPEN - qa-932-7eebdff, needs PXPlay 9 on the handheld (the owner's own, paired with the console)
 Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | grep versionName` and `adb -s <serial> shell dumpsys appwidget | grep -i -A12 psplay` (which widgets it has, their size, a configure page). Not installed: write NOT TESTED, install nothing.
 1. QA app > Settings > Library > "PXPlay games". Android asks once whether Voltcap may show widgets; then PXPlay's own page to pick the game (the owner picks: it is their account). Note every screen in between and which of PXPlay's widgets is the one for a game.
 2. "Is this the game?" shows the game's name (or "Which game is it?" and the name is typed). Add: a PlayStation 5 game in the QA library, with cover and story after a moment. Its window has no "Emulator for" and no "Achievement matching", and has "Remove shortcut".
@@ -374,7 +374,7 @@ Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | gr
 5. Settings > Second screen tools > Add a widget (any app): lands on the Widget Board as before (D997).
 6. (932) Only if PXPlay is installed and the owner opens it: PXPlay's options in the QA app > "Show in Continue playing" on, Usage access allowed for the QA app by the owner; after ten minutes in PXPlay the play calendar shows about ten minutes under "PXPlay" today. Off again afterwards.
 
-### HW-126 Updates 929 and 930 (LEVEL 1, QA app) - OPEN - needs a build after qa-924
+### HW-126 Updates 929 and 930 (LEVEL 1, QA app) - OPEN - qa-932-7eebdff
 1. **Case stacks with Right held (D137, D965), FIRST:** `tools/qa/device/held925.sh` with the modes `all` and `nogpu`, in turns, three times each: `nogpu` is the old way in the same build. Late frames, "sync + upload" and memory of both. One number alone says nothing, only the pair does.
 2. Case stacks, Case flow, Game shelf: the cases look as before (no blur, no wrong colours, no blank spine), also after Settings and back and after a theme change.
 3. **Play calendar:** `voltcap_test_playfix on`, then Stats > the flame card (or `--es voltcap_test_calendar on`). D-pad: a day; L1 / R1 and L2 / R2: a month; Y: today; A: that day's games, A again: the game's window; B goes back step by step. Touch: a day, a swipe for the month. Popclip on it. `voltcap_test_playfix off`, no play time at all: the calm empty page.
@@ -382,7 +382,7 @@ Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | gr
 5. Lower screen > Widgets > Edit > "Play calendar" in its three sizes; a press opens the calendar on the main screen. Take it off again.
 6. Stats without play time: a gap above the card (D995). Lower screen, Music with nothing playing: sign, line and key (D996).
 
-### HW-125 Update 928, long explanations (LEVEL 1, QA app) - OPEN - needs a build after qa-924
+### HW-125 Update 928, long explanations (LEVEL 1, QA app) - OPEN - qa-932-7eebdff
 1. Settings > Home > Layout options in Arcade cabinets, Cube menu, Case stacks: one sentence and "More". By the pad: Down reaches More, A opens it, the page does not jump, Down goes on to the first option. By touch: one tap.
 2. Settings > Home > Move & resize: the buttons as small pictures, whole; with a finger they are not there.
 ### HW-124 The handheld wakes at 80 % (D992) - RUN for the Thor 1 Jan 2027 (reading only, the published Voltcap 0.7.2, PRODUCTION evidence): the stop leaves the charger plugged, no wake at 80 % in two recorded stops with the screen off. The Flip 2 was not connected: OPEN for it
@@ -393,7 +393,7 @@ The owner's published Voltcap does the charging; the QA app never touches it. Re
 3. Which switches exist and how they stand (reading only, "Permission denied" is a result too): `ls /sys/class/power_supply /sys/class/power_supply/battery /sys/class/qcom-battery`; `cat` of `battery/input_suspend`, `battery/battery_charging_enabled`, `battery/charge_control_limit`, `battery/charge_control_end_threshold`, `usb/online`, `usb/present`, `qcom-battery/restrict_chg`, `restrict_cur`.
 4. Answer: on which of the two it happens, and is `-plugged` the reason. If the screen came on without a change of plugged, write down the wake reason Android names: then update 927 is not the whole fix.
 The fix itself can only be seen in the published app (Level 3, the owner's step).
-### HW-123 Update 926, homes without games (LEVEL 1, QA app) - OPEN - needs a build after qa-924
+### HW-123 Update 926, homes without games (LEVEL 1, QA app) - OPEN - qa-932-7eebdff
 1. Hide the games by a search for a word that fits nothing, in five homes (Hero, Grid, Panels, Dashboard, Twin desk): the card with the magnifying glass and "No games match", whole; B or clearing the search brings the games back.
 2. An empty category (Favorites without a favourite): "Nothing in this category yet", L2 / R2 go on.
 3. Only if the QA app's library is empty anyway (never empty it for this): "No games yet", A and a tap on Add games open the ROM folders, B leads back to the home.

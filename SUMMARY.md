@@ -1,4 +1,4 @@
-# Update 932 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - PXPlay's own days in the play calendar (NOT in qa-924-c4f3442)
+# Update 932 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - PXPlay's own days in the play calendar (in qa-932-7eebdff)
 Owner: "Can it somehow read as well whta ive pkayed from pxplay".
 - **Games started inside PXPlay:** with "Show in Continue playing" on for PXPlay and Usage access allowed, the play calendar shows the days and the time under "PXPlay", and they count for the days in a row. Which game it was, PXPlay tells nobody: the calendar doesn't guess. The same for the other streaming apps (Moonlight, Steam Link, GeForce NOW ...). Counted from now on, nothing from before.
 - **Never twice:** the time of a game started from Voltcap (931) is taken out of the app's.
@@ -6,7 +6,7 @@ Owner: "Can it somehow read as well whta ive pkayed from pxplay".
 - **Files:** `data/`: ContinueApps, PlayCalendar, PlayReady. `ui/`: SecondScreenTools, SettingsIndex, VoltHelp. Test: Streams932Test (new).
 - **Checked (simulator):** Streams932, ContinueApps450, PlayCalendar930, the settings search. **NOT TESTED:** on hardware (HW-127.6). The weekly / yearly recaps don't show this time yet.
 
-# Update 931 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - games out of PXPlay, each its own game here (NOT in qa-924-c4f3442)
+# Update 931 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - games out of PXPlay, each its own game here (in qa-932-7eebdff)
 Owner: "Can it somehow read as well whta ive pkayed from pxplay and export pxplay like launching from voltcap directly into that gqme".
 - **Starting a PS5 or PS4 game straight from Voltcap:** Settings > Library > "PXPlay games" (or PXPlay's window > Options, or PXPlay's own "Add to home screen"). PXPlay 9 offers a single game as a home-screen widget; Voltcap keeps that widget to itself, makes it a game with cover and story, and Play presses it. Name read off the widget, else typed; PlayStation 5 or 4.
 - **What was played:** games started this way count like every other: play time, Continue playing, the play calendar. **Not possible:** games started inside PXPlay itself. It gives its list to no other app; the PlayStation account could, but only with a login key as strong as the password, over a way Sony doesn't support. Not built.
@@ -15,7 +15,7 @@ Owner: "Can it somehow read as well whta ive pkayed from pxplay and export pxpla
 - **Files:** `data/`: PinnedShortcuts, GameLauncher. `ui/`: PinShortcutActivity, SecondScreenTools, SettingsDialog, LauncherScreen, VoltHelp. AndroidManifest (CONFIRM_PIN_APPWIDGET). Test: WidgetGames931RoboTest (new).
 - **Checked (simulator, a made-up widget, INJECTED):** the whole way from adding to pressing, cancel, an older PXPlay, games saved before. **NOT TESTED:** with the real PXPlay, on any handheld (HW-127).
 
-# Update 930 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - a play calendar with a streak flame (NOT in qa-924-c4f3442)
+# Update 930 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - a play calendar with a streak flame (in qa-932-7eebdff)
 Owner: "Maybe also add a calendar to the app with like a hot streak of playing games and on which day what I did; it can be previewed either as a 2nd screen thing or a new thing like a widget or like a thing like Save Vault".
 - **A page of its own:** the month with the cover of the day's most played game, its time, a warmer field the more was played, a flame line under days in a row, a cup on days with achievements. Beside it the chosen day: which games, when, how long, what was unlocked. Days without records say so, nothing is made up.
 - **Ways in:** Stats (Hub and Settings), L1 shortcut, the second screen's dock.
@@ -24,14 +24,14 @@ Owner: "Maybe also add a calendar to the app with like a hot streak of playing g
 - **Files:** `data/`: PlayCalendar (new), YearRecap, RecapAchievements, BuiltinShortcuts. `ui/`: PlayCalendarScreen (new), StatsContent, HubScreens, LauncherUiFlags, LauncherScreen, SettingsDialog, ShortcutsPanel, SecondDockShortcuts, CompanionHub, WidgetBoard, HomeEdit, HomePartsQuick, HomeParts, PartSpots, PresetPreview, StyleTimelineHistory, UiIcons, TestHooks. Tests: PlayCalendar930Test, PlayCalendar930RoboTest (new).
 - **Checked (simulator):** both tests with real key presses, CLOUD RENDER at seven sizes, x1.3 and light. **NOT TESTED:** on hardware (HW-126).
 
-# Update 929 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the Thor's results of qa-924 (NOT in qa-924-c4f3442)
+# Update 929 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the Thor's results of qa-924 (in qa-932-7eebdff)
 - **Case stacks with a direction held (D137, D965):** the Thor found where the time goes: pictures sent to the graphics chip again in every frame. Spines, sides and lying cases are now handed over once as fixed pictures, and a case seen from its spine no longer takes a layer as wide as the whole case. Same picture but for finely smoothed edges. **Whether it is faster is not known yet;** `held925.sh nogpu` compares old and new in one build (HW-126).
 - **Stats without play time (D995):** a gap above the card.
 - **Lower screen, Music with nothing playing (D996):** the Lyrics stage has the sign, the line and the key too.
 - **Files:** `ui/`: BitmapCompat, Case3D, RealMedia, CoverCases, StyleCardboardBox, StyleCaseStacks, StatsContent, LyricsStage, SecondScreenHome, TestHooks; `tools/qa/device/held925.sh`. Test: ThorFixes929RoboTest (new).
 - **Checked (simulator):** every test that names a file of 929 to 931, static checks strict, QA self-tests.
 
-# Update 928 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - Settings without walls of text (NOT in qa-924-c4f3442)
+# Update 928 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - Settings without walls of text (in qa-932-7eebdff)
 - **Layout options and other long explanations:** one sentence says what it is; a small "More" opens the rest right under it (`LongNote`, `splitNote`). Nothing was cut. Steps, sign-in, privacy and permission texts stay whole.
 - **Move & resize (Edit Home):** three short lines and the buttons as small pictures instead of ten lines of text.
 - **Interface style:** only the line of the style you picked, not all eight.
@@ -47,7 +47,7 @@ Owner: "Maybe also add a calendar to the app with like a hot streak of playing g
 - **Files:** `device/ChargeLimiter.kt`. Test: ChargeLoop927Test (new).
 - **Checked (simulator):** ChargeLoop927, ChargeWake451, ChargeFastStop450, Batch500. **NOT TESTED:** on any handheld; the QA app never touches charging, so this shows only in the published app.
 
-# Update 926 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - homes without games, and three small looks (NOT in qa-924-c4f3442)
+# Update 926 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - homes without games, and three small looks (in qa-932-7eebdff)
 - **A home without games (D990):** a card with a picture, what is the matter and what to do about it, in all 53 layouts; it was one small grey line, in Hero nothing at all. An empty library has "Add games" on it, and A goes to the ROM folders too (closing them leads back to the home). Pocket classic, Pocket ribbon, Green Core, Pocket Quest and Cube menu keep their own menu on A.
 - **Dashboard without games (D991):** the category's name no longer lies on the title.
 - **Achievements as badges:** the percentage stands directly under the name, without an empty line between.
@@ -56,7 +56,7 @@ Owner: "Maybe also add a calendar to the app with like a hot streak of playing g
 - **Files:** `ui/`: StyleHomes, LauncherScreen, LauncherUiFlags, BadgeWall, SaveInspect, StylePanels, StyleBlades, StyleBubbles, StyleCinema, StyleArctic, StyleDashboard, StyleHeroTiles, StyleMagazine, StylePocketCamera, StylePocketQuest, StyleRentalShop, StyleTerminal, TwinDesk, TwinIcons, TwinShowcase. Tests: EmptyHome926RoboTest (new), StatusGallery791RoboTest (mode "none").
 - **Checked (simulator):** the tests that name these files, static checks strict. CLOUD RENDER of all 53 homes without games. **NOT TESTED:** on hardware (HW-123).
 
-# Update 925 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - a measuring tool for Case stacks, two small looks (NOT in qa-924-c4f3442)
+# Update 925 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - a measuring tool for Case stacks, two small looks (in qa-932-7eebdff)
 - **Case stacks with a direction held (D137, D965): no fix, the cause is not found.** CLOUD: the home's own work per frame is the same in All and in one console, and no picture is made on the screen's thread. Instead of a third guess there is a 3-minute check for the Thor: `tools/qa/device/held925.sh` switches one thing off at a time, `framestats.py --stages` names the slow part of a frame (HW-122). It has not run on a device yet.
 - **Choose a category (D989):** a picture that can't be read no longer leaves an empty place, the category's symbol stands there.
 - **New game card:** "NEW ARRIVAL" and the console's line are a little larger and lighter.

@@ -2541,6 +2541,17 @@
    "base_commit": "claude/volt-iq-museum c4f34424",
    "tree_hash": "claude/volt-iq-museum c4f34424",
    "note": "qa-922-e1cd602 + updates 923 and 924 (HW-120, HW-121); rollback qa-922-e1cd602; full check run 53124719934 of the same commit: success; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-932-7eebdff",
+   "apk_sha256": "15c446f41b4c8d94e0552911da9feef4d3fde24d6d96920a47301803be5fae4a",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53139401050)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum 7eebdffb",
+   "tree_hash": "claude/volt-iq-museum 7eebdffb",
+   "note": "qa-924-c4f3442 + updates 925 to 932 (HW-122, 123, 125, 126, 127); rollback qa-924-c4f3442; the full check runs on the commit that adds this row (same app code); artifact of the run (14 days)"
   }
  ]
 }
