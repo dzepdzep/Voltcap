@@ -69,6 +69,9 @@ internal class PocketScope(
     fun Modifier.atFull(x: Float, y: Float, w: Float, h: Float): Modifier = this.offset(u * x, u * (y - cy)).size(u * w, u * h)
 }
 
+/** 923: as wide as this many heights. (2.25: on a 4:3 display its two screens are wider than that - the coloured bar and the grid stopped short of their sides.) */
+internal const val POCKET_WIDEST = 3.2f
+
 /**
  * Update 181: a pocket screen filling [modifier] (letterboxed on [outside]): a 4:3 screen at a whole number of pixels per dot
  * (pixel-perfect), or as big as fits and wider when there's room ([responsive]).
@@ -91,7 +94,7 @@ internal fun PocketScreen(
         val uPx = if (responsive) fit else floor(fit).coerceAtLeast(1f).let { if (fit < 1f) fit else it }
         // Update 182: the background fills the whole screen (wider up to 16:9, taller as there's room); the design sits
         // in its middle — it used to be a small 4:3 picture letterboxed on the Thor's screens.
-        val width = (wPx / uPx).coerceIn(POCKET_W, if (responsive) POCKET_H * 2.25f else wPx / uPx) // (182: to the edges of a wide screen)
+        val width = (wPx / uPx).coerceIn(POCKET_W, if (responsive) POCKET_H * POCKET_WIDEST else wPx / uPx) // (182: to the edges of a wide screen)
         val fullH = (hPx / uPx).coerceAtLeast(designH)
         val scope = PocketScope((uPx / density).dp, width, density, fullH, ((fullH - designH) / 2f).coerceAtLeast(0f), LocalDensity.current.fontScale)
         Box(Modifier.size(scope.d(scope.width), scope.d(fullH))) {

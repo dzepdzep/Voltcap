@@ -94,6 +94,9 @@ private fun odHash(i: Int, salt: Int): Float {
     return ((h ushr 1) % 10000) / 10000f
 }
 
+/** 923: a line of the name under the discs. */
+private val OD_NAME_LINE = 30.sp
+
 /** Update 330: deep space behind the orbit: stars (twinkling), a ringed planet's edge low down. */
 @Composable
 internal fun OrbitDeckBackdrop(modifier: Modifier) {
@@ -175,7 +178,8 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     }) {
         val wPx = with(density) { maxWidth.toPx() }; val hPx = with(density) { maxHeight.toPx() }
         // The name block's room at the bottom (its own type sizes, so a bigger font keeps clear of the discs too).
-        val nameTop = hPx - with(density) { 18.dp.toPx() + 30.sp.toPx() * 1.3f + 14.sp.toPx() * 1.45f + 10.dp.toPx() }
+        // (923: both lines of a long name counted - the front disc stood on the name's upper half.)
+        val nameTop = hPx - with(density) { 18.dp.toPx() + OD_NAME_LINE.toPx() * 2f + 19.sp.toPx() + 4.dp.toPx() }
         val topLimit = hPx * 0.1f
         val disc = minOf(hPx * 0.33f, (nameTop - topLimit) * 0.52f, wPx * 0.2f)
         val frontScale = 1.12f; val backScale = 0.42f
@@ -301,12 +305,13 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             val gg = c.games.firstOrNull { it.stableKey == k } ?: g
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 // (RP Classic QA: "POKEMON SILVER VERSION (GB ..." — two lines, then shrink, then slide; R18.)
-                FullText(
-                    titles.display(gg.name).uppercase(), color = Color.Unspecified, fontSize = 30.sp, fontWeight = FontWeight.Black, maxLines = 2,
-                    textAlign = TextAlign.Center,
+                // (923: a short name on the lower of its two lines, by its facts, clear of the disc.)
+                Box(Modifier.fillMaxWidth().height(with(density) { (OD_NAME_LINE * 2).toDp() }), contentAlignment = Alignment.BottomCenter) { FullText(
+                    titles.display(gg.name).uppercase(), color = Color.Unspecified, fontSize = 26.sp, fontWeight = FontWeight.Black, maxLines = 2,
+                    textAlign = TextAlign.Center, lineHeight = OD_NAME_LINE, reserve = false,
                     style = TextStyle(fontStyle = FontStyle.Italic, brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFB9C4D6), Color(0xFF6F7C92), Color(0xFFE6ECF5))),
                         shadow = Shadow(glow.copy(alpha = 0.55f), Offset(0f, 0f), 12f))
-                )
+                ) }
                 val bits = listOfNotNull(titles.console(gg.platform).takeIf { it.isNotBlank() }, stylePlaytime(c.playtime(gg), c.lastPlayed(gg) != null),
                     c.progress(gg)?.let { (e, t) -> "★ $e / $t" })
                 // (676r, D340 - RP Nova x1.3: the line was cut after "★ 6 /": shrink, then slide - rule 11.)

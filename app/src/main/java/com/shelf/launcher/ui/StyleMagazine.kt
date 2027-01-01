@@ -452,10 +452,14 @@ private fun MagRightPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, m
             }
             Spacer(Modifier.width(10.dp))
             // The boxes: the verdict and the achievement watch.
-            Column(Modifier.weight(0.48f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                MagVerdict(c, g, st, compact)
-                MagAchievements(c, g, st, compact)
-                if (!compact) MagStats(c, g, st)
+            BoxWithConstraints(Modifier.weight(0.48f).fillMaxHeight()) {
+                // (923: THE STATS on a small page too where the column has the room - a third of it stood empty. By the page, not the game.)
+                val stats = magStatsFit(maxHeight.value, LocalDensity.current.fontScale, compact)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MagVerdict(c, g, st, compact)
+                    MagAchievements(c, g, st, compact)
+                    if (stats) MagStats(c, g, st)
+                }
             }
         }
         // The running foot.
@@ -562,6 +566,9 @@ private fun MagAchievements(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean
 
 /** 880 (D847, pure): how many of [n] badges of 24 dp, 3 dp apart, stand whole in [room] dp (0: not measured yet, four). At least one. */
 internal fun magBadges(room: Float, n: Int): Int = if (room <= 0f) minOf(n, 4) else minOf(n, ((room + 3f) / 27f).toInt().coerceAtLeast(1))
+
+/** 923 (pure): is there room for THE STATS under the other two boxes in a column [height] dp tall? (Always on a big page, as before.) */
+internal fun magStatsFit(height: Float, fontScale: Float, compact: Boolean): Boolean = !compact || height >= 232f * fontScale
 
 /** THE STATS: time played, last played, how long it takes to beat. */
 @Composable

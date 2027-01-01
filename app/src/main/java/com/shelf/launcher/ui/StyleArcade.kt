@@ -501,6 +501,8 @@ private fun ArcadeShowcase(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
             val miniH = (fullH * 0.36f * k).coerceIn(70.dp, 200.dp)
             val rowH = miniH + 14.dp
             val infoH = (fullH - rowH - 6.dp).coerceAtLeast(80.dp)
+            // (923: only where the whole block has no room - on a Flip 2 it has, and a third of the column stood empty.)
+            val short = compact && !arcadeInfoFits(infoH.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
             // The light on the floor and wall round the big machine.
             Canvas(Modifier.size(cabW * 1.6f, fullH).offset(x = -cabW * 0.3f).arcadeCached(true)) {
                 drawRect(Brush.radialGradient(listOf(color.copy(alpha = 0.22f), color.copy(alpha = 0.05f), Color.Transparent),
@@ -538,7 +540,7 @@ private fun ArcadeShowcase(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                     targetState = g, label = "arcadeInfo", transitionSpec = { gameSwap() },
                     contentAlignment = Alignment.TopStart,
                     modifier = Modifier.weight(1f).fillMaxWidth()
-                ) { shown -> vcTraceC("VC:arcInfo") { ArcadeInfo(c, shown, richArcade(color), compact, plaque = compact) } } }   // (short screens: the plaque's 2 lines)
+                ) { shown -> vcTraceC("VC:arcInfo") { ArcadeInfo(c, shown, richArcade(color), compact, plaque = short) } } }   // (short screens: the plaque's 2 lines)
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                 vcTraceC("VC:arcBtns") { ArcadeButtons(c, g, richArcade(color), compact, launch) }
             }
@@ -864,6 +866,9 @@ private fun ArcadeLedSign(text: String, size: TextUnit, modifier: Modifier = Mod
         )
     }
 }
+
+/** 923 (pure): does the small screen's whole block (two lines of name, console, time played, achievements) stand between the category and the buttons in [room] dp? */
+internal fun arcadeInfoFits(room: Float, fontScale: Float): Boolean = room >= 50f + 124f * fontScale
 
 /** The game's name, console, time played (and last played) and its achievements. [plaque]: the hall's short version. */
 @Composable
