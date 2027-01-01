@@ -28,7 +28,7 @@ class ArrivalLaunchFullText750aTest {
     @Test fun textsUseFullText() {
         val arrival = source("NewArrival.kt")
         assertTrue("arrival name keeps two lines of room", arrival.contains("color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2\n"))
-        assertTrue("arrival tail", arrival.contains("FullText(tail, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)"))
+        assertTrue("arrival tail", arrival.contains("FullText(tail, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp)"))
         val glance = source("GlanceWindow.kt")
         assertTrue("glance title (its size places the art: no reserve)", Regex("""FullText\(\s*titles\.display\(g\.name\)[^)]*\)?[^\n]*\n[^\n]*reserve = false""").containsMatchIn(glance))
         assertTrue("glance facts", glance.contains("maxLines = if (showAll) 4 else 1, reserve = false)"))

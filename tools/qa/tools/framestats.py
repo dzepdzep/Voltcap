@@ -2,6 +2,7 @@
 """VoltCap QA — reads `dumpsys gfxinfo <pkg> framestats` (+ the summary) and prints frame-pacing numbers.
 
   python3 framestats.py RUN_framestats.txt [--json out.json]
+  python3 framestats.py --stages FOLDER      925: every *_framestats.txt of device/held925.sh in one table - where a frame's time goes
 
 Uses the per-frame PROFILEDATA rows (Android keeps the last ~120 frames) for the breakdown, and the whole-run
 histogram/percentiles from the summary part. The budget is the frame interval Android reports (FrameInterval), so a
@@ -11,6 +12,36 @@ import json, os, re, statistics, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qalib
+
+
+# 925 (D137): the parts of a frame in the order Android runs them, (name, from, to).
+STAGES = [("wait", "IntendedVsync", "HandleInputStart"), ("input", "HandleInputStart", "AnimationStart"), ("compose", "AnimationStart", "PerformTraversalsStart"),
+          ("layout", "PerformTraversalsStart", "DrawStart"), ("record", "DrawStart", "SyncQueued"), ("queue", "SyncQueued", "SyncStart"),
+          ("sync+upload", "SyncStart", "IssueDrawCommandsStart"), ("draw commands", "IssueDrawCommandsStart", "SwapBuffers"), ("show", "SwapBuffers", "FrameCompleted")]
+
+
+def stages(rows):
+    """Median ms of each part of the frames (only parts this Android reports)."""
+    out = {}
+    for name, a, b in STAGES:
+        v = [(r[b] - r[a]) / 1e6 for r in rows if r.get(a, 0) > 0 and r.get(b, 0) >= r.get(a, 0)]
+        if v: out[name] = round(statistics.median(v), 1)
+    return out
+
+
+def table(folder):
+    """925: one line per run in [folder]; None when there is nothing to read."""
+    got = []
+    for f in sorted(os.listdir(folder)):
+        if f.endswith("_framestats.txt"):
+            r = parse(os.path.join(folder, f))
+            if r.get("stages"): got.append((f[:-len("_framestats.txt")], r))
+    if not got: return None
+    lines = []
+    for m, r in got:
+        st = r["stages"]; work = {k: v for k, v in st.items() if k != "wait"}
+        lines.append(f"{m}: late {r.get('janky_pct', '?')} %, frame {r['recent']['dur_p50']} ms; " + ", ".join(f"{k} {v}" for k, v in st.items()) + f"; slowest: {max(work, key=work.get)}")
+    return lines
 
 
 def parse(path):
@@ -50,6 +81,7 @@ def parse(path):
                              ui_p50=round(statistics.median(ui), 2) if ui else None, ui_max=round(max(ui), 2) if ui else None,
                              rt_p50=round(statistics.median(rt), 2), over_budget=sum(1 for d in dur if d > budget / 1e6),
                              deadline_missed=len(late))
+        out["stages"] = stages(rows)
     if "total" in out and "janky" in out and out["total"]:
         out["janky_pct"] = round(100 * out["janky"] / out["total"], 2)
     return out
@@ -58,6 +90,10 @@ def parse(path):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit("usage: framestats.py RUN_framestats.txt [--json out.json]")
+    if sys.argv[1] == "--stages":
+        t = table(sys.argv[2]) if len(sys.argv) > 2 and os.path.isdir(sys.argv[2]) else None
+        if not t: print("INFRA: no frames to read"); sys.exit(2)
+        print("\n".join(t)); sys.exit(0)
     # A missing / empty dump, or one with no frame counters (gfxinfo of another package, a crashed app), is
     # INFRA (exit 2): printing "{}" and exiting 0 would read as a clean run.
     bad = [r for r in qalib.check_log(sys.argv[1], min_lines=3) if r.status != qalib.PASS]

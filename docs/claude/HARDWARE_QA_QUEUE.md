@@ -365,6 +365,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-122 Case stacks with Right held: where the time goes (D137, D965; LEVEL 1, QA app, AYN Thor) - OPEN - a measurement, about 3 minutes
+Works with qa-924-c4f3442 (its hooks are in it already); the script and the reader are in the branch since update 925.
+1. Push `tools/qa/device/held925.sh`, `vqa.sh` and `qaguard.sh` into one folder on the device, `sh held925.sh held1`. Made-up covers as in the runs before. It saves the settings first and puts them back. If `vqa.sh hold` can't hold a direction on this device, use the way of the earlier D137 runs, the same for every mode.
+2. Pull `/sdcard/pc/held1`, `python3 tools/qa/tools/framestats.py --stages held1`: copy the whole table into RESULTS.md. `all` and `all2` are the same thing at the start and at the end: if they differ a lot, say so, the rest is then no proof.
+3. Wanted: which stage of a frame is the slow one in `all`, and which single mode (nomirror, nodepth, nowarm, flat) makes it clearly better. No fix, no guess.
 ### HW-121 Update 924 (LEVEL 1, QA app) - OPEN - first
 1. What should I play?: R1 six times to Travel, close, open again - by the pad and by touch, three times each: Travel stands whole and underlined in the strip (D966). Then L1 back, a swipe of the strip by finger: it stays where the finger left it. The strips of Settings and of a home (Library, Live tiles) as before.
 2. Only with a 4:3 handheld (RP Nova): Twin desk, Twin icons, Twin showcase fill the width, the calendar can be read, the lit row's frame is whole (D988).

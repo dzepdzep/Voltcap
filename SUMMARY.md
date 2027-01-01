@@ -1,3 +1,11 @@
+# Update 925 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - a measuring tool for Case stacks, two small looks (NOT in qa-924-c4f3442)
+- **Case stacks with a direction held (D137, D965): no fix, the cause is not found.** CLOUD: the home's own work per frame is the same in All and in one console, and no picture is made on the screen's thread. Instead of a third guess there is a 3-minute check for the Thor: `tools/qa/device/held925.sh` switches one thing off at a time, `framestats.py --stages` names the slow part of a frame (HW-122). It has not run on a device yet.
+- **Choose a category (D989):** a picture that can't be read no longer leaves an empty place, the category's symbol stands there.
+- **New game card:** "NEW ARRIVAL" and the console's line are a little larger and lighter.
+- **Looked at:** all 186 popups in the light theme Lobby; nothing cut, everything readable.
+- **Files:** `ui/`: CategoryLooks, NewArrival. Tests: LookPicture925RoboTest (fails on the old code), WholeHeld925RoboTest (a measurement, only on request). Tools: held925.sh, framestats.py, test_qa.py.
+- **Checked (simulator):** the tests that name these files, static checks strict, QA self-tests. **NOT TESTED:** on hardware.
+
 # Update 924 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the Thor's results of qa-921, and the Twin layouts on a 4:3 screen
 - **From the AYN Thor (qa-921-60c34f4, QA device, 0 crashes, docs/qa-evidence/hw-20270101-921):** verified: D967, D968, D969 (dark box), D970 to D974, the icons. Failed: D966. Not better: D965 (memory after held presses in Case stacks), D137.
 - **What should I play? (D966):** the strip of kinds looks again whenever it has come to rest, so the kind you are on can't be left out of sight; what your finger moved stays. Every chip strip of the app uses it. CLOUD: the tests fail on the old code for a tab that grows in front; the Thor's exact case didn't happen in the simulator, so the Thor has the last word (HW-121).

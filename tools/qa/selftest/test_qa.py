@@ -399,6 +399,19 @@ class TestOtherTools(Base):
         self.write("ok.txt", "Total frames rendered: 100\nJanky frames: 3 (3.00%)\n50th percentile: 5ms\n")
         self.assertEqual(run("framestats.py", self.p("ok.txt"))[0], 0)
 
+    def test_framestats_stages_name_the_slow_part(self):
+        # (925, D137: which part of a late frame is the slow one - an upload of 40 ms here)
+        h = "Flags,IntendedVsync,HandleInputStart,AnimationStart,PerformTraversalsStart,DrawStart,SyncQueued,SyncStart,IssueDrawCommandsStart,SwapBuffers,FrameCompleted,FrameInterval"
+        ms = [1, 2, 3, 6, 7, 10, 11, 51, 55, 57]
+        row = lambda t, flag=0: ",".join(str(x) for x in [flag] + [t + m * 1000000 for m in ms] + [16666667]) + ","
+        head = "Total frames rendered: 3\nJanky frames: 3 (100.00%)\n50th percentile: 56ms\n---PROFILEDATA---\n" + h + ",\n"
+        os.makedirs(self.p("held")); os.makedirs(self.p("none"))
+        self.write("held/all_framestats.txt", head + "\n".join(row(10**9 * i) for i in (1, 2, 3)) + "\n" + row(5 * 10**9, 1) + "\n---PROFILEDATA---\n")
+        code, out = run("framestats.py", "--stages", self.p("held"))[:2]
+        self.assertEqual(code, 0); self.assertIn("sync+upload 40.0", out); self.assertIn("slowest: sync+upload", out)
+        self.write("none/all_framestats.txt", "Total frames rendered: 3\n")
+        self.assertEqual(run("framestats.py", "--stages", self.p("none"))[0], 2)
+
     def test_compare_and_layoutreport_need_data(self):
         self.assertEqual(run("compare.py", self.d, "A", self.d, "B")[0], 2)
         self.assertEqual(run("layoutreport.py", self.d, "RUN")[0], 2)

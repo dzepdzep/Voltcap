@@ -183,8 +183,10 @@ internal fun LookPicture(tile: CategoryTile, modifier: Modifier, stand: Boolean 
     val hw = lookHardware(tile)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        if (hw != null) {
-            val bounds by androidx.compose.runtime.produceState(ArtBounds.cached(hw), hw) { if (value == null) value = ArtBounds.measure(ctx, hw) }
+        // (925, D989: a picture that can't be read left its place empty: the category's symbol stands there then.)
+        var gone by remember(hw) { androidx.compose.runtime.mutableStateOf(false) }
+        if (hw != null && !gone) {
+            val bounds by androidx.compose.runtime.produceState(ArtBounds.cached(hw), hw) { if (value == null) { value = ArtBounds.measure(ctx, hw); if (value == null) gone = true } }
             // (Decoded at up to twice the box — the visible part is scaled up into it — so it stays sharp; never past 1200 px.)
             val dens = LocalDensity.current.density
             val reqW = (constraints.maxWidth.coerceAtMost(4000) * 2).coerceIn(64, 1200)

@@ -166,7 +166,7 @@ internal fun NewArrivalShow(
             Column(Modifier.weight(1f, fill = false)) {
                 Text(
                     "NEW ARRIVAL" + if (shown.size > 1) "  ${index + 1}/${shown.size}" else "",
-                    color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp
+                    color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp
                 )
                 val name = nameOf(key)
                 // Types in, letter by letter.
@@ -178,7 +178,7 @@ internal fun NewArrivalShow(
                 )
                 val console = consoleOf(key)
                 val tail = listOfNotNull(console, if (extra > 0 && index == shown.lastIndex) "+$extra more" else null).joinToString("  ·  ")
-                if (tail.isNotBlank()) FullText(tail, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+                if (tail.isNotBlank()) FullText(tail, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp)
             }
         }
     }
