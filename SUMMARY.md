@@ -1,3 +1,10 @@
+# Update 934 - the Thor's second run of qa-932, PXPlay with the owner at the handheld (D1000, D1001; 1 Jan 2027)
+- **PXPlay works on the Thor** (QA device): the owner picked a PS5 game in PXPlay's own page, its name was read by itself, it is in the library with its window; cancel leaves nothing. Open: its real cover and story, the key's size, the calendar.
+- **D1001:** another app's widget that is still empty a moment after it was put on the Widget Board is asked for again (after 1.5, 4 and 10 seconds, with its size told anew). Why the clock's first picture got lost once isn't known.
+- **D1000:** the isolated QA app writes down what a blocked Play would have started ("LAUNCH planned"); it stopped before that line. Nothing starts.
+- "App settings" of a game out of another app says "Android's page for the app it came from", not "for its emulator".
+- Files: LauncherViewModel.kt, ui/WidgetBoard.kt, ui/LauncherScreen.kt, ui/GameOptionsDialog.kt. Test: WidgetGames931RoboTest. On hardware NOT TESTED (HW-129).
+
 # Update 933 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the Thor's results of qa-932
 - **Case stacks with a direction held (D137, D965):** measured on the Thor: 24 to 37 % of the frames late instead of 99 %, and handing pictures to the graphics chip takes 0.5 ms instead of 18. Most likely the narrower layers of 929; not proven alone.
 - **Edit Home, Start (D998):** the press that ends Edit Home no longer opens the lit game's Options too.

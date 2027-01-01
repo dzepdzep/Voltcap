@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-129 Update 934 (LEVEL 1, QA app) - OPEN
+1. **D1001:** Widget Board (lower screen) > "Add a widget from another app..." > "Digital clock", five times (taken off again each time): is the clock drawn within about 15 seconds without opening Edit? Note each time how long it took. Take the widget permission back at the end.
+2. **D1000, with the owner (their PS5 game and their yes to Android's question):** Play on the game: `adb logcat -d | grep "LAUNCH planned widget"` names the key and its size against the whole widget; PXPlay stays closed. Then the game's real cover and story with the made-up pictures off. No names of their games in files.
+3. Play on a ROM game: "LAUNCH planned[0]" stands in the log, nothing starts.
+4. The PXPlay game's window > Options: "App settings - Android's page for the app it came from".
+
 ### HW-128 Update 933, what the Thor found in qa-932 (LEVEL 1, QA app) - OPEN
 1. **D998:** Edit Home, move a part, Start: Edit Home ends and NO window opens. The same with B, and with Start held for two seconds. The next Start press opens the game's Options as always.
 2. **D999:** Tile home, Edit Home > + Add > Play streak: the line says that it has no free place, the part is selected; move it, Start: it stands on the home screen where you put it. Also without moving it. Then take it off again.

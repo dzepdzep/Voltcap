@@ -664,9 +664,23 @@ private fun StatBar(label: String, value: String, fraction: Float, icon: android
     }
 }
 
+/**
+ * 934 (D1001): whether an app has drawn anything into its widget yet: a word, a picture or a view of its own, with a size. A clock added on the
+ * Thor stayed an empty card until Edit gave it another size (once in two tries; why its first picture got lost isn't known).
+ */
+internal fun widgetShows(v: android.view.View): Boolean = v.visibility == android.view.View.VISIBLE && v.width > 0 && v.height > 0 && when (v) {
+    is android.view.ViewGroup -> (0 until v.childCount).any { widgetShows(v.getChildAt(it)) }
+    is android.widget.TextView -> !v.text.isNullOrBlank()
+    is android.widget.ImageView -> v.drawable != null
+    else -> true
+}
+
+/** 934: how long after each other an empty widget is asked for again. */
+private val WIDGET_AGAIN_MS = longArrayOf(1_500, 4_000, 10_000)
+
 /** Another app's widget, drawn by Android's own host view. */
 @Composable
-private fun AppWidgetView(id: Int) {
+internal fun AppWidgetView(id: Int) {
     val context = LocalContext.current
     val info = remember(id) { runCatching { AppWidgets.manager(context).getAppWidgetInfo(id) }.getOrNull() }
     if (info == null) {
@@ -677,19 +691,26 @@ private fun AppWidgetView(id: Int) {
         // The laid-out size (update 91: the view's own width / height were still 0 when update ran, so the
         // widget was always told its minimum size and never the real one).
         var sizePx by remember(id) { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
-        AndroidView(
-            factory = { ctx -> AppWidgets.host(ctx).createView(ctx, id, info) },
+        // (934, D1001: still empty after a moment: a new view, which takes the widget's newest picture, and a size told again)
+        var again by remember(id) { mutableStateOf(0) }
+        var hosted by remember(id) { mutableStateOf<android.view.View?>(null) }
+        LaunchedEffect(id) {
+            for (wait in WIDGET_AGAIN_MS) { kotlinx.coroutines.delay(wait); if (hosted?.let { widgetShows(it) } != false) break; again++ }
+        }
+        androidx.compose.runtime.key(again) { AndroidView(
+            factory = { ctx -> AppWidgets.host(ctx).createView(ctx, id, info).also { hosted = it } },
             update = { view ->
                 if (sizePx.width > 0 && sizePx.height > 0) {
                     val dm = view.resources.displayMetrics
                     // Update 144: the widget's minimum is in pixels, so it is turned into dp too before comparing.
                     val w = (sizePx.width / dm.density).toInt().coerceAtLeast((info.minWidth / dm.density).toInt())
                     val h = (sizePx.height / dm.density).toInt().coerceAtLeast((info.minHeight / dm.density).toInt())
-                    runCatching { view.updateAppWidgetSize(null, w, h, w, h) }
+                    // (Android only passes a size on that differs from the last one)
+                    runCatching { view.updateAppWidgetSize(null, w, h - again % 2, w, h) }
                 }
             },
             modifier = Modifier.fillMaxSize().onSizeChanged { sizePx = it }
-        )
+        ) }
     }
 }
 

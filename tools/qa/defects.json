@@ -12992,7 +12992,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (update 934), not on hardware yet",
    "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-932/RESULTS.md",
@@ -13000,7 +13000,7 @@
     "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt",
     "app/src/main/java/com/shelf/launcher/data/GameLauncher.kt"
    ],
-   "fix": "none yet"
+   "fix": "934: a blocked start writes its plan down (LauncherViewModel.logPlannedLaunch, from startGame and vm.launch). WidgetGames931RoboTest."
   },
   {
    "id": "D1001",
@@ -13008,13 +13008,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (update 934), not on hardware yet",
    "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-932/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WidgetBoard.kt"
    ],
-   "fix": "none yet"
+   "fix": "934: a widget still empty 1.5 / 4 / 10 s after it was put on the board gets a new view and its size again (AppWidgetView, widgetShows). Cause of the lost first picture not proven. WidgetGames931RoboTest."
   }
  ]
 }

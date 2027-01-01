@@ -39,7 +39,8 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w853dp-h480dp-land-xhdpi")
 class WidgetGames931RoboTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    private val compose = createEmptyComposeRule()
+    @get:Rule val rules: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val app get() = ApplicationProvider.getApplicationContext<android.app.Application>()
     private val provider = ComponentName(GameClients.PXPLAY, GameClients.PXPLAY + ".GameWidget")
 
@@ -80,6 +81,55 @@ class WidgetGames931RoboTest {
         assertNull("a number in a name is no Steam AppID", SteamAppIds.fromHandover(g))
         PinnedShortcuts.remove(app, g.stableKey)
         assertEquals(2, PinnedShortcuts.load(app).size)
+    }
+
+    private fun isolated(on: Boolean?) = com.shelf.launcher.data.QaVariant::class.java.getDeclaredField("known").apply { isAccessible = true }.set(com.shelf.launcher.data.QaVariant, on)
+
+    /** 934 (D1000): Play in the isolated QA app starts nothing and writes down the key it would have pressed. */
+    @Test fun theBlockedStartSaysWhatItWouldPress() {
+        offer("GameWidget"); fill(17, "Astro Bot")
+        val id = AppWidgets.host(app).allocateAppWidgetId()
+        AppWidgetManager.getInstance(app).bindAppWidgetIdIfAllowed(id, ComponentName(GameClients.PXPLAY, GameClients.PXPLAY + ".GameWidget")); fill(id, "Astro Bot")
+        PinnedShortcuts.add(app, PinnedShortcuts.widgetEntry(GameClients.PXPLAY, "Astro Bot", id, "PS5"))
+        val g = PinnedShortcuts.games(app).single()
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("sd") // (the view model asks for the storage at its start)
+        val vm = com.shelf.launcher.LauncherViewModel(app)
+        fun planned() = org.robolectric.shadows.ShadowLog.getLogs().mapNotNull { it.msg }.filter { "LAUNCH planned" in it }
+        while (shadowOf(app).nextStartedActivity != null) Unit
+        try {
+            isolated(true); org.robolectric.shadows.ShadowLog.clear(); vm.launch(g)
+            assertTrue("${planned()}", planned().any { it.startsWith("LAUNCH planned widget ${GameClients.PXPLAY} key=") && "key=none" !in it })
+            assertNull("nothing starts", shadowOf(app).nextStartedActivity)
+            isolated(false); org.robolectric.shadows.ShadowLog.clear(); vm.logPlannedLaunch(g)
+            assertTrue("only in the QA app", planned().isEmpty()); assertNull(shadowOf(app).nextStartedActivity)
+        } finally { isolated(null) }
+    }
+
+    /** 934 (D1001): a widget its app hasn't drawn into is asked for again a few times; one with something in it is left alone. */
+    @Test fun anEmptyWidgetIsAskedForAgain() {
+        val box = FrameLayout(app); val word = TextView(app); box.addView(word)
+        box.layout(0, 0, 200, 100); word.layout(0, 0, 100, 40)
+        assertFalse(widgetShows(box)); word.text = "12:45"; assertTrue(widgetShows(box))
+        word.layout(0, 0, 0, 0); assertFalse("a clock told no size", widgetShows(box))
+        offer("GameWidget")
+        fun views(filled: Boolean): Int {
+            val id = AppWidgets.host(app).allocateAppWidgetId()
+            AppWidgetManager.getInstance(app).bindAppWidgetIdIfAllowed(id, ComponentName(GameClients.PXPLAY, GameClients.PXPLAY + ".GameWidget"))
+            val seen = HashSet<Int>()
+            fun find(v: View): android.appwidget.AppWidgetHostView? = v as? android.appwidget.AppWidgetHostView ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it)) } }
+            ActivityScenario.launch(androidx.activity.ComponentActivity::class.java).use { s ->
+                s.onActivity { a -> a.setContentView(androidx.compose.ui.platform.ComposeView(a).apply { setContent { AppWidgetView(id) } }) }
+                repeat(40) {
+                    compose.mainClock.advanceTimeBy(500); shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500))
+                    s.onActivity { a -> find(a.window.decorView)?.let { v ->
+                        if (filled && v.childCount == 0) v.addView(TextView(app).apply { text = "12:45"; layout(0, 0, 100, 40) })
+                        seen += System.identityHashCode(v)
+                    } }
+                }
+            }
+            return seen.size
+        }
+        assertEquals("three more tries", 4, views(false)); assertEquals(1, views(true))
     }
 
     @Test fun theLargestKeyIsPressedAndTheNameIsRead() {

@@ -262,7 +262,7 @@ fun GameOptionsDialog(
         if (settingsPkg != null) {
             Spacer(Modifier.height(4.dp))
             val ctx = androidx.compose.ui.platform.LocalContext.current
-            MenuRow(Icons.Filled.Info, "App settings", if (game.sourceType == SourceType.APP) "Android's page for this app" else "Android's page for its emulator") {
+            MenuRow(Icons.Filled.Info, "App settings", if (game.sourceType == SourceType.APP) "Android's page for this app" else if (com.shelf.launcher.data.PinnedShortcuts.isShortcut(game)) "Android's page for the app it came from" else "Android's page for its emulator") {
                 runCatching {
                     ctx.startActivity(
                         android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$settingsPkg"))

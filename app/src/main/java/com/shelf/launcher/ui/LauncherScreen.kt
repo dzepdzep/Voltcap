@@ -440,7 +440,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // Update 151: a game already being thrown in starts when its animation ends (a second tap would start it twice).
         if (LaunchThrow.plan != null) return
         // (851, HW-70.6: the isolated QA app may play the start animation; the start itself stays blocked behind it - vm.launch.)
-        if (TestHooks.interceptLaunch("startGame", game.stableKey) && !TestHooks.playsStart()) return
+        if (TestHooks.interceptLaunch("startGame", game.stableKey) && !TestHooks.playsStart()) { viewModel.logPlannedLaunch(game); return }
         val alreadyOpen = game.stableKey in com.shelf.launcher.data.RunningGames.confirmed
         if (askIfOthersOpen && !alreadyOpen) {
             val others = viewModel.otherOpenGames(game)
@@ -8011,7 +8011,7 @@ private fun gameWindowOptions(
         }
         // Last: the app's own Android settings (the app itself, or the emulator that runs the game).
         val pkg = if (isApp) g.packageName else viewModel.emulatorFor(g)
-        if (pkg != null) add(WinOption("App settings", if (isApp) "Android's page for this app" else "Android's page for its emulator", onClick = go {
+        if (pkg != null) add(WinOption("App settings", if (isApp) "Android's page for this app" else if (pinned) "Android's page for the app it came from" else "Android's page for its emulator", onClick = go {
             runCatching {
                 context.startActivity(
                     android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$pkg"))

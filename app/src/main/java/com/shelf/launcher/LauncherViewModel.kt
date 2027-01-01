@@ -5976,7 +5976,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
      * nothing changes under the emulator.
      */
     fun launch(game: Game) {
-        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("vm.launch", game.stableKey)) return
+        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("vm.launch", game.stableKey)) { logPlannedLaunch(game); return }
         // Update 451 (D152): an app put in Continue playing (PXPlay, Asobi…) opened from a tile is just opened, like from the
         // drawer — it took the whole game path before (second-screen info page, play-time session, save watch, overlays).
         if (_uiState.value.isContinueApp(game)) { launchApp(game); return }
@@ -6262,8 +6262,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    private fun startGameNow(game: Game, displayId: Int?, placementNote: String?) {
-        val config = if (game.sourceType == SourceType.ROM) {
+    /** The emulator a game starts with (null for everything but ROMs). */
+    private fun startConfig(game: Game): com.shelf.launcher.data.EmulatorConfig? =
+        if (game.sourceType == SourceType.ROM) {
             val console = _uiState.value.emulatorConfigs[game.platform]
             // Update 326: the game's own emulator (Game settings › Emulator) wins over its console's; launched with that
             // emulator's own launch profile, like a console set to it.
@@ -6274,6 +6275,21 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         } else {
             null
         }
+
+    private fun romRootOf(game: Game): String? =
+        game.romPath?.let { p -> _uiState.value.romRootPaths.firstOrNull { p.startsWith(it.trimEnd('/') + "/") } } ?: _uiState.value.romRootPath
+
+    /**
+     * 934 (D1000): the isolated QA app blocks a start at the Play key already, so the line that says what would have been started
+     * ("LAUNCH planned", GameLauncher.launch) was never written. Written here; nothing starts: GameLauncher blocks as well.
+     */
+    fun logPlannedLaunch(game: Game) {
+        if (!com.shelf.launcher.data.QaVariant.isolatedNow) return
+        runCatching { GameLauncher.launch(getApplication<Application>(), game, startConfig(game), _uiState.value.gameNativeConfig, romRoot = romRootOf(game)) }
+    }
+
+    private fun startGameNow(game: Game, displayId: Int?, placementNote: String?) {
+        val config = startConfig(game)
         val (extras, skippedExtras) = com.shelf.launcher.data.LaunchExtras.validate(gameProfileStore.game(game.stableKey).launchExtras)
         // Performance overlay: started while Voltcap is still in front (Android refuses it from the background).
         // The package lets the sampler find the game's frames for FPS (only if the DUMP permission was granted).
@@ -6335,8 +6351,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             game,
             config,
             _uiState.value.gameNativeConfig,
-            romRoot = game.romPath?.let { p -> _uiState.value.romRootPaths.firstOrNull { p.startsWith(it.trimEnd('/') + "/") } }
-                ?: _uiState.value.romRootPath,
+            romRoot = romRootOf(game),
             displayId = displayId,
             extras = if (game.sourceType == SourceType.ROM) extras else emptyList()
         )
