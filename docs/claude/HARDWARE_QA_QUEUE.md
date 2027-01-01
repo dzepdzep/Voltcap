@@ -372,8 +372,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 4. Settings > Library > PXPlay games: "Start PS5 game" first and lit. B, nothing added.
 5. Settings, Cube menu's Layout options: one sentence under Look, "More" opens the rest, by pad and by touch.
 
-### HW-127 Update 931, games out of PXPlay (LEVEL 1, QA app) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-932-7eebdff, PXPlay 9.0.0: the two widgets read, 'Which widget?' PASS ('Start PS5 game' is the one for a game), B and Android's question sent away: nothing left behind
-Results: docs/qa-evidence/hw-20270101-932/RESULTS.md. Left, with the owner at the handheld: 1 Android's question allowed and PXPlay's own page, 2, 3, 4 cancel in that page and B on 'Is this the game?', 6; and 5 (D997).
+### HW-127 Update 931, games out of PXPlay (LEVEL 1, QA app) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-932-7eebdff, PXPlay 9.0.0, the owner at the Thor for the choice: 1, 4, 5 PASS, 2 PASS but for the game's own cover and story, 3 PXPlay stays closed, the key can't be read (D1000)
+Results: docs/qa-evidence/hw-20270101-932/RESULTS.md. New: D1000 (the line "LAUNCH planned widget" is never written), D1001 (a widget on the board empty until Edit, once in two). Left: 2 the real cover and story, 3 the key's size (needs D1000), 6.
 Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | grep versionName` and `adb -s <serial> shell dumpsys appwidget | grep -i -A12 psplay` (which widgets it has, their size, a configure page). Not installed: write NOT TESTED, install nothing.
 1. QA app > Settings > Library > "PXPlay games". Android asks once whether Voltcap may show widgets; then PXPlay's own page to pick the game (the owner picks: it is their account). Note every screen in between and which of PXPlay's widgets is the one for a game.
 2. "Is this the game?" shows the game's name (or "Which game is it?" and the name is typed). Add: a PlayStation 5 game in the QA library, with cover and story after a moment. Its window has no "Emulator for" and no "Achievement matching", and has "Remove shortcut".

@@ -12946,14 +12946,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in code (931)",
+   "status": "verified on the device (932)",
    "found": "1 Jan 2027, reading the code for the PXPlay games",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/PinShortcutActivity.kt",
     "docs/qa-evidence/hw-20270101-932/RESULTS.md"
    ],
    "fix": "931: Android's widget host opens the settings page (startAppWidgetConfigureActivityForResult) instead of an intent of Voltcap's own; cancelled leaves nothing behind.",
-   "hardware_932": "NOT TESTED, no time left."
+   "hardware_932": "PASS: the settings page of PXPlay's console widget opened from the list and was sent away with Back, nothing added; a clock without a settings page lands on the board."
   },
   {
    "id": "D998",
@@ -12985,6 +12985,36 @@
     "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
    ],
    "fix": "933: a part added by hand without a free place stays on and on the home screen, where Edit Home shows it, selected, and a line says it lies over something (HomePartsQuick.add). ThorFixes933Test."
+  },
+  {
+   "id": "D1000",
+   "title": "Isolated QA app: Play on a game out of PXPlay never logs 'LAUNCH planned widget': startGame, vm.launch and vm.launchNow end before GameLauncher.launch, so the key it would press can't be checked",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt",
+    "app/src/main/java/com/shelf/launcher/data/GameLauncher.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D1001",
+   "title": "Widget Board: another app's widget (a clock) stayed an empty card for more than a minute after it was added, until Edit was opened; once in two tries, cause not known",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20270101-932/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WidgetBoard.kt"
+   ],
+   "fix": "none yet"
   }
  ]
 }
