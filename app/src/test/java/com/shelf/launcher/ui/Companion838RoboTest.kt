@@ -197,7 +197,9 @@ internal class Companion838RoboTest {
         for (n in compose.onAllNodes(SemanticsMatcher("text") { it.config.getOrNull(SemanticsProperties.Text) != null }, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)) {
             val t = n.config[SemanticsProperties.Text].joinToString(" ") { it.text }.trim()
             val inKey = generateSequence(n) { it.parent }.any { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
-            if (!inKey && t.equals(name, ignoreCase = true)) bad += "$where: the game's name once more"
+            // (a case or a cartridge whose cover isn't there has the name printed on its front: that is its picture)
+            val onThing = generateSequence(n) { it.parent }.any { it.config.getOrNull(SemanticsProperties.TestTag) == LOWER_INSIDE }
+            if (!inKey && !onThing && t.equals(name, ignoreCase = true)) bad += "$where: the game's name once more"
             if (Regex("""\d+ / \d+|\d+ ?%|\d{1,2}:\d{2} [AP]M""").containsMatchIn(t)) bad += "$where: '$t' is on the main screen already"
         }
         val bs = buttons()

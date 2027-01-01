@@ -10,6 +10,7 @@ Owner: "i dont want the 2nd screen to be the same stuff as on the main screen i 
 - **Tests:** `Continue844RoboTest` (new: words on the REAL ground of all 47 layouts, the colours stay the layout's, what it says, four different picks, a still ground), `Dialogs844RoboTest`, `PopupRest844RoboTest`, `TextLoop844RoboTest` (new); `Companion838RoboTest` now fails when a lower screen repeats the main one.
 - **Checked - CLOUD RENDER / simulator only:** all 47 pairs (main above lower) looked at before and after; the companion, lower, second-pad, popup, window and text tests; strict static checks; QA self-tests.
 - **NOT TESTED:** everything of this on hardware (HW-61 step 13): how the two screens meet on the real panels, the idle drawing, the pictures loading while you browse.
+- **After the full check (1 Jan 2027):** 3 tests failed there, none in the app: two counted the name printed on a case without a cover as the game's name said twice (the cloud has no covers; `LOWER_INSIDE` marks the drawn case now), one looked for an old line of source text. Build qa-844-d93f33e stands: the only change since is that mark, which nothing shows.
 
 # Update 843 (31 Dec 2026, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - what the AYN Thor found in qa-842-b28664d (D626 - D631)
 Results taken in: docs/qa-evidence/hw-20261231-842 (QA device, 0 crashes, all 47 companions PASS).

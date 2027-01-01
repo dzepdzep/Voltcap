@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.data.CardArtType
 import com.shelf.launcher.data.Game
@@ -66,6 +67,9 @@ internal fun rememberLowerPictures(c: StyleCtx, g: Game): List<Pair<String, Stri
     return all.filterNot { StyleArtFailed.has(it.second) }
 }
 
+/** The drawn case, cartridge or disc on the lower screen (for the checks: words on it are printed on the thing). */
+internal const val LOWER_INSIDE = "lower-inside"
+
 /** What is in the box: the game's cartridge, disc or card ([case]: its case instead), as Voltcap draws it on the layouts that show them. */
 @Composable
 internal fun LowerInside(c: StyleCtx, g: Game, modifier: Modifier, case: Boolean = false) {
@@ -73,7 +77,7 @@ internal fun LowerInside(c: StyleCtx, g: Game, modifier: Modifier, case: Boolean
     val ctx by rememberUpdatedState(c)
     LaunchedEffect(g.stableKey) { kotlinx.coroutines.delay(LOWER_REST_MS); ctx.actions.needPhysical(g) }
     // (focus -1: it doesn't tell the game window where to grow out of - that is the main screen's picture)
-    StyleArt(piece, g, modifier)
+    StyleArt(piece, g, modifier.testTag(LOWER_INSIDE))
 }
 
 /** A picture as the layout's main screen would show it: in the camera's or the monitor's own shades on these two, as it is on the others. */
