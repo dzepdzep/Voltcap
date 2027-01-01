@@ -38,7 +38,7 @@ internal fun BackgroundWorkDialog(
 ) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             SectionLabel("Working in the background")
             val artOn = state.scrapeTotal > 0
             val jobs = listOfNotNull(

@@ -84,6 +84,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.findRootCoordinates
@@ -1002,8 +1003,16 @@ internal class LowerLook(
     /** The key is only its word (the Cross menu). */
     val textKeys: Boolean,
     val details: String, val play: String, val mono: Boolean, val caps: Boolean, val stripes: Color?,
-    /** 843: the words of a lit ROW (small ones too), where the key's own white is too faint on its two tones. */
-    val litInk: Color = btnOnInk
+    /** 843: the words of a lit ROW (small ones too); since 844 the same as a lit key's. */
+    val litInk: Color = btnOnInk,
+    /** 844: the paper a key is cut from, where the layout's window is pale and its scene dark (a see-through key needs one). */
+    val under: Color? = null,
+    /** 844: the lower screen's ground is a pale one ([lowerGroundPale]). */
+    val pale: Boolean = false,
+    /** 844: the shades the layout's own screen draws its pictures in (Pocket camera, Terminal), darkest first. */
+    val shades: IntArray? = null,
+    /** 844: the tone of the room the main screen shows, where it can't run on itself ([LowerGround]). */
+    val tone: Color? = null
 )
 
 /**
@@ -1054,12 +1063,17 @@ internal fun layoutWindowSeedOf(
 internal fun lowerKeyInk(fill: Color?, ink: Color): Color =
     if (fill != null && ink == Color.White && com.shelf.launcher.ui.theme.contrastRatio(ink, fill) < 3f) Color(0xFF111111) else ink
 
-/** 836: [layout]'s [LowerLook], from the same [lookFor] its game window uses ([resumed]: the game is open - "Continue"). */
+/**
+ * 836: [layout]'s [LowerLook], from the same [lookFor] its game window uses ([resumed]: the game is open - "Continue").
+ * 844: it stands on the home's own scene now ([LowerGround]), so the words take the scene's tone, not the window's: on a dark scene a
+ * layout with a paper window writes in the tone of that paper and its keys are cut from it; on a pale one a dark window's keys are white.
+ */
 @Composable
 internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
     val l = lookFor(layout, resumed)
-    // (dark ink = a pale look: its see-through panel stands on white, a dark look's on near-black)
-    val pale = l.ink.luminance() < 0.5f
+    val paleWindow = l.ink.luminance() < 0.5f
+    val pale = lowerGroundPale(layout)
+    val turned = paleWindow != pale
     val shape: Shape = when (l.btn) {
         Btn.PILL -> RoundedCornerShape(50)
         Btn.ROUNDED -> RoundedCornerShape(10.dp)
@@ -1068,23 +1082,48 @@ internal fun lowerLookFor(layout: HomeLayout, resumed: Boolean): LowerLook {
         Btn.TEXT -> RoundedCornerShape(4.dp)
         Btn.TAB -> RoundedCornerShape(topStart = 4.dp, topEnd = 14.dp, bottomEnd = 4.dp, bottomStart = 4.dp)
     }
-    // (842, D626: Live tiles' lower screen is one plate in the accent colour with every word in white on it - on an orange that was
-    // 2 to 1. The plate is deepened as the layout's own tiles are on the upper screen, 770a: liveTileBg.)
-    // (843: its tiles lie on it a touch lighter - the Thor measured 3.9 to 4.3 : 1 in them: deep enough for the tiles too)
-    val livePlate = if (layout == HomeLayout.LIVE && l.ink == Color.White) ShelfTheme.accent.copy(alpha = 1f).legibleOn(5.6f, listOf(Color.White)) else null
+    val base = if (pale) LOWER_PALE else LOWER_DARK
+    val paper = (l.paper ?: Color(0xFFF4F5F7)).let { if (it.alpha < 1f) it.compositeOver(Color(0xFFF4F5F7)) else it }
+    val ink = when {
+        !turned -> l.ink
+        pale -> Color(0xFF14171C)
+        // (the camera has two tones and no white)
+        layout == HomeLayout.CAMERA -> paper
+        else -> androidx.compose.ui.graphics.lerp(Color.White, paper, 0.35f)
+    }
+    val muted = if (turned) ink.copy(alpha = 0.8f) else l.muted
+    // (a lit thing on the scene: the layout's accent, deep or light enough to be seen there)
+    // (Live tiles' own accent is a grey or white made for its coloured window: here it is the theme's)
+    val own = (if (layout == HomeLayout.LIVE) ShelfTheme.accent else l.accent).copy(alpha = 1f)
+    val accent = own.legibleOn(if (pale) 3.2f else 4.5f, listOf(if (pale) LOWER_PALE else if (layout == HomeLayout.BUBBLES) Color(0xFF2A5F92) else Color(0xFF2A2D34)))
+    val deep = own.legibleOn(3f, listOf(LOWER_PALE))
+    // (the theme's grey-blue keys, where the light of the game's picture is the ground: see-through glass takes any tone)
+    val glass = !pale && !paleWindow && layout in setOf(HomeLayout.GRID, HomeLayout.SIDE, HomeLayout.CONSOLES, HomeLayout.TV)
+    val white = turned && pale // a dark window's layout on its pale scene: white keys, the accent lit
     return LowerLook(
-        base = if (pale) Color(0xFFF4F5F7) else Color(0xFF0B0D11),
-        // (a panel with a header band at a fixed share of its height - Storage's blue strip - is for a window: the plain paper here)
-        panel = livePlate?.let { solid(it) } ?: (if (l.bandedPanel) l.paper?.let { solid(it) } else null) ?: l.panel ?: l.paper?.let { solid(it) } ?: l.veil, frame = l.frame, frameW = l.frameW, corner = l.corner,
+        base = base, panel = solid(Color.Transparent), frame = l.frame, frameW = l.frameW, corner = l.corner,
         mediaCorner = l.mediaCorner, mediaFrame = l.mediaFrame, mediaFrameW = l.mediaFrameW,
-        ink = l.ink, muted = if (livePlate != null) l.ink.copy(alpha = 0.92f) else l.muted, accent = l.accent,
-        // (Live tiles on a dark accent: its lit key is white with the accent's words - Play is always lit here, and a mid
-        // accent on white was hard to read at a key's size: near-black words on the white key)
-        btnFill = l.btnFill, btnInk = l.btnInk, btnOnFill = l.btnOnFill,
-        btnOnInk = if (layout == HomeLayout.LIVE && l.ink == Color.White) Color(0xFF111111) else lowerKeyInk(listOf(l.accent, ShelfTheme.accent).firstOrNull { l.btnOnFill == solid(it) }, l.btnOnInk), btnBorder = l.btnBorder, btnShape = shape,
-        textKeys = l.btn == Btn.TEXT, details = l.details, play = l.play, mono = l.mono, caps = l.caps, stripes = l.stripes,
-        litInk = if (layout == HomeLayout.LIVE && l.ink == Color.White || layout == HomeLayout.DISCS || layout == HomeLayout.BUBBLES || layout == HomeLayout.PANELS) Color(0xFF111111)
-            else lowerKeyInk(listOf(l.accent, ShelfTheme.accent).firstOrNull { l.btnOnFill == solid(it) }, l.btnOnInk)
+        ink = ink, muted = muted, accent = accent,
+        btnFill = if (white) solid(Color.White.copy(alpha = 0.86f)) else if (glass) solid(Color.White.copy(alpha = 0.13f)) else l.btnFill, btnInk = if (white) ink else l.btnInk,
+        btnOnFill = if (white) solid(deep) else l.btnOnFill,
+        // (844, D633: the keys too, not only the rows - white on Side panels' green, Bubble home's and Disc station's pale blue was 2.1 to 2.8 to 1)
+        btnOnInk = if (white) lowerKeyInk(deep, Color.White)
+            else if (layout == HomeLayout.LIVE && l.ink == Color.White || layout == HomeLayout.DISCS || layout == HomeLayout.BUBBLES || layout == HomeLayout.PANELS) Color(0xFF111111)
+            else lowerKeyInk(listOf(l.accent, ShelfTheme.accent).firstOrNull { l.btnOnFill == solid(it) }, l.btnOnInk),
+        btnBorder = if (white) ink.copy(alpha = 0.16f) else l.btnBorder, btnShape = shape,
+        textKeys = l.btn == Btn.TEXT, details = l.details, play = l.play, mono = l.mono, caps = l.caps, stripes = null,
+        under = if (turned && !pale) paper else null, pale = pale,
+        shades = when (layout) {
+            HomeLayout.CAMERA -> cameraPalette(Features.pcPalette.state.value)
+            HomeLayout.TERMINAL -> termColors(Features.tmTheme.state.value).let { tc -> IntArray(4) { i -> androidx.compose.ui.graphics.lerp(tc.bg, tc.fg, i / 3f).toArgb() } }
+            else -> null
+        },
+        tone = when (layout) {
+            HomeLayout.BOX -> Color(0xFF8A6238)
+            HomeLayout.TV -> Color(0xFF6B2A16)
+            HomeLayout.POCKET -> if (pqOwnsBackground()) pqPalette().top.copy(alpha = 1f) else null
+            else -> null
+        }
     )
 }
 

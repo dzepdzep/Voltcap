@@ -981,7 +981,7 @@ internal fun BoxScope.HomeEditBar() {
 internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             SectionLabel("Add to the home screen")
             MutedNote("Pick what to show; it appears on this layout and can be moved and resized. Its red ✕ takes it off again.")
             Spacer(androidx.compose.ui.Modifier.height(8.dp))

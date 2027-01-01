@@ -1159,7 +1159,7 @@ private fun MenuItem(text: String, onClick: () -> Unit) {
  * D-pad + A on) an app adds it and closes — one step.
  */
 @Composable
-private fun SecondScreenAppPicker(apps: List<Game>, onPick: (Game) -> Unit, onClose: () -> Unit) {
+internal fun SecondScreenAppPicker(apps: List<Game>, onPick: (Game) -> Unit, onClose: () -> Unit) {
     // (Update 193: Voltcap's own shortcuts first, under ★ in the letters.)
     val sorted = remember(apps) {
         apps.sortedWith(compareBy<Game>({ !com.shelf.launcher.data.BuiltinShortcuts.isBuiltin(it.packageName) }, { it.name.lowercase() }))

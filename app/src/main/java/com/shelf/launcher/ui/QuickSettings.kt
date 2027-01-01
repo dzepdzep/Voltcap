@@ -1970,7 +1970,7 @@ object QuickControls {
  */
 /** Hold on the Layout tile: every home layout to pick from; the pick is only a candidate until Apply (update 375). */
 @Composable
-private fun LayoutListPopup(home: R1Home, onDismiss: () -> Unit, undoable: (String, () -> Unit) -> Unit = { _, run -> run() }) {
+internal fun LayoutListPopup(home: R1Home, onDismiss: () -> Unit, undoable: (String, () -> Unit) -> Unit = { _, run -> run() }) {
     val a = home.appearance
     LayoutPickerDialog(
         title = "Home layout",
@@ -1993,12 +1993,12 @@ internal fun layoutOptionsTarget(l: com.shelf.launcher.data.HomeLayout): String 
 
 /** Hold on the Size tile: Small / Medium / Large and a % slider, for the layout in use (update 104 / 105). */
 @Composable
-private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
+internal fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
     val a = home.appearance
     val pct = GameSize.pct(a)
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             SectionLabel("Game size · " + a.homeLayout.label)
             MutedNote(
                 if (GameSize.paged(a.homeLayout)) "Small / Medium / Large: how many games fit on a page. The % makes them smaller on it."
@@ -2024,12 +2024,12 @@ private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
 
 /** Update 490 (R2): hold on the Game spacing tile — the layout's own spacing slider, the same pref and range as in Settings. */
 @Composable
-private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
+internal fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
     val l = home.appearance.homeLayout
     val sp = R1Spacing.prefFor(l) ?: run { onDismiss(); return }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             SectionLabel("Game spacing · " + l.label)
             MutedNote("The room between the games of this layout (100 % = as it was). The same as Settings › Home › Layout options › Game spacing; game size stays its own.")
             Spacer(Modifier.height(10.dp))
@@ -2046,16 +2046,16 @@ private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
 }
 
 /** One choice of a tile's hold list. */
-private class R1Choice(val label: String, val on: Boolean, val run: () -> Unit)
+internal class R1Choice(val label: String, val on: Boolean, val run: () -> Unit)
 
 /** A tile's hold list (update 104): its choices as chips; picking one does it and closes the list. */
 @Composable
-private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () -> Unit) {
+internal fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
         // Update 182: the list scrolls (on a short screen its last choices were cut off below the edge).
         val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.86f).dp
-        Box(Modifier.heightIn(max = maxH)) { ShelfCard {
+        Box(Modifier.heightIn(max = maxH)) { PopupCard {
             Column(Modifier.verticalScroll(rememberScrollState())) {
             SectionLabel(title)
             Spacer(Modifier.height(8.dp))
@@ -2077,12 +2077,12 @@ private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () 
 }
 
 @Composable
-private fun OverlayLayoutPopup(onDismiss: () -> Unit) {
+internal fun OverlayLayoutPopup(onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val cfg by com.shelf.launcher.data.perf.PerfSettings.state.collectAsState()
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             SectionLabel("Overlays over games")
             MutedNote("Turn each on or off and pick its corner; picking a taken corner swaps the two. In a game you can also drag an overlay to another corner. Changes here apply when you go back to the game.")
             val eff = cfg.effectiveCorners()

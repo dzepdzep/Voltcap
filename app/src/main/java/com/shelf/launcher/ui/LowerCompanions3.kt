@@ -49,20 +49,21 @@ import kotlinx.coroutines.withContext
 
 /** A list of the category's games in [order] (indices into the games): a row takes you to that game. [lead] / [value]: what stands before and after the name. */
 @Composable
-private fun CGameRows(
+internal fun CGameRows(
     c: StyleCtx, look: LowerLook, id: String, order: List<Int>, empty: String, modifier: Modifier,
     lead: (Int, Game) -> String, value: (Game) -> String, share: ((Game) -> Float?)? = null
 ) {
-    val leadW = (40f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+    val leadW = (26f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     val valueW = (88f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     if (order.isEmpty()) Box(modifier.padding(8.dp)) { LowerText(empty, look.muted, 13f, look, lines = 3) }
-    else CList(order.size, LOWER_ROW_DP.dp, modifier) { n ->
+    else CList(order.size, LOWER_ROW_DP.dp, modifier, upTo = LOWER_ROW_HIGH) { n ->
         order[n].let { i ->
             val game = c.games[i]
             val first = lead(n, game)
             CRow(look, "$id-$n", listOf(first, gameDisplayName(game.name)).filter { it.isNotBlank() }.joinToString(": "), on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
                 if (first.isNotBlank()) Box(Modifier.width(leadW)) { LowerText(first, if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
-                Column(Modifier.weight(1f)) {
+                LowerThumb(c, game, look, LocalLowerRow.current - 8.dp)
+                Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     LowerText(gameDisplayName(game.name), ink, 14f, look)
                     share?.invoke(game)?.let { s ->
                         Box(Modifier.fillMaxWidth().padding(top = 2.dp).height(4.dp).clip(RoundedCornerShape(50)).background(look.muted.copy(alpha = 0.28f))) {
@@ -79,7 +80,7 @@ private fun CGameRows(
 /** A list on the left in a plate, the game's name and [info] on the right, the keys under both. */
 @Composable
 private fun CListAndInfo(
-    c: StyleCtx, g: Game, look: LowerLook, tall: Boolean, extras: List<CKey>, left: Float = 0.58f, rightCaption: String? = null,
+    c: StyleCtx, g: Game, look: LowerLook, tall: Boolean, extras: List<CKey>, left: Float = 0.58f,
     list: @Composable ColumnScope.() -> Unit, info: @Composable ColumnScope.() -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -87,9 +88,6 @@ private fun CListAndInfo(
             Column(Modifier.weight(left).fillMaxHeight().cPlate(look).padding(6.dp), content = list)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f - left).fillMaxHeight()) {
-                if (rightCaption != null) CCaption(rightCaption, look)
-                CName(g, look)
-                Spacer(Modifier.height(4.dp))
                 info()
             }
         }
@@ -124,12 +122,14 @@ internal fun lowerSheet(meta: GameMetadata?, playMs: Long, progress: Pair<Int, I
 internal fun CSheet(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     LowerNeeds(c, g, story = true)
     val meta = c.state.metadata[g.stableKey]
-    val progress = c.progress(g)
-    val lines = remember(g.stableKey, meta, c.state.playtime[g.stableKey], progress) { lowerSheet(meta, c.playtime(g) ?: 0L, progress) }
-    CSplit(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g)), left = 0.36f, caption = "Fact sheet",
-        device = { LowerStaged(c, g, look, wide = false, modifier = Modifier.fillMaxSize()) }
+    // (844: the count of the achievements is on the main screen, the cover too - a picture of the game and the facts it leaves out)
+    val lines = remember(g.stableKey, meta, c.state.playtime[g.stableKey]) { lowerSheet(meta, c.playtime(g) ?: 0L, null) }
+    val pictures = rememberLowerPictures(c, g)
+    var at by remember(g.stableKey) { mutableIntStateOf(0) }
+    CSplit(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g)), left = 0.5f, caption = "Fact sheet",
+        device = { LowerPicture(c, g, look, Modifier.fillMaxSize(), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) } }
     ) {
-        if (lines.isEmpty()) LowerFacts(c, g, look, Modifier.fillMaxWidth().weight(1f))
+        if (lines.isEmpty()) LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), picture = false)
         else LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) { for ((label, value, share) in lines) CMeter(label, value, share, look) }
     }
 }
@@ -163,10 +163,11 @@ internal fun CCatalogue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val n = if (maxHeight < LOWER_ROW_DP.dp) 0 else lowerFit(maxHeight.value, LOWER_ROW_DP, 0f)
                 val start = lowerWindowStart(c.stop, c.stops.size, n)
+                val high = (maxHeight / minOf(n, c.stops.size).coerceAtLeast(1)).coerceIn(LOWER_ROW_DP.dp, LOWER_ROW_HIGH)
                 Column(Modifier.fillMaxWidth()) {
                     for (i in start until minOf(start + n, c.stops.size)) {
-                        CRow(look, "lh-cat-$i", "$one: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
-                            Icon(c.stops[i].icon, null, tint = if (i == c.stop) look.accent else look.muted, modifier = Modifier.size(18.dp))
+                        CRow(look, "lh-cat-$i", rowHeight = high, desc = "$one: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
+                            LowerStopMark(c.stops[i], look, i == c.stop)
                             Box(Modifier.weight(1f).padding(start = 8.dp)) { LowerText(c.stops[i].label, ink, 14f, look) }
                         }
                     }
@@ -174,14 +175,14 @@ internal fun CCatalogue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             }
         }
     ) {
-        LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
+        LowerWholeRows(Modifier.fillMaxWidth()) {
             CCaption("In ${c.categoryLabel}", look)
-            CFact("Games", "${count.games}", look)
-            CFact("Played", "${count.played} of ${count.games}", look)
+            CMeter("Played", "${count.played} of ${count.games}", count.played / count.games.coerceAtLeast(1).toFloat(), look)
             CFact("Favorites", "${count.favorites}", look)
             if (count.timeMs > 0L) CFact("Time", stylePlaytime(count.timeMs, played = true), look)
-            c.lastPlayed(g)?.let { CFact("This game", stylePlaytime(c.playtime(g), played = true), look) }
         }
+        Spacer(Modifier.height(4.dp))
+        LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
     }
 }
 
@@ -227,9 +228,7 @@ internal fun CCharts(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.4f).fillMaxHeight()) {
-                CName(g, look)
-                Spacer(Modifier.height(4.dp))
-                LowerFacts(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -258,44 +257,37 @@ internal fun lowerTrackNo(i: Int, total: Int): String {
     return if (i < half) "A${i + 1}" else "B${i - half + 1}"
 }
 
+/** 844: the record and its sleeve stand on the main screen - here are the notes and, beside them, the track list (they were two sides to switch). */
 @Composable
 internal fun CSleeve(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    var side by remember { mutableIntStateOf(0) }
-    LowerNeeds(c, g, story = side == 0, achievements = true)
+    LowerNeeds(c, g, story = true, achievements = true)
     val tracks = remember(g.stableKey, c.state.raAchievementDetails[g.stableKey]) { c.state.raAchievementDetails[g.stableKey].orEmpty().sortedBy { it.displayOrder } }
-    // (the crate's own Details key already says "Sleeve notes": the sides are named as on a record)
-    val sides = listOf("Side A" to "sleeve notes", "Side B" to "track list").mapIndexed { i, (word, what) -> CKey("lh-side-$i", word, picked = side == i, desc = "$word: $what") { side = i } }
-    val pointsW = (52f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+    val pointsW = (46f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
-            Box(Modifier.weight(0.38f).fillMaxHeight(), contentAlignment = Alignment.Center) { LowerStaged(c, g, look, wide = false, modifier = Modifier.fillMaxSize()) }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(0.62f).fillMaxHeight()) {
-                CName(g, look)
+            Column(Modifier.weight(0.46f).fillMaxHeight()) {
+                CCaption("Sleeve notes", look)
                 Spacer(Modifier.height(4.dp))
-                if (side == 0) LowerRead(lowerBackText(c.state.metadata[g.stableKey]), look, Modifier.fillMaxWidth().weight(1f))
-                else Column(Modifier.fillMaxWidth().weight(1f).cPlate(look).padding(6.dp)) {
-                    CCaption(if (tracks.isEmpty()) "Track list" else "Track list - ${tracks.count { it.earned() }} of ${tracks.size} played through", look, Modifier.padding(horizontal = 8.dp))
-                    if (tracks.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText(lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look.muted, 13f, look, lines = 2) }
-                    else CList(tracks.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
-                        tracks[n].let { t ->
-                            CRow(look, "lh-track-$n", "Track ${lowerTrackNo(n, tracks.size)}: ${t.title.orEmpty()}", onClick = { c.actions.achievements(g) }) { ink, look ->
-                                Box(Modifier.width(34.dp)) { LowerText(lowerTrackNo(n, tracks.size), look.muted, 12.5f, look, bold = true) }
-                                Icon(if (t.earned()) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (t.earned()) look.accent else look.muted, modifier = Modifier.size(16.dp))
-                                Box(Modifier.weight(1f).padding(start = 6.dp)) { LowerText(t.title.orEmpty(), ink, 13.5f, look) }
-                                Box(Modifier.width(pointsW), contentAlignment = Alignment.CenterEnd) { LowerText(lowerPoints(t, "pts"), look.muted, 11.5f, look) }
-                            }
+                LowerRead(lowerBackText(c.state.metadata[g.stableKey]), look, Modifier.fillMaxWidth().weight(1f))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(0.54f).fillMaxHeight().cPlate(look).padding(6.dp)) {
+                CCaption(if (tracks.isEmpty()) "Track list" else "Track list - ${tracks.count { it.earned() }} of ${tracks.size} played through", look, Modifier.padding(horizontal = 8.dp))
+                if (tracks.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText(lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look.muted, 13f, look, lines = 2) }
+                else CList(tracks.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
+                    tracks[n].let { t ->
+                        CRow(look, "lh-track-$n", "Track ${lowerTrackNo(n, tracks.size)}: ${t.title.orEmpty()}", onClick = { c.actions.achievements(g) }) { ink, look ->
+                            Box(Modifier.width(34.dp)) { LowerText(lowerTrackNo(n, tracks.size), look.muted, 12.5f, look, bold = true) }
+                            Icon(if (t.earned()) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked, null, tint = if (t.earned()) look.accent else look.muted, modifier = Modifier.size(16.dp))
+                            Box(Modifier.weight(1f).padding(start = 6.dp)) { LowerText(t.title.orEmpty(), ink, 13.5f, look) }
+                            Box(Modifier.width(pointsW), contentAlignment = Alignment.CenterEnd) { LowerText(lowerPoints(t, "pts"), look.muted, 11.5f, look) }
                         }
                     }
                 }
             }
         }
         Spacer(Modifier.height(6.dp))
-        if (tall) {
-            CKeys(look, sides)
-            Spacer(Modifier.height(6.dp))
-            CKeys(look, listOf(cPlay(c, g, look), cDetails(c, look), cAchievements(c, g))) { CStar(c, g, look) }
-        } else CKeys(look, listOf(cPlay(c, g, look)) + sides + cDetails(c, look)) { CStar(c, g, look) }
+        CKeys(look, listOf(cPlay(c, g, look), cDetails(c, look), cAchievements(c, g))) { CStar(c, g, look) }
     }
 }
 
@@ -325,10 +317,7 @@ internal fun CQueue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.weight(0.34f)) { CName(g, look, lines = 2, size = 15f) }
-            CKeys(look, listOf(cPlay(c, g, look), cDetails(c, look), cAchievements(c, g)), Modifier.weight(0.66f)) { CStar(c, g, look) }
-        }
+        CKeys(look, listOf(cPlay(c, g, look), cDetails(c, look), cAchievements(c, g))) { CStar(c, g, look) }
     }
 }
 
@@ -344,7 +333,6 @@ internal fun lowerStorage(freeBytes: Long, totalBytes: Long): Pair<String, Float
 internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val context = LocalContext.current
     val now = rememberMinuteNow()
-    val battery = rememberBatteryInfo()
     val storage by produceState<Pair<String, Float>?>(null, now) {
         value = withContext(Dispatchers.IO) {
             runCatching { android.os.StatFs(context.filesDir.path).let { lowerStorage(it.availableBytes, it.totalBytes) } }.getOrNull()
@@ -353,10 +341,9 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val np = c.state.nowPlaying
     val notes = c.state.notifications.size
     val user = c.state.raUsername?.takeIf { it.isNotBlank() }
-    val labelW = (112f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+    val labelW = (88f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     class Line(val id: String, val label: String, val value: String, val share: Float? = null, val run: (() -> Unit)? = null)
     val lines = listOf(
-        Line("lh-st-battery", "Battery", "${battery.percent}%" + if (battery.charging) " - charging" else "", battery.percent / 100f),
         Line("lh-st-storage", "Storage", storage?.first ?: "Reading", storage?.second),
         Line("lh-st-account", "Account", lowerAccounts(user, SteamAccountState.connected)) { c.actions.profile() },
         Line("lh-st-cloud", "Cloud saves", "Open the status") { c.actions.cloud() },
@@ -364,13 +351,14 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
         Line("lh-st-music", "Music", np?.title?.takeIf { it.isNotBlank() }?.let { if (np.isPlaying) "Playing: $it" else "Paused: $it" } ?: "Nothing is playing") { c.actions.music() },
         Line("lh-st-settings", "Settings", "Open") { c.actions.settings() }
     )
-    CListAndInfo(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g)), left = 0.6f, rightCaption = "Loaded",
+    CListAndInfo(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g)), left = 0.6f,
         list = {
             CCaption("System status", look, Modifier.padding(horizontal = 8.dp))
-            CList(lines.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
+            CList(lines.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f), upTo = LOWER_ROW_HIGH) { n ->
                 lines[n].let { l ->
                     @Composable
                     fun body(ink: androidx.compose.ui.graphics.Color) {
+                        lowerFactIcon(l.label)?.let { Icon(it, null, tint = if (ink == look.ink) look.accent else ink, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)) }
                         Box(Modifier.width(labelW)) { LowerText(l.label, look.muted, 12f, look) }
                         Column(Modifier.weight(1f)) {
                             LowerText(l.value, ink, 13.5f, look)
@@ -383,11 +371,11 @@ internal fun CStatus(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     }
                     // (a readout is a line; one that opens something is a key)
                     if (l.run != null) CRow(look, l.id, "${l.label}: ${l.value}", onClick = l.run) { ink, look -> body(ink) }
-                    else Row(Modifier.fillMaxWidth().height(LOWER_ROW_DP.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { body(look.ink) }
+                    else Row(Modifier.fillMaxWidth().height(LocalLowerRow.current).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { body(look.ink) }
                 }
             }
         }
-    ) { LowerFacts(c, g, look, Modifier.fillMaxWidth().weight(1f)) }
+    ) { LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f)) }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -417,18 +405,14 @@ internal fun CTrophies(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 share = { game -> c.progress(game)?.let { (e, t) -> if (t > 0) e / t.toFloat() else null } })
         }
     ) {
-        LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
-            c.progress(g)?.let { (e, t) -> CFact("Earned", "$e of $t", look) }
-            if (next != null) {
-                CCaption("Next to earn", look)
-                LowerText(next.title.orEmpty(), look.ink, 14f, look, lines = 2, bold = true)
-                next.description?.takeIf { it.isNotBlank() }?.let { LowerText(it, look.muted, 12f, look, lines = 4) }
-                lowerPoints(next, "points").takeIf { it.isNotEmpty() }?.let { CFact("Worth", it, look) }
-            } else CCaption(
+        LowerWholeRows(Modifier.fillMaxWidth()) {
+            if (next != null) LowerNext(next, look) else CCaption(
                 // (842, D622: "every one is earned" only when that is known - before its list had come it was said of any game)
                 if (c.progress(g)?.let { (e, t) -> e >= t } == true) "Every achievement here is earned."
                 else lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look
             )
         }
+        Spacer(Modifier.height(4.dp))
+        LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f), next = false)
     }
 }

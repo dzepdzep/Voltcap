@@ -96,7 +96,7 @@ internal fun BatteryWatchCard() {
 internal fun BatteryWatchPopup(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(2.dp)) {
                 BatteryWatchCard()
                 Spacer(Modifier.height(8.dp))

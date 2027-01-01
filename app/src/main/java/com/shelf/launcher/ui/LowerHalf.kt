@@ -148,7 +148,8 @@ internal fun LowerHalfScreen(c: StyleCtx, modifier: Modifier = Modifier) {
     // (838: what this layout shows down here - its companion, the 837 scene with the facts, or another layout's companion you picked)
     val pick = lowerPick(layout)
     val look = lowerLookFor(layout, resumed = g != null && g.stableKey in com.shelf.launcher.data.RunningGames.keys)
-    Box(modifier.fillMaxSize().background(look.base).background(look.panel).lowerStripes(look).drawBehind { lowerBackdrop(layout, look) }) {
+    Box(modifier.fillMaxSize()) {
+        LowerGround(c, layout, look)
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
             LowerHeader(c, look, status = pick != LOWER_PICK_SCENE && lowerPartOn(LowerPart.STATUS))
             Spacer(Modifier.height(8.dp))
@@ -162,9 +163,9 @@ internal fun LowerHalfScreen(c: StyleCtx, modifier: Modifier = Modifier) {
                 }
             }
         }
-        // The layout's frame runs round the whole lower screen, as it does round its window.
+        // (844: the layout's frame is open at the top now, where the main screen's picture comes in: it fades in down the sides)
         if (look.frame != null && look.frameW > 0.dp) Box(
-            Modifier.fillMaxSize().padding(3.dp).border(look.frameW, look.frame, RoundedCornerShape(look.corner.coerceAtMost(18.dp)))
+            Modifier.fillMaxSize().padding(3.dp).border(look.frameW.coerceAtMost(2.dp), Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Transparent, 1f to look.frame), RoundedCornerShape(look.corner.coerceAtMost(18.dp)))
                 .semantics { this[QaClip.Decor] = true }
         )
         // The game window is open on the main screen: this one steps back and a tap closes the window (as Twin layouts do, update 507),
@@ -174,16 +175,6 @@ internal fun LowerHalfScreen(c: StyleCtx, modifier: Modifier = Modifier) {
                 detectTapGestures { GamePopup.requestClose?.invoke() }
             }
         )
-    }
-}
-
-/** Pocket classic's pinstripes, where the layout's window has them. */
-private fun Modifier.lowerStripes(look: LowerLook): Modifier {
-    val stripe = look.stripes ?: return this
-    return drawBehind {
-        val step = 4.dp.toPx()
-        var x = 0f
-        while (x < size.width) { drawLine(stripe, Offset(x, 0f), Offset(x, size.height), 1f); x += step }
     }
 }
 
@@ -199,26 +190,21 @@ internal fun LowerText(text: String, color: Color, size: Float, look: LowerLook,
     )
 }
 
-/** The category (◀ name ▶, as L2 / R2) and the way to the dashboard. */
+/**
+ * The way to the categories beside this one, by name (L2 / R2), and to the dashboard. (844: the one you are in, "3 / 12" and the clock stand
+ * on the main screen - down here is where you can go from there.)
+ */
 @Composable
 private fun LowerHeader(c: StyleCtx, look: LowerLook, status: Boolean = false) {
-    Row(Modifier.fillMaxWidth().height(LOWER_KEY_DP.dp), verticalAlignment = Alignment.CenterVertically) {
-        val steps = c.stops.size > 1 && c.stop >= 0
-        if (steps) {
-            LowerIconKey(look, "lh-cat-prev", Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous category") { c.actions.category(-1) }
-            Spacer(Modifier.width(6.dp))
-            LowerIconKey(look, "lh-cat-next", Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next category") { c.actions.category(1) }
-        }
-        Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
-            LowerText(c.categoryLabel, look.ink, 17f, look, bold = true)
-        }
-        // (838: the time and the battery, where the companion has them on - the lower screen has no status bar of its own)
-        if (status) Box(Modifier.width((92f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp).padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) {
+    Row(Modifier.fillMaxWidth().height(LOWER_KEY_DP.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val before = c.stopAt(-1); val after = c.stopAt(1)
+        if (c.stops.size > 1 && before != null && after != null) {
+            LowerKey(look, "lh-cat-prev", before.label, Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft, desc = "Previous category") { c.actions.category(-1) }
+            LowerKey(look, "lh-cat-next", after.label, Modifier.weight(1f), icon = Icons.AutoMirrored.Filled.KeyboardArrowRight, iconEnd = true, desc = "Next category") { c.actions.category(1) }
+        } else Spacer(Modifier.weight(1f))
+        // (838: the time and the battery, for who wants them here too)
+        if (status) Box(Modifier.width((92f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp), contentAlignment = Alignment.CenterEnd) {
             LowerText(lowerStatusLine(), look.muted, 12f, look)
-        }
-        // (837: where you are in it - "3 / 12", as most of the layouts' own screens say)
-        if (c.games.isNotEmpty()) Box(Modifier.width((58f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp).padding(end = 8.dp), contentAlignment = Alignment.CenterEnd) {
-            LowerText(lowerPlace(c.focus, c.games.size), look.muted, 12f, look)
         }
         // (Layout options > "Open normal second screen", as on the two-screen layouts: the way to the pages and the dock)
         if (Features.twinDashboardAccess.state.value)
@@ -226,12 +212,15 @@ private fun LowerHeader(c: StyleCtx, look: LowerLook, status: Boolean = false) {
     }
 }
 
+/** 844: the paper under a key, where the layout's window is pale and the lower screen's scene dark. */
+private fun Modifier.keyPaper(look: LowerLook): Modifier = if (look.under != null && !look.textKeys) background(look.under) else this
+
 /** A square key with a picture on it (its name is read out). */
 @Composable
 internal fun LowerIconKey(look: LowerLook, id: String, icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
     val lit = SecondPad.active && SecondPad.focused == id
     Box(
-        Modifier.size(LOWER_KEY_DP.dp).clip(look.btnShape).background(if (lit || on) look.btnOnFill else look.btnFill)
+        Modifier.size(LOWER_KEY_DP.dp).clip(look.btnShape).keyPaper(look).background(if (lit || on) look.btnOnFill else look.btnFill)
             .then(if (look.btnBorder != null) Modifier.border(1.5.dp, if (lit) look.accent else look.btnBorder, look.btnShape) else Modifier)
             .padTarget(id) { onClick() }.tapOnly { onClick() }
             .semantics { contentDescription = label; role = Role.Button },
@@ -244,12 +233,12 @@ internal fun LowerIconKey(look: LowerLook, id: String, icon: ImageVector, label:
 internal fun LowerKey(
     look: LowerLook, id: String, label: String, modifier: Modifier = Modifier, primary: Boolean = false, icon: ImageVector? = null,
     /** 838: a key that is switched on (the side of the case that is up), and what it is read out as when its word is short ("OK"). */
-    picked: Boolean = false, desc: String = label, onClick: () -> Unit
+    picked: Boolean = false, desc: String = label, /** 844: the picture after the word (the way on). */ iconEnd: Boolean = false, onClick: () -> Unit
 ) {
     val lit = SecondPad.active && SecondPad.focused == id
     val on = primary || lit || picked
     Row(
-        modifier.height(LOWER_KEY_DP.dp).clip(look.btnShape).background(if (on) look.btnOnFill else look.btnFill)
+        modifier.height(LOWER_KEY_DP.dp).clip(look.btnShape).keyPaper(look).background(if (on) look.btnOnFill else look.btnFill)
             .then(if (on && look.textKeys) Modifier.background(look.ink.copy(alpha = LOWER_TEXT_LIT)) else Modifier)
             .then(if (look.btnBorder != null && !look.textKeys) Modifier.border(1.5.dp, if (on) look.accent else look.btnBorder, look.btnShape) else Modifier)
             .padTarget(id) { onClick() }.tapOnly { onClick() }
@@ -257,8 +246,9 @@ internal fun LowerKey(
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
-        if (icon != null) { Icon(icon, null, tint = if (on) look.btnOnInk else look.btnInk, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+        if (icon != null && !iconEnd) { Icon(icon, null, tint = if (on) look.btnOnInk else look.btnInk, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
         Box(Modifier.weight(1f, fill = false)) { LowerText(label, if (on) look.btnOnInk else look.btnInk, 15f, look, bold = true) }
+        if (icon != null && iconEnd) { Spacer(Modifier.width(6.dp)); Icon(icon, null, tint = if (on) look.btnOnInk else look.btnInk, modifier = Modifier.size(18.dp)) }
     }
 }
 
@@ -383,7 +373,8 @@ internal fun LowerWholeRows(modifier: Modifier = Modifier, content: @Composable 
             placed += p; y += p.height
         }
         val w = if (constraints.hasBoundedWidth) constraints.maxWidth else (placed.maxOfOrNull { it.width } ?: 0)
-        layout(w, if (constraints.hasBoundedHeight) constraints.maxHeight else y) {
+        // (844: as tall as its rows where it may be - what stands under it starts there)
+        layout(w, y.coerceAtLeast(constraints.minHeight)) {
             var top = 0
             for (p in placed) { p.placeRelative(0, top); top += p.height }
         }

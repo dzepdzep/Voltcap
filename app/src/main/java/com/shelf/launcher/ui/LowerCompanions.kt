@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -102,26 +103,26 @@ import kotlinx.coroutines.withContext
 /** What a layout's lower screen is for. */
 internal enum class LowerCompanion(val label: String, val blurb: String) {
     REMOTE("Remote control", "The arrows step through games and channels, OK starts the game."),
-    CASE("Case and manual", "The case in your hand: its front, the back cover with the description, the manual."),
+    CASE("Case and manual", "The case opened: what is inside it, the back cover with the description, the manual."),
     DRIVE("Media drive", "The game as media: its file, its size, its options and its saves."),
     DECK("Arcade deck", "High scores by time played, a stick to step through the games, the coin key."),
     VAULT("Save vault", "This game's real saves and where they stand with the cloud."),
-    PAGES("Magazine pages", "Cover story, review and contents: turn the pages."),
+    PAGES("Magazine pages", "The pictures, the review and the contents: turn the pages."),
     MEDIA("Media controls", "The music that is playing: play, pause, skip."),
-    HISTORY("Play history", "What you played and when, newest first."),
-    WIDGETS("Live widgets", "Clock, battery, continue, music, achievements, notifications: tiles that do things."),
+    HISTORY("Play history", "Where your time went: the games you played most, and all of it together."),
+    WIDGETS("Live widgets", "Go on with your last game, the music, the next achievement, notifications: tiles that do things."),
     QUESTS("Quest log", "Quests made of your play time and the achievements still to earn."),
-    BINDER("Card binder", "The game as a card, its achievements as cards in pockets."),
+    BINDER("Card binder", "The game's achievements as cards in pockets."),
     CONSOLE("Command line", "Commands for the game: run, info, saves, options, find, sort."),
     SYSTEM("System menu", "Profile, notifications, search, sort, statistics, saves and Settings."),
-    GALLERY("Art gallery", "The game's pictures one by one: cover, wide art, backdrop, logo."),
+    GALLERY("Art gallery", "The game in pictures: its screenshots, wide art, backdrop and logo."),
     INDEX("A to Z index", "Jump straight to a letter."),
-    DICE("Pick for me", "Voltcap picks: any game, one you never played, a favorite, the one longest ago."),
+    DICE("Pick for me", "Voltcap picks four others: any game, one you never played, a favorite, the one longest ago."),
     // 840: seven more, for layouts that shared one
-    SHEET("Fact sheet", "Who made it, when, what the critics gave it, how far you are in its story and its achievements."),
+    SHEET("Fact sheet", "A picture of the game, who made it, when, what the critics gave it and how far you are in its story."),
     CATALOGUE("Collections", "Your categories as a list: a tap opens one. What is in the one that is open, search and sort."),
     CHARTS("Top charts", "Three charts of the category: most played, played lately, favorites."),
-    SLEEVE("Sleeve notes", "Side A: the notes on the sleeve. Side B: the track list - the achievements."),
+    SLEEVE("Sleeve notes", "The notes on the sleeve, and the track list beside them: the achievements."),
     QUEUE("Up next", "What to continue, and the games here you have not played yet."),
     STATUS("System status", "Battery, storage, account, cloud saves, notifications, music: the handheld's readouts."),
     TROPHIES("Trophy shelf", "The games here by how far their achievements are, and the next one to earn.")
@@ -179,7 +180,7 @@ internal fun lowerPick(layout: HomeLayout): String =
 
 /** 838: what a companion shows beside its own job - yours to switch (Settings > Screens > "On the lower screen"). */
 internal enum class LowerPart(val label: String, val blurb: String, val default: Boolean) {
-    STATUS("Clock and battery", "In the lower screen's top line.", true),
+    STATUS("Clock and battery", "In the lower screen's top line too. The main screen has them already.", false),
     MUSIC("Music strip", "The song that is playing with its keys, under the companion.", true),
     GAMES("Games beside it", "A strip of the games next to the one you're on, to tap or flick.", false)
 }
@@ -246,7 +247,7 @@ internal fun LowerCompanionBody(c: StyleCtx, g: Game, look: LowerLook, comp: Low
 /** A plate in the layout's own ink: the remote's body, a list's ground, a tile. */
 internal fun Modifier.cPlate(look: LowerLook, corner: Dp = 12.dp): Modifier {
     val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, corner))
-    return clip(shape).background(look.ink.copy(alpha = 0.06f)).border(1.dp, look.muted.copy(alpha = 0.3f), shape)
+    return clip(shape).background(if (look.pale) Color.White.copy(alpha = 0.55f) else Color.Black.copy(alpha = 0.32f)).border(1.dp, look.ink.copy(alpha = 0.14f), shape)
 }
 
 @Composable
@@ -259,9 +260,12 @@ internal fun CCaption(text: String, look: LowerLook, modifier: Modifier = Modifi
 /** "Label   value", one line. */
 @Composable
 internal fun CFact(label: String, value: String, look: LowerLook) {
-    val labelW = (98f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+    val labelW = (106f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(labelW).padding(end = 8.dp)) { LowerText(label, look.muted, 12f, look) }
+        Row(Modifier.width(labelW).padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            lowerFactIcon(label)?.let { Icon(it, null, tint = look.accent.copy(alpha = 0.85f), modifier = Modifier.size(14.dp)); Spacer(Modifier.width(5.dp)) }
+            Box(Modifier.weight(1f)) { LowerText(label, look.muted, 12f, look) }
+        }
         Box(Modifier.weight(1f)) { LowerText(value, look.ink, 14f, look) }
     }
 }
@@ -270,12 +274,12 @@ internal fun CFact(label: String, value: String, look: LowerLook) {
 /** (843, D629: on a lit row only the title changed its colour - Pocket Quest's gold points stood on the gold key, 1.4 : 1. Everything on it takes the key's own ink.) */
 internal fun LowerLook.onLit(): LowerLook = LowerLook(
     base, panel, frame, frameW, corner, mediaCorner, mediaFrame, mediaFrameW, ink = litInk, muted = litInk, accent = litInk,
-    btnFill, btnInk, btnOnFill, btnOnInk, btnBorder, btnShape, textKeys, details, play, mono, caps, stripes, litInk
+    btnFill, btnInk, btnOnFill, btnOnInk, btnBorder, btnShape, textKeys, details, play, mono, caps, stripes, litInk, under, pale, shades, tone
 )
 
 @Composable
 internal fun CRow(
-    look: LowerLook, id: String, desc: String, on: Boolean = false, rowHeight: Dp = LOWER_ROW_DP.dp, onClick: () -> Unit,
+    look: LowerLook, id: String, desc: String, on: Boolean = false, rowHeight: Dp = LocalLowerRow.current, onClick: () -> Unit,
     content: @Composable RowScope.(Color, LowerLook) -> Unit
 ) {
     val lit = SecondPad.active && SecondPad.focused == id
@@ -295,12 +299,17 @@ internal fun CRow(
  * made at all - a row that is only left unplaced would still be there for a screen reader and the controller.)
  */
 @Composable
-internal fun CList(count: Int, rowHeight: Dp, modifier: Modifier = Modifier, row: @Composable (Int) -> Unit) {
+internal fun CList(count: Int, rowHeight: Dp, modifier: Modifier = Modifier, /** 844: a few rows in a high room stand further apart, up to this. */ upTo: Dp = rowHeight, row: @Composable (Int) -> Unit) {
     BoxWithConstraints(modifier) {
         val n = if (maxHeight < rowHeight) 0 else lowerFit(maxHeight.value, rowHeight.value, 0f).coerceAtMost(count)
-        Column(Modifier.fillMaxWidth()) { for (i in 0 until n) row(i) }
+        val high = if (n == 0) rowHeight else (maxHeight / n).coerceIn(rowHeight, maxOf(rowHeight, upTo))
+        androidx.compose.runtime.CompositionLocalProvider(LocalLowerRow provides high) { Column(Modifier.fillMaxWidth()) { for (i in 0 until n) row(i) } }
     }
 }
+
+/** 844: how high the rows of the list you are in are ([CList]). */
+internal val LocalLowerRow = androidx.compose.runtime.compositionLocalOf { LOWER_ROW_DP.dp }
+internal val LOWER_ROW_HIGH = 52.dp
 
 /** One key of a row of keys. */
 internal class CKey(val id: String, val label: String, val primary: Boolean = false, val picked: Boolean = false, val desc: String = label, val run: () -> Unit)
@@ -311,12 +320,17 @@ internal fun cAchievements(c: StyleCtx, g: Game) = CKey("lh-ach", "Achievements"
 
 @Composable
 internal fun CKeys(look: LowerLook, keys: List<CKey>, modifier: Modifier = Modifier.fillMaxWidth(), star: (@Composable () -> Unit)? = null) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        for (k in keys) LowerKey(
-            look, k.id, k.label, Modifier.weight(lowerKeyWeight(k.label) + if (k.primary) 2f else 0f),
-            primary = k.primary, picked = k.picked, desc = k.desc, onClick = k.run
-        )
-        star?.invoke()
+    BoxWithConstraints(modifier) {
+        val weights = keys.map { lowerKeyWeight(it.label) + if (it.primary) 2f else 0f }
+        // (844: a picture on every key of the row where they fit beside the words; the terminal has words only)
+        val icons = !(look.textKeys && look.mono) && lowerKeysTakeIcons(keys.map { it.label }, weights, maxWidth.value - 6f * (keys.size - 1) - (if (star != null) LOWER_KEY_DP + 6f else 0f), LocalDensity.current.fontScale)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((i, k) in keys.withIndex()) LowerKey(
+                look, k.id, k.label, Modifier.weight(weights[i]),
+                primary = k.primary, picked = k.picked, desc = k.desc, icon = if (icons && !k.label.startsWith("▶")) lowerKeyIcon(k.id) else null, onClick = k.run
+            )
+            star?.invoke()
+        }
     }
 }
 
@@ -349,9 +363,7 @@ internal fun CSplit(
             Box(Modifier.weight(left).fillMaxHeight(), content = device)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f - left).fillMaxHeight()) {
-                if (caption != null) CCaption(caption, look)
-                CName(g, look)
-                Spacer(Modifier.height(4.dp))
+                if (caption != null) { CCaption(caption, look); Spacer(Modifier.height(4.dp)) }
                 info()
             }
         }
@@ -384,7 +396,8 @@ internal fun LowerRead(text: String, look: LowerLook, modifier: Modifier = Modif
             }) {} else Modifier)
             .verticalScroll(scroll)
     ) {
-        Text(look.say(text), color = look.ink, fontSize = 13.sp, lineHeight = 18.sp, style = look.type(), modifier = Modifier.padding(2.dp))
+        // (844: a story is read, not shouted - the capitals stay with the captions and the keys)
+        Text(text, color = look.ink, fontSize = 13.sp, lineHeight = 18.sp, style = look.type(), modifier = Modifier.padding(2.dp))
     }
 }
 
@@ -466,21 +479,19 @@ private fun CRemote(c: StyleCtx, g: Game, look: LowerLook) {
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            CCaption("On screen", look)
-            CName(g, look)
-            LowerText(lowerFacts(c, g).joinToString("  ·  ") { it.second }, look.muted, 12.5f, look)
-            Spacer(Modifier.height(6.dp))
             // the channels: your categories, the ones round the one that is on that fit whole - a tap tunes to it
             Column(Modifier.fillMaxWidth().weight(1f).cPlate(look).padding(6.dp)) {
                 CCaption("Channels", look, Modifier.padding(horizontal = 8.dp))
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val n = if (maxHeight < LOWER_ROW_DP.dp) 0 else lowerFit(maxHeight.value, LOWER_ROW_DP, 0f)
                     val start = lowerWindowStart(c.stop, c.stops.size, n)
+                    val high = (maxHeight / minOf(n, c.stops.size).coerceAtLeast(1)).coerceIn(LOWER_ROW_DP.dp, LOWER_ROW_HIGH)
                     Column(Modifier.fillMaxWidth()) {
                         for (i in start until minOf(start + n, c.stops.size)) {
-                            CRow(look, "lh-chan-$i", "Channel ${i + 1}: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
+                            CRow(look, "lh-chan-$i", rowHeight = high, desc = "Channel ${i + 1}: ${c.stops[i].label}", on = i == c.stop, onClick = { if (i != c.stop) c.actions.category(i - c.stop) }) { ink, look ->
                                 Box(Modifier.width(40.dp)) { LowerText((i + 1).toString().padStart(2, '0'), look.muted, 13f, look, bold = true) }
-                                Box(Modifier.weight(1f)) { LowerText(c.stops[i].label, ink, 14f, look) }
+                                Box(Modifier.weight(1f)) { LowerText(c.stops[i].label, ink, 15f, look) }
+                                LowerStopMark(c.stops[i], look, i == c.stop)
                             }
                         }
                     }
@@ -519,18 +530,21 @@ private fun CCase(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     var side by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     LowerNeeds(c, g, story = side == 1)
+    val pictures = rememberLowerPictures(c, g)
+    var at by remember(g.stableKey) { mutableIntStateOf(0) }
     // (the page is tagged with its game: the one of the game before is never shown on this one, not for a frame)
     val loaded by produceState<Pair<String, android.graphics.Bitmap?>?>(null, g.stableKey, side) {
         value = if (side != 2) null else g.stableKey to withContext(Dispatchers.IO) { runCatching { com.shelf.launcher.data.ManualLinks.firstPage(context, g) }.getOrNull() }
     }
     val page = loaded?.takeIf { it.first == g.stableKey }?.second
-    val sides = listOf("Front", "Back", "Manual").mapIndexed { i, word -> CKey("lh-side-$i", word, picked = side == i, desc = "$word of the case") { side = i } }
+    val sides = listOf("Inside", "Back", "Manual").mapIndexed { i, word -> CKey("lh-side-$i", word, picked = side == i, desc = "$word of the case") { side = i } }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Box(Modifier.weight(0.42f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                 when (side) {
-                    0 -> LowerStaged(c, g, look, wide = false, modifier = Modifier.fillMaxSize())
-                    1 -> LowerArt(c, g, look, wide = true, modifier = Modifier.fillMaxSize(), crop = false)
+                    // (844: the front stands on the main screen - this is what is in the case)
+                    0 -> LowerInside(c, g, Modifier.fillMaxSize().padding(8.dp))
+                    1 -> LowerPicture(c, g, look, Modifier.fillMaxWidth().aspectRatio(4f / 3f), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }
                     else -> page?.let {
                         androidx.compose.foundation.Image(it.asImageBitmap(), "The manual's first page", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                     } ?: Box(Modifier.fillMaxSize().cPlate(look), contentAlignment = Alignment.Center) {
@@ -540,10 +554,8 @@ private fun CCase(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.58f).fillMaxHeight()) {
-                CName(g, look)
-                Spacer(Modifier.height(4.dp))
                 when (side) {
-                    0 -> LowerFacts(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                    0 -> LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
                     1 -> LowerRead(lowerBackText(c.state.metadata[g.stableKey]), look, Modifier.fillMaxWidth().weight(1f))
                     else -> {
                         LowerRead(
@@ -580,26 +592,24 @@ private val LOWER_SHEETS = setOf("cue", "gdi", "ccd", "mds", "m3u", "m3u8")
 
 @Composable
 private fun CDrive(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
-    val titles = LocalTitleOptions.current
     val path = g.romPath
     // (tagged with its file, so the size of the game before is never read as this one's)
     val sized by produceState<Pair<String?, Long>>(null to 0L, path) { value = path to if (path == null) 0L else withContext(Dispatchers.IO) { runCatching { lowerFileSize(java.io.File(path)) }.getOrDefault(0L) } }
     val bytes = sized.takeIf { it.first == path }?.second ?: 0L
     val running = g.stableKey in com.shelf.launcher.data.RunningGames.keys
-    val last = c.lastPlayed(g)
     CSplit(
         c, g, look, tall,
         extras = listOf(CKey("lh-options", "Options") { c.actions.options(g) }, CKey("lh-saves", "Saves") { c.actions.sync(g) }, cAchievements(c, g), cDetails(c, look)),
-        caption = if (running) "In the drive - running" else "In the drive",
-        device = { LowerStaged(c, g, look, wide = false, modifier = Modifier.fillMaxSize()) }
+        caption = if (running) "Its case - the disc is running" else "Its case",
+        // (844: the disc turns on the main screen; the case it came out of lies here)
+        device = { LowerInside(c, g, Modifier.fillMaxSize().padding(8.dp), case = true) }
     ) {
-        LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
-            CFact("System", titles.console(g.platform), look)
+        LowerWholeRows(Modifier.fillMaxWidth()) {
             CFact("Media", path?.substringAfterLast('/') ?: "Installed app", look)
             if (bytes > 0L) CFact("Size", lowerBytes(bytes), look)
-            CFact("Played", stylePlaytime(c.playtime(g), played = last != null), look)
-            c.progress(g)?.let { (e, t) -> CFact("Achievements", "$e of $t", look) }
         }
+        Spacer(Modifier.height(4.dp))
+        LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
     }
 }
 
@@ -630,7 +640,7 @@ private fun CDeck(c: StyleCtx, g: Game, look: LowerLook) {
             Column(Modifier.weight(0.58f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("High scores - time played", look, Modifier.padding(horizontal = 8.dp))
                 if (scores.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText("No scores yet. Play a game to set one.", look.muted, 13f, look, lines = 2) }
-                else CList(scores.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
+                else CList(scores.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f), upTo = LOWER_ROW_HIGH) { n ->
                     scores[n].let { i ->
                         val game = c.games[i]
                         CRow(look, "lh-score-$n", "${lowerRank(n + 1)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
@@ -643,10 +653,7 @@ private fun CDeck(c: StyleCtx, g: Game, look: LowerLook) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.42f).fillMaxHeight()) {
-                CCaption("Player 1", look)
-                CName(g, look)
-                Spacer(Modifier.height(4.dp))
-                LowerFacts(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -706,15 +713,14 @@ private fun CVault(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.44f).fillMaxHeight()) {
-                CName(g, look)
-                Spacer(Modifier.height(4.dp))
-                LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
+                LowerWholeRows(Modifier.fillMaxWidth()) {
                     val status = capsule?.status
                     CFact("Cloud", lowerSyncWord(status?.state, status?.lastSuccessAt ?: 0L, now - (status?.lastSuccessAt ?: now)), look)
                     capsule?.lastSaved?.takeIf { it > 0L }?.let { CFact("Last saved", lowerAgo(now - it), look) }
-                    CFact("Played", stylePlaytime(c.playtime(g), played = c.lastPlayed(g) != null), look)
                     saves.firstOrNull()?.where?.takeIf { it.isNotBlank() }?.let { CFact("Kept in", it, look) }
                 }
+                Spacer(Modifier.height(4.dp))
+                LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))

@@ -92,10 +92,10 @@ internal class ThorFixes843RoboTest {
 
     /** D628: rarity words and the meter on a pale window. */
     @Test fun achievementsReadOnAPaleWindow() {
-        val tones = HashMap<String, Color>(); var c: com.shelf.launcher.ui.theme.ShelfColors? = null; var empty = Color.White; var rim = Color.White
+        var lit = Color.White; val tones = HashMap<String, Color>(); var c: com.shelf.launcher.ui.theme.ShelfColors? = null; var empty = Color.White; var rim = Color.White
         compose.setContent { key(layout) { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = AppTheme.EMBER) { WindowColors(WindowLook.current()) {
             c = com.shelf.launcher.ui.theme.ShelfTheme.colors
-            val lit = com.shelf.launcher.ui.theme.ShelfTheme.accent.copy(alpha = 0.28f)
+            lit = com.shelf.launcher.ui.theme.ShelfTheme.accent.copy(alpha = 0.28f)
             for (r in AchRarity.entries) tones[r.label] = r.color.onWindow(over = lit)
             empty = inkTint(0.06f).compositeOver(inkTint(0.08f).compositeOver(c!!.surface)); rim = inkTint(0.35f).compositeOver(c!!.surface)
         }
@@ -105,7 +105,13 @@ internal class ThorFixes843RoboTest {
         for (l in HomeLayout.entries) {
             go(l, 6); val s = c!!.surface
             if (pictures && l in listOf(HomeLayout.BUBBLES, HomeLayout.CARDS, HomeLayout.MAGAZINE, HomeLayout.TERMINAL)) { frames(60); save(dialog(), "ach_$l") }
-            if (s.luminance() <= 0.5f) { if (tones.getValue("Rare") != AchRarity.RARE.color) bad += "$l: a dark window's colours changed"; continue }
+            if (s.luminance() <= 0.5f) { 
+                // (844: left alone where they read on the lit row too, else lightened until they do)
+                val row = lit.compositeOver(s)
+                for (r in AchRarity.entries) { val v = tones.getValue(r.label)
+                    if (v != r.color && minOf(contrastRatio(r.color, row), contrastRatio(r.color, s), contrastRatio(r.color, c!!.surfaceRaised)) >= DARK_TONE) bad += "$l: ${r.label} changed on a dark window"
+                    if (contrastRatio(v, row) < 3f) bad += "$l: ${r.label} on a lit row ${"%.2f".format(contrastRatio(v, row))}" }
+                continue }
             pale++
             for ((k, v) in tones) { val r = contrastRatio(v, s); if (r < 4.5f) bad += "$l: $k ${"%.2f".format(r)}" }
             contrastRatio(empty, s).let { if (it < 1.35f) bad += "$l: empty cells ${"%.2f".format(it)}" }
@@ -135,6 +141,8 @@ internal class ThorFixes843RoboTest {
             go(l, 8); val b = hardwareShot(host!!); val k = look!!; val on = k.onLit()
             for (y in listOf(20)) { val f = Color(b.getPixel(100, y))
                 for ((w, i) in listOf("title" to on.ink, "small" to on.muted, "points" to on.accent)) contrastRatio(i.compositeOver(f), f).let { if (it < 2.9f) bad += "$l: a lit row's $w at $y ${"%.2f".format(it)}" } }
+            // (844, D633: a lit key's own word, at its top, middle and foot - its fill is often two tones)
+            for (y in listOf(3, 20, 36)) { val f = Color(b.getPixel(100, y)); contrastRatio(k.btnOnInk.compositeOver(f), f).let { if (it < 3f) bad += "$l: a lit key's word at $y ${"%.2f".format(it)}" } }
             if (k.ink.luminance() < 0.5f) {
                 contrastRatio(k.ink, androidx.compose.ui.graphics.lerp(k.base, k.ink, 0.14f)).let { if (it < 4.5f) bad += "$l: a missing cover's name ${"%.2f".format(it)}" }
                 save(Bitmap.createBitmap(b, 0, 40, 553, 482), "nocover_$l")

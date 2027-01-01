@@ -96,7 +96,7 @@ internal fun TipsDialog(game: Game, tips: RaGameTips, onDismiss: () -> Unit, onO
                     ) {
                         Text(
                             (c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: ""),
-                            color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                            color = winAccentInk(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             cleanComment(c.CommentText.orEmpty()),

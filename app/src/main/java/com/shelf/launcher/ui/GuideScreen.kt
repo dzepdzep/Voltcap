@@ -522,7 +522,7 @@ private fun MissablesBody(report: MissableReport, spoiler: SpoilerLevel) {
 
 /** A tall, scrolling pick list (guides or sections) that a controller can walk through. */
 @Composable
-private fun GuidePickDialog(
+internal fun GuidePickDialog(
     title: String,
     entries: List<Triple<String, String, String?>>,
     currentId: String?,
@@ -534,12 +534,13 @@ private fun GuidePickDialog(
     val sounds = LocalUiSounds.current
     Dialog(onDismissRequest = { sounds?.play(UiSound.BACK); onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveDialogWindow()
-        Column(
+        val look = WindowLook.current() // 844 (D632): the home layout's window
+        WindowColors(look) { Column(
             Modifier
                 .fillMaxWidth(0.8f)
                 .fillMaxHeight(0.85f)
-                .clip(RoundedCornerShape(20.dp))
-                .background(ShelfTheme.colors.surface)
+                .then(if (look == WindowLook.Style.OWN) Modifier.clip(RoundedCornerShape(20.dp)).background(ShelfTheme.colors.surface)
+                    else Modifier.windowFrame(look, uiRounded(WindowLook.corner(look, 20.dp, true, com.shelf.launcher.data.Features.pixelUi.value, WindowLook.layoutCorner()))))
                 .onKeyEvent { e ->
                     if (e.type == KeyEventType.KeyDown && (e.key == Key.ButtonB || e.key == Key.Back)) { onDismiss(); true } else false
                 }
@@ -552,6 +553,6 @@ private fun GuidePickDialog(
                     GuideRow((if (id == currentId) "● " else "") + label, sub) { onPick(id) }
                 }
             }
-        }
+        } }
     }
 }

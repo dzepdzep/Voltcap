@@ -436,8 +436,8 @@ fun ShelfDialog(
     // false → the body is a plain height-bounded Column (no verticalScroll) so it can host a lazy list.
     scrollable: Boolean = true,
     // Update 493 (Layout-aware windows, phase 1): true → the frame follows the home layout when that's switched on
-    // (WindowLook). Only the windows that ask for it; every other popup keeps its frame.
-    layoutAware: Boolean = false,
+    // (WindowLook). 844 (D632): every popup, as the menus and Settings do - Save sync and "No manual yet" stayed brown in Terminal.
+    layoutAware: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("ShelfDialog")
@@ -692,6 +692,20 @@ internal fun ShelfCard(content: @Composable ColumnScope.() -> Unit) {
             .padding(com.shelf.launcher.ui.theme.Ds.gap(16f)),
         content = content
     )
+}
+
+/**
+ * 844 (D632): the frame of a popup that is one card: the window of the home layout it opens over, as Settings and the game windows have it.
+ * Without one (the switch off, a layout without a look of its own) exactly [ShelfCard].
+ */
+@Composable
+internal fun PopupCard(content: @Composable ColumnScope.() -> Unit) {
+    val style = WindowLook.current()
+    if (style == WindowLook.Style.OWN) { ShelfCard(content); return }
+    com.shelf.launcher.Breadcrumbs.mark("PopupCard")
+    val square = com.shelf.launcher.data.Features.pixelUi.value
+    val shape = uiRounded(WindowLook.corner(style, if (square) 0.dp else 16.dp, true, square, WindowLook.layoutCorner()))
+    WindowColors(style) { Column(Modifier.fillMaxWidth().windowFrame(style, shape).padding(com.shelf.launcher.ui.theme.Ds.gap(16f)), content = content) }
 }
 
 @Composable

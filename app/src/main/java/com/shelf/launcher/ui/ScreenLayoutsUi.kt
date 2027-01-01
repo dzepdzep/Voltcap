@@ -307,7 +307,7 @@ private fun ruleTargetName(rule: ScreenRule, gameNames: Map<String, String>): St
 
 /** Make or change one of your own layouts. */
 @Composable
-private fun LayoutEditorDialog(
+internal fun LayoutEditorDialog(
     initial: ScreenLayout,
     setup: ScreenSetup,
     onSave: (ScreenLayout) -> Unit,

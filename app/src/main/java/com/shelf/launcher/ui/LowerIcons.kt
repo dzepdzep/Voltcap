@@ -1,0 +1,118 @@
+package com.shelf.launcher.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.SdCard
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.shelf.launcher.data.Game
+
+/* 844 (owner: "wherever you can use icons and not too much blandness and empty spaces"): the lower screen's small pictures, one place for all. */
+
+/** The picture on a key, by the key's id; null: the word stands alone. */
+internal fun lowerKeyIcon(id: String): ImageVector? = when (id) {
+    "lh-play" -> Icons.Filled.PlayArrow
+    "lh-details" -> Icons.Filled.Info
+    "lh-ach", "lh-hub" -> Icons.Filled.EmojiEvents
+    "lh-find", "lh-search" -> Icons.Filled.Search
+    "lh-sort" -> Icons.AutoMirrored.Filled.Sort
+    "lh-stats" -> Icons.Filled.BarChart
+    "lh-options" -> Icons.Filled.Tune
+    "lh-saves", "lh-sync" -> Icons.Filled.Sync
+    "lh-vault" -> Icons.Filled.Save
+    "lh-cloud" -> Icons.Filled.Cloud
+    "lh-manual" -> Icons.AutoMirrored.Filled.MenuBook
+    else -> null
+}
+
+/** The picture before a fact, by what it is a fact of. */
+internal fun lowerFactIcon(label: String): ImageVector? = when (label) {
+    "Main story", "Your story" -> Icons.Filled.AutoStories
+    "Everything" -> Icons.Filled.DoneAll
+    "Critics", "Metacritic", "Favorites" -> Icons.Filled.Star
+    "Made by" -> Icons.Filled.Groups
+    "Published by" -> Icons.Filled.Business
+    "Released" -> Icons.Filled.Event
+    "Genre" -> Icons.Filled.Category
+    "Media", "Kept in" -> Icons.Filled.Folder
+    "Size" -> Icons.Filled.SdCard
+    "Cloud", "Cloud saves" -> Icons.Filled.Cloud
+    "Played" -> Icons.Filled.SportsEsports
+    "Time", "All together" -> Icons.Filled.AccessTime
+    "Storage" -> Icons.Filled.Storage
+    "Account" -> Icons.Filled.Person
+    "Notifications" -> Icons.Filled.Notifications
+    "Music" -> Icons.Filled.MusicNote
+    "Settings" -> Icons.Filled.Settings
+    "Saves" -> Icons.Filled.Inventory2
+    else -> null
+}
+
+/** 844 (pure): do the keys of a row have room for their pictures - all of them, or none (a row with some looks like a mistake)? [room] dp for all keys. */
+internal fun lowerKeysTakeIcons(labels: List<String>, weights: List<Float>, room: Float, fontScale: Float): Boolean {
+    val all = weights.sum().coerceAtLeast(1f)
+    return labels.indices.all { room * weights[it] / all >= labels[it].length * 8.6f * fontScale + 16f + 24f }
+}
+
+/** A game's small picture in a row: its cover, else a controller on a plate. */
+@Composable
+internal fun LowerThumb(c: StyleCtx, g: Game, look: LowerLook, side: Dp) {
+    val url = c.cover(g) ?: c.wide(g)
+    Box(Modifier.size(side).clip(RoundedCornerShape(look.mediaCorner.coerceIn(0.dp, 6.dp))).background(look.ink.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+        if (url != null) LowerImage(url, look, Modifier.fillMaxSize())
+        else Icon(Icons.Filled.SportsEsports, null, tint = look.muted, modifier = Modifier.size(side * 0.62f))
+    }
+}
+
+/** A category's mark: the console's own logo in one colour, else its icon. */
+@Composable
+internal fun LowerStopMark(stop: StyleStop, look: LowerLook, on: Boolean) = Box(Modifier.size(34.dp, 22.dp), contentAlignment = Alignment.Center) {
+    StopMark(stop, if (on) look.accent else look.muted, Modifier.size(32.dp, 18.dp), Modifier.size(20.dp), Modifier.size(34.dp, 22.dp))
+}
+
+/** A tile's picture on a round plate in the accent. */
+@Composable
+internal fun LowerBadge(icon: ImageVector, look: LowerLook, lit: Boolean, side: Dp) {
+    val round = look.corner > 0.dp
+    Box(Modifier.size(side).clip(if (round) CircleShape else RoundedCornerShape(0.dp)).background((if (lit) look.btnOnInk else look.accent).copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = if (lit) look.btnOnInk else look.accent, modifier = Modifier.size(side * 0.58f))
+    }
+}

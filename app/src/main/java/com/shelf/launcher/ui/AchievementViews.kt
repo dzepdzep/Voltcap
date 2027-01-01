@@ -101,10 +101,14 @@ internal enum class AchRarity(val label: String, val color: Color) {
 @Composable
 internal fun Color.onWindow(min: Float = 4.5f, over: Color? = null): Color {
     val c = ShelfTheme.colors
-    if (c.surface.luminance() <= 0.5f) return this
     val grounds = listOfNotNull(c.surface, c.surfaceRaised, over?.compositeOver(c.surface))
+    // (844: on a dark one only what can hardly be read is lightened - "Rare" on a lit row of the terminal's green)
+    if (c.surface.luminance() <= 0.5f) return androidx.compose.runtime.remember(this, grounds) { if (grounds.all { com.shelf.launcher.ui.theme.contrastRatio(this, it) >= DARK_TONE }) this else legibleOn(DARK_TONE + 0.1f, grounds) }
     return androidx.compose.runtime.remember(this, min, grounds) { legibleOn(min + 0.1f, grounds) }
 }
+
+/** 844: how well a tone must read on a dark window before it is left alone (the row the D-pad is on is lighter by another step). */
+internal const val DARK_TONE = 4.2f
 
 private fun pctText(p: Float): String = when {
     p <= 0f -> "0%"

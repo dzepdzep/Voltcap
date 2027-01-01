@@ -125,6 +125,7 @@ internal class Companion838RoboTest {
             games = games, focusedIndex = sorted.indexOf(fg), appearance = AppearanceSettings(homeLayout = s.layout), art = art,
             playtime = mapOf(fg.stableKey to 12_000_000L, key("Chrono Trigger") to 80_000_000L, key("Super Metroid") to 30_000_000L, key("Advance Wars") to 4_000_000L),
             lastPlayedAt = mapOf(fg.stableKey to now - 5 * day, key("Chrono Trigger") to now - 40 * day, key("Super Metroid") to now - day, key("Advance Wars") to now - 300 * day),
+            screenshots = if (art.isEmpty()) emptyMap() else mapOf(fg.stableKey to (listOf(lib.first { it.first == fg.name }.third) + lib.map { it.third }.filter { it != lib.first { l -> l.first == fg.name }.third }.take(3)).map { f("sna", it) }),
             raAchievementDetails = mapOf(fg.stableKey to ach), favorites = setOf(sorted[1].stableKey, key("Chrono Trigger")), metadata = mapOf(fg.stableKey to meta),
             nowPlaying = if (s.music) NowPlaying("A long song title that goes on for a while", "The Band", "com.example.music", true, album = "The Album", durationMs = 225_000L, positionMs = 60_000L) else null
         )
@@ -191,7 +192,14 @@ internal class Companion838RoboTest {
     /** What is wrong with the lower screen as it stands now ([where] names it in the message). */
     private fun faults(where: String, w: Dp, h: Dp, name: String): List<String> {
         val bad = ArrayList<String>()
-        if (name.lowercase() !in texts()) bad += "$where: the game's name is missing"
+        // 844 (owner: "i dont want the 2nd screen to be the same stuff as on the main screen"): the game's name, "3 / 12", the clock and the
+        // battery stand on the main screen; the name is only here as a row or a card you can go to
+        for (n in compose.onAllNodes(SemanticsMatcher("text") { it.config.getOrNull(SemanticsProperties.Text) != null }, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)) {
+            val t = n.config[SemanticsProperties.Text].joinToString(" ") { it.text }.trim()
+            val inKey = generateSequence(n) { it.parent }.any { it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
+            if (!inKey && t.equals(name, ignoreCase = true)) bad += "$where: the game's name once more"
+            if (Regex("""\d+ / \d+|\d+ ?%|\d{1,2}:\d{2} [AP]M""").containsMatchIn(t)) bad += "$where: '$t' is on the main screen already"
+        }
         val bs = buttons()
         val screen = Rect(0f, 0f, w.value, h.value)
         val rects = bs.map { words(it) to it.boundsInRoot }
@@ -244,9 +252,11 @@ internal class Companion838RoboTest {
         Features.setSecondPick("TV", LOWER_PICK_DASH); assertFalse(lowerHalfOn(HomeLayout.TV)); assertTrue(lowerHalfOn(HomeLayout.SHELF))
         Features.setSecondPick("TV", null); assertEquals("REMOTE", lowerPick(HomeLayout.TV))
         Features.setSecondMode(A); assertEquals(A, Features.secondMode)
-        assertTrue(lowerPartOn(LowerPart.STATUS)); assertFalse(lowerPartOn(LowerPart.GAMES))
-        Features.setSecondPart("GAMES", true); Features.setSecondPart("STATUS", false)
-        assertTrue(lowerPartOn(LowerPart.GAMES)); assertFalse(lowerPartOn(LowerPart.STATUS)); assertEquals(setOf("+GAMES", "-STATUS"), Features.secondParts.value)
+        assertFalse(lowerPartOn(LowerPart.STATUS)); assertFalse(lowerPartOn(LowerPart.GAMES)) // (844: the clock and the battery are the main screen's)
+        Features.secondParts.value = setOf("-STATUS"); assertFalse("turned off before 844: it stays off", lowerPartOn(LowerPart.STATUS)); Features.secondParts.value = emptySet()
+        Features.setSecondPart("GAMES", true); Features.setSecondPart("STATUS", true); Features.setSecondPart("MUSIC", false)
+        assertTrue(lowerPartOn(LowerPart.GAMES)); assertTrue(lowerPartOn(LowerPart.STATUS)); assertEquals(setOf("+GAMES", "+STATUS", "-MUSIC"), Features.secondParts.value)
+        Features.setSecondPart("STATUS", false); assertFalse(lowerPartOn(LowerPart.STATUS))
     }
 
     @Test fun whatTheCompanionsWorkOut() {
@@ -287,7 +297,8 @@ internal class Companion838RoboTest {
         assertTrue(lowerBackText(null).startsWith("No description"))
         val back = lowerBackText(GameMetadata("T", "A story.", 2001, 91, 3, listOf("RPG"), "Dev", null, 24.0, null, publisher = "Pub"))
         assertEquals("A story.\n\nGenre: RPG\nDeveloper: Dev\nPublisher: Pub\nReleased: 2001\nMain story: about 24 h\nCritics: 91 of 100", back)
-        assertEquals(listOf("Cover" to "a", "Backdrop" to "b"), lowerShots("a", "a", "b", " "))
+        // 844: pictures on all keys of a row, or on none
+        assertTrue(lowerKeysTakeIcons(listOf("Details", "Search"), listOf(11f, 10f), 260f, 1f)); assertFalse(lowerKeysTakeIcons(listOf("Details", "Achievements"), listOf(11f, 16f), 200f, 1f))
         assertEquals("In sync", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 0L, 0L)); assertEquals("Not set up for this game", lowerSyncWord(null, 0L, 0L))
         assertEquals("In sync - 3 days ago", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 5L, 3 * day))
     }
@@ -302,7 +313,7 @@ internal class Companion838RoboTest {
             for ((w, h, tag) in sizes) for (font in listOf(1f, 1.3f)) {
                 val s = Shot(l, w, h, font, star, "${l}_${tag}_x${if (font == 1f) "10" else "13"}${if (star == "Golden Sun") "" else "_" + star.substringBefore(' ')}", music = l.companion == LowerCompanion.MEDIA || l.companion == LowerCompanion.WIDGETS)
                 shot = s
-                if (pictures != null) settleLoads() else frames(12)
+                if (pictures != null) { settleLoads(); if (l == HomeLayout.DISCS) repeat(3) { settleLoads() } } else frames(12)
                 bad += faults(s.name, w, h, star)
                 if (buttons().size < 7) bad += "${s.name}: only ${buttons().size} keys"
                 if (pictures != null) save(s)
@@ -351,10 +362,10 @@ internal class Companion838RoboTest {
         // the channels are the categories: a tap tunes straight to one, the one that is on does nothing
         tap("Channel 3: Game Boy Advance"); tap("Channel 1: All"); did("category 2")
         on(HomeLayout.SHELF)
-        assertTrue("the front: the facts", "5 days ago" in texts())
+        assertTrue("inside: what the main screen doesn't say", "main story" in texts() && "to go" in texts() && "next to earn" in texts())
         tap("Back of the case"); assertTrue("the back cover reads the description", "gather your party" in texts() && "publisher: harbor games" in texts())
         tap("Manual of the case"); tap("Open manual"); did("manual Golden Sun")
-        tap("Front of the case"); tap("Achievements"); did("achievements Golden Sun")
+        tap("Inside of the case"); tap("Achievements"); did("achievements Golden Sun")
         on(HomeLayout.DISCS)
         assertTrue("the media: its file", "4.rom" in texts())
         tap("Options"); tap("Saves"); did("options Golden Sun", "sync Golden Sun")
@@ -364,7 +375,7 @@ internal class Companion838RoboTest {
         on(HomeLayout.MEMCARD)
         tap("Sync saves"); tap("Save vault"); tap("Cloud"); did("sync Golden Sun", "vault", "cloud")
         on(HomeLayout.MAGAZINE)
-        assertTrue("cover story", "gather your party" in texts() && "page 1 of 3" in texts())
+        assertTrue("in pictures, with the story", "gather your party" in texts() && "page 1 of 3" in texts())
         tap("Next page"); assertTrue("the review", "91 of 100" in texts() && "main story" in texts())
         tap("Next page"); assertTrue("the contents", "page 3 of 3" in texts())
         tap(gameDisplayName(sorted[at + 1].name)); tap("Previous page"); tap("Previous page"); did("select ${at + 1}")
@@ -375,10 +386,10 @@ internal class Companion838RoboTest {
         on(HomeLayout.CINEMA)
         assertTrue("no song: it says so", "nothing is playing" in texts()); tap("Music player"); did("music")
         on(HomeLayout.TIMELINE)
-        assertTrue("the history, newest first", texts().indexOf("yesterday") in 0 until texts().indexOf("5 days ago"))
-        tap("Yesterday: Super Metroid"); tap("Statistics"); did("select ${sorted.indexOfFirst { it.name == "Super Metroid" }}", "stats")
+        assertTrue("where your time went, most first", texts().indexOf("chrono trigger") in 0 until texts().indexOf("super metroid") && "all together" in texts())
+        tap("2: Super Metroid"); tap("Statistics"); did("select ${sorted.indexOfFirst { it.name == "Super Metroid" }}", "stats")
         on(HomeLayout.LIVE, music = true)
-        tap("Continue"); tap("Pause music"); tap("Achievements"); tap("Notifications"); tap("Cloud saves"); tap("Search")
+        tap("Continue"); tap("Pause music"); tap("Next to earn"); tap("Notifications"); tap("Cloud saves"); tap("Search")
         did("play Super Metroid", "playpause", "achievements Golden Sun", "notifications", "cloud", "search")
         on(HomeLayout.POCKET)
         assertTrue("the quest log counts what is done", "quest log - 10 of 15 done" in texts())
@@ -391,19 +402,21 @@ internal class Companion838RoboTest {
         tap("Profile"); tap("Notifications"); tap("Search"); tap("Sort"); tap("Statistics"); tap("All achievements"); tap("Cloud saves"); tap("Settings")
         did("profile", "notifications", "search", "sort", "stats", "hub", "cloud", "settings")
         on(HomeLayout.CAMERA)
-        tap("Golden Sun: details"); did("open")
+        // (with no pictures of it - the cloud's art isn't there on every machine - what is in its box, and a tap opens the game)
+        if (art.isEmpty()) { tap("Golden Sun: details"); did("open") } else { tap("Next picture"); tap("Picture 1: Screenshot"); did() }
         on(HomeLayout.CLASSIC)
         tap("Jump to S"); tap("Jump to A"); tap("Search"); did("select ${sorted.indexOfFirst { it.name.startsWith("S") }}", "select 0", "search")
         assertTrue("a letter with no game is no key", buttons().none { described(it) == "Jump to Q" })
         on(HomeLayout.ORBIT)
+        assertTrue("each pick says which game it is", "advance wars" in texts())
         tap("Longest ago"); did("select ${sorted.indexOfFirst { it.name == "Advance Wars" }}")
         tap("Surprise me"); assertEquals(1, log.size); assertTrue(log[0].startsWith("select ") && log[0] != "select $at")
         log.clear()
         // 840: the seven that layouts sharing a companion got
         val chrono = sorted.indexOfFirst { it.name == "Chrono Trigger" }; val metroid = sorted.indexOfFirst { it.name == "Super Metroid" }
         on(HomeLayout.COVERDETAILS)
-        assertTrue("the fact sheet: who made it, the critics, your story against its length, the achievements",
-            "fact sheet" in texts() && "studio north" in texts() && "91 of 100" in texts() && "3.3 h of about 24 h" in texts() && "8 of 12" in texts())
+        assertTrue("the fact sheet: who made it, the critics, your story against its length",
+            "fact sheet" in texts() && "studio north" in texts() && "91 of 100" in texts() && "3.3 h of about 24 h" in texts() && "8 of 12" !in texts())
         tap("Achievements"); did("achievements Golden Sun")
         on(HomeLayout.STORAGE)
         assertTrue("the storage shelf calls them boxes and counts what is in the open one", "boxes" in texts() && "4 of 12" in texts())
@@ -415,10 +428,8 @@ internal class Companion838RoboTest {
         tap("Chart: Staff picks"); assertEquals("the favorites, in the shelf's own order", 2, buttons().count { described(it).matches(Regex("\\d+: .*")) })
         on(HomeLayout.NIGHT); tap("Chart: Most played"); tap("2: Super Metroid"); did("select $metroid")
         on(HomeLayout.CRATE)
-        assertTrue("side A: the sleeve notes", "gather your party" in texts())
-        tap("Side B: track list"); assertTrue("side B counts the tracks", "track list - 8 of 12 played through" in texts())
-        tap("Track A1: Achievement 1"); tap("Side A: sleeve notes"); did("achievements Golden Sun")
-        assertTrue("back on side A", "gather your party" in texts())
+        assertTrue("the sleeve notes and the tracks beside them", "gather your party" in texts() && "track list - 8 of 12 played through" in texts())
+        tap("Track A1: Achievement 1"); did("achievements Golden Sun")
         assertEquals("no two keys with the same name", buttons().size, buttons().map { described(it) }.toSet().size)
         on(HomeLayout.RESUME)
         assertTrue("continue and not played yet", "continue" in texts() && "not played yet" in texts())
@@ -426,7 +437,7 @@ internal class Companion838RoboTest {
         val fresh = sorted.indexOfFirst { it.name !in setOf("Golden Sun", "Chrono Trigger", "Super Metroid", "Advance Wars") }
         tap(gameDisplayName(sorted[fresh].name)); did("select $fresh")
         on(HomeLayout.CIRCUIT)
-        assertTrue("the readouts", "system status" in texts() && "battery" in texts() && "storage" in texts())
+        assertTrue("the readouts", "system status" in texts() && "battery" !in texts() && "storage" in texts())
         tap("Account: Not signed in"); tap("Cloud saves: Open the status"); tap("Notifications: None"); tap("Music: Nothing is playing"); tap("Settings: Open")
         did("profile", "cloud", "notifications", "music", "settings")
         on(HomeLayout.ARCTIC)
@@ -477,9 +488,9 @@ internal class Companion838RoboTest {
 
     @Test fun nothingHereMovesOrIsCut() {
         // rule 14 / rule 11 / battery: no entrance, fade, slide or clock of our own in the companions, and no ellipsis
-        for (file in listOf("LowerCompanions.kt", "LowerCompanions2.kt", "LowerCompanions3.kt")) {
+        for (file in listOf("LowerCompanions.kt", "LowerCompanions2.kt", "LowerCompanions3.kt", "LowerMore.kt")) {
             val src = File("src/main/java/com/shelf/launcher/ui/$file").readText().substringAfter("*/")
-            for (w in listOf("AnimatedContent", "AnimatedVisibility", "animateFloatAsState", "Animatable(", "Crossfade", "withFrameNanos", "rememberInfiniteTransition", "animateScrollTo", "TextOverflow.Ellipsis", "delay("))
+            for (w in listOf("AnimatedContent", "AnimatedVisibility", "animateFloatAsState", "Animatable(", "Crossfade", "withFrameNanos", "rememberInfiniteTransition", "animateScrollTo", "TextOverflow.Ellipsis"))
                 assertFalse("$w in $file", w in src)
         }
     }

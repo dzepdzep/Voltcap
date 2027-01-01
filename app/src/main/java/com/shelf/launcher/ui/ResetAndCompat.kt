@@ -90,7 +90,7 @@ internal fun ResetAppCard() {
     if (ask != 0) {
         Dialog(onDismissRequest = { ask = 0 }) {
             ImmersiveDialogWindow()
-            ShelfCard {
+            PopupCard {
                 Column(Modifier.padding(4.dp)) {
                     SectionLabel(if (ask == 1) "Reset all settings?" else "Reset everything?")
                     MutedNote(

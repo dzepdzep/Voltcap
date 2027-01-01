@@ -87,7 +87,7 @@ internal fun UpdatePromptHost(canShow: Boolean) {
 
 /** Update 202: the question itself, in Voltcap's own dialog look. */
 @Composable
-private fun UpdatePromptDialog(release: AppUpdates.Release) {
+internal fun UpdatePromptDialog(release: AppUpdates.Release) {
     val context = LocalContext.current
     val st = AppUpdates.state.value
     val version = release.tag.removePrefix("v").removePrefix("V")

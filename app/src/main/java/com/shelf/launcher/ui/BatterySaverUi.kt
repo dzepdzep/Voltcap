@@ -158,7 +158,7 @@ internal fun BatterySaverPopup(onDismiss: () -> Unit) {
     val maxH = screenSizeDp().height * 0.92f
     Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveDialogWindow()
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(0.9f).heightIn(max = maxH)) { ShelfCard {
+        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(0.9f).heightIn(max = maxH)) { PopupCard {
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 SectionLabel("Battery saver")
                 BatterySaverSettings()
@@ -180,7 +180,7 @@ internal fun BatterySaverIntroDialog(onSettings: () -> Unit, onDismiss: () -> Un
     val maxH = screenSizeDp().height * 0.92f
     Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveDialogWindow()
-        Column(Modifier.widthIn(max = 760.dp).fillMaxWidth(0.88f).heightIn(max = maxH)) { ShelfCard {
+        Column(Modifier.widthIn(max = 760.dp).fillMaxWidth(0.88f).heightIn(max = maxH)) { PopupCard {
             SectionLabel("Voltcap saves your battery")
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Text(

@@ -333,7 +333,7 @@ private fun AppTile(
             }
             .clip(tileShape)
             .background(if (lifted) ShelfTheme.accent.copy(alpha = 0.30f) else ShelfTheme.colors.surfaceRaised.copy(alpha = 0.55f))
-            .border(if (lifted) 2.dp else 1.dp, if (lifted) ShelfTheme.accent else Color.White.copy(alpha = 0.06f), tileShape)
+            .border(if (lifted) 2.dp else 1.dp, if (lifted) ShelfTheme.accent else winTint(0.06f), tileShape)
             .shelfClickable(tileShape) { onClick() }
             .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally

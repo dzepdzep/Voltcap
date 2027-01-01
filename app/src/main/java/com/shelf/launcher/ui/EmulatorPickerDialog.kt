@@ -267,7 +267,7 @@ private fun AppRow(
                     when {
                         isCurrent -> ShelfTheme.accent
                         highlighted -> ShelfTheme.secondary
-                        else -> Color.White.copy(alpha = 0.2f)
+                        else -> winTint(0.2f)
                     }
                 )
         )

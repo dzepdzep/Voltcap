@@ -352,7 +352,7 @@ internal fun YearRecapDialog(
  * a game; games always count), each one switched in or out of every recap.
  */
 @Composable
-private fun RecapAppsDialog(
+internal fun RecapAppsDialog(
     period: YearRecap.Period,
     byKey: Map<String, Game>,
     nameOf: (String?) -> String,

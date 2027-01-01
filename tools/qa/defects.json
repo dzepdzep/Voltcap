@@ -7461,10 +7461,10 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open: a game never played is still started (31 Dec 2026, AYN Thor, qa-843-2f0baf8)",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
    "found": "2026-12-31 cloud code review of 838 - 840 (owner asked)",
    "evidence": "LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame; docs/qa-evidence/hw-20261231-843/RESULTS.md",
-   "fix": "Only \"Start this game once\" starts it; the others open its details.",
+   "fix": "842: only \"Start this game once\" starts it. 844: for a game never played too - the quest says itself whether it starts the game (LowerQuest.starts). Test: LowerFixes842RoboTest.onlyTheFirstQuestStartsTheGame.",
    "hardware_843": "Tap on 'One hour in', never played: startGame asked for (blocked). LowerCompanions2.kt: all three rows play while lastPlayed is null. A played game NOT TESTED."
   },
   {
@@ -7546,10 +7546,10 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
    "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt; app/src/main/java/com/shelf/launcher/ui/SaveSyncUi.kt",
-   "fix": "none yet"
+   "fix": "844: ShelfDialog and the shared popup card take the layout's window by default; white writing made for a dark window takes the window's ink. Test: Dialogs844RoboTest (every popup, words at 3 : 1 or better), PopupRest844RoboTest."
   },
   {
    "id": "D633",
@@ -7557,10 +7557,43 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
    "found": "31 Dec 2026, AYN Thor, qa-843-2f0baf8, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20261231-843/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
-   "fix": "none yet"
+   "fix": "844: a lit key's word takes the ink that reads on it. Test: ThorFixes843RoboTest.litRowsAndMissingCoversReadOnTheLowerScreen."
+  },
+  {
+   "id": "D634",
+   "title": "A popup with a long name in Pocket camera's typeface never came to rest: the name's box was measured over and over",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "found": "2026-12-31 cloud, while checking D632 (HomeAddSheet on CAMERA)",
+   "evidence": "PopupRest844RoboTest; TextLoop844RoboTest",
+   "fix": "844: the text decides once per width whether it slides (SlideRoom, steadyRoom)."
+  },
+  {
+   "id": "D635",
+   "title": "The lower screen repeats the main one (name, cover, played, achievements, clock, battery, category, 3 / 12) and stands in another colour world than its layout",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "found": "2026-12-31, the owner: \"i dont want the 2nd screen to be the same stuff as on the main screen, i want it to be more like a continuation of it\"",
+   "evidence": "cloud pairs of all 47 layouts, main screen above lower screen (StatusGallery791 thor mode + Companion838)",
+   "fix": "844: LowerGround.kt (the home's own scene runs on below, still), LowerMore.kt (pictures, story left, next achievement), every companion without its repeats. Test: Continue844RoboTest, Companion838RoboTest (no lower screen says the name, a clock, a battery or a place again)."
+  },
+  {
+   "id": "D636",
+   "title": "Achievements on a dark window: the rarity words on the lit row can hardly be read (Terminal: 'Rare' 2.99 : 1)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (844), waits for the hardware check (HW-61 step 13)",
+   "found": "2027-01-01 cloud, Dialogs844RoboTest on TERMINAL",
+   "evidence": "Dialogs844RoboTest (fails before, passes after); ThorFixes843RoboTest in every layout",
+   "fix": "844: onWindow lightens a tone that reads under 4.2 : 1 on the row; the ones that read stay as they are."
   }
  ]
 }

@@ -1080,7 +1080,7 @@ internal fun GameLookPopup(appearance: AppearanceSettings, onChange: (Appearance
         ImmersiveDialogWindow()
         val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp
         Box(Modifier.heightIn(max = maxH)) {
-            ShelfCard {
+            PopupCard {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     LookChooser(appearance, onChange, enabled = layoutOwnLook(appearance.homeLayout) == null)
                     Chip("Close", onClick = onDismiss)

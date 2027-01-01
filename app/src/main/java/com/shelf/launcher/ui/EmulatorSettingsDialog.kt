@@ -91,7 +91,7 @@ internal fun EmulatorRows(
                     Text(com.shelf.launcher.data.ConsoleNames.label(platform), color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Text(
                         assigned ?: "Not set — select to choose",
-                        color = if (assigned != null) ShelfTheme.textMuted else ShelfTheme.accent,
+                        color = if (assigned != null) ShelfTheme.textMuted else winAccentInk(),
                         fontSize = 12.sp
                     )
                 }

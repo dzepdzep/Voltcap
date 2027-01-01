@@ -166,8 +166,11 @@ internal fun windowTokens(
     val lightLook = light
     val panels = listOf(surface, raised)
     val ink = ink0.legibleOn(7f, listOf(surface)).legibleOn(4.5f, panels)
-    val muted = (muted0 ?: lerp(ink, surface, 0.28f)).legibleOn(4.5f, panels)
     val acc = legibleArtAccent(accent, surface, raised)
+    // (844, D632: on a pale window the small words also stand on a lit row and on a panel's darker foot: 2.8 to 1 there on the Channel grid)
+    val muted = (muted0 ?: lerp(ink, surface, 0.28f)).legibleOn(4.5f, panels).let { m ->
+        if (lightLook) m.legibleOn(3.6f, listOf(lerp(surface, acc, 0.24f), lerp(raised, Color.Black, 0.15f))) else m
+    }
     val onAcc = textOn(acc, Color.White)
     val track = lerp(surface, ink, if (lightLook) 0.16f else 0.22f)
     val outline = lerp(surface, ink, 0.5f).legibleOn(3f, listOf(surface)).legibleOn(2f, listOf(track))
@@ -336,6 +339,21 @@ internal fun winTint(alpha: Float): Color =
     // (838: a layout's own family can be pale or dark - the line is its writing colour, stronger only on a pale ground)
     else if (LocalWindowStyle.current == WindowLook.Style.LAYOUT) ShelfTheme.colors.let { c -> c.textPrimary.copy(alpha = (alpha * if (c.surface.luminance() > 0.5f) 1.8f else 1f).coerceAtMost(1f)) }
     else Color.White.copy(alpha = alpha)
+
+/** 844 (D632): what was plain white writing or a white mark, in the ink of the window it stands in (a pale layout's window hid it); white everywhere else. */
+@Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun winInk(alpha: Float = 1f): Color = (if (LocalWindowStyle.current.colored) ShelfTheme.colors.textPrimary else Color.White).copy(alpha = alpha)
+
+/** 844 (D632): SMALL writing in the accent: deep enough to read on a coloured window's panels, their darker foot too; the accent itself everywhere else. */
+@Composable
+internal fun winAccentInk(): Color {
+    if (!LocalWindowStyle.current.colored) return ShelfTheme.accent
+    val c = ShelfTheme.colors
+    return androidx.compose.runtime.remember(c.accent, c.surface, c.surfaceRaised) {
+        c.accent.copy(alpha = 1f).legibleOn(4.5f, listOf(c.surface, c.surfaceRaised, if (c.surface.luminance() > 0.5f) lerp(c.surfaceRaised, Color.Black, 0.15f) else c.surfaceRaised))
+    }
+}
 
 /**
  * Update 496 (phase 3): the rim of a window that draws its own scene inside (the Save Vault) — only the frame follows

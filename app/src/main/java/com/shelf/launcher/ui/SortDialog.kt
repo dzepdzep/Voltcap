@@ -42,11 +42,11 @@ fun SortDialog(
     val active: SortMode? = override ?: if (keepsOwnOrder) null else globalMode
     ShelfMenuDialog(
         title = "Sort games",
-        subtitle = "This category: $categoryName",
+        subtitle = categoryName,
         onDismiss = onDismiss,
         icon = Icons.Filled.Sort
     ) {
-        SectionLabel("This category: $categoryName")
+        SectionLabel("This category")
         RadioLine(
             label = "Use default",
             selected = override == null,

@@ -75,7 +75,7 @@ internal fun InspectChoiceDialog(onDone: () -> Unit) {
                 runCatching { first.requestFocus() }
             }
         }
-        Column(Modifier.widthIn(max = 760.dp).fillMaxWidth(0.88f).heightIn(max = maxH)) { ShelfCard {
+        Column(Modifier.widthIn(max = 760.dp).fillMaxWidth(0.88f).heightIn(max = maxH)) { PopupCard {
             SectionLabel("Cartridges, discs and cases in the game window")
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Text(

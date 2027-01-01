@@ -214,7 +214,7 @@ private fun HubGameRow(title: String, icon: String?, line: String, note: String?
         Modifier.fillMaxWidth().clip(shape).shelfClickable(shape) { onClick() }.padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(44.dp).clip(uiRounded(8.dp)).background(Color.White.copy(alpha = 0.06f))) {
+        Box(Modifier.size(44.dp).clip(uiRounded(8.dp)).background(winTint(0.06f))) {
             if (icon != null) AsyncImage(model = icon, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp))
             else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = Ds.gold.copy(alpha = 0.8f), modifier = Modifier.align(Alignment.Center).size(24.dp)) // (829: never an empty square)
         }
@@ -230,14 +230,14 @@ private fun HubGameRow(title: String, icon: String?, line: String, note: String?
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Box(Modifier.fillMaxWidth().height(4.dp).clip(uiRounded(2.dp)).background(Color.White.copy(alpha = 0.12f))) {
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(uiRounded(2.dp)).background(winTint(0.12f))) {
                 Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(if (fraction >= 1f) Ds.gold else ShelfTheme.accent))
             }
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
             FullText(line, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
-            if (note != null) FullText(note, color = if (note == "Mastered") Ds.gold else ShelfTheme.accent, fontSize = 11.sp, maxLines = 1, reserve = false)
+            if (note != null) FullText(note, color = if (note == "Mastered" && LocalWindowStyle.current.colored) ShelfTheme.colors.textPrimary else if (note == "Mastered") Ds.gold else winAccentInk(), fontSize = 11.sp, maxLines = 1, reserve = false)
         }
     }
 }

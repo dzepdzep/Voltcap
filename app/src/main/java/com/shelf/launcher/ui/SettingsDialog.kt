@@ -5545,7 +5545,7 @@ private fun ProgressRow(entry: RaCompletionEntry, onClick: (() -> Unit)? = null)
                     modifier = Modifier.weight(1f, fill = false))
                 if (award != null) {
                     Spacer(Modifier.width(6.dp))
-                    Text(award.label.uppercase(), color = ShelfTheme.accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text(award.label.uppercase(), color = winAccentInk(), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Text(entry.ConsoleName ?: "", color = ShelfTheme.textMuted, fontSize = 11.sp)
@@ -5602,7 +5602,7 @@ private fun AwardRow(entry: RaCompletionEntry, onClick: (() -> Unit)? = null) {
                 .background(tint.copy(alpha = 0.18f))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         ) {
-            Text(award.label, color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(award.label, color = tint.onWindow(), fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
     }
@@ -6004,13 +6004,13 @@ private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (App
 
 /** Pick the screensaver's theme: every animated theme (music themes only for [music]), with its badge. */
 @Composable
-private fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
+internal fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     // Update 125: every theme can be the screensaver, the music visualizers too (they move with the music; without
     // music they idle along). The fitting ones come first.
     val themes = remember(music) { AppTheme.values().sortedBy { if (it.motif.reactive == music) 0 else 1 } }
     Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        ShelfCard {
+        PopupCard {
             SectionLabel(if (music) "Music theme for the screensaver" else "Theme for the screensaver")
             androidx.compose.foundation.lazy.LazyColumn(Modifier.height(420.dp)) {
                 item {

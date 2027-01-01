@@ -357,7 +357,7 @@ fun ArtworkPickerDialog(
                             Modifier
                                 .size(if (label == "Spine") 30.dp else 72.dp, 100.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color.White.copy(alpha = 0.06f))
+                                .background(winTint(0.06f))
                                 .border(if (selected) 3.dp else 0.dp, if (selected) ShelfTheme.accent else Color.Transparent, RoundedCornerShape(8.dp))
                                 .shelfClickable(RoundedCornerShape(8.dp)) { onSetPhysical(label, url) }
                         ) {
@@ -483,7 +483,7 @@ private fun ArtSlotSection(
                         Modifier
                             .size(spec.itemWidth, spec.itemHeight)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color.White.copy(alpha = 0.06f))
+                            .background(winTint(0.06f))
                             .border(
                                 if (selected) 3.dp else 0.dp,
                                 if (selected) ShelfTheme.accent else Color.Transparent,

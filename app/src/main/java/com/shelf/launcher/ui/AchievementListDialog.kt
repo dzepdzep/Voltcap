@@ -597,7 +597,7 @@ internal fun AchFoldHeader(title: String, open: Boolean, count: String? = null, 
             .padding(horizontal = 6.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title.uppercase(), color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        Text(title.uppercase(), color = winAccentInk(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         if (count != null) { Spacer(Modifier.width(6.dp)); Text(count, color = ShelfTheme.textMuted, fontSize = 10.sp) }
         Spacer(Modifier.weight(1f))
         AchChevron(open, ShelfTheme.textMuted)

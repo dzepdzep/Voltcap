@@ -23,8 +23,7 @@ import com.shelf.launcher.data.HomeLayout
  *
  *  - a STAGE for the picture ([lowerStage]): where it stands and what stands round it - the TV room's set with its console
  *    under it, the record half out of its sleeve in the crate, the cabinet's marquee, stick and buttons, the shelf's plank ...
- *  - a BACKDROP for the whole half ([lowerBackdrop]): the lamp's glow, the terminal's scanlines, the board's traces - faint
- *    enough that every word on it reads as before.
+ *  - the ground under it all is the home's own room since 844 (LowerGround.kt).
  *
  * All of it is set dressing in the layout's own colours (the look's ink / accent, or the layout's fixed wood / card / metal):
  * generic shapes drawn for Voltcap - no console's, maker's or game's own shape, mark or label, and NOT a media model (R25: the
@@ -803,95 +802,6 @@ internal fun lowerStage(layout: HomeLayout): LowerStage? = when (layout) {
     HomeLayout.BLADES -> StageBlade
     HomeLayout.ARCTIC -> StageFrost
     else -> null
-}
-
-// ---- the backdrops ----------------------------------------------------------------------------------------------------------
-
-/** Faint lines across the half, [step] dp apart. */
-private fun DrawScope.scanlines(c: Color, step: Float) {
-    var y = 0f
-    while (y < size.height) { drawLine(c, Offset(0f, y), Offset(size.width, y), 1f); y += step * density }
-}
-
-/** 837: the still backdrop of [layout]'s half, over its panel and under everything on it. Faint: the words on it read as before. */
-internal fun DrawScope.lowerBackdrop(layout: HomeLayout, look: LowerLook) {
-    val w = size.width; val h = size.height; val d = density
-    when (layout) {
-        // the lamp beside the set
-        HomeLayout.TV -> drawRect(Brush.radialGradient(listOf(Color(0xFFFF9A3D).copy(alpha = 0.2f), Color.Transparent), Offset(0f, h * 0.3f), w * 0.75f))
-        // the shelf's uprights
-        HomeLayout.SHELF -> for (x in listOf(0f, w - 5 * d)) drawRect(Color.Black.copy(alpha = 0.22f), Offset(x, 0f), Size(5 * d, h))
-        // the arcade carpet's confetti
-        HomeLayout.ARCADE -> for (k in 0 until 44) {
-            val col = listOf(Color(0xFF4FC3F7), Color(0xFFFF4FA3), Color(0xFFF2C94C))[k % 3]
-            drawRect(col.copy(alpha = 0.2f), Offset(w * lowerNoise(k + 300), h * lowerNoise(k + 400)), Size(3 * d, 3 * d))
-        }
-        HomeLayout.TERMINAL -> scanlines(Color.Black.copy(alpha = 0.22f), 3f)
-        HomeLayout.CAMERA -> scanlines(look.ink.copy(alpha = 0.07f), 3f)
-        HomeLayout.CHAN -> scanlines(look.ink.copy(alpha = 0.035f), 4f)
-        // the board: a grid of traces, a pad here and there
-        HomeLayout.CIRCUIT -> {
-            var x = 17 * d
-            while (x < w) { drawLine(look.ink.copy(alpha = 0.045f), Offset(x, 0f), Offset(x, h), 1f); x += 34 * d }
-            var y = 17 * d
-            while (y < h) { drawLine(look.ink.copy(alpha = 0.045f), Offset(0f, y), Offset(w, y), 1f); y += 34 * d }
-            for (k in 0 until 16) drawCircle(look.accent.copy(alpha = 0.16f), 2.5f * d,
-                Offset(17 * d + 34 * d * (lowerNoise(k + 500) * (w / (34 * d))).toInt(), 17 * d + 34 * d * (lowerNoise(k + 600) * (h / (34 * d))).toInt()), style = Stroke(1f * d))
-        }
-        // the file screen's diamonds
-        HomeLayout.FILESELECT -> {
-            val s = 30 * d; var row = 0; var y = 0f
-            while (y < h + s) {
-                var x = if (row % 2 == 0) 0f else s / 2f
-                while (x < w + s) { poly(look.ink.copy(alpha = 0.045f), P(x, y - 6 * d), P(x + 6 * d, y), P(x, y + 6 * d), P(x - 6 * d, y)); x += s }
-                y += s / 2f; row++
-            }
-        }
-        HomeLayout.ORBIT -> for (k in 0 until 70) drawCircle(Color.White.copy(alpha = 0.12f + 0.4f * lowerNoise(k + 700)), (0.5f + lowerNoise(k + 800)) * d, Offset(w * lowerNoise(k + 900), h * lowerNoise(k + 1000)))
-        HomeLayout.CUBE -> for (k in 0 until 16) {
-            val s = (2f + 3f * lowerNoise(k + 1100)) * d
-            drawRect(look.accent.copy(alpha = 0.22f), Offset(w * lowerNoise(k + 1200), h * lowerNoise(k + 1300)), Size(s, s), style = Stroke(1f * d))
-        }
-        // soap bubbles
-        HomeLayout.BUBBLES, HomeLayout.AIRY -> for (k in 0 until 9) {
-            val c = Offset(w * lowerNoise(k + 1400), h * lowerNoise(k + 1500)); val r = (14f + 30f * lowerNoise(k + 1600)) * d
-            // (white bubbles on a dark half, ink-edged ones on a pale one)
-            val pale = look.ink.luminance() < 0.5f
-            drawCircle(if (pale) look.accent.copy(alpha = 0.05f) else Color.White.copy(alpha = 0.05f), r, c)
-            drawCircle(if (pale) look.ink.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.14f), r, c, style = Stroke(1f * d))
-            drawArc(Color.White.copy(alpha = 0.35f), 200f, 50f, false, Offset(c.x - r * 0.75f, c.y - r * 0.75f), Size(r * 1.5f, r * 1.5f), style = Stroke(1.5f * d))
-        }
-        // the blades' edges at both sides
-        HomeLayout.BLADES -> for (k in 0..2) {
-            val a = look.accent.copy(alpha = 0.26f - 0.07f * k)
-            drawOval(a, Offset(-w * 0.5f + k * 9 * d, -h * 0.2f), Size(w * 0.53f, h * 1.4f), style = Stroke(3 * d))
-            drawOval(a, Offset(w * 0.97f - k * 9 * d, -h * 0.2f), Size(w * 0.53f, h * 1.4f), style = Stroke(3 * d))
-        }
-        // the moon, and the menu's slant
-        HomeLayout.NIGHT -> {
-            drawCircle(Color.White.copy(alpha = 0.09f), minOf(w, h) * 0.2f, Offset(w * 0.84f, h * 0.2f))
-            for (k in 0..2) poly(Color.White.copy(alpha = 0.03f), P(0f, h * (0.5f + 0.2f * k)), P(w, h * (0.3f + 0.2f * k)), P(w, h * (0.38f + 0.2f * k)), P(0f, h * (0.58f + 0.2f * k)))
-        }
-        // the menu's ribbon
-        HomeLayout.CROSS -> for (k in 0..1) {
-            val p = Path(); val y0 = h * (0.56f + 0.07f * k)
-            p.moveTo(0f, y0)
-            var x = 0f
-            while (x <= w) { p.lineTo(x, y0 + kotlin.math.sin((x / w) * 6.28f * 1.5f + k * 1.1f) * 12 * d); x += 8 * d }
-            drawPath(p, Color.White.copy(alpha = 0.1f), style = Stroke(1.5f * d))
-        }
-        HomeLayout.ARCTIC -> for (k in 0..5) drawLine(look.ink.copy(alpha = 0.045f), Offset(w * (0.1f + 0.2f * k), 0f), Offset(w * (0.2f * k - 0.15f), h), 1.5f * d)
-        // the globe's rings, from the corner
-        HomeLayout.GREENCORE -> for (k in 1..5) drawCircle(look.accent.copy(alpha = 0.1f), k * 46 * d, Offset(0f, h), style = Stroke(1f * d))
-        // the box's dotted lining
-        HomeLayout.STORAGE -> {
-            var y = 9 * d
-            while (y < h) { var x = 9 * d; while (x < w) { drawCircle(look.ink.copy(alpha = 0.07f), 1.2f * d, Offset(x, y)); x += 18 * d }; y += 18 * d }
-        }
-        HomeLayout.PANELS -> poly(Color.White.copy(alpha = 0.06f), P(w * 0.45f, 0f), P(w * 0.8f, 0f), P(w * 0.4f, h), P(w * 0.05f, h))
-        HomeLayout.MEMCARD -> drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.12f), Color.Transparent), Offset(w * 0.5f, h * 0.45f), w * 0.6f))
-        else -> {}
-    }
 }
 
 // ---- the walls of covers --------------------------------------------------------------------------------------------

@@ -53,7 +53,7 @@ internal object WhatsNew {
 internal fun WhatsNewDialog(version: String, notes: String, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         ImmersiveDialogWindow()
-        Column(Modifier.widthIn(max = 560.dp)) { ShelfCard {
+        Column(Modifier.widthIn(max = 560.dp)) { PopupCard {
             SectionLabel("What's new in Voltcap $version")
             Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
                 // (Markdown marks from the release notes left out: plain lines read better here.)

@@ -214,7 +214,7 @@ data class CompanionInfo(
 )
 
 @Composable
-private fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
+internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var music by remember { mutableStateOf<Pair<NowPlaying, android.media.session.MediaController>?>(null) }

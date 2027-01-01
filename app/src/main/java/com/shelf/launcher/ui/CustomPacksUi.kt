@@ -173,7 +173,7 @@ private fun importUri(context: Context, uri: Uri): CustomPacks.Outcome {
 
 /** One pack: how heavy it is, whether it runs here, use / switch back on / copy / delete. */
 @Composable
-private fun PackDetailDialog(pack: CustomPack, onDismiss: () -> Unit) {
+internal fun PackDetailDialog(pack: CustomPack, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var confirmDelete by remember { mutableStateOf(false) }
@@ -243,7 +243,7 @@ private fun BudgetMeter(percent: Int) {
             .fillMaxWidth()
             .height(8.dp)
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.10f))
+            .background(winTint(0.10f))
     ) {
         Box(
             Modifier

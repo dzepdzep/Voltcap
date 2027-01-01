@@ -3287,6 +3287,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (QA A/B: `--ez voltcap_test_panelhold false` turns it off for the session.)
         val panelHold = (showAppDrawer || showMenu || showSettings) && TestHooks.panelHold.value
         SideEffect { HomeIdle.panelHeld = panelHold; MediaClock.hold(panelHold) }
+        // 844: what is behind the home now, for the lower screen's ground (LowerGround.kt).
+        val groundColors = pickedScene?.colors ?: com.shelf.launcher.ui.theme.ShelfTheme.colors
+        SideEffect { HomeGround.tell(backgroundStyle, pickedScene?.motif ?: state.appTheme.motif, groundColors, wallpaper) }
         // The second screen only gets the scene while the animated background is on.
         if (backgroundStyle != com.shelf.launcher.data.BackgroundStyle.ANIMATED) SideEffect { SecondScene.set(null, null) }
         // This theme's own look (Settings › Appearance › Theme look): blur and dim of the backdrop, scene motion.

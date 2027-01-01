@@ -62,14 +62,14 @@ fun SyncAnimation(state: SyncState, size: Dp, modifier: Modifier = Modifier, fre
         if (fresh && !transferring) 1f else 0f, tween(if (fresh) 300 else 2500), label = "syncGlow"
     )
     val accent = ShelfTheme.accent
-    val muted = Color.White.copy(alpha = 0.6f)
+    val muted = winInk(0.6f); val whole = winInk() // (844, D632: dark on a pale layout's window)
     Canvas(modifier.size(width = size * 1.6f, height = size)) {
         val h = this.size.height
         val w = this.size.width
         val c = Offset(w * 0.45f, h * 0.5f)
         val outline = when {
             transferring -> accent
-            state == SyncState.SYNCED -> Color.White.copy(alpha = 0.92f)
+            state == SyncState.SYNCED -> whole.copy(alpha = 0.92f)
             else -> muted
         }
         if (glow > 0.01f) {
@@ -126,7 +126,7 @@ fun SyncAnimation(state: SyncState, size: Dp, modifier: Modifier = Modifier, fre
         // The bolt in the middle.
         val boltColor = when {
             transferring || state == SyncState.SYNCED -> Color.White
-            state == SyncState.PENDING -> Color.White.copy(alpha = 0.85f)
+            state == SyncState.PENDING -> whole.copy(alpha = 0.85f)
             else -> muted
         }
         drawBolt(Offset(left + bw / 2f, c.y), h * 0.42f, boltColor)

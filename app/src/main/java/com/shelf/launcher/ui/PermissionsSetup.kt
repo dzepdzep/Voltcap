@@ -149,7 +149,7 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (ok) "✓" else "•",
-                        color = if (ok) ShelfTheme.accent else ShelfTheme.textMuted,
+                        color = if (ok) winAccentInk() else ShelfTheme.textMuted,
                         fontSize = 15.sp, fontWeight = FontWeight.Bold,
                         modifier = Modifier.width(20.dp)
                     )
@@ -289,7 +289,7 @@ private fun AllPermissionsCard(refresh: Int) {
             list.forEach { (name, granted, why) ->
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Top) {
-                    Text(if (granted) "✓" else "•", color = if (granted) ShelfTheme.accent else ShelfTheme.textMuted,
+                    Text(if (granted) "✓" else "•", color = if (granted) winAccentInk() else ShelfTheme.textMuted,
                         fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(20.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
