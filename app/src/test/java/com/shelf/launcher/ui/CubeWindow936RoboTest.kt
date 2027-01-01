@@ -57,6 +57,7 @@ class CubeWindow936RoboTest {
         java.io.FileOutputStream(File(File("build/cube936").apply { mkdirs() }, "$name.png")).use { o -> hardwareShot(dialog().window!!.decorView).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) }
     }
     private fun tap(x: Float, y: Float) {
+        hardwareShot(dialog().window!!.decorView).recycle() // (the faces know where they are once drawn)
         val t = android.os.SystemClock.uptimeMillis()
         for (a in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
             val e = android.view.MotionEvent.obtain(t, t + 40, a, x, y, 0); compose.runOnUiThread { dialog().window!!.decorView.dispatchTouchEvent(e) }; e.recycle(); frames(2)
