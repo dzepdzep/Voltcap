@@ -2618,6 +2618,17 @@
    "base_commit": "claude/volt-iq-museum d7721fb6",
    "tree_hash": "97523720b24821fad12ebb294f2206563419bff0",
    "note": "the two lines joined (update 935): qa-932-7eebdff + 933, 934 and qa-847-f453166 + 848 to 850 (HW-130); rollbacks those two; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-936-c9acc5b",
+   "apk_sha256": "89201579d6c169b25ea9aff42d1de2e3dfa10ced65274efa70064c9f2f9adbcb",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53161909881)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum c9acc5b3",
+   "tree_hash": "a1f126d5f92a570b48320269f085a7c9051acd03",
+   "note": "the joined build (935) with Cube menu's new game popup and the fuller lower screen (936): HW-130, HW-131; rollbacks qa-932-7eebdff, qa-847-f453166; artifact of the run (14 days)"
   }
  ]
 }
