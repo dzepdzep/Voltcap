@@ -4662,8 +4662,11 @@ half4 main(float2 fc) {
             }
         }
         float seam = 1.0 - smoothstep(0.02, 0.12, second - best);
-        col = mix(col, A * 0.35, 0.7);
-        col += mix(A, S, 0.5) * seam * (0.35 + 0.35 * sin(t * 1.5 + ci.x));
+        // (923: the glow runs along the seams and the hard ground comes out of the sand - it pulsed in square blocks
+        // and began at a straight line.)
+        float hard = smoothstep(groundY + 0.004, groundY + 0.045, uv.y + 0.012 * sin(uv.x * 5.0 + 1.0) + 0.014 * (vnoise(float2(uv.x * 9.0, 3.0)) - 0.5));
+        col = mix(col, A * 0.35, 0.7 * hard);
+        col += mix(A, S, 0.5) * seam * hard * (0.35 + 0.3 * sin(t * 1.5 + uv.x * 5.0));
     }
 
     // Pebbles hopping along the ground.
@@ -11602,25 +11605,29 @@ half4 main(float2 fc) {
     float phase = 0.12 * t + 0.1 * uPlayT;
     phase = fract(phase);
     float rr = max(max(abs(d.x), abs(d.y)), 1e-4);
-    float w = log(rr / 0.06) / lz + phase;
-    float n = floor(w);
-    float f = w - n;
-    float level = n - phase;
-    float scale = 0.06 * exp(level * lz);
-    // Every level turns a little further, and kicks give it a nudge.
-    float ang = n * (0.06 + 0.12 * k * kick);
-    float2 local = rot(ang) * d / scale;          // |local| between 1 and Z
+    float n = floor(log(rr / 0.06) / lz + phase);
+    // (923: each frame keeps its whole turned outline - they were told apart as if none was turned, so their lit
+    // edges showed as big white slabs - and its turn goes with its real depth, so nothing jumps when it starts over.)
+    float level = 0.0;
+    float2 local = float2(0.0);
+    float side = 9.0;
+    for (int i = 0; i < 3; i++) {
+        if (side <= Z) break;                       // the smallest frame this point is in is the one in front
+        level = n - 1.0 + float(i) - phase;
+        local = rot(level * (0.06 + 0.12 * k * kick)) * d / (0.06 * exp(level * lz));
+        side = max(abs(local.x), abs(local.y));
+    }
     float2 q = local / (2.0 * Z) + 0.5;
     float3 col = sharpCover(q, A, S);
     // Fog towards the far end, the outer frames brighter.
-    float depth = sat((n + 2.0) / 7.0);
+    float depth = sat((level + 2.5) / 7.0);
     col *= 0.35 + 0.75 * depth;
     // The frame's edge: a lit border, coloured by the spectrum around it.
-    float edge = (max(abs(local.x), abs(local.y)) - 1.0) / (Z - 1.0);
+    float edge = max(Z - side, 0.0) / (Z - 1.0);
     float m = fract(atan(local.y, local.x) / TAU + 0.5);
     float e = eqAt(abs(m - 0.5) * 2.0) * play;
     float border = exp(-edge * 40.0);
-    col = mix(col, mix(A, S, m) * (0.7 + 1.0 * e), border * 0.7);
+    col = mix(col, mix(A, S, abs(m - 0.5) * 2.0) * (0.7 + 1.0 * e), border * 0.7);
     col += mix(A, float3(1.0), 0.3) * border * kick * 0.3;
     // The centre glows.
     col += mix(A, S, 0.5) * exp(-length(d) * 12.0) * (0.3 + 0.8 * bass * k);
@@ -12773,8 +12780,9 @@ half4 main(float2 fc) {
         float span = 0.9 + fw * 0.3;
         float seg = fract(uv.x / span);
         float sag = y0 + 0.06 * 4.0 * seg * (1.0 - seg);
-        col = mix(col, float3(0.05), (1.0 - smoothstep(0.0, px, abs(uv.y - sag))) * 0.7);
-        float lx = uv.x * (7.0 - fw * 2.0);
+        col = mix(col, float3(0.46, 0.33, 0.3), (1.0 - smoothstep(0.0, px, abs(uv.y - sag))) * 0.8);
+        float per = 7.0 - fw * 2.0;
+        float lx = uv.x * per;
         float id = floor(lx);
         float f = fract(lx) - 0.5;
         float segc = fract((id + 0.5) / (7.0 - fw * 2.0) / span);
@@ -12783,11 +12791,24 @@ half4 main(float2 fc) {
         float2 lp = float2((f - sw * (7.0 - fw * 2.0)) / (7.0 - fw * 2.0), uv.y - hang);
         float s = 0.028 - fw * 0.004;
         float lan = length(lp * float2(1.0, 0.8)) - s;
+        // (923: its hook up to the string - the lanterns floated beside it.)
+        float up = uv.y - (hang - 0.045);
+        float hook = (1.0 - smoothstep(0.0, px, abs(f / per - sw * sat(up / 0.045)))) * step(0.0, up) * step(up, 0.045);
+        col = mix(col, float3(0.46, 0.33, 0.3), hook * 0.8);
         float3 lc = hash11(id + fw * 13.0) < 0.6 ? mix(float3(1.0, 0.35, 0.2), A, 0.3) : mix(float3(1.0, 0.85, 0.5), S, 0.3);
         float ribs = 0.85 + 0.15 * step(0.5, fract(lp.y / s * 3.0));
         float3 lit = lc * (1.1 + 0.3 * sin(t * 3.0 + id)) * ribs;
         col = mix(col, lit, 1.0 - smoothstep(0.0, px, lan));
-        col += lc * glow(max(lan, 0.0), 0.02) * 0.35;
+        // (923: the light of the lanterns on both sides too, fading out on its own - each one's glow stopped at a
+        // straight line halfway to the next and striped the sky.)
+        for (int j = 0; j < 3; j++) {
+            float nid = id + float(j) - 1.0;
+            float nseg = fract((nid + 0.5) / per / span);
+            float ndx = lx - nid - 0.5 - 0.02 * sin(t * 1.4 + nid * 1.3 + fw) * per;
+            float2 np = float2(ndx / per, uv.y - y0 - 0.24 * nseg * (1.0 - nseg) - 0.045);
+            float3 nc = hash11(nid + fw * 13.0) < 0.6 ? mix(float3(1.0, 0.35, 0.2), A, 0.3) : mix(float3(1.0, 0.85, 0.5), S, 0.3);
+            col += nc * glow(max(length(np * float2(1.0, 0.8)) - s, 0.0), 0.02) * 0.35 * smoothstep(1.3, 0.1, abs(ndx));
+        }
         // Caps.
         float cap = sdRoundBox(lp - float2(0.0, -s * 0.85), float2(s * 0.45, s * 0.12), 0.002);
         col = mix(col, float3(0.08), 1.0 - smoothstep(0.0, px, cap));
@@ -12805,7 +12826,16 @@ half4 main(float2 fc) {
     col = mix(col, mix(float3(0.85, 0.2, 0.2), float3(0.95), step(0.5, fract(uv.x * 40.0))) * 0.7, awn);
     // Warm stall light and a crowd of shapes in front of it.
     col += mix(S, float3(1.0, 0.7, 0.35), 0.5) * under * exp(-(uv.y - roofY) * 6.0) * 0.45;
-    float crowd = step(0.88 - 0.04 * hash11(floor(uv.x * 25.0)) - 0.02 * sin(uv.x * 160.0), uv.y);
+    // (923: heads and shoulders - it was a row of spikes.)
+    float crowd = step(0.955, uv.y);
+    for (int k = 0; k < 2; k++) {
+        float cx = uv.x * 21.0 + float(k) * 0.5;
+        float cid = floor(cx) + float(k) * 37.0;
+        float fx = (fract(cx) - 0.5 + 0.14 * (hash11(cid + 3.0) - 0.5)) / 21.0;
+        float hy = 0.915 - 0.035 * hash11(cid) - 0.002 * abs(sin(t * 1.6 + cid));
+        crowd = max(crowd, 1.0 - smoothstep(0.0, px, length(float2(fx, (uv.y - hy) * 0.9)) - 0.0105));
+        crowd = max(crowd, 1.0 - smoothstep(0.9, 1.0, length(float2(fx / 0.019, (uv.y - hy - 0.05) / 0.037))));
+    }
     col = mix(col, float3(0.03, 0.03, 0.05), crowd);
     col += mix(A, S, 0.5) * flash * 0.15 * (1.0 - crowd);
 
@@ -13375,10 +13405,15 @@ half4 main(float2 fc) {
         if (uv.y > top) {
             float3 rock = mix(mix(BG, A, 0.35) * 0.6, mix(BG, S, 0.3) * 0.9, scale * 0.6 + 0.2);
             // Lit face towards the sun (left of each peak), shadow on the other side.
-            rock *= 0.7 + 0.45 * step(local, 0.0) * (1.0 - fl * 0.2);
+            // (923: the edge between the two wanders down from the summit and the faces blend into one foot - a
+            // straight line down to the plain made boxes of the hills.)
+            float deep = sat((uv.y - top) / max(baseY - top, 0.001));
+            float bend = (vnoise(float2(uv.y * 45.0, id0 + fl * 7.0)) - 0.5) * 0.5 * deep;
+            float lit = mix(smoothstep(0.04, -0.04, local + bend), 0.5, smoothstep(0.25, 0.85, deep));
+            rock *= 0.7 + 0.45 * lit * (1.0 - fl * 0.2);
             // Snow on the tall peaks.
             float snow = smoothstep(0.35, 0.55, hgt) * smoothstep(top + H * 0.12 * hgt, top, uv.y);
-            rock = mix(rock, float3(0.95, 0.96, 1.0) * (0.75 + 0.25 * step(local, 0.0)), snow);
+            rock = mix(rock, float3(0.95, 0.96, 1.0) * (0.75 + 0.25 * lit), snow);
             // Rim light where the ridge stands against the sun.
             rock += sunRim * 0.6 * exp(-(uv.y - top) * 160.0) * exp(-abs(uv.x - sunP.x) / (sunR * 1.6)) * (0.4 + 0.6 * scale);
             // Distance haze (towards the sky, not the sun, so the range stays solid).
@@ -20269,9 +20304,10 @@ float bokeh(float2 uv, float scale, float speed, float seed, float t) {
     float2 f = fract(p);
     float2 r = hash22(id + seed);
     if (r.x > 0.35) return 0.0;
-    float2 o = 0.5 + (r - 0.5) * 0.6;
-    float d = length(f - o);
     float size = 0.18 + 0.2 * r.y;
+    // (923: the whole light inside its cell - those near an edge were cut off square.)
+    float2 o = mix(float2(size), float2(1.0 - size), float2(r.x / 0.35, hash12(id + seed + 4.7)));
+    float d = length(f - o);
     return smoothstep(size, size * 0.55, d) * (0.6 + 0.4 * sin(t * 0.7 + r.y * 30.0));
 }
 
@@ -21407,15 +21443,20 @@ float leafLayer(float2 p, float scale, float seed, float t, float blur) {
         float2 off = float2(float(j / 2), float(j - (j / 2) * 2)) * 0.5;
         float2 id = floor(g + off);
         float2 f = g + off - id - 0.5;
-        float2 r = hash22(id + seed);
+        // (923: each lookup its own leaves - all four drew the same ones, one beside the other.)
+        float own = seed + float(j) * 17.0;
+        float2 r = hash22(id + own);
         float a = r.x * 6.28 + 0.25 * sin(t * (0.6 + r.y) + r.x * 9.0);
-        float sc = 0.65 + 0.6 * hash12(id + seed + 3.3);
-        float2 q = rot(a) * (f - (r - 0.5) * 0.6) / sc;
+        float sc = 0.6 + 0.5 * hash12(id + own + 3.3);
+        float2 q = rot(a) * (f - (r - 0.5) * 0.3) / sc;
         // A pointed leaf: the lens between two circles.
         float d = max(length(q - float2(0.0, 0.3)), length(q + float2(0.0, 0.3))) - 0.44;
         // Leaves come in clumps.
         float clump = smoothstep(0.42, 0.6, vnoise(id * 0.35 + seed));
-        m = max(m, smoothstep(blur, -blur, d) * clump);
+        // (923: gone before its cell ends - a leaf reaching over the edge was cut off along a straight line.)
+        float2 e = abs(f);
+        float inside = smoothstep(0.5, 0.42 - blur * 0.4, max(e.x, e.y));
+        m = max(m, smoothstep(blur, -blur, d) * clump * inside);
     }
     return m;
 }
@@ -21439,7 +21480,8 @@ half4 main(float2 fc) {
     float far = leafLayer(p + float2(3.1, 1.7), 7.0, 2.0, t, 0.3);
     float mass = smoothstep(0.45, 0.75, fbm3(p * 3.0 + sway * 3.0));
     float near = leafLayer(p + sway * 2.0, 5.0, 7.0, t * 1.3, 0.1);
-    float branch = smoothstep(0.02, 0.0, abs(p.y - (0.12 + 0.25 * (asp - p.x) * (asp - p.x)) - 0.01 * sin(p.x * 20.0))) * step(asp * 0.62, p.x);
+    float twig = 0.02 * smoothstep(asp * 0.6, asp * 0.8, p.x); // (923: it tapers to its end; it stopped at a straight edge)
+    float branch = smoothstep(twig + 0.0001, 0.0, abs(p.y - (0.12 + 0.25 * (asp - p.x) * (asp - p.x)) - 0.01 * sin(p.x * 20.0))) * step(asp * 0.62, p.x);
     float shade = sat(max(max(far * 0.75, mass * 0.6), near) * smoothstep(0.08, 0.5, zone) * 1.15 + branch * 0.8 * smoothstep(0.1, 0.4, zone));
 
     // Sunspots: round bright spots where light slips through the gaps.

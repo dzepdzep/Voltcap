@@ -58,8 +58,11 @@ half4 main(float2 fc) {
             }
         }
         float seam = 1.0 - smoothstep(0.02, 0.12, second - best);
-        col = mix(col, A * 0.35, 0.7);
-        col += mix(A, S, 0.5) * seam * (0.35 + 0.35 * sin(t * 1.5 + ci.x));
+        // (923: the glow runs along the seams and the hard ground comes out of the sand - it pulsed in square blocks
+        // and began at a straight line.)
+        float hard = smoothstep(groundY + 0.004, groundY + 0.045, uv.y + 0.012 * sin(uv.x * 5.0 + 1.0) + 0.014 * (vnoise(float2(uv.x * 9.0, 3.0)) - 0.5));
+        col = mix(col, A * 0.35, 0.7 * hard);
+        col += mix(A, S, 0.5) * seam * hard * (0.35 + 0.3 * sin(t * 1.5 + uv.x * 5.0));
     }
 
     // Pebbles hopping along the ground.

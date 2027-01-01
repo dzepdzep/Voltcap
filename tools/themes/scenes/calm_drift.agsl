@@ -7,9 +7,10 @@ float bokeh(float2 uv, float scale, float speed, float seed, float t) {
     float2 f = fract(p);
     float2 r = hash22(id + seed);
     if (r.x > 0.35) return 0.0;
-    float2 o = 0.5 + (r - 0.5) * 0.6;
-    float d = length(f - o);
     float size = 0.18 + 0.2 * r.y;
+    // (923: the whole light inside its cell - those near an edge were cut off square.)
+    float2 o = mix(float2(size), float2(1.0 - size), float2(r.x / 0.35, hash12(id + seed + 4.7)));
+    float d = length(f - o);
     return smoothstep(size, size * 0.55, d) * (0.6 + 0.4 * sin(t * 0.7 + r.y * 30.0));
 }
 

@@ -24,25 +24,29 @@ half4 main(float2 fc) {
     float phase = 0.12 * t + 0.1 * uPlayT;
     phase = fract(phase);
     float rr = max(max(abs(d.x), abs(d.y)), 1e-4);
-    float w = log(rr / 0.06) / lz + phase;
-    float n = floor(w);
-    float f = w - n;
-    float level = n - phase;
-    float scale = 0.06 * exp(level * lz);
-    // Every level turns a little further, and kicks give it a nudge.
-    float ang = n * (0.06 + 0.12 * k * kick);
-    float2 local = rot(ang) * d / scale;          // |local| between 1 and Z
+    float n = floor(log(rr / 0.06) / lz + phase);
+    // (923: each frame keeps its whole turned outline - they were told apart as if none was turned, so their lit
+    // edges showed as big white slabs - and its turn goes with its real depth, so nothing jumps when it starts over.)
+    float level = 0.0;
+    float2 local = float2(0.0);
+    float side = 9.0;
+    for (int i = 0; i < 3; i++) {
+        if (side <= Z) break;                       // the smallest frame this point is in is the one in front
+        level = n - 1.0 + float(i) - phase;
+        local = rot(level * (0.06 + 0.12 * k * kick)) * d / (0.06 * exp(level * lz));
+        side = max(abs(local.x), abs(local.y));
+    }
     float2 q = local / (2.0 * Z) + 0.5;
     float3 col = sharpCover(q, A, S);
     // Fog towards the far end, the outer frames brighter.
-    float depth = sat((n + 2.0) / 7.0);
+    float depth = sat((level + 2.5) / 7.0);
     col *= 0.35 + 0.75 * depth;
     // The frame's edge: a lit border, coloured by the spectrum around it.
-    float edge = (max(abs(local.x), abs(local.y)) - 1.0) / (Z - 1.0);
+    float edge = max(Z - side, 0.0) / (Z - 1.0);
     float m = fract(atan(local.y, local.x) / TAU + 0.5);
     float e = eqAt(abs(m - 0.5) * 2.0) * play;
     float border = exp(-edge * 40.0);
-    col = mix(col, mix(A, S, m) * (0.7 + 1.0 * e), border * 0.7);
+    col = mix(col, mix(A, S, abs(m - 0.5) * 2.0) * (0.7 + 1.0 * e), border * 0.7);
     col += mix(A, float3(1.0), 0.3) * border * kick * 0.3;
     // The centre glows.
     col += mix(A, S, 0.5) * exp(-length(d) * 12.0) * (0.3 + 0.8 * bass * k);
