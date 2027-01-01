@@ -1,3 +1,12 @@
+# Update 847 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - the Thor's results of qa-846
+CLOUD RENDER; no handheld yet (HW-61 step 16).
+- **Library panel (D650):** a game's name stands in its window when its logo can't be loaded.
+- **Game windows (D651):** no empty lines under a short name, in every window that kept room for two.
+- **File select (D652):** the story stops at the end of a sentence, with as much of it as the room takes.
+- **Lower screen (D653, D654):** Music with nothing playing has a sign, a line and the key to the players in the Lyrics stage too; a game whose picture can't be loaded stands on its console's colour.
+- **Files:** `ui/`: HomeCollections, LyricsStage, SecondScreenHome, SecondShowcase, WinSceneStudio, WinScenes, WinScenesHomes, WinScenesHomes2, WinScenesMore, WinScenesStyled, WinScenesWii. Test: ThorFixes847RoboTest (new).
+- **Checked (simulator):** every test that names a changed file, all 52 window families drawn, static checks strict. **NOT TESTED:** on hardware.
+
 # Update 846 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - backgrounds without straight cuts, long song names whole, easier to read names
 The part of update 923 of `claude/volt-iq-museum` that fits here. CLOUD RENDER, the backgrounds drawn in a browser; no handheld yet (HW-61 step 15).
 - **Backgrounds (D645):** straight cuts gone from Leaf shade, Night drift, Summer festival, Terra, Mountains forming, Hex lattice, Handheld boot and Summer sky; Cover tunnel's turned frames whole and without a jump; the covers on 16-bit cartridge and Handheld and the suns of Comic pages keep their shape.

@@ -172,7 +172,7 @@ private fun WiiChannelPreviewBody(ctx: WinSceneCtx) {
         if (ctx.page == WinPage.MAIN) {
             // The banner carries the title like the real preview; without banner art the name is the one line under the picture.
             if ((ctx.wide ?: ctx.backdrop ?: ctx.cover) == null) {
-                StableFullText(ctx.name, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                StableFullText(ctx.name, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
                 Spacer(Modifier.height(4.dp))
             }
             // Update 426: no strip of tiny keys any more (an action was cut at the right edge on the user's Thor): one

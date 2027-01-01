@@ -727,7 +727,9 @@ internal fun LyricsStage(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
     /** Update 201: the page's own settings (Settings › Screens › Second screen art & music › Music page layout). */
-    onSettings: (() -> Unit)? = null
+    onSettings: (() -> Unit)? = null,
+    /** 847 (D653): what stands in the middle with nothing playing and no idle picture of your own. */
+    nothing: (@Composable () -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("LyricsStage")
     val context = LocalContext.current
@@ -953,7 +955,8 @@ internal fun LyricsStage(
                             StageLyrics(np, lookup, clock, sz, accent, active && !idle, context)
                         }
                     }
-                    if (np == null && idlePicture.isEmpty()) {
+                    if (np == null && idlePicture.isEmpty() && nothing != null) Box(Modifier.fillMaxSize()) { nothing() }
+                    else if (np == null && idlePicture.isEmpty()) {
                         Text(
                             "Nothing playing. Start music in any app and it shows up here.",
                             color = Color.White.copy(alpha = 0.5f), fontSize = sz.note, textAlign = TextAlign.Center,
@@ -1013,7 +1016,8 @@ internal fun LyricsStage(
                         if (ShelfNotificationListener.isBuiltIn(context)) "Music needs Notification access (Settings › Permissions)."
                         else "Other apps' music isn't in the compatibility version (Settings › Updates: full version)."
                     )
-                    if (react && !hasMic) add("Music reaction needs the Microphone permission: the beat is simulated for now.")
+                    if (np == null) Unit // (847: without a song there is no beat to explain)
+                    else if (react && !hasMic) add("Music reaction needs the Microphone permission: the beat is simulated for now.")
                     else if (react && noShare) add("This device doesn't share its sound: the beat is simulated.")
                     else if (react && deaf) add("No sound reaches Voltcap (the player may send it straight to the hardware): the beat is simulated.")
                     if (np != null && showLyrics) when (lookup) {

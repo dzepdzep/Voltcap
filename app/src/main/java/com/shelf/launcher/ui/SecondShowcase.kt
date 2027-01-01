@@ -80,16 +80,18 @@ private val ChargeGreen = Color(0xFF59E38A)
 /** The full-screen art behind every page (it goes grey and darker while the second screen is dimmed). */
 @Composable
 internal fun ShowcaseBackdrop(info: SecondHomeGame, sceneBehind: (@Composable () -> Unit)?) {
-    val art = info.heroUrl ?: info.wideUrl ?: info.coverUrl
+    // (847, D654: a picture that failed gives way to the next, then to the game's console - the page stood plain black.)
+    val art = info.heroUrl.loadable() ?: info.wideUrl.loadable() ?: info.coverUrl.loadable()
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (art != null) {
             androidx.compose.animation.Crossfade(art, Modifier.fillMaxSize(), androidx.compose.animation.core.tween<Float>(420), label = "showcaseArt") { url ->
                 AsyncImage(
-                    model = url, contentDescription = null, contentScale = ContentScale.Crop,
+                    model = url, contentDescription = null, contentScale = ContentScale.Crop, onError = { StyleArtFailed.note(url) },
                     modifier = Modifier.fillMaxSize().pixelArtwork().secondDimArt()
                 )
             }
         } else if (sceneBehind != null) sceneBehind()
+        else if (info.game != null && ArtFallback.automatic()) MissingArtPlate(info.game.platform, info.game.hue, Modifier.fillMaxSize().secondDimArt(), logo = false)
         // Darker at the top and the bottom, so the pills and the dock always read (the middle stays clear).
         Box(
             Modifier.fillMaxSize().background(
@@ -104,15 +106,22 @@ internal fun ShowcaseBackdrop(info: SecondHomeGame, sceneBehind: (@Composable ()
 
 /** The Art page in this look: the game's logo big in the middle (its name when there's none), a line under it. */
 @Composable
-internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl: String?, nowPlayingCard: (@Composable () -> Unit)?) {
+internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl0: String?, nowPlayingCard: (@Composable () -> Unit)?) {
     val game = info.game
+    val logoUrl = logoUrl0.loadable()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (game == null) {
             Text("Pick a game", color = Color.White.copy(alpha = 0.8f), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         } else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            // (847, D654: no picture of the game at all: its console stands over the name.)
+            if (logoUrl == null && nowPlayingCard == null && ArtFallback.automatic() && !com.shelf.launcher.data.isCollectionKey(game.platform) &&
+                info.heroUrl.loadable() == null && info.wideUrl.loadable() == null && info.coverUrl.loadable() == null) {
+                ConsolePicture(game.platform, Modifier.fillMaxWidth(0.44f).height(130.dp).secondDimArt())
+                Spacer(Modifier.height(14.dp))
+            }
             if (logoUrl != null) {
                 AsyncImage(
-                    model = logoUrl, contentDescription = game.name, contentScale = ContentScale.Fit,
+                    model = logoUrl, contentDescription = game.name, contentScale = ContentScale.Fit, onError = { StyleArtFailed.note(logoUrl) },
                     modifier = Modifier.fillMaxWidth(0.62f).heightIn(max = 170.dp).secondDimArt()
                 )
             } else {

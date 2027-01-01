@@ -395,7 +395,8 @@ fun SecondScreenHome(
                             onPrevious = onPrevious,
                             onSeek = onSeek,
                             modifier = Modifier.fillMaxSize().clip(uiRounded(18.dp)),
-                            onSettings = onOpenMusicSettings
+                            onSettings = onOpenMusicSettings,
+                            nothing = { MusicNothingYet(allApps, Color.White, launchFromDock) } // (847, D653)
                         )
                     } else if (fullMusic && nowPlaying != null) {
                     FullMusicScreen(
@@ -797,7 +798,9 @@ private fun ArtPage(
             }
         }
     }
-    val picture = pool.getOrNull(slide % maxOf(1, pool.size))
+    // (847, D654: a picture that failed to load gives way to the next, then to the drawn page)
+    val live = pool.filterNot { StyleArtFailed.has(it) }
+    val picture = live.getOrNull(slide % maxOf(1, live.size))
 
     if (game == null) {
         NoGame()
@@ -845,7 +848,7 @@ private fun ArtPage(
                         else AsyncImage(
                             model = if (trimIt && model is String) coverModel(model) ?: model else model, contentDescription = game.name,
                             contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().pixelArtwork().padding(if (fit) 12.dp else 0.dp)
+                            modifier = Modifier.fillMaxSize().pixelArtwork().padding(if (fit) 12.dp else 0.dp), onError = { StyleArtFailed.note(url) }
                         )
                     }
                 } else if (game.sourceType == com.shelf.launcher.data.SourceType.APP) {
@@ -971,10 +974,7 @@ private fun AchievementsPage(info: SecondHomeGame) {
                 } else {
                     info.recentUnlocks.take(8).forEach { a ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AsyncImage(
-                                model = RaBadges.url(a.BadgeName), contentDescription = null,
-                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp))
-                            )
+                            BadgeOrSign(RaBadges.url(a.BadgeName), 36.dp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 FullText(a.Title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -1035,11 +1035,7 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
                         Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(if (unlocked) 1f else 0.6f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AsyncImage(
-                            model = a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") },
-                            contentDescription = null,
-                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(8.dp))
-                        )
+                        BadgeOrSign(a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") }, 38.dp)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             FullText(a.title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
@@ -1070,7 +1066,7 @@ private val MUSIC_APPS = listOf("com.spotify.music", "com.google.android.apps.yo
 
 /** 922: nothing playing: a record at rest and your own music apps, one press each - a small note in the middle of an empty page before. */
 @Composable
-internal fun MusicNothingYet(apps: List<Game>, onApp: (Game) -> Unit) {
+internal fun MusicNothingYet(apps: List<Game>, /** 847: the stage is dark whatever the theme. */ ink: Color = ShelfTheme.colors.textPrimary, onApp: (Game) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val players by androidx.compose.runtime.produceState(emptyList<Game>(), apps) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -1089,16 +1085,26 @@ internal fun MusicNothingYet(apps: List<Game>, onApp: (Game) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Filled.MusicNote, size = 34.dp)
                     Spacer(Modifier.width(10.dp))
-                    FullText("Nothing playing", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                    FullText("Nothing playing", color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Start music in any app and it shows up here.", color = ShelfTheme.colors.textPrimary.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 18.sp)
+                Text("Start music in any app and it shows up here.", color = ink.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 18.sp)
                 if (players.isNotEmpty()) {
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { players.forEach { a -> DockSlot(a, onClick = { onApp(a) }, onLongClick = {}) } }
                 }
             }
         }
+    }
+}
+
+/** 847 (D654): an achievement's badge; a trophy in its place without one, or when it can't be loaded (it was an empty hole). */
+@Composable
+private fun BadgeOrSign(url: String?, size: androidx.compose.ui.unit.Dp) {
+    val link = url.loadable()
+    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(ShelfTheme.accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+        if (link == null) androidx.compose.material3.Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.accent.copy(alpha = 0.8f), modifier = Modifier.size(size * 0.56f))
+        else AsyncImage(model = link, contentDescription = null, modifier = Modifier.fillMaxSize(), onError = { StyleArtFailed.note(link) })
     }
 }
 
@@ -1132,7 +1138,7 @@ private fun MusicPage(
     onOpenPlayer: () -> Unit = {}
 ) {
     if (nowPlaying == null) {
-        MusicNothingYet(apps, onApp)
+        MusicNothingYet(apps, onApp = onApp)
     } else {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             MusicPlayer(nowPlaying, onPlayPause, onNext, onPrevious, onSeek, modifier = Modifier.tapOnly(onOpenPlayer), artBackdrop = false)

@@ -1079,7 +1079,7 @@ internal fun CorePanel(ctx: WinSceneCtx) {
         // (740a, P2 class C: L1 / R1 from anywhere on the console - its own pages SPEC / UNLOCKS / CONTROL, WinPagesCore.kt.)
         .nativeBumpers(ctx).padding(14.dp)) {
         Text("// SYSTEM  ›  TITLE", color = glow.copy(alpha = 0.7f), fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
-        StableFullText(ctx.name, color = ink, fontSize = 22.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+        StableFullText(ctx.name, color = ink, fontSize = 22.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
         Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(glow, glow.copy(alpha = 0f)))))
         if (ctx.page == WinPage.MAIN) Row(Modifier.weight(1f, fill = false)) {
             // (Update 423: the cover follows the room left under the keys — sized by its width it grew past the row and covered
@@ -1133,7 +1133,7 @@ internal fun PocketScreen(ctx: WinSceneCtx) {
                 }
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    StableFullText(ctx.name.uppercase(), color = c0, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                    StableFullText(ctx.name.uppercase(), color = c0, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
                     Text(ctx.console.uppercase(), color = c1, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
                 }
             }
@@ -1171,7 +1171,7 @@ internal fun IndexCard(ctx: WinSceneCtx) {
             drawCircle(Color(0xFFD8D2C2), 7.dp.toPx(), Offset(size.width / 2f, size.height - 12.dp.toPx()))
         }
         Column(Modifier.fillMaxWidth().padding(start = 52.dp, end = 14.dp, top = 10.dp, bottom = 24.dp)) {
-            StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+            StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
             Text(ctx.console + (ctx.year.known()?.let { " · $it" } ?: ""), color = ink.copy(alpha = 0.65f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             Spacer(Modifier.height(10.dp))
             SceneFactsBody(ctx, red.copy(alpha = 0.8f), ink, FontFamily.Monospace)
@@ -1243,7 +1243,7 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
         // Catalogue, the count on the Collection - so the page above keeps its room.)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).background(Color.White).border(1.dp, ink.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = if (onPage && short) 4.dp else 6.dp)) {
-                StableFullText(ctx.name, color = ink, fontSize = if (onPage && short) 13.sp else 15.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                StableFullText(ctx.name, color = ink, fontSize = if (onPage && short) 13.sp else 15.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
                 if (!(onPage && short)) {
                     Text(listOfNotNull(ctx.developer.known(), ctx.year.known(), ctx.console).joinToString(", "), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
                     Text(ctx.played + (if (ctx.total > 0) "  ·  ${ctx.earned} / ${ctx.total} trophies" else ""), color = ink.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = FontFamily.Serif)

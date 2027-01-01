@@ -7761,10 +7761,10 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (847), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
-   "fix": "none yet"
+   "fix": "847: the name stands wherever a logo can't be loaded (LogoElseName)."
   },
   {
    "id": "D651",
@@ -7772,10 +7772,10 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (847), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
-   "fix": "none yet"
+   "fix": "847: no reserved empty lines under a short name, in 24 window heads."
   },
   {
    "id": "D652",
@@ -7783,10 +7783,10 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (847), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
-   "fix": "none yet"
+   "fix": "847: the story is a StoryPreview: whole sentences, as many as the room takes."
   },
   {
    "id": "D653",
@@ -7794,10 +7794,10 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (847), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt; app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt",
-   "fix": "none yet"
+   "fix": "847: the Lyrics stage shows MusicNothingYet too."
   },
   {
    "id": "D654",
@@ -7805,10 +7805,10 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (847), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-846-21596cd, PRODUCTION untouched",
    "evidence": "docs/qa-evidence/hw-20270101-846/RESULTS.md; app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt",
-   "fix": "none yet"
+   "fix": "847: a cover that can't be loaded leaves the console's picture on its colour with the name over it; achievement badges that can't be loaded show a cup."
   }
  ]
 }

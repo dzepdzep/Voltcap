@@ -154,7 +154,7 @@ internal fun CrossOptions(ctx: WinSceneCtx) {
             val short = ctx.maxH < 380.dp || (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f && ctx.maxH < 480.dp)
             Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().fillMaxHeight().padding(end = w + 16.dp, top = 8.dp, bottom = 8.dp)
                 .graphicsLayer { alpha = ctx.reveal().coerceIn(0f, 1f) }) {
-                StableFullText(ctx.name, color = Color.White, fontSize = if (short) 17.sp else 20.sp, maxLines = 2, fontWeight = FontWeight.Light)
+                StableFullText(ctx.name, color = Color.White, fontSize = if (short) 17.sp else 20.sp, maxLines = 2, fontWeight = FontWeight.Light, reserve = false)
                 Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth(0.8f).height(1.dp).background(Color.White.copy(alpha = 0.5f)))
                 CrossPageArea(ctx, CrossInk(band), Modifier.fillMaxWidth().weight(1f), short, narrow = ctx.maxW - w - 16.dp < 300.dp)
             }
@@ -225,9 +225,9 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
         flatTextFor3d()
     }.background(Color(0xFF111111).copy(alpha = 0.94f)).padding(16.dp)) {
         Text(ctx.console.lowercase(), color = a, fontSize = 13.sp, fontWeight = FontWeight.Light)
-        if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = 30.sp, maxLines = 2, fontWeight = FontWeight.Light, lineHeight = 32.sp)
+        if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = 30.sp, maxLines = 2, fontWeight = FontWeight.Light, lineHeight = 32.sp, reserve = false)
         else StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 18.sp else 22.sp, maxLines = 2, fontWeight = FontWeight.Light,
-            lineHeight = if (short) 21.sp else 26.sp)
+            lineHeight = if (short) 21.sp else 26.sp, reserve = false)
         Spacer(Modifier.height(if (main || !short) 8.dp else 4.dp))
         if (main) Row(Modifier.weight(1f, fill = false)) {
             Box(Modifier.width(minOf(w * 0.3f, 160.dp)).aspectRatio(1f).background(a)) {
@@ -278,7 +278,7 @@ internal fun DashCard(ctx: WinSceneCtx) {
         // two titles fought. The name now sits just under the art, on the card; the art strip is unchanged.)
         // (822: without the picture strip the name stood against the card's top edge.)
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (ctx.maxH >= 400.dp) 2.dp else 12.dp)) {
-            StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+            StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
             Text(if (ctx.page == WinPage.MAIN) ctx.console else ctx.console + "  ·  " + dashPageName(ctx.page), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         // (682w, P2 batch 3: the dashboard's other tabs - Overview, Progress, Settings - WinPagesDash.kt, in the card's room above
@@ -354,7 +354,7 @@ internal fun SideDrawer(ctx: WinSceneCtx) {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF15171C)))))
             }
             Column(Modifier.padding(horizontal = 14.dp)) {
-                StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
                 Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(8.dp))
@@ -450,7 +450,7 @@ internal fun SpotPoster(ctx: WinSceneCtx) {
                 if (!(noArt && !onPage)) ctx.logo?.takeIf { !logoFailed.value }?.let { SlotImage(rememberStyleArtRequest(it), ctx.name,
                     Modifier.fillMaxWidth(if (onPage) 0.4f else 0.55f).height(if (onPage) minOf(h * 0.10f, 44.dp) else minOf(h * 0.18f, 90.dp)),
                     contentScale = ContentScale.Fit, onError = { logoFailed.value = true }) }
-                    ?: StableFullText(ctx.name.uppercase(), color = Color.White, fontSize = if (onPage) 17.sp else 26.sp, maxLines = 2, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                    ?: StableFullText(ctx.name.uppercase(), color = Color.White, fontSize = if (onPage) 17.sp else 26.sp, maxLines = 2, fontWeight = FontWeight.Black, letterSpacing = 2.sp, reserve = false)
                 if (!onPage && !noArt) Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.genres.known()).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, letterSpacing = 2.sp,
                     modifier = Modifier.padding(vertical = 6.dp))
             }
@@ -496,7 +496,7 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        StableFullText(ctx.name, color = Color.White, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                        StableFullText(ctx.name, color = Color.White, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
                         Text(ctx.console + " · " + ctx.played, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                     }
                 }
@@ -593,7 +593,7 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
         Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B1E24).copy(alpha = 0.97f)).padding(14.dp)) {
             NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "discoverPage", move = ::discoverMove) { pg, pageLive ->
                 if (pg == WinPage.MAIN) Column {
-                    StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                    StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
                     Text(ctx.console, color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
                     SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console"))
@@ -658,7 +658,7 @@ internal fun ChipSheet(ctx: WinSceneCtx) {
         }
         Column(Modifier.padding(start = 36.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
             Text("DATASHEET  ·  ${ctx.console.uppercase()}", color = trace, fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
-            StableFullText(ctx.name, color = silk, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+            StableFullText(ctx.name, color = silk, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
             // (726a: on its sections the sheet names the one shown - numbered as a datasheet's, after the old one has gone)
             val heading = rememberHeadingPage(ctx.page)
             if (heading != WinPage.MAIN) Text("SECTION ${chipSectionNo(heading)}  ·  ${chipPageName(heading)}", color = trace, fontSize = 11.sp,
@@ -714,8 +714,9 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
                 ?: NoArtBanner(ctx, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, ground))))
             Box(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(0.6f)) {
-                ctx.logo?.let { SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart) }
-                    ?: StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
+                    StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                }
             }
         }
         // The play bar: the big green Play, then the stats.
@@ -785,9 +786,10 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
             // 0 px for the first achievement with the full-size title and line kept.)
             val heading = rememberHeadingPage(ctx.page)
             val headed = heading != WinPage.MAIN
-            ctx.logo?.let { SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(if (headed) 0.5f else 0.8f).height(minOf(h * (if (headed) 0.12f else 0.2f), if (headed) 56.dp else 96.dp)), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart) }
-                ?: if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 24.sp)
-                else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = 3, fontWeight = FontWeight.Black)
+            LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(if (headed) 0.5f else 0.8f).height(minOf(h * (if (headed) 0.12f else 0.2f), if (headed) 56.dp else 96.dp)), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
+                if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 24.sp)
+                else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = 3, fontWeight = FontWeight.Black, reserve = false)
+            }
             if (headed) Box(Modifier.padding(top = 6.dp, bottom = 8.dp)) { HeroTabStrip(nativeTabs(ctx.pages), heading) }
             else Text(listOfNotNull(ctx.console, ctx.headYear, ctx.played).joinToString("  ·  "), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
             NativePages(ctx, Modifier.fillMaxWidth().weight(1f, fill = onPage), label = "heroPage", move = ::heroMove) { pg, pageLive ->
@@ -841,7 +843,7 @@ internal fun VoltPanel(ctx: WinSceneCtx) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold)
+                    StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
                     Text(ctx.console, color = a, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console"))

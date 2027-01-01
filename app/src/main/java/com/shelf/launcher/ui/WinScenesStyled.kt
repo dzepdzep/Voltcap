@@ -165,7 +165,7 @@ private fun PocketClassicMenu(ctx: WinSceneCtx) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ArtWell(ctx, ctx.cover, Modifier.size(64.dp), blue, androidx.compose.ui.graphics.lerp(blue, paper, 0.88f), RoundedCornerShape(2.dp))
                 Spacer(Modifier.width(10.dp))
-                StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = 3, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = 3, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), reserve = false)
             }
             Box(Modifier.padding(vertical = 7.dp).fillMaxWidth().height(2.dp).background(rule))
             FactsAndKeys(ctx, blue, ink, font) { a -> key(a) }
@@ -217,7 +217,7 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
                 // (822: the keys stand at the art's foot - with fewer facts they floated half way up, and its pages, which keep the
                 // room under them, lost it from their first achievement.)
                 Column(Modifier.weight(1f, fill = false)) {
-                    StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 3, fontWeight = FontWeight.Bold)
+                    StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
                     Spacer(Modifier.height(6.dp))
                     SceneFactsBody(ctx, muted, ink, font, omit = setOf("Console"))
                     Spacer(Modifier.height(8.dp))
@@ -279,7 +279,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold)
+                StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
                 Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
                 FactsAndKeys(ctx, p.muted, p.ink, null, Modifier.pocketKeys(ctx, place)) { k -> key(k) }
             }
@@ -293,7 +293,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold)
+                        StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
                     }
                 }
                 Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
