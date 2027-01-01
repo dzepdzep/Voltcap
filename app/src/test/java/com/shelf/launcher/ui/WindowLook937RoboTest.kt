@@ -49,7 +49,7 @@ class WindowLook937RoboTest(private val layout: HomeLayout?, private val bare: B
         Features.warmUiStores()
         // (940: VOLTCAP_STARTER=Lantern_Night: one of the invented games with its drawn cover, build/starterart)
         val own = System.getenv("VOLTCAP_STARTER")?.takeIf { it.isNotBlank() }
-        val name = if (bare) "A Quiet Little Game" else own?.replace('_', ' ') ?: "Chrono Trigger"
+        val name = System.getenv("VOLTCAP_WINNAME")?.takeIf { it.isNotBlank() } /* (942: another name, a very long one) */ ?: (if (bare) "A Quiet Little Game" else own?.replace('_', ' ') ?: "Chrono Trigger")
         val g = Game(name, if (bare) "N64" else if (own != null) System.getenv("VOLTCAP_STARTERON") ?: "PS1" else "SNES", 1, SourceType.ROM, romPath = "/r/x.rom")
         val box = File(if (own != null) "build/starterart/box_$own.png" else "build/realart/box_Chrono_Trigger.png"); val sna = File(if (own != null) "build/starterart/sna_$own.png" else "build/realart/sna_Chrono_Trigger.png")
         val art = if (box.exists() && !bare) mapOf(g.stableKey to GameArt(gridUrl = box.absolutePath, heroUrl = sna.absolutePath)) else emptyMap()

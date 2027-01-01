@@ -185,9 +185,9 @@ internal fun LowerLook.type(): TextStyle = TextStyle(fontFamily = if (mono) Font
 @Composable
 internal fun LowerText(text: String, color: Color, size: Float, look: LowerLook, modifier: Modifier = Modifier, lines: Int = 1, bold: Boolean = false,
     /** 940: a name in two lines under a picture in the middle - both lines in the middle. */
-    center: Boolean = false) {
+    center: Boolean = false, /** 942: how far it may step down before it slides (a list's names stay near one size). */ least: Float = 0.72f) {
     FitText(
-        look.say(text), color = color, maxSize = size.sp, minSize = (size * 0.72f).coerceAtLeast(9.5f).sp, maxLines = lines, modifier = modifier,
+        look.say(text), color = color, maxSize = size.sp, minSize = (size * least).coerceAtLeast(9.5f).sp, maxLines = lines, modifier = modifier,
         fontWeight = if (bold) FontWeight.SemiBold else null, style = look.type().let { if (center) it.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center) else it }, slideWhenCut = true, wholeWords = true
     )
 }
@@ -615,7 +615,7 @@ private fun LowerNames(c: StyleCtx, look: LowerLook, modifier: Modifier) {
                     if (look.mono) {
                         Box(Modifier.width(34.dp)) { LowerText("%02d".format(i + 1), if (on) look.btnOnInk else look.muted, 12f, look) }
                     }
-                    Box(Modifier.weight(1f)) { LowerText(name, if (on) look.btnOnInk else look.ink, 15f, look, bold = on) }
+                    Box(Modifier.weight(1f)) { LowerText(name, if (on) look.btnOnInk else look.ink, 15f, look, bold = on, least = 0.86f) }
                 }
             }
         }

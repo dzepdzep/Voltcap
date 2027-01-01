@@ -67,7 +67,7 @@ internal fun CGameRows(
                 if (first.isNotBlank()) Box(Modifier.width(leadW)) { LowerText(first, if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
                 LowerThumb(c, game, look, LocalLowerRow.current - 8.dp)
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    LowerText(gameDisplayName(game.name), ink, 14f, look)
+                    LowerRowName(game, ink, look)
                     share?.invoke(game)?.let { s ->
                         Box(Modifier.fillMaxWidth().padding(top = 2.dp).height(4.dp).clip(RoundedCornerShape(50)).background(look.muted.copy(alpha = 0.28f))) {
                             Box(Modifier.fillMaxWidth(s.coerceIn(0f, 1f)).fillMaxHeight().background(look.accent))

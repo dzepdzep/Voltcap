@@ -13852,6 +13852,58 @@
     "app/build/presets848/*_steps.txt (CLOUD RENDER)"
    ],
    "fix": "941: one line of one size that slides; Hero keeps the story's and the title's room. PartNames940Test, and SHIFT lines in VOLTCAP_PRESETSHOT=steps."
+  },
+  {
+   "id": "D1020",
+   "title": "Case flow's popup: under a name of two lines the story is a sliver of half a line",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 942), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/winlook937/CASEFLOW_later.png (CLOUD RENDER)"
+   ],
+   "fix": "942: the picture gives up the room the name's further lines take (caseFlowNameRoom). PartNames940Test."
+  },
+  {
+   "id": "D1021",
+   "title": "Popups on the Nova: Arctic's cover runs on under the drawer, Airy's name slides in a slot of three words, Storage's console tag slides",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 942), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/sweep893/*_NOVA_closed.png (CLOUD RENDER)"
+   ],
+   "fix": "942: the cover takes only what the drawer leaves; a narrow Airy panel writes the name on three lines and the console's short name; Storage's tag takes the short name."
+  },
+  {
+   "id": "D1022",
+   "title": "A popup's story can lose the feet of its last line (Airy on the Nova)",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 942), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/sweep893/AIRY_NOVA_closed.png (CLOUD RENDER)"
+   ],
+   "fix": "942: the lines are measured as drawn, not reckoned from the line height (storyLinesMeasured, every popup's story). PartNames940Test."
+  },
+  {
+   "id": "D1023",
+   "title": "Second screen's lists: a long name is written much smaller than the others",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 942), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/companion838/*_The.png (CLOUD RENDER)"
+   ],
+   "fix": "942: one size for every name; two lines where the row has them, else it slides (lowerRowName). PartNames940Test."
   }
  ]
 }

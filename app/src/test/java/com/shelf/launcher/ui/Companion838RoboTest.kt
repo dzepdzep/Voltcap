@@ -71,7 +71,9 @@ internal class Companion838RoboTest {
 
     private val pictures = System.getenv("VOLTCAP_COMPANION")
     private val two = System.getenv("VOLTCAP_LOWER_TWO") != null
-    private val star = System.getenv("VOLTCAP_LOWER_GAME")?.takeIf { it.isNotBlank() } ?: "Golden Sun"
+    /** (942) VOLTCAP_LOWER_NAME=<a long name>: Golden Sun under another name, its pictures kept. */
+    private val other = System.getenv("VOLTCAP_LOWER_NAME")?.takeIf { it.isNotBlank() }
+    private val star = other ?: System.getenv("VOLTCAP_LOWER_GAME")?.takeIf { it.isNotBlank() } ?: "Golden Sun"
     private val artDir = File("build/realart")
     private val lib = listOf(
         Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
@@ -82,7 +84,7 @@ internal class Companion838RoboTest {
         Triple("Final Fantasy VII", "PS1", "Final_Fantasy_VII"), Triple("Metal Gear Solid", "PS1", "Metal_Gear_Solid"),
         Triple("Super Mario 64", "N64", "Super_Mario_64"), Triple("Sonic the Hedgehog 2", "Genesis", "Sonic_The_Hedgehog_2")
     )
-    private val games = lib.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
+    private val games = lib.mapIndexed { i, (n, p, _) -> Game(if (other != null && n == "Golden Sun") other else n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
     private val sorted = games.sortedBy { it.name.lowercase() }
     private fun f(kind: String, stem: String) = File(artDir, "${kind}_$stem.png").absolutePath
     private val art = if (File(artDir, "box_Chrono_Trigger.png").exists())
@@ -120,7 +122,7 @@ internal class Companion838RoboTest {
     }
 
     private val day = 86_400_000L
-    private fun key(name: String) = sorted.first { it.name == name }.stableKey
+    private fun key(name: String) = sorted.first { it.name == (if (other != null && name == "Golden Sun") other else name) }.stableKey
     private fun state(s: Shot): LauncherUiState {
         val fg = sorted.first { it.name == s.focus }
         val now = System.currentTimeMillis()
@@ -136,7 +138,7 @@ internal class Companion838RoboTest {
             games = games, focusedIndex = sorted.indexOf(fg), appearance = AppearanceSettings(homeLayout = s.layout), art = art,
             playtime = mapOf(fg.stableKey to 12_000_000L, key("Chrono Trigger") to 80_000_000L, key("Super Metroid") to 30_000_000L, key("Advance Wars") to 4_000_000L),
             lastPlayedAt = mapOf(fg.stableKey to now - 5 * day, key("Chrono Trigger") to now - 40 * day, key("Super Metroid") to now - day, key("Advance Wars") to now - 300 * day),
-            screenshots = if (art.isEmpty()) emptyMap() else mapOf(fg.stableKey to (listOf(lib.first { it.first == fg.name }.third) + lib.map { it.third }.filter { it != lib.first { l -> l.first == fg.name }.third }.take(3)).map { f("sna", it) }),
+            screenshots = if (art.isEmpty()) emptyMap() else mapOf(fg.stableKey to (listOf(lib[games.indexOf(fg)].third) + lib.map { it.third }.filter { it != lib[games.indexOf(fg)].third }.take(3)).map { f("sna", it) }),
             raAchievementDetails = mapOf(fg.stableKey to ach), favorites = setOf(sorted[1].stableKey, key("Chrono Trigger")), metadata = mapOf(fg.stableKey to meta),
             nowPlaying = if (s.music) NowPlaying("A long song title that goes on for a while", "The Band", "com.example.music", true, album = "The Album", durationMs = 225_000L, positionMs = 60_000L) else null
         )

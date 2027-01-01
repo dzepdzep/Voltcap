@@ -301,7 +301,8 @@ internal fun ArcticDrawer(ctx: WinSceneCtx) {
     Box(Modifier.width(w).height(h)) {
         // The poster you picked, standing on the left as the drawer comes out past it.
         Box(
-            Modifier.align(Alignment.CenterStart).fillMaxHeight(0.78f).aspectRatio(0.68f).winCoverShape(ctx, 0.5f, 0.5f).graphicsLayer {
+            // (942, D1021, the Nova: no wider than what the drawer leaves - it ran on under it.)
+            Modifier.align(Alignment.CenterStart).height(minOf(h * 0.78f, (w * 0.34f - 14.dp) / 0.68f)).aspectRatio(0.68f).winCoverShape(ctx, 0.5f, 0.5f).graphicsLayer {
                 val k = ctx.reveal().coerceIn(0f, 1f)
                 translationX = (1f - k) * 40.dp.toPx()
                 alpha = k

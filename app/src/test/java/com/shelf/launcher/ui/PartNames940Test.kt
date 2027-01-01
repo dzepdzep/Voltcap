@@ -88,4 +88,32 @@ class PartNames940Test {
     @Test fun aSmallDiscShowsNoCount() {
         org.junit.Assert.assertFalse("Pocket Quest's strip", countOnDisc(76f)); org.junit.Assert.assertTrue("its big disc", countOnDisc(180f))
     }
+
+    /** D1020: in Case flow's popup a long name took the story's room - the picture gives way instead. */
+    @Test fun caseFlowsPictureMakesRoomForALongName() {
+        org.junit.Assert.assertEquals(0, caseFlowNameRoom(1))
+        org.junit.Assert.assertTrue(caseFlowNameRoom(2) >= 40)
+        org.junit.Assert.assertTrue(caseFlowNameRoom(3) > caseFlowNameRoom(2))
+        org.junit.Assert.assertEquals(caseFlowNameRoom(3), caseFlowNameRoom(7))
+    }
+
+    /** D1022: a line is drawn in whole px - four lines of 23.4 px need 96, not 94. */
+    @Test fun aStorysLinesAreCountedInWholePixels() {
+        org.junit.Assert.assertEquals(3, storyLinesThatFit(95, 23.4f, 4))
+        org.junit.Assert.assertEquals(4, storyLinesThatFit(96, 23.4f, 4))
+        fun tall(n: Int) = minOf(n, 6).let { it * 24 + 3 to it }
+        org.junit.Assert.assertEquals(3, storyLinesMeasured(4, 97, ::tall))
+        org.junit.Assert.assertEquals(4, storyLinesMeasured(4, 98, ::tall))
+        org.junit.Assert.assertEquals(0, storyLinesMeasured(9, 20, ::tall))
+        org.junit.Assert.assertEquals(5, storyLinesMeasured(9, 130, ::tall))
+    }
+
+    /** D1023: a long name in the second screen's lists keeps the others' size. */
+    @Test fun aListsNamesAreOneSize() {
+        org.junit.Assert.assertEquals(2 to 1f, lowerRowName(52f, 1f))
+        org.junit.Assert.assertEquals(1, lowerRowName(34f, 1f).first)
+        org.junit.Assert.assertTrue(lowerRowName(34f, 1f).second >= 0.85f)
+        org.junit.Assert.assertEquals(2, lowerRowName(52f, 1.3f).first)
+        org.junit.Assert.assertEquals(1, lowerRowName(44f, 1.3f).first)
+    }
 }

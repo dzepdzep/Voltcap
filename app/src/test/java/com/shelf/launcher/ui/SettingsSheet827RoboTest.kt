@@ -228,6 +228,9 @@ class SettingsSheet827RoboTest {
         }
         fun opened(sub: String) = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("open page") { label(it).trim().let { l -> l.startsWith("‹") && l.endsWith(sub) } }).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         fun rows() = compose.onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes(atLeastOneRootRequired = false).map { label(it).trim() }.filter { it.endsWith("›") || it.startsWith("‹") }
+        // (942: on a busy machine a page's own background read ends in the middle of the change, and the change is drawn a few frames later -
+        // once in 7725 tests on GitHub, with other tests beside it. A page that does not close still fails.)
+        fun shut(sub: String) = repeat(40) { if (opened(sub)) { Thread.sleep(10); frames(2) } }
         val bad = ArrayList<String>(); var taps = 0
         // (backwards and forwards: a section is come to from both sides)
         for ((k, s) in (SETTINGS_CATEGORY_NAMES.drop(1) + SETTINGS_CATEGORY_NAMES.reversed().drop(1)).withIndex()) {
@@ -238,7 +241,7 @@ class SettingsSheet827RoboTest {
                 if (!hit { it.startsWith(sub) && it.endsWith("›") }) { bad += "$s/$sub: no row among ${rows()}"; continue }
                 taps++; frames(8)
                 if (!opened(sub)) bad += "$s/$sub: the tap didn't open it ($last), the page has ${rows()}"
-                else { compose.runOnUiThread { org.robolectric.shadows.ShadowDialog.getLatestDialog().onBackPressed() }; frames(8); if (opened(sub)) bad += "$s/$sub: back didn't close it" }
+                else { compose.runOnUiThread { org.robolectric.shadows.ShadowDialog.getLatestDialog().onBackPressed() }; frames(8); shut(sub); if (opened(sub)) bad += "$s/$sub: back didn't close it" }
                 if (!opened(sub).not()) prepareSettingsJump(s, null, null)
             }
         }

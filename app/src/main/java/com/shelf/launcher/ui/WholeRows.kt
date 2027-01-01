@@ -65,7 +65,7 @@ internal fun StoryLines(
 
 /** Whole lines of height [lineH] px that fit in [room] px, at most [maxLines] (unbounded room = [maxLines]). */
 internal fun storyLinesThatFit(room: Int, lineH: Float, maxLines: Int): Int =
-    if (room == androidx.compose.ui.unit.Constraints.Infinity) maxLines else (room / lineH).toInt().coerceIn(0, maxLines)
+    if (room == androidx.compose.ui.unit.Constraints.Infinity) maxLines else (room / kotlin.math.ceil(lineH)).toInt().coerceIn(0, maxLines) // (942, D1022: a line is drawn in whole px - the fourth of four 23.4 px lines lost its feet)
 
 /** Update 476 (D255 / D260): the words under a story that was cut — the whole story is on the Details page. */
 internal const val STORY_CUE = "Full story on Details ›"

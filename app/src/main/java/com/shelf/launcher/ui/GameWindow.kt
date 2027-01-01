@@ -2226,8 +2226,12 @@ internal fun StoryPreview(
     androidx.compose.foundation.layout.BoxWithConstraints {
         val room = constraints.maxWidth
         // (893: only the lines the room has whole - its last one stood cut across under the window's edge; none fits: no story here)
-        val lines = if (!constraints.hasBoundedHeight || !style.lineHeight.isSp) most
-            else minOf(most, ((constraints.maxHeight + 1) / with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.toPx() }).toInt())
+        // (942, D1022: measured, not reckoned - in Airy on the Nova the last of four lines stood without its feet.)
+        val lines = if (!constraints.hasBoundedHeight) most else remember(story, style, room, most, constraints.maxHeight) {
+            storyLinesMeasured(most, constraints.maxHeight) { n ->
+                measurer.measure(story.trim(), style, maxLines = n, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).let { it.size.height to it.lineCount }
+            }
+        }
         if (lines < 1) return@BoxWithConstraints
         val (text, whole) = remember(story, lines, style, room) {
             wholeSentences(story) { !measurer.measure(it, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow }
@@ -2245,6 +2249,17 @@ internal fun StoryPreview(
             }
         )
     }
+}
+
+/** 942 (pure, D1022): the most lines, [most] at the most, whose drawn height ([tall]: height and the lines it has) stands in [room] px (one px of rounding). */
+internal fun storyLinesMeasured(most: Int, room: Int, tall: (Int) -> Pair<Int, Int>): Int {
+    var n = most
+    while (n >= 1) {
+        val (h, has) = tall(n)
+        if (h <= room + 1) return n
+        n = minOf(n, has) - 1
+    }
+    return 0
 }
 
 /** 868 (pure): the longest opening of [story] in whole sentences that [fits], and whether there is one (else the story as it is, to fade out). */

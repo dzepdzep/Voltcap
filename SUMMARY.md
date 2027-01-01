@@ -1,3 +1,12 @@
+# Update 942 - long names in the popups and on the second screen (1 Jan 2027)
+Goes with 940 and 941: the same very long name through every game popup at five screen sizes, and through every second-screen page.
+- **Second screen's lists** (most played, last started, trophies ...): a long name was written much smaller than the others. Now one size, two lines where the row has them, else it slides (D1023).
+- **Case flow's popup:** under a long name the story was a sliver of half a line; the picture gives way instead (D1020).
+- **On the Nova:** Arctic's cover no longer runs under the panel, Airy's name stands whole on three lines, Storage's console tag says the short name (D1021).
+- **Every popup's story:** its last line can't lose its feet any more: the lines are measured as they are drawn (D1022).
+- **Test:** the full check of 941 failed on one of its two machines in one test of 7725 (Settings, Back from a sub page, counted frames on a busy machine); passes here, also under load. It waits a little longer now; a page that stays open still fails.
+- **Files:** `ui/`: GameWindow, LowerCompanions, LowerCompanions2, LowerCompanions3, LowerHalf, WholeRows, WinScenes, WinScenesHomes. Tests: PartNames940Test, SettingsSheet827RoboTest, Companion838RoboTest and WindowLook937RoboTest (another name by VOLTCAP_LOWER_NAME / VOLTCAP_WINNAME). **NOT TESTED:** on hardware (HW-133.8).
+
 # Update 941 - a home's own lines stand still too, whatever the name's length (1 Jan 2027)
 Goes with 940 ("Fixed size, so they don't change the size"): the check now also watches the line about the game under its name, in every home.
 - **Pocket Quest, Cover details:** the name is one line of one size and slides when it is long. On two lines it pushed everything under it down; in Cover details it also ran up to the story (D1019). **Hero carousel:** its panel keeps one size for a short and a long story, a logo and a written name. **Tile home:** a long name is no longer written smaller (D1017).

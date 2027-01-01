@@ -1091,7 +1091,7 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                     // (Batch 523 design lab "storage": the console tag sits on the picture's corner, like a label on the box.)
                     if (labStorage) Box(Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(50)).background(red)
                         .padding(horizontal = 10.dp, vertical = 3.dp)) {
-                        WinFullText(ctx.headConsole.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                        FullTextOrShort(ctx.headConsole.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black)
                     }
                 }
                 Spacer(Modifier.height(if (labStorage) 10.dp else 8.dp))
@@ -1103,7 +1103,7 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                 Spacer(Modifier.height(6.dp))
                 Box(Modifier.clip(RoundedCornerShape(50)).background(red).padding(horizontal = 12.dp, vertical = 3.dp)) {
                     // (Batch 522, popup sweep: "SUPER NINTENDO" - the rest of the name was cut by the one line. Whole: smaller, then sliding.)
-                    WinFullText(ctx.headConsole.uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                    FullTextOrShort(ctx.headConsole.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black)
                 }
                 }
                 // (809, D448: the save line, moved here when the menu leaves it no room on the right - the picture above gives way)
@@ -1428,6 +1428,9 @@ private fun CaseFlowNoArt(ctx: WinSceneCtx, modifier: Modifier) {
     }
 }
 
+/** (942, D1020) What Case flow's picture gives up (dp) for a name of [lines] lines: the lines past the first, and the story's first look. */
+internal fun caseFlowNameRoom(lines: Int): Int = if (lines <= 1) 0 else 18 + 27 * (lines.coerceAtMost(3) - 1)
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun CaseFlowMedia(ctx: WinSceneCtx) {
@@ -1472,7 +1475,15 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
         // (Update 467: the picture gives way first — it leaves ~270 dp for the screenshots, facts, story and the action row —
         // so on a short screen the story still shows rather than scrolling away; on a tall one it's as before.)
         // (913: with large text on a low window the picture gives way further - the name under it was cut through its second line)
-        val mediaH = minOf(ctx.maxH * 0.42f, ctx.maxH - 270.dp).coerceIn(if (bigPageText() && ctx.maxH < 440.dp) 64.dp else 110.dp, 300.dp)
+        // (942, D1020: and for a name of two or three lines - the story under it showed as a sliver of half a line.)
+        val nameMeasurer = androidx.compose.ui.text.rememberTextMeasurer(); val nameDensity = androidx.compose.ui.platform.LocalDensity.current
+        val nameStyle = androidx.compose.material3.LocalTextStyle.current
+        val nameExtra = androidx.compose.runtime.remember(ctx.name, w, nameDensity, nameStyle) {
+            val style = nameStyle.copy(fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            val r = nameMeasurer.measure(ctx.name, style, maxLines = 3, constraints = androidx.compose.ui.unit.Constraints(maxWidth = with(nameDensity) { (w - 41.dp).roundToPx() }))
+            caseFlowNameRoom(r.lineCount).dp
+        }
+        val mediaH = minOf(ctx.maxH * 0.42f - nameExtra, ctx.maxH - 270.dp - nameExtra).coerceIn(if (bigPageText() && ctx.maxH < 440.dp) 64.dp else 110.dp, 300.dp)
         // (Update 506, owner review of the 505 visual report: the name sat on the picture and fought with the words printed in
         // it — "Mario Kart 64" over "synthetic fixture" on the GT78. The picture now carries no writing; the name has its own
         // band under it. A game with nothing to show there gets a short case-shaped placeholder band, not a black void.)
@@ -2050,6 +2061,8 @@ private fun AiryPanel(ctx: WinSceneCtx) {
     // (674e, D332 - x1.3: on the KONKR (a 334 dp panel) and with More open on the Flip 2 the name's two 28 sp lines, the console
     // and the LCD left the two fact lines 0 px. A tight panel writes the name smaller, the LCD smaller and the gaps closer.)
     val tight = h < 340.dp || (secondary.isNotEmpty() && h < 400.dp)
+    // (942, D1021, the Nova: a narrow panel's 28 sp name slid in a slot of three words under nothing but air.)
+    val narrow = w < 640.dp && !tight
     // (735a, P2 class C: L1 / R1 from anywhere in the panel - its own pages ABOUT / STARS / SETTINGS, WinPagesAiry.kt.)
     Column(
         Modifier.size(w, h).nativeBumpers(ctx)
@@ -2071,9 +2084,9 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                         Column(Modifier.weight(1f)) {
                             // (Update 477: two lines at most — it shrinks, then slides, never cut (a long name stopped at 3 lines,
                             // k477f); no reserved height, so a short name leaves the facts their room.)
-                            FullText(ctx.name, Color(0xFF2D3440), if (tight) 21.sp else 28.sp, maxLines = if (tight && secondary.isNotEmpty()) 1 else 2, fontWeight = FontWeight.Light, lineHeight = if (tight) 24.sp else 31.sp, reserve = false)
+                            FullText(ctx.name, Color(0xFF2D3440), if (tight) 21.sp else if (narrow) 22.sp else 28.sp, maxLines = if (tight && secondary.isNotEmpty()) 1 else if (narrow) 3 else 2, fontWeight = FontWeight.Light, lineHeight = if (tight) 24.sp else if (narrow) 25.sp else 31.sp, reserve = false)
                             // (893: one line where large text leaves the facts none)
-                            if (tight && bigPageText()) FullTextOrShort(ctx.console, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = ahLabel(accent), fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, reserve = false)
+                            if (tight && bigPageText() || narrow) FullTextOrShort(ctx.console, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = ahLabel(accent), fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, reserve = false)
                             else Text(ctx.console, color = ahLabel(accent), fontSize = if (tight) 12.sp else 14.sp, lineHeight = if (tight) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified, fontWeight = FontWeight.SemiBold)
                         }
                         // (Update 477, D266: a little smaller with More open — the facts under it keep their room on the KONKR.)
@@ -2102,7 +2115,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                     // (Update 475, D247: the story takes the room the chips leave, in whole lines — on the KONKR, where the keys
                     // wrap to a second row, none fit and it gives way (Details has it); before, it was laid out with no height.)
                     ctx.summary?.let {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(if (narrow) 5.dp else 10.dp))
                         StoryLines(it, Color(0xFF66707E), 13.sp, 18.sp, 4, Modifier.weight(1f, fill = false), keep = ctx.held)
                     }
                 // (735a, P2 class C: on its pages the panel's right column shows its own pages - ABOUT / STARS / SETTINGS in the

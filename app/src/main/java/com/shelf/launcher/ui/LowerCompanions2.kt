@@ -134,7 +134,7 @@ internal fun CPages(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                             val game = c.games[i]
                             CRow(look, "lh-toc-$i", gameDisplayName(game.name), on = i == c.focus, onClick = { if (i == c.focus) c.actions.open() else c.actions.select(i) }) { ink, look ->
                                 Box(Modifier.width(40.dp)) { LowerText((i + 1).toString().padStart(2, '0'), look.muted, 13f, look, bold = true) }
-                                Box(Modifier.weight(1f)) { LowerText(gameDisplayName(game.name), ink, 14f, look) }
+                                Box(Modifier.weight(1f)) { LowerRowName(game, ink, look) }
                             }
                         }
                     }

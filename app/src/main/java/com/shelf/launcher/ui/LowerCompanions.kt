@@ -324,6 +324,19 @@ internal fun CList(count: Int, rowHeight: Dp, modifier: Modifier = Modifier, /**
 internal val LocalLowerRow = androidx.compose.runtime.compositionLocalOf { LOWER_ROW_DP.dp }
 internal val LOWER_ROW_HIGH = 52.dp
 
+/** 942 (D1023): how a game's name stands in a list row [row] dp high: its lines and how far it may step down. One size for every name of a list. Pure. */
+internal fun lowerRowName(row: Float, fontScale: Float): Pair<Int, Float> = if (row >= 39.5f * fontScale.coerceAtLeast(1f)) 2 to 1f else 1 to 0.86f
+
+/** A game's name in a list row ([lowerRowName]): a long one on two lines where the row has them, beside the others' size - it stood there half as small. */
+@Composable
+internal fun LowerRowName(g: Game, ink: Color, look: LowerLook) {
+    val (lines, least) = lowerRowName(LocalLowerRow.current.value, LocalDensity.current.fontScale)
+    FitText(
+        look.say(gameDisplayName(g.name)), color = ink, maxSize = 14.sp, minSize = (14f * least).sp, maxLines = lines, extraLine = false,
+        style = look.type(), slideWhenCut = true, wholeWords = true
+    )
+}
+
 /** One key of a row of keys. */
 internal class CKey(val id: String, val label: String, val primary: Boolean = false, val picked: Boolean = false, val desc: String = label, val run: () -> Unit)
 
@@ -670,7 +683,7 @@ private fun CDeck(c: StyleCtx, g: Game, look: LowerLook) {
                         CRow(look, "lh-score-$n", "${lowerRank(n + 1)}: ${gameDisplayName(game.name)}", on = i == c.focus, onClick = { c.actions.select(i) }) { ink, look ->
                             Box(Modifier.width(40.dp)) { LowerText(lowerRank(n + 1), if (n == 0) look.accent else look.muted, 13f, look, bold = true) }
                             LowerThumb(c, game, look, LocalLowerRow.current - 8.dp) // (848: as on the other lists)
-                            Box(Modifier.weight(1f).padding(start = 8.dp)) { LowerText(gameDisplayName(game.name), ink, 14f, look) }
+                            Box(Modifier.weight(1f).padding(start = 8.dp)) { LowerRowName(game, ink, look) }
                             Box(Modifier.width(timeW), contentAlignment = Alignment.CenterEnd) { LowerText(stylePlaytime(c.playtime(game), played = true), ink, 12.5f, look) }
                         }
                     }
