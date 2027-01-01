@@ -110,13 +110,19 @@ class VoltIqKeys910RoboTest {
     }
 
     /** 919: opened on the kind you used last, that kind stands in view at once. */
-    @Test @Config(sdk = [34], qualifiers = "w640dp-h427dp-land-hdpi") fun theLastKindIsInViewWhenItOpens() {
-        back(); KeyInput.lastWasKey = true
+    @Test @Config(sdk = [34], qualifiers = "w640dp-h427dp-land-hdpi") fun theLastKindIsInViewWhenItOpens() = inViewAtOnce(0, true)
+    /** 924 (D966, Thor): the same with the games found a moment later, as on a handheld, opened by touch and by the pad. */
+    @Test @Config(sdk = [34], qualifiers = "w768dp-h432dp-land-400dpi") fun theLastKindIsInViewOnTheThor() = inViewAtOnce(300, true)
+    @Test @Config(sdk = [34], qualifiers = "w768dp-h432dp-land-400dpi") fun theLastKindIsInViewOnTheThorByTouch() = inViewAtOnce(300, false)
+    @Test @Config(sdk = [34], qualifiers = "w768dp-h432dp-land-400dpi") fun theLastKindIsInViewOnTheThorQuick() = inViewAtOnce(40, false)
+
+    private fun inViewAtOnce(wait: Long, pad: Boolean) {
+        back(); KeyInput.lastWasKey = pad
         compose.mainClock.autoAdvance = false
         for (m in PlaySuggest.Mode.values().reversed()) {
             com.shelf.launcher.data.Features.iqMode.value = m
             if (m == PlaySuggest.Mode.values().last()) compose.setContent {
-                androidx.compose.runtime.key(generation.value) { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) { WhatToPlayDialog({ emptyList() }, {}, {}, iq = VoltIq({ _, _ -> picksFor }, battery = 60)) } }
+                androidx.compose.runtime.key(generation.value) { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) { WhatToPlayDialog({ emptyList() }, {}, {}, iq = VoltIq({ _, _ -> if (wait > 0) kotlinx.coroutines.delay(wait); picksFor }, battery = 60)) } }
             } else compose.runOnUiThread { generation.value++ }
             frames(60)
             val s = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("the strip") { it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange) }, useUnmergedTree = true).fetchSemanticsNodes().first()

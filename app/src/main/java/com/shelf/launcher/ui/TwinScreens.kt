@@ -232,9 +232,11 @@ internal fun TwinHost(
                     TwinScaled(w, h, s) { m -> bottom(m, true) }
                 }
             } else {
-                val clear = if (shared) twinStatusRoom(maxWidth.value, minOf(maxWidth, 560.dp * sStack).value, lane.width.value, lane.reach.value).dp else 0.dp
+                // (924, RP Nova 4:3: the two screens stood in the middle three quarters, the calendar tiny and a bare strip left and right.)
+                val widest = if (c.state.appearance.homeLayout.isPocket) 560.dp else 720.dp
+                val clear = if (shared) twinStatusRoom(maxWidth.value, minOf(maxWidth, widest * sStack).value, lane.width.value, lane.reach.value).dp else 0.dp
                 val s = minOf((maxHeight - clear) / (topH + bottomH + gap), maxWidth / minW).coerceAtLeast(0.3f)
-                val w = minOf(maxWidth / s, 560.dp)
+                val w = minOf(maxWidth / s, widest)
                 Column(Modifier.padding(top = clear), verticalArrangement = Arrangement.spacedBy(gap * s), horizontalAlignment = Alignment.CenterHorizontally) {
                     TwinScaled(w, topH, s) { m -> top(m, true) }
                     TwinScaled(w, bottomH, s) { m -> bottom(m, true) }

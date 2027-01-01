@@ -393,6 +393,9 @@ private fun DeskDigital(time: LongState, tz: java.util.TimeZone, seconds: Boolea
     }
 }
 
+/** 924: a day's number in its row of the calendar (0.44 before: 7 dp on a 4:3 handheld, hardly to be read). */
+private const val DESK_DAY = 0.62f
+
 /** This month: its name, the weekdays, the days (weekends tinted, today ringed). Built again only when the day changes. */
 @Composable
 private fun DeskCalendar(time: LongState, tz: java.util.TimeZone, accent: Color, modifier: Modifier) {
@@ -406,7 +409,7 @@ private fun DeskCalendar(time: LongState, tz: java.util.TimeZone, accent: Color,
         val lines = month.rows + 2
         val cellH = maxHeight / lines
         val cellW = maxWidth / 7
-        val fs = with(density) { (minOf(cellH, cellW) * 0.44f).toSp() }
+        val fs = with(density) { (minOf(cellH, cellW) * DESK_DAY).toSp() }
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(cellH), contentAlignment = Alignment.CenterStart) {
                 FullText(month.title, color = DeskInk, fontSize = fs * 1.15f, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false, modifier = Modifier.padding(start = 4.dp))
@@ -628,6 +631,9 @@ private fun Modifier.deskSwipe(c: StyleCtx, loop: Boolean, pitchPx: Float): Modi
     }
 }
 
+/** 924 (pure): how much the lit panel grows, [widthDp] wide: 2.5 %, but never past the 4 dp beside it. */
+internal fun deskLift(widthDp: Float): Float = if (widthDp <= 0f) 0f else minOf(0.025f, 7f / widthDp)
+
 /** One game as a wide panel: its picture on the left, name and console on the right; corner brackets when you're on it. */
 @Composable
 private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compact: Boolean, modifier: Modifier, onTap: () -> Unit) {
@@ -640,7 +646,8 @@ private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compac
     val playIcon = Features.twinDeskPlayIcon.state.value
     Row(
         modifier
-            .graphicsLayer { val k = 1f + 0.025f * lift; scaleX = k; scaleY = k }
+            // (924: no wider than the 4 dp the list keeps round its panels - on a wide screen the lit one's outline was cut off left and right)
+            .graphicsLayer { val k = 1f + deskLift(size.width / density) * lift; scaleX = k; scaleY = k }
             // (Update 243, #55: the corner handles are an extra now — Layout options › Extras; without them the panel
             // you're on keeps a stronger outline in the theme's colour, so where you are still shows.)
             .deskBrackets(on && handles, accent.copy(alpha = if (inGames) 1f else 0.45f))

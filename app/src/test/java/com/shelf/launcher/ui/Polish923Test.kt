@@ -51,4 +51,11 @@ class SongLines923Test {
         assertTrue(size in 18f..40f)
         assertFalse(lines[0].endsWith("…"))
     }
+
+    /** 924: Twin desk's lit panel stays inside the 4 dp beside it; narrow ones grow as before. */
+    @org.junit.Test fun theLitDeskPanelKeepsItsOutline() {
+        org.junit.Assert.assertEquals(0.025f, deskLift(260f), 0.0001f)
+        for (w in listOf(200f, 400f, 540f, 700f, 1200f)) org.junit.Assert.assertTrue("$w", w * deskLift(w) / 2f <= 4f)
+        org.junit.Assert.assertEquals(0f, deskLift(0f), 0f)
+    }
 }

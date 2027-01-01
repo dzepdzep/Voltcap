@@ -365,6 +365,9 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-121 Update 924 (LEVEL 1, QA app) - OPEN - first
+1. What should I play?: R1 six times to Travel, close, open again - by the pad and by touch, three times each: Travel stands whole and underlined in the strip (D966). Then L1 back, a swipe of the strip by finger: it stays where the finger left it. The strips of Settings and of a home (Library, Live tiles) as before.
+2. Only with a 4:3 handheld (RP Nova): Twin desk, Twin icons, Twin showcase fill the width, the calendar can be read, the lit row's frame is whole (D988).
 ### HW-120 Update 923, backgrounds and main screens (LEVEL 1, QA app) - OPEN
 1. Settings > theme, one after the other: Leaf shade, Night drift, Summer festival, Terra, Mountains forming, Cover tunnel, Comic pages, 16-bit cartridge, Handheld, Hex lattice, Handheld boot, Summer sky (the music ones with music playing). Each is the moving scene, not the plain fallback picture; no straight cuts; it runs as smoothly as before (Summer festival and Cover tunnel: gfxinfo, 20 s). Afterwards the theme that was set before (D982 to D984).
 2. A song with a long name on Tape deck or Polaroid: two lines, whole (D985).
@@ -377,14 +380,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 4. Timeline with News or Achievements at its foot: the cards end above them (D975).
 5. Coverflow details' window > More: the name still stands above the keys (D981). Stats: the five numbers on one line.
 6. Only if the handheld already has large text: Night menu and Rental shop, Options: Continue clear of the page, whole (D980).
-### HW-118 Update 921, icons and empty pages (LEVEL 1, QA app; in qa-921-60c34f4) - OPEN
+### HW-118 Update 921, icons and empty pages (LEVEL 1, QA app; in qa-921-60c34f4) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-921-60c34f4, 0 crashes: 1 PASS, 2 PASS for Achievements (D972), 3 PASS for month and week (D973), 4 PASS (D974), 6 PASS for Who is playing? and Resume home; 5 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20270101-921/RESULTS.md. Nothing new. Left on the Thor: 1 popclip and one emulator's own picker, 2 Profile, RomM, Steam, 3 'Last year', 5, 6 What's new and a guide's chapters.
 1. Sort games, a game's Status, Emulators (and one emulator's picker), Edit Home > + Add and Elements: icons beside the words, nothing cut, the D-pad goes through every line as before. popclip on two of them.
 2. Achievements (every game), Profile, RomM and a Steam game's achievements while that account is NOT connected (never disconnect one for this): the button is lit when the page opens; A closes the page and opens that very setting (D972). B from there goes home, no second window behind.
 3. Recap, week, month and year: the empty one shows "Last ..."; A goes there, the pad still works as its line says (D973).
 4. Timeline with everything never played: one big row, its name whole, the heading once; with Release year: the small rows below as before (D974).
 5. Lower screen while a game runs: the cover at full height, time, total and achievements beside it, "Back to Voltcap" whole.
 6. Who is playing?, What's new, Resume home with a game never played, a guide's chapter list: look at them once.
-### HW-117 Updates 919 and 920 (LEVEL 1, QA app; in qa-920-813c18d) - OPEN
+### HW-117 Updates 919 and 920 (LEVEL 1, QA app; in qa-920-813c18d) - RUN 1 Jan 2027, AYN Thor, qa-921-60c34f4, 0 crashes: 1 FAIL for What should I play? (D966: opened again, Travel is out of sight), PASS for Settings and a home's strip; 2 (D967), 3 (D968), 5 (D970), 6 (D971) PASS; 4 PASS for the dark box (D969), a scan arriving NOT TESTED; 7 memory and late pictures not better (D965, D137), three runs. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20270101-921/RESULTS.md. Left on the Thor: D966, D965, D137, 2 popclip, 4 a scan that arrives.
 1. What should I play?: pick Travel with R1, close, open again: Travel stands whole in the strip, a game is lit (D966). The same with a late tab in Settings and in a home's category strip: up into the strip and down again, the chosen tab is back in view, nothing jumps or trembles.
 2. A long popup (Steam games, Emulators, Sort games, a game's Options menu) by D-pad to its last line and back: the edge fades, the lit line is whole and clear of it, nothing trembles (D967). popclip on two of them.
 3. Achievements, Timeline: times fit the handheld's clock, 12 or 24 hours as Android is set (look only, don't change it) (D968).

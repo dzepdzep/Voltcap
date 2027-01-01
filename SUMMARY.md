@@ -1,3 +1,11 @@
+# Update 924 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the Thor's results of qa-921, and the Twin layouts on a 4:3 screen
+- **From the AYN Thor (qa-921-60c34f4, QA device, 0 crashes, docs/qa-evidence/hw-20270101-921):** verified: D967, D968, D969 (dark box), D970 to D974, the icons. Failed: D966. Not better: D965 (memory after held presses in Case stacks), D137.
+- **What should I play? (D966):** the strip of kinds looks again whenever it has come to rest, so the kind you are on can't be left out of sight; what your finger moved stays. Every chip strip of the app uses it. CLOUD: the tests fail on the old code for a tab that grows in front; the Thor's exact case didn't happen in the simulator, so the Thor has the last word (HW-121).
+- **Twin desk, Twin icons, Twin showcase on a 4:3 screen (D988):** they fill the width, Twin desk's calendar is half as large again, the lit row's frame is whole.
+- **Checks:** NativePagesFile732aTest knew File select's old heading colour (923).
+- **Files:** `ui/`: WholeChipRow, TwinScreens, TwinDesk. Tests: StripRest924RoboTest (new), VoltIqKeys910RoboTest, Polish923Test, Align815Test, NativePagesFile732aTest.
+- **Checked (simulator):** every test that names a file changed in 923 or 924, static checks strict, QA self-tests. All 53 homes drawn at the Nova's size and looked at. **NOT TESTED:** on hardware.
+
 # Update 923 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the main screens and all 207 backgrounds looked at (NOT in qa-922-e1cd602)
 CLOUD RENDER, the backgrounds drawn in a browser; no handheld yet (HW-120).
 - **Backgrounds that showed straight cuts (D982):** Leaf shade (every leaf whole and its own, the branch tapers), Night drift (round lights, some were cut square), Summer festival (even light between the lanterns, lanterns on their strings, people instead of spikes), Terra (the cracks were cut in blocks), Mountains forming (the front hills looked like boxes), Hex lattice (a tile at the edge in two parts), Handheld boot (notches in the casing's rim; its cursor whole, its heart a heart), Summer sky (half a lens spot under a cloud).

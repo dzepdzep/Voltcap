@@ -193,7 +193,16 @@ internal fun WholeChipRow(
         launch { androidx.compose.runtime.snapshotFlow { back.intValue }.drop(1).collect { if (!dragged[0]) scroll.stopScroll(); aim() } }
         aim()
         first[0] = false
-        androidx.compose.runtime.snapshotFlow { keptW.intValue }.collect { aim() } // (sequential: waits for the glide above)
+        // (sequential: waits for the glide above. 924, D966 - Thor: "What should I play?" opened again stood on Continue Adventure with
+        // Travel out of sight: the light had touched that tab and left within one frame, the strip looked before Android's own scroll to it
+        // had begun, and nothing looked again. Now it looks whenever the strip has come to rest or its chips have moved - unless your finger
+        // put it there. It ends: a chip that stands whole moves nothing.)
+        var seenW = keptW.intValue
+        androidx.compose.runtime.snapshotFlow { listOf(keptW.intValue, laidOut.intValue, scroll.maxValue, if (scroll.isScrollInProgress) 1 else 0) }.collect {
+            val grew = keptW.intValue != seenW; seenW = keptW.intValue
+            if (it[3] == 0 && !lit[0] && !dragged[0] && own[0] in 0 until count && keep.intValue != own[0]) keep.intValue = own[0] // (no light on the strip: your own chip)
+            if (grew || (it[3] == 0 && !dragged[0])) aim()
+        }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); first[0] = false }
     androidx.compose.foundation.layout.BoxWithConstraints(
