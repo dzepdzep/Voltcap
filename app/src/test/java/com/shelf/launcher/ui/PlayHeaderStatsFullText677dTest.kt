@@ -25,6 +25,6 @@ class PlayHeaderStatsFullText677dTest {
     @Test fun statsContentDoesNotEllipsize() {
         val s = source("StatsContent.kt")
         assertTrue("StatsContent still uses TextOverflow.Ellipsis", !s.contains("TextOverflow.Ellipsis"))
-        assertEquals("FullText uses", 5, Regex("""FullText\(""").findAll(s).count())
+        assertEquals("FullText uses", 6, Regex("""FullText\(""").findAll(s).count())
     }
 }

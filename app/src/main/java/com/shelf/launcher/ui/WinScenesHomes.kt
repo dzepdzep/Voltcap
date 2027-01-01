@@ -154,6 +154,10 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
                         }
                     } else if (ctx.page == WinPage.MAIN && compact) {
                         // (922: a low window has no side column - the story and how far you are stood nowhere, and its middle was empty.)
+                        // (Only in whole lines: with very large text on a small screen the keys leave no room, and a sliver of it showed.)
+                        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                            val whole = with(androidx.compose.ui.platform.LocalDensity.current) { 17.sp.toDp() } + 4.dp
+                            if (maxHeight >= whole) Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f).fillMaxWidth()) { RestStory(ctx, Color.White.copy(alpha = 0.85f), 13.sp, 18.sp, Modifier.widthIn(max = 640.dp)) }
                         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             FullText(ctx.playedWords + (ctx.last?.let { "  ·  last " + dayInLine(it) } ?: ""), color = Color.White.copy(alpha = 0.66f), fontSize = 12.sp, maxLines = 1, reserve = false, modifier = Modifier.weight(1f, fill = false))
@@ -166,6 +170,8 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
                                 Box(Modifier.width(120.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.18f))) {
                                     Box(Modifier.fillMaxHeight().fillMaxWidth((ctx.earned.toFloat() / ctx.total).coerceIn(0f, 1f)).background(accent))
                                 }
+                            }
+                        }
                             }
                         }
                     } else if (ctx.page != WinPage.MAIN) {

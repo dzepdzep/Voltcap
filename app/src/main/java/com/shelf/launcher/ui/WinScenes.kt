@@ -2617,6 +2617,8 @@ internal const val NIGHT_CMD_ROWS = 7
 
 /** 922 (pure): how wide a Night page's panel is: 68 % of the window, never up to the command keys at its right ([keys] wide with their margin) - with large text Play stood on its edge. */
 internal fun nightPageWidth(window: androidx.compose.ui.unit.Dp, keys: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
-    minOf(window * 0.68f, window * 0.97f - keys - 6.dp)
+    // (never under what its own lines need: on a 569 dp screen with text at 1.6 a console's name broke inside a word)
+    minOf(window * 0.68f, maxOf(window * 0.97f - keys - 6.dp, NIGHT_PAGE_MIN))
+private val NIGHT_PAGE_MIN = 388.dp
 
 internal fun nightCmdDrift(rows: Int): androidx.compose.ui.unit.Dp = (30.dp * rows.coerceAtLeast(1)) * 0.0698f + 2.dp

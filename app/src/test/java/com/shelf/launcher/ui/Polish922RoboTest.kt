@@ -122,6 +122,8 @@ class Polish922RoboTest {
         // large text: the keys need more, the page gives way (it starts 3 % in)
         val keys = nightCommandWidth(w - nightCmdDrift(NIGHT_CMD_ROWS), 400.dp) + nightCmdDrift(NIGHT_CMD_ROWS) + 6.dp
         assertTrue(w * 0.03f + nightPageWidth(w, keys) < w - keys)
+        // a small window keeps the width its lines need (Flip 2 at text 1.6, WindowSweep893)
+        assertEquals((569.dp * 0.68f).value, nightPageWidth(569.dp, 216.dp).value, 0.1f)
     }
 
     /** 922: in whole pixels the columns fit at every width and density (rounded up, a full row lost its last folder). */
