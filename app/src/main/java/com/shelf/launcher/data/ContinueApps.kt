@@ -18,6 +18,7 @@ import com.google.gson.reflect.TypeToken
  *  - with Usage access (optional; Android's own switch, never turned on by Voltcap): when the app was really in front,
  *    also outside Voltcap, and for how long ([scan]). Only the time one of its activities was resumed counts — not
  *    the app running in the background, the screen off / locked, or another app in front.
+ * (932: a streaming app's days stand in the play calendar too, under the app's own name - [streams].)
  * Nothing else happens for these apps: no game session, play time, save sync, Discord or unlock
  * watch. Voltcap never claims to know what is being streamed in them.
  */
@@ -46,7 +47,8 @@ object ContinueApps {
     data class Use(val lastUsed: Long, val foregroundMs: Long)
 
     /** [use] per package, and the activities still resumed at the end of the window (carried into the next look). */
-    data class Result(val use: Map<String, Use>, val openAtEnd: Map<String, Set<String>>)
+    /** [stretches]: each time in front (932: for the play calendar). */
+    data class Result(val use: Map<String, Use>, val openAtEnd: Map<String, Set<String>>, val stretches: List<PlaytimeStore.Session> = emptyList())
 
     /**
      * Works out [Use] per package in [pkgs] from [events] (in time order) between [from] and [to]. An app is in front
@@ -65,6 +67,7 @@ object ContinueApps {
         seedOpen.filterKeys { it in pkgs }.forEach { (p, cls) -> if (cls.isNotEmpty()) { open[p] = cls.toHashSet(); since[p] = from } }
         val total = HashMap<String, Long>()
         val last = HashMap<String, Long>()
+        val stretches = ArrayList<PlaytimeStore.Session>()
         fun close(pkg: String, at: Long) {
             val s = since.remove(pkg) ?: return
             open.remove(pkg)
@@ -73,6 +76,7 @@ object ContinueApps {
             if (len >= MIN_STRETCH_MS) {
                 total[pkg] = (total[pkg] ?: 0L) + len
                 last[pkg] = maxOf(last[pkg] ?: 0L, end)
+                stretches += PlaytimeStore.Session(pkg, s, len)
             }
         }
         for (e in events) {
@@ -92,7 +96,7 @@ object ContinueApps {
         }
         val stillOpen = open.filterValues { it.isNotEmpty() }.mapValues { it.value.toSet() }
         since.keys.toList().forEach { close(it, to) }
-        return Result(pkgs.mapNotNull { p -> last[p]?.let { p to Use(it, total[p] ?: 0L) } }.toMap(), stillOpen)
+        return Result(pkgs.mapNotNull { p -> last[p]?.let { p to Use(it, total[p] ?: 0L) } }.toMap(), stillOpen, stretches)
     }
 
     private val gson = Gson()
@@ -107,10 +111,51 @@ object ContinueApps {
     fun foregroundTotals(c: Context): Map<String, Long> =
         runCatching { gson.fromJson<Map<String, Long>>(prefs(c).getString(KEY_FOREGROUND, null), mapType) }.getOrNull().orEmpty()
 
+    // --- 932 (owner: "read as well what I've played from PXPlay"): a streaming app's days ----------------------------------------------------
+    private const val KEY_STREAMS = "streams"
+    private const val STREAMS_MAX = 1500
+
+    /** When the streaming apps in Continue playing (PXPlay ...) were in front, this profile; which game ran there nobody tells Voltcap. */
+    fun streams(c: Context): List<PlaytimeStore.Session> = prefs(c).getString(KEY_STREAMS, null).orEmpty().lines().mapNotNull { l ->
+        val p = l.split('\t'); if (p.size < 3) null else PlaytimeStore.Session(p[0], p[1].toLongOrNull() ?: return@mapNotNull null, p[2].toLongOrNull() ?: return@mapNotNull null)
+    }
+
+    /** Pure: stretches less than two minutes apart are one; the newest [STREAMS_MAX]. */
+    internal fun packStreams(list: List<PlaytimeStore.Session>): String {
+        val out = ArrayList<PlaytimeStore.Session>()
+        for (s in list.sortedBy { it.start }) {
+            val i = out.indexOfLast { it.key == s.key }
+            val b = out.getOrNull(i)
+            if (b != null && s.start - (b.start + b.ms) in 0L..120_000L) out[i] = b.copy(ms = b.ms + s.ms) else out += s
+        }
+        return out.takeLast(STREAMS_MAX).joinToString("\n") { "${it.key}\t${it.start}\t${it.ms}" }
+    }
+
+    /**
+     * Pure: [streams] without what is counted already: the time of a game started from Voltcap in that app ([games]: its key -> the app).
+     * A game's session is the time it was in front, so the app's stretches from its start on are its, until that much is used up.
+     */
+    fun unnamed(streams: List<PlaytimeStore.Session>, sessions: List<PlaytimeStore.Session>, games: Map<String, String>): List<PlaytimeStore.Session> {
+        var left = streams.sortedBy { it.start }
+        for (s in sessions.sortedBy { it.start }) {
+            val app = games[s.key] ?: continue
+            var ms = s.ms
+            left = left.mapNotNull { x ->
+                val end = x.start + x.ms
+                if (x.key != app || ms <= 0 || end <= s.start) return@mapNotNull x
+                // (Before the game: the app's own pages; kept only when they are a real stretch of their own.)
+                val before = (s.start - x.start).coerceAtLeast(0L); val used = minOf(ms, x.ms - before); ms -= used
+                val rest = x.ms - before - used
+                when { rest >= before && rest > 0 -> PlaytimeStore.Session(x.key, x.start + before + used, rest); before > 0 -> x.copy(ms = before); else -> null }
+            }
+        }
+        return left.filter { it.ms >= 60_000L }
+    }
+
     /** Forgets [pkg]'s time in front (Clear from Continue playing). */
     fun clear(c: Context, pkg: String) {
         val m = foregroundTotals(c) - pkg
-        prefs(c).edit().putString(KEY_FOREGROUND, gson.toJson(m)).apply()
+        prefs(c).edit().putString(KEY_FOREGROUND, gson.toJson(m)).putString(KEY_STREAMS, packStreams(streams(c).filter { it.key != pkg })).apply()
     }
 
     /** An app was just put in Continue playing: its use is counted from now on, never from before. */
@@ -161,7 +206,7 @@ object ContinueApps {
         if (r.use.isNotEmpty()) {
             val totals = foregroundTotals(c).toMutableMap()
             r.use.forEach { (pkg, u) -> totals[pkg] = (totals[pkg] ?: 0L) + u.foregroundMs }
-            prefs(c).edit().putString(KEY_FOREGROUND, gson.toJson(totals)).apply()
+            prefs(c).edit().putString(KEY_FOREGROUND, gson.toJson(totals)).putString(KEY_STREAMS, packStreams(streams(c) + r.stretches.filter { PlayReady.streams(it.key) })).apply()
         }
         p.edit().putLong(KEY_CURSOR, now).putString(KEY_OPEN, gson.toJson(r.openAtEnd)).apply()
         return r.use

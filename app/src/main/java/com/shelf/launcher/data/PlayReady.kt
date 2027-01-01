@@ -20,6 +20,9 @@ object PlayReady {
     /** The app that shows [game]: its own, or its shortcut's. */
     private fun appOf(game: Game): String? = if (PinnedShortcuts.isShortcut(game)) PinnedShortcuts.packageOf(game) else game.packageName.takeIf { game.sourceType == SourceType.APP }
 
+    /** 932: a streaming app by its package. */
+    fun streams(pkg: String): Boolean = pkg in STREAMING
+
     fun online(game: Game): Boolean = appOf(game)?.let { it in STREAMING } == true
     fun offlineUnknown(game: Game): Boolean = !online(game) && (game.sourceType != SourceType.ROM || appOf(game) != null)
 

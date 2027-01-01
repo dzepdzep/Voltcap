@@ -1,3 +1,11 @@
+# Update 932 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - PXPlay's own days in the play calendar (NOT in qa-924-c4f3442)
+Owner: "Can it somehow read as well whta ive pkayed from pxplay".
+- **Games started inside PXPlay:** with "Show in Continue playing" on for PXPlay and Usage access allowed, the play calendar shows the days and the time under "PXPlay", and they count for the days in a row. Which game it was, PXPlay tells nobody: the calendar doesn't guess. The same for the other streaming apps (Moonlight, Steam Link, GeForce NOW ...). Counted from now on, nothing from before.
+- **Never twice:** the time of a game started from Voltcap (931) is taken out of the app's.
+- **Lower screen's tools:** a switch for the "Play calendar" widget beside the others, and in the Settings search.
+- **Files:** `data/`: ContinueApps, PlayCalendar, PlayReady. `ui/`: SecondScreenTools, SettingsIndex, VoltHelp. Test: Streams932Test (new).
+- **Checked (simulator):** Streams932, ContinueApps450, PlayCalendar930, the settings search. **NOT TESTED:** on hardware (HW-127.6). The weekly / yearly recaps don't show this time yet.
+
 # Update 931 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - games out of PXPlay, each its own game here (NOT in qa-924-c4f3442)
 Owner: "Can it somehow read as well whta ive pkayed from pxplay and export pxplay like launching from voltcap directly into that gqme".
 - **Starting a PS5 or PS4 game straight from Voltcap:** Settings > Library > "PXPlay games" (or PXPlay's window > Options, or PXPlay's own "Add to home screen"). PXPlay 9 offers a single game as a home-screen widget; Voltcap keeps that widget to itself, makes it a game with cover and story, and Play presses it. Name read off the widget, else typed; PlayStation 5 or 4.

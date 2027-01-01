@@ -1139,6 +1139,7 @@ internal object SettingsIndex {
         E("System Stats (widget board)", "Screens", null, "second_tools", "Second screen tools"),
         E("Screen Mirror", "Screens", null, "second_tools", "Second screen tools"),
         E("Volume Mixer", "Screens", null, "second_tools", "Second screen tools"),
+        E("Play calendar", "Screens", null, "second_tools", "Second screen tools"),
         E("Sound per screen", "Screens", null, "second_tools", "Second screen tools"),
         E("Virtual second screen", "Screens", null, "second_tools", "Second screen tools"),
         // (841, D704: headings and cards are places the search goes to as well)

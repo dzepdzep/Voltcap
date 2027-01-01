@@ -96,7 +96,12 @@ object PlayCalendar {
     fun load(c: Context, now: Long = System.currentTimeMillis()): Book {
         val hidden = YearRecap.hiddenKeys(c)
         val sessions = YearRecap.allSessions(c)
-        val all = sessions.filter { it.key !in hidden }
+        // 932: PXPlay and its like, opened by hand: the day and the time, under the app's name (the games started from here are counted by name).
+        val streams = runCatching {
+            val games = PinnedShortcuts.games(c).mapNotNull { g -> PinnedShortcuts.packageOf(g)?.takeIf(PlayReady::streams)?.let { g.stableKey to it } }.toMap()
+            ContinueApps.unnamed(ContinueApps.streams(c), sessions, games).filter { !StatsExclusions.excluded(c, it.key) }
+        }.getOrDefault(emptyList())
+        val all = (sessions + streams).filter { it.key !in hidden }
         val others = if (Features.recapOtherDevices.value) runCatching { OtherDevices.info(c) }.getOrDefault(emptyMap()) else emptyMap()
         return book(all, now, sessions.size >= PlaytimeStore.SESSION_LOG_MAX, others)
     }

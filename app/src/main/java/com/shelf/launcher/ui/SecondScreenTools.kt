@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -81,6 +82,11 @@ internal fun SecondScreenToolsSettings(hasSecondScreen: Boolean) {
         Spacer(Modifier.height(8.dp))
         SwitchRow(Icons.Filled.Cast, "Screen Mirror", "The main screen's picture on the second screen, with zoom and trackpad modes.", WidgetBoardItems.SCREEN_MIRROR in items, { on ->
             if (on) WidgetBoardItems.add(WidgetBoardItems.SCREEN_MIRROR) else WidgetBoardItems.remove(WidgetBoardItems.SCREEN_MIRROR)
+        })
+        Spacer(Modifier.height(8.dp))
+        // 930.
+        SwitchRow(Icons.Filled.CalendarMonth, "Play calendar", "Your days in a row and this month; a press opens the whole calendar on the main screen.", WidgetBoardItems.CALENDAR in items, { on ->
+            if (on) WidgetBoardItems.add(WidgetBoardItems.CALENDAR) else WidgetBoardItems.remove(WidgetBoardItems.CALENDAR)
         })
         Spacer(Modifier.height(8.dp))
         // Update 299: the volume mixer on the board (MixerActivity's mixer, not a copy).

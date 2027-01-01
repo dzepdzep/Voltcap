@@ -372,6 +372,7 @@ Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | gr
 3. Play in the QA app is blocked on purpose: `adb logcat -d | grep "LAUNCH planned widget"` names the key it would press; it must be about as large as the whole widget, not "none". PXPlay itself is not started by the check. Whether the press starts the game on the console shows only in the published app.
 4. Cancel in PXPlay's page, and B on each card: nothing added, no second widget in `dumpsys appwidget`.
 5. Settings > Second screen tools > Add a widget (any app): lands on the Widget Board as before (D997).
+6. (932) Only if PXPlay is installed and the owner opens it: PXPlay's options in the QA app > "Show in Continue playing" on, Usage access allowed for the QA app by the owner; after ten minutes in PXPlay the play calendar shows about ten minutes under "PXPlay" today. Off again afterwards.
 
 ### HW-126 Updates 929 and 930 (LEVEL 1, QA app) - OPEN - needs a build after qa-924
 1. **Case stacks with Right held (D137, D965), FIRST:** `tools/qa/device/held925.sh` with the modes `all` and `nogpu`, in turns, three times each: `nogpu` is the old way in the same build. Late frames, "sync + upload" and memory of both. One number alone says nothing, only the pair does.
