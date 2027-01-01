@@ -12669,6 +12669,83 @@
    "found": "1 Jan 2027, cloud renders (853x480)",
    "evidence": "TimelineHeading823RoboTest (fails on the old code: the row ends in the upper half)",
    "fix": "StyleTimelineHistory.kt: one period's row takes the room of the others; no date line for games without a date."
+  },
+  {
+   "id": "D975",
+   "title": "Timeline: update 921's big cards stood under News and Achievements where a home has them at its foot",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish922RoboTest.theTimelineLeavesRoomForThePartsAtItsFoot",
+   "fix": "StyleTimelineHistory.kt: the cards end above what stands at the foot (timelineFootRoom)."
+  },
+  {
+   "id": "D976",
+   "title": "Lower screen, Games: with a few consoles the folders filled a third of the page and a folder's count hung half off its tab",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish922RoboTest.aFewConsolesFillTheGamesPage",
+   "fix": "SecondGamesPage.kt: the folders take the page (folderGrid), the count stands on the tab."
+  },
+  {
+   "id": "D977",
+   "title": "Case flow's window: the pictures were cut or stood half under the page's fold",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders before and after",
+   "fix": "WinScenesHomes.kt / WinPagesCase.kt: whole pictures in the room there is."
+  },
+  {
+   "id": "D978",
+   "title": "Lower screen, Details: a game without pictures was a grey page",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish922RoboTest; second-screen renders (EMPTY)",
+   "fix": "SecondScreenDetails.kt: the console's own colour stands behind the facts."
+  },
+  {
+   "id": "D979",
+   "title": "Arcade's window: INSERT COIN blinked to nothing, so a still moment showed an empty line",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders",
+   "fix": "WinScenesArcade.kt: it blinks between bright and dim."
+  },
+  {
+   "id": "D980",
+   "title": "Large text: Night menu's Continue stood on the edge of its page, Rental shop's RENT & CONTINUE filled its key from edge to edge",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish922RoboTest.nightsPageStaysClearOfItsKeys; window renders at x1.3",
+   "fix": "WinScenes.kt (nightPageWidth), WinScenesConsole.kt (the short word at large text)."
+  },
+  {
+   "id": "D981",
+   "title": "Coverflow details' window: with More open the game's name was gone though there was room for it",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders",
+   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit."
   }
  ]
 }

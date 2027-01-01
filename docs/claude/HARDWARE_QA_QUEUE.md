@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-119 Update 922, game windows and lower-screen pages (LEVEL 1, QA app) - OPEN
+1. A game's window > Options in Voltcap row, Case stacks, Bubble home, Library panel, Disc station, Resume & discover: a sign before every line, nothing cut; the D-pad goes through every line as before, A opens the right one. popclip on two of them.
+2. The same windows' first page with a well-known game and with one never played: the story stands in the free half, ends with a whole sentence, the keys haven't moved.
+3. Lower screen: Games (few consoles), Music with nothing playing, Details of a game without pictures, Performance, Widgets: filled, nothing cut; a tap on a folder and on a music app does what it says.
+4. Timeline with News or Achievements at its foot: the cards end above them (D975).
+5. Coverflow details' window > More: the name still stands above the keys (D981). Stats: the five numbers on one line.
+6. Only if the handheld already has large text: Night menu and Rental shop, Options: Continue clear of the page, whole (D980).
 ### HW-118 Update 921, icons and empty pages (LEVEL 1, QA app; in qa-921-60c34f4) - OPEN
 1. Sort games, a game's Status, Emulators (and one emulator's picker), Edit Home > + Add and Elements: icons beside the words, nothing cut, the D-pad goes through every line as before. popclip on two of them.
 2. Achievements (every game), Profile, RomM and a Steam game's achievements while that account is NOT connected (never disconnect one for this): the button is lit when the page opens; A closes the page and opens that very setting (D972). B from there goes home, no second window behind.
