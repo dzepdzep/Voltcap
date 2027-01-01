@@ -1344,8 +1344,8 @@ touched; KONKR production not upgraded. How to work in the cloud: `docs/claude/C
 - v0.6.73 (owner 16 Nov): proceed with the KONKR + today's other handhelds; the Flip 2's 15 Nov gates are HISTORICAL evidence
   (risk listed, not a blocker). A live session runs the hardware batch when the owner says "devices ready".
 - The Flip 2 is unavailable (owner 16 Nov): don't wait for it; its checks are batched as hardware session B. The charging fix
-  lives on branch claude/charge-loop-674i / docs/claude/patches/charge-loop-674i.patch - do NOT re-apply it until the owner
-  says the Flip 2 is back (target v0.6.74).
+  lives on branch claude/charge-loop-674i / docs/claude/patches/charge-loop-674i.patch - done as update 927 on
+  claude/volt-iq-museum (1 Jan 2027, wider than the patch: don't apply the patch on top). Not checked on a handheld: HW-124.
 Every run also: append ONE line to docs/claude/run_reports.jsonl (plain English for the owner, see CLOUD_DEVELOPMENT.md), keep
 releases.json / owner_actions.json / progress.json true to the evidence, then `python3 tools/cloud/dashboard.py`.
 When a progress.json count changes, change its source text with it.

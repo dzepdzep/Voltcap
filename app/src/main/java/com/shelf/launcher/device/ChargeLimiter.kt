@@ -60,6 +60,13 @@ import java.io.File
  *  - learns how far the level still creeps up after a stop on a fast charge ([nextLead], 0–[MAX_LEAD] %, kept in
  *    [KEY_LEAD]) and stops that much earlier, but only while it really is a fast charge (one percent in under
  *    [FAST_STEP_MS]); a slow charge always stops at [STOP_AT]. The resume point ([RESUME_BELOW]) is unchanged.
+ * **D992, the handheld woke at 80 % even with the lid closed (update 927; the Flip 2's loop of 15 Nov 2026).** `input_suspend` takes
+ * the charger offline. Android then says "not plugged" and lights the screen, as it does for every cable pulled or put in. Voltcap
+ * took it for a pulled cable too, let go, the charger came back (a fresh plug-in, the screen lights again), and it was still 80 %:
+ * cut off again, every 1-2 s. Now "not plugged" while Voltcap itself holds the input off is its own doing ([inputHeld]): the stop
+ * holds until the level is under the resume point, the way down from above 80 % until it is there. And on a Retroid the switch that
+ * only stops the battery (`battery_charging_enabled`, the charger stays online, nothing wakes) is tried before the one that cuts the
+ * charger off ([quietFirst]); the check 12 s after a stop adds the next one when it is too weak.
  * Every stop / check / retry / lesson is written to the charging log (charge_log.csv: `limit_*` rows).
  */
 object ChargeLimiter {
@@ -88,6 +95,30 @@ object ChargeLimiter {
     private const val MIN_SETTLE_MS = 60_000L
     /** Battery current (mA, + = into the battery on the Retroid) that still counts as charging after a stop. */
     const val STILL_CHARGING_MA = 150
+
+    /**
+     * 927 (pure): whether charging should be paused. [plugged] as Android reports it; [inputHeld]: Voltcap itself holds the charger's
+     * input off, so "not plugged" says nothing about the cable. Really pulled, holding on changes nothing: it is let go under 77 %.
+     */
+    internal fun wantPause(limitOn: Boolean, plugged: Boolean, inputHeld: Boolean, percent: Int, stopAt: Int, paused: Boolean?): Boolean = when {
+        !limitOn -> false
+        !plugged && !inputHeld -> false
+        percent >= stopAt -> true
+        percent < RESUME_BELOW -> false
+        else -> paused ?: false // in between: keep whatever it is doing
+    }
+
+    /** 927 (pure): whether the charger is cut off to come down to the limit; once begun it goes on until there (see [wantPause]). */
+    internal fun wantDrain(limitOn: Boolean, plugged: Boolean, draining: Boolean, percent: Int): Boolean =
+        limitOn && (plugged || draining) && percent > STOP_AT + 1
+
+    /** 927 (pure): the switch paths with the one that leaves the charger online before the one that cuts it off. */
+    internal fun quietFirst(paths: List<String>): List<String> {
+        val quiet = paths.firstOrNull { it.endsWith("/battery_charging_enabled") } ?: return paths
+        val cut = paths.indexOfFirst { it.endsWith("/input_suspend") }
+        if (cut < 0 || cut > paths.indexOf(quiet)) return paths
+        return (paths - quiet).toMutableList().apply { add(cut, quiet) }
+    }
 
     /** Where a charge stops: [STOP_AT], or up to [MAX_LEAD] % earlier on a fast charge with a learned lead. */
     internal fun stopLevel(lead: Int, fast: Boolean): Int = if (fast) STOP_AT - lead.coerceIn(0, MAX_LEAD) else STOP_AT
@@ -465,6 +496,9 @@ object ChargeLimiter {
             lastNodeCheck = now
             paused = limitOn && flags.any { it.isStopped(read(it.path)) }
             if (paused == true) pausedAtPercent = maxOf(percent, STOP_AT)
+            // (927: the same for the cut-off on the way down. Nobody took it over after a restart, and with it on Android says "not
+            // plugged": the charger stayed off until the next reboot.)
+            if (limitOn && !draining) draining = drainSwitch()?.let { it.isStopped(read(it.path)) } == true
             // Update 451: after a restart the R1 chip still shows the real level it is held at.
             if (paused == true && isRetroid()) stoppedAt = percent
         }
@@ -497,12 +531,16 @@ object ChargeLimiter {
             thresholdOn = limitOn
         }
 
+        // (927) "Not plugged" is Voltcap's own doing while it holds the charger's input off.
+        val inputHeld = draining || (paused == true && flags.any { it.path.endsWith("/input_suspend") })
+        val cable = plugged || inputHeld
+
         // Plugged in above the limit: cut the charger off (where the device can) until it's down to 80 %.
         val drain = drainSwitch()
         if (drain == null) {
             draining = false
         } else {
-            val wantDrain = limitOn && plugged && percent > STOP_AT + 1
+            val wantDrain = wantDrain(limitOn, plugged, draining, percent)
             if (wantDrain != draining) {
                 draining = if (setSwitch(drain, wantDrain)) wantDrain else drain.isStopped(read(drain.path))
             } else if (draining && recheck && !holds(drain)) {
@@ -511,12 +549,7 @@ object ChargeLimiter {
         }
 
         if (flags.isNotEmpty()) {
-            val wantPaused = when {
-                !limitOn || !plugged -> false
-                percent >= stopAt -> true
-                percent < RESUME_BELOW -> false
-                else -> paused ?: false // in between: keep whatever it is doing
-            }
+            val wantPaused = wantPause(limitOn, plugged, inputHeld, percent, stopAt, paused)
             if (paused != wantPaused) {
                 val list = if (wantPaused) flags else flags.asReversed()
                 list.forEach { setSwitch(it, wantPaused) }
@@ -545,12 +578,12 @@ object ChargeLimiter {
                 }
             }
         } else {
-            paused = limitOn && plugged && percent >= STOP_AT
+            paused = limitOn && cable && percent >= STOP_AT
         }
 
         // D148: watch where the level settles after a stop, then take the lesson.
         if (isRetroid() && observing) {
-            if (paused == true && plugged && !draining) {
+            if (paused == true && cable && !draining) {
                 settledMax = maxOf(settledMax, percent); stoppedAt = settledMax
                 if (now - stopAtMs >= SETTLE_MS) finishObserving(context, now)
             } else {
@@ -573,8 +606,8 @@ object ChargeLimiter {
             plugged -> Status.LIMITING
             else -> Status.ON
         }
-        // Keep enforcing while a game runs or Voltcap is closed: only needed while plugged in.
-        if (limitOn && plugged) ChargeLimitService.ensureRunning(context, _status.value)
+        // Keep enforcing while a game runs or Voltcap is closed: only needed while plugged in, or while Voltcap holds the charger off.
+        if (limitOn && (plugged || draining || paused == true)) ChargeLimitService.ensureRunning(context, _status.value)
         else ChargeLimitService.stop(context)
     }
 
@@ -651,7 +684,9 @@ object ChargeLimiter {
         }
         listChargingEnabled().forEach { candidates += ChargeSwitch(it, Kind.ENABLE_FLAG, "0", "1") }
         candidates += ChargeSwitch("/sys/class/power_supply/battery/battery_charging_enabled", Kind.ENABLE_FLAG, "0", "1")
-        return candidates.distinctBy { it.path }.filter { works(it) }
+        val found = candidates.distinctBy { it.path }.filter { works(it) }
+        if (!isRetroid()) return found // (the check 12 s after a stop, that catches a switch too weak, is a Retroid's only)
+        return quietFirst(found.map { it.path }).mapNotNull { p -> found.firstOrNull { it.path == p } }
     }
 
     /** A switch works when writing back its current value succeeds and reads back the same. Changes nothing. */

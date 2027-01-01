@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-124 The handheld wakes at 80 % (D992) - OPEN - LEVEL 2, READING ONLY, on the AYN Thor and the Flip 2, about 3 minutes each
+The owner's published Voltcap does the charging; the QA app never touches it. Read only: no setting, no write to a charging file, nothing started, stopped or cleared. Nothing has to be charged for it, Android kept the history.
+1. `adb -s <serial> shell dumpsys battery`; `adb -s <serial> shell dumpsys power | grep -iE "wake|plugged"`; `adb -s <serial> logcat -d -b system,main,events | grep -iE "Waking up|WAKE_REASON|screen_toggled|battery_status|power_screen"`.
+2. `adb -s <serial> shell dumpsys batterystats --history > history.txt`: the lines from about 78 % to 82 % of the last charges. Wanted: does `-plugged` / `+plugged` stand beside `+screen`, once or again and again, and how far apart. Copy those lines only (the whole file names installed apps: keep it out of the results).
+3. Which switches exist and how they stand (reading only, "Permission denied" is a result too): `ls /sys/class/power_supply /sys/class/power_supply/battery /sys/class/qcom-battery`; `cat` of `battery/input_suspend`, `battery/battery_charging_enabled`, `battery/charge_control_limit`, `battery/charge_control_end_threshold`, `usb/online`, `usb/present`, `qcom-battery/restrict_chg`, `restrict_cur`.
+4. Answer: on which of the two it happens, and is `-plugged` the reason. If the screen came on without a change of plugged, write down the wake reason Android names: then update 927 is not the whole fix.
+The fix itself can only be seen in the published app (Level 3, the owner's step).
 ### HW-123 Update 926, homes without games (LEVEL 1, QA app) - OPEN - needs a build after qa-924
 1. Hide the games by a search for a word that fits nothing, in five homes (Hero, Grid, Panels, Dashboard, Twin desk): the card with the magnifying glass and "No games match", whole; B or clearing the search brings the games back.
 2. An empty category (Favorites without a favourite): "Nothing in this category yet", L2 / R2 go on.
@@ -1834,7 +1841,7 @@ the newest build + the charging reproduction, HW-3) waits until it is back.
   k678n13 CRATE all PASS); rapid A B A B at 250 ms: 9 / 10 closed at x1.0 and at x1.3, no launch - FAIL (D333 / HW-5 cause).
 - After the D333 fix (qa-0.6.73-678p-ci, k678p_crate): every item PASS at x1.0 and x1.3, rapid 10 / 10 at each scale.
 
-### HW-3 Flip 2 charging sparkle - reproduce first - BLOCKED - DEVICE UNAVAILABLE
+### HW-3 Flip 2 charging sparkle - replaced by HW-124 (update 927 has the fix, wider than the old 674i patch)
 - Device(s): Flip 2. Why not emulator: OEM charging switch (`input_suspend`) behaviour.
 - The 674i patch is NOT on the dev line, never installed, never tested (branch claude/charge-loop-674i, docs/claude/patches/).
 - Evidence conflict (owner 16 Nov): the owner saw the battery drop to ~78 %, charge back to 80 % and the sparkle only at

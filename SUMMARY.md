@@ -1,3 +1,11 @@
+# Update 927 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the handheld no longer keeps waking at 80 % (D992, owner's report)
+- **What happened:** where the 80 % limit cuts the charger off (`input_suspend`, the Flip 2), Android says "not plugged" and lights the screen. Voltcap took that for a pulled cable, let go, the charger came back (the screen lights again), and it was still 80 %: cut off again, every 1-2 seconds.
+- **Now:** "not plugged" while Voltcap itself holds the charger off counts as its own doing. It stays off until under 77 %, and on the way down from above 80 % until it is there. A cut-off left from before a restart is taken over (the charger stayed off until the next reboot).
+- **Retroid:** the switch that only stops the battery and leaves the charger online (`battery_charging_enabled`) is tried before the one that cuts the charger off. The check 12 s after a stop still adds the next switch when one is too weak. The AYN's switches and their order are unchanged.
+- **Left:** a handheld with nothing but `input_suspend` still wakes once when it stops and once when it charges again. On the Thor the cause is not known yet (HW-124, reading only).
+- **Files:** `device/ChargeLimiter.kt`. Test: ChargeLoop927Test (new).
+- **Checked (simulator):** ChargeLoop927, ChargeWake451, ChargeFastStop450, Batch500. **NOT TESTED:** on any handheld; the QA app never touches charging, so this shows only in the published app.
+
 # Update 926 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - homes without games, and three small looks (NOT in qa-924-c4f3442)
 - **A home without games (D990):** a card with a picture, what is the matter and what to do about it, in all 53 layouts; it was one small grey line, in Hero nothing at all. An empty library has "Add games" on it, and A goes to the ROM folders too (closing them leads back to the home). Pocket classic, Pocket ribbon, Green Core, Pocket Quest and Cube menu keep their own menu on A.
 - **Dashboard without games (D991):** the category's name no longer lies on the title.

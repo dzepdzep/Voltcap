@@ -12875,6 +12875,19 @@
    "found": "1 Jan 2027, cloud render",
    "evidence": "empty926/DASH picture",
    "fix": "StyleDashboard.kt: the category keeps its own place there."
+  },
+  {
+   "id": "D992",
+   "title": "80 % charge limit: the handheld wakes at 80 %, even with the lid closed",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code in update 927 (1 Jan 2027); cause proven for the Flip 2 by the log of 15 Nov 2026, for the Thor not known yet (HW-124)",
+   "found": "1 Jan 2027, owner's report (the published Voltcap; the QA app never touches charging)",
+   "evidence": "log of 15 Nov 2026 (HW-3): input_suspend switched on and off every 1-2 s at 79-80 %; ChargeLoop927Test",
+   "cause": "input_suspend takes the charger offline, Android says 'not plugged' and lights the screen; Voltcap took that for a pulled cable, let go, and the charger came back as a new plug-in. The same loop on the way down from above 80 %.",
+   "fix": "ChargeLimiter.kt: while Voltcap holds the input off, 'not plugged' is its own doing (wantPause, wantDrain); a cut-off left from before a restart is taken over; on a Retroid battery_charging_enabled (the charger stays online) is tried before input_suspend (quietFirst).",
+   "left": "Where input_suspend is the only switch, Android still lights the screen once when it stops and once when it charges again under 77 %."
   }
  ]
 }
