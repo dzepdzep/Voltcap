@@ -13813,6 +13813,45 @@
     "app/build/dialogs844 (CLOUD RENDER)"
    ],
    "fix": "940: Voltcap's own icons in 15 screens; Sweep940Test keeps new ones out."
+  },
+  {
+   "id": "D1017",
+   "title": "Tile home: a long game name is written smaller (down to 11 sp) and the next one large again",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 941), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/*_steps.txt (CLOUD RENDER)"
+   ],
+   "fix": "941: one letter size; a name with no room slides. CategoryTileFullText758aTest."
+  },
+  {
+   "id": "D1018",
+   "title": "Pocket Quest's strip: the achievement count lies on the title of a small disc",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 941), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/*_steps.txt (CLOUD RENDER)"
+   ],
+   "fix": "941: no count on a disc under 110 dp (countOnDisc); the panel over it says it. PartNames940Test."
+  },
+  {
+   "id": "D1019",
+   "title": "Pocket Quest, Cover details, Hero carousel: a name of two lines or a longer story moves the facts, the console's line or the whole panel",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 941), not on hardware yet",
+   "found": "1 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/*_steps.txt (CLOUD RENDER)"
+   ],
+   "fix": "941: one line of one size that slides; Hero keeps the story's and the title's room. PartNames940Test, and SHIFT lines in VOLTCAP_PRESETSHOT=steps."
   }
  ]
 }

@@ -900,7 +900,7 @@ private fun GcInfoStrip(c: StyleCtx, g: Game, compact: Boolean, accent: Color, m
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = if (compact) 12.sp else 15.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
+            FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = if (compact) 14.sp else 17.sp, maxLines = 1, extraLine = false /* (941, D1019) */, fontWeight = FontWeight.Bold, slideWhenCut = true)
             FullText(
                 titles.console(g.platform).uppercase() + " · " + stylePlaytime(c.playtime(g), last != null).uppercase() + " · " +
                     (last?.let { lastPlayedLabel(it).uppercase() } ?: "NEVER PLAYED") +

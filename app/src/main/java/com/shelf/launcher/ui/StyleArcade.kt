@@ -876,7 +876,7 @@ private fun ArcadeInfo(c: StyleCtx, g: Game, trim: Color, compact: Boolean, plaq
     val titles = LocalTitleOptions.current
     Column(Modifier.fillMaxWidth()) {
         FitText(
-            titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = if (plaque) 15.sp else if (compact) 18.sp else 24.sp, maxLines = if (plaque) 1 else 2,
+            titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = if (plaque) 18.sp else if (compact) 18.sp else 24.sp, maxLines = if (plaque) 1 else 2, extraLine = !plaque, // (941, D1019)
             fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true, reserve = !plaque
         )
         Spacer(Modifier.height(if (plaque) 1.dp else 4.dp))

@@ -1,3 +1,11 @@
+# Update 941 - a home's own lines stand still too, whatever the name's length (1 Jan 2027)
+Goes with 940 ("Fixed size, so they don't change the size"): the check now also watches the line about the game under its name, in every home.
+- **Pocket Quest, Cover details:** the name is one line of one size and slides when it is long. On two lines it pushed everything under it down; in Cover details it also ran up to the story (D1019). **Hero carousel:** its panel keeps one size for a short and a long story, a logo and a written name. **Tile home:** a long name is no longer written smaller (D1017).
+- **Console stack, Case stacks, Record crate, Green Core, Twin desk, Arcade (name plate):** one line of one size as well; on the Nova the Console stack's name took a second one.
+- **Pocket Quest's strip:** no achievement count on the title of a small disc (D1018).
+- **Checked:** the full check of 940 on GitHub failed in four tests that count the source's text calls: they now know the icon-and-words line of 940, which shows its text whole as well. Random keys and taps, 1500 in every home and every popup: nothing crashed, closed popups are not kept in memory (the test itself kept them and ran out; fixed there).
+- **Files:** `ui/`: StyleHomes, StylePocketQuest, StyleCoverDetails, HeroCarousel, TileHome, StyleConsoleStack, StyleCaseStacks, StyleRecordCrate, StyleGreenCore, StyleArcade, TwinDesk. Tests: PartNames940Test (two new), PresetHome848RoboTest (SHIFT), Monkey937RoboTest, CategoryTileFullText758aTest, RowInfoPanelFullText694aTest, SessionSummaryFullText677aTest. **NOT TESTED:** on hardware (HW-133.7).
+
 # Update 940 - long names never run under the parts you place; the whole app gone through once more (1 Jan 2027)
 Owner: "sometimes if the name of the game is longer than it overlaps"; "Fixed size, so they don't change the size"; "Anything you can improve ... the popups, the layouts, everything".
 - **Long names and your parts (D1011):** achievements, the music player or a description put beside a short name lay on a long one. In 30 homes the name now ends before the part and slides in the room there is; it stays on its side and keeps its letters' size. A part put right over the name stays where you put it. One rule: `nameStopsAtParts` (HomeEdit.kt).

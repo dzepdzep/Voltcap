@@ -211,10 +211,13 @@ internal open class PresetHome848RoboTest {
         val hand = System.getenv("VOLTCAP_STEPSHAND") != null
         fun texts() = VisibleText940.of(compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().first())
         var before: Map<String, androidx.compose.ui.geometry.Rect>? = null
+        // 941: the home's own line about the game (its play time, else its year) stays where it is, whatever the name's length.
+        val facts = ArrayList<String>()
         val order = games.sortedBy { it.name.lowercase() }
         STEPS.forEachIndexed { n, name ->
             s.value = s.value.copy(focusedIndex = order.indexOfFirst { it.name == name },
                 metadata = s.value.metadata.mapValues { (k, m) -> val g = games.first { it.stableKey == k }; m.copy(summary = if (STEPS.indexOf(g.name) % 3 == 1) "A short story." else STORY) })
+            HomeIdle.poke() // (941: a long run let the screensaver over the later homes)
             settle(); hardwareShot(view!!); settle()
             if (n == 0 && hand) {
                 Features.overlayParts.value = ""; settle()
@@ -235,6 +238,8 @@ internal open class PresetHome848RoboTest {
                 val x = r.intersect(androidx.compose.ui.geometry.Rect(p.left * d, p.top * d, p.right * d, p.bottom * d))
                 if (x.width > 4 * d && x.height > 4 * d) log.appendText("$id\tUNDER\t$n\t'${t.take(30)}' runs ${(x.width / d).toInt()} dp under the part (${(r.left / d).toInt()},${(r.top / d).toInt()} ${(r.width / d).toInt()}x${(r.height / d).toInt()})\n")
             } }
+            facts += shown.filter { (t, _) -> Regex("(^|\\D)${n + 2} ?h ?15|(^|\\D)${n + 1994}(\\D|$)").containsMatchIn(t) }.map { (_, r) -> (r.center.y / d).toInt() }.distinct().sorted().joinToString(",")
+            if (n == STEPS.lastIndex && facts.distinct().size > 1) log.appendText("$id\tSHIFT\t-\tfacts at y ${facts.joinToString(" | ")}\n")
             for (i in shown.indices) for (j in i + 1 until shown.size) {
                 val x = shown[i].second.intersect(shown[j].second)
                 if (shown[i].first != shown[j].first && x.width > 4 * d && x.height > 4 * d)

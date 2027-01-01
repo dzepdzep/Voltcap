@@ -225,9 +225,9 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
         // header - "PlayStation 2 · 2003" across the case's PlayStation 2 band on the KONKR at x1.3. With text larger than
         // normal the title block keeps the room it really takes - two lines of the name and the console line - so the case
         // starts under it; one size and place for every game still (it follows the text size, not the name). At normal text
-        // the design is unchanged.)
+        // the design is unchanged. 941, D1019: the name is one line now, so that is one line and the console's.)
         val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.05f
-        val headNeed = reservedLinesHeight(if (compact) 22.sp else 28.sp, fontWeight = FontWeight.Bold, lines = 2) + 2.dp +
+        val headNeed = reservedLinesHeight(if (compact) 22.sp else 28.sp, fontWeight = FontWeight.Bold) + 2.dp +
             reservedLinesHeight(if (compact) 12.sp else 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
         // (835, D618: 812's category line stands above the name but had no room of its own - under a two-line name the console's line lay on
         // the case. One place for every game still.)
@@ -332,13 +332,14 @@ private fun CoverHeadText(c: StyleCtx, g: Game, compact: Boolean, accent: Color,
         val r = lc.boundsInWindow(); val w = lc.size.width
         if (w > 0) {
             val t = measurer.measure(titles.display(g.name), TextStyle(fontSize = nameSize, fontWeight = FontWeight.Bold),
-                constraints = androidx.compose.ui.unit.Constraints(maxWidth = w), maxLines = 2)
+                constraints = androidx.compose.ui.unit.Constraints(maxWidth = w), maxLines = 1)
             CoverFlight.headRight = r.left + (0 until t.lineCount).maxOfOrNull { t.getLineRight(it) }.let { it ?: 0f }
         }
     }) {
         FullText(
             titles.display(g.name), color = Color.White, fontSize = nameSize, fontWeight = FontWeight.Bold,
-            maxLines = 2, modifier = Modifier.fillMaxWidth().nameStopsAtParts(), reserve = false
+            // (941, D1019: one line that slides - a second one pushed the console's line down onto the case; and it ends before the story beside it)
+            maxLines = 1, modifier = Modifier.fillMaxWidth().padding(end = 12.dp).nameStopsAtParts(), reserve = false, autoFit = false
         )
         Spacer(Modifier.height(2.dp))
         Text(

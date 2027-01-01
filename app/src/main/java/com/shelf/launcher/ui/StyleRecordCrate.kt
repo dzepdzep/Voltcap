@@ -811,8 +811,8 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
             ) { shown ->
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
-                        titles.display(shown.name), color = Color.White, maxSize = if (compact) 17.sp else 21.sp, minSize = if (compact) 15.sp else 18.sp,
-                        maxLines = 1, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true
+                        titles.display(shown.name), color = Color.White, maxSize = if (compact) 17.sp else 21.sp, minSize = if (compact) 17.sp else 21.sp,
+                        maxLines = 1, extraLine = false /* (941, D1019) */, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true
                     )
                     Spacer(Modifier.height(2.dp))
                     FullText(

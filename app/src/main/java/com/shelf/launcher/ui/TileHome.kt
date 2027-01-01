@@ -415,20 +415,10 @@ internal fun TileHomeRow(
                     constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxNamePx)
                 ).lineCount.coerceIn(1, 2)
             }
-            // (Update 362, Thor: "game names spawn in when moving": the name's auto-sizing text drew nothing for ~5 frames
-            // after each change while it fitted itself. The size that fits two lines is worked out here in one go instead.)
-            val fitSp = remember(shownName, textStyle, maxNamePx) {
-                var fs = 15f
-                while (fs > 11f) {
-                    val r = measurer.measure(
-                        shownName, textStyle.merge(androidx.compose.ui.text.TextStyle(fontSize = fs.sp * ts, lineHeight = (fs * 1.2f).sp * ts)),
-                        maxLines = nameMost, constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxNamePx)
-                    )
-                    if (!r.hasVisualOverflow) break
-                    fs -= 1f
-                }
-                fs
-            }
+            // (362, Thor: "game names spawn in when moving": no auto-sizing text here - it drew nothing for ~5 frames while it fitted itself.)
+            // 941 (D1017, owner 1 Jan: "fixed size"): one letter size for every name. It went down to 11 for a long one and up again for the next; now a
+            // name with no room slides along its line.
+            val fitSp = 15f
             if (nameAnchor != null) androidx.compose.runtime.SideEffect { nameAnchor.nameLines = measuredLines }
             val lines = if (nameBelow) 2 else measuredLines
             // Tall enough for the lines at the system's font size too (a bigger font pushed the name up

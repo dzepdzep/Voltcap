@@ -22,8 +22,8 @@ class RowInfoPanelFullText694aTest {
     @Test fun panelShowsTextWhole() {
         val s = source()
         assertFalse("no text ends in an ellipsis", s.contains("TextOverflow.Ellipsis"))
-        assertEquals("FullText uses", 5, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
-        assertEquals("panel keeps its layout (reserve = false)", 5, Regex("""reserve = false""").findAll(s).count())
+        assertEquals("FullText uses", 5, Regex("""(?<![A-Za-z])(FullText|IconWords)\(""") /* (940: IconWords = an icon and a FullText) */.findAll(s).count())
+        assertEquals("panel keeps its layout (reserve = false)", 5, Regex("""reserve = false""").findAll(s).count() + Regex("""(?<![A-Za-z])IconWords\(""").findAll(s).count())
     }
 
     @Test fun twoLineTextsKeepTwoLines() {
@@ -35,6 +35,6 @@ class RowInfoPanelFullText694aTest {
 
     @Test fun chipsKeepTheirShape() {
         val s = source()
-        assertEquals(1, Regex("""FullText\(\s*text,$inCall reserve = false,\s*modifier = Modifier\s*\.clip\(RoundedCornerShape\(6\.dp\)\)""").findAll(s).count())
+        assertEquals(1, Regex("""IconWords\(\s*icon, text,[^\n]*\n\s*modifier = Modifier\s*\.clip\(RoundedCornerShape\(6\.dp\)\)""").findAll(s).count())
     }
 }

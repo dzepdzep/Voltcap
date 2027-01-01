@@ -604,7 +604,7 @@ private fun StackInfo(c: StyleCtx, g: Game, compact: Boolean) {
     val titles = LocalTitleOptions.current
     Column {
         FitText(
-            titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = if (compact) 14.sp else 17.sp, maxLines = 1,
+            titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = if (compact) 16.sp else 20.sp, maxLines = 1, extraLine = false, // (941, D1019)
             fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(2.dp))

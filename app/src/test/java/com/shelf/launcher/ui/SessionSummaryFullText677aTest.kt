@@ -23,7 +23,7 @@ class SessionSummaryFullText677aTest {
     @Test fun sessionTextsUseFullTextWithoutReservedLines() {
         // reserve = false: a one-line name in a two-line slot keeps today's card height.
         val s = source()
-        assertEquals("FullText uses", 6, Regex("""FullText\(""").findAll(s).count())
-        assertEquals("reserve = false", 6, Regex("""reserve = false""").findAll(s).count())
+        assertEquals("FullText uses (940: one as IconWords, an icon and a FullText; the session note, a Text before, is one too)", 7, Regex("""(FullText|IconWords)\(""").findAll(s).count())
+        assertEquals("reserve = false", 7, Regex("""reserve = false""").findAll(s).count() + Regex("""IconWords\(""").findAll(s).count())
     }
 }

@@ -1409,8 +1409,16 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
     val beside = badgeRoomBeside(cover, at)
     // (940: as tall and wide as the tile, like the console badge's own place - so it is measured after that badge and knows its width in the same frame)
     if (cover && !round && at == Alignment.BottomEnd && beside > 0.dp) Box(Modifier.matchParentSize()) { GameProgressChip(earned, total, Modifier.align(at), at = at, beside = beside, atFoot = true) }
+    // (941, D1018: a small disc - Pocket Quest's strip - has no free corner: over its badge the count ended up on the title. The badge alone there, as on
+    // the smallest covers; the game's line says the count. A bigger disc keeps it on the rim.)
+    else if (cover && round && at == Alignment.BottomEnd && beside > 0.dp) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
+        if (countOnDisc(maxWidth.value)) GameProgressChip(earned, total, Modifier.align(at), at = at, beside = beside)
+    }
     else GameProgressChip(earned, total, Modifier.align(at), at = at, beside = beside)
 }
+
+/** 941 (pure, dp): a disc this wide has room on its rim for the count over its console badge. */
+internal fun countOnDisc(tile: Float): Boolean = tile >= 110f
 
 /** Update 129: where the progress chip sits on a picture (R1 Achievements tile); null when it's off. */
 internal fun achChipAlign(corner: com.shelf.launcher.data.CardCorner,

@@ -86,6 +86,7 @@ class Monkey937RoboTest {
         for (l in layouts) {
             val r = Random(l.ordinal * 31 + seed * 1000); val did = ArrayList<String>()
             try {
+                org.robolectric.shadows.ShadowDialog.reset() // (941: Robolectric keeps every dialog ever shown - a long round filled the memory with closed windows)
                 compose.runOnUiThread { SecondPad.leave(); st = known(r, l); layout = l; round++; open = true }; frames(20)
                 repeat(steps) {
                     if (r.nextInt(5) == 0) { did += "facts"; compose.runOnUiThread { st = known(r, l) } } else step(r, did)

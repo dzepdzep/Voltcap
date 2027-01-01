@@ -712,6 +712,9 @@ private fun InfoRegion(
         // (810, D469 - RP Classic on 806, every scale: a logo that couldn't load left the 54 dp gap and no title at all. A logo
         // that failed (StyleArtFailed, D451's memo) gives way to the title text.)
         val logo = info.logo?.takeUnless { StyleArtFailed.has(it) }
+        // (941, D1019: one place for both - a logo, a name of one line or of two - so nothing above it moves from game to game)
+        val titleH = maxOf(54.dp, with(androidx.compose.ui.platform.LocalDensity.current) { (26.sp * 1.154f * 2).toDp() } + 2.dp)
+        Box(Modifier.heightIn(min = titleH), contentAlignment = if (right) Alignment.CenterStart else Alignment.CenterEnd) {
         if (logo != null && Features.detailLayerLogo.state.value) {
             FadeInImage(
                 model = logo, contentDescription = info.title, contentScale = ContentScale.Fit,
@@ -722,6 +725,7 @@ private fun InfoRegion(
             FullText(
                 info.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = infoTextAlign(), lineHeight = androidx.compose.ui.unit.TextUnit(1.154f, androidx.compose.ui.unit.TextUnitType.Em)
             )
+        }
         }
         // (849: only when the category's name isn't on the home already - it stood there twice)
         if (categoryLabel.isNotBlank() && !CategoryTitle.nativeShown() && !CategoryTitle.fallbackOn(com.shelf.launcher.data.HomeLayout.HERO)) {
@@ -784,18 +788,20 @@ private fun infoTextAlign(): TextAlign = if (LocalInfoOnLeft.current) TextAlign.
 // ---- Pages (one clean region each: text and thin rules, no stacks of cards) ----
 
 @Composable
-private fun PageText(text: String, muted: Boolean = false, size: Int = 13, maxLines: Int = 4) {
+private fun PageText(text: String, muted: Boolean = false, size: Int = 13, maxLines: Int = 4, steady: Boolean = false) {
     val color = if (muted) Color.White.copy(alpha = 0.62f) else Color.White.copy(alpha = 0.92f)
     // v0.6.66 (D125, CLAUDE.md rule 11): nothing ends in "…" any more. One line shrinks readably, then slides (FullText);
     // a paragraph keeps its size and its [maxLines] lines of room and, when it's longer, pans slowly down to its end and
     // back (HeroParagraph) — the GT78's 960×640 screen cut the summary and names short (Update 136's "…").
     if (maxLines <= 1) FullText(text, color = color, fontSize = size.sp, maxLines = 1, textAlign = infoTextAlign())
-    else HeroParagraph(text, color, size, maxLines)
+    else HeroParagraph(text, color, size, maxLines, steady)
 }
 
 /** v0.6.66 (D125): a paragraph [maxLines] lines high that shows all of [text] — it scrolls (swipe, or slowly on its own) when longer. */
 @Composable
-private fun HeroParagraph(text: String, color: Color, size: Int, maxLines: Int) {
+private fun HeroParagraph(text: String, color: Color, size: Int, maxLines: Int,
+    /** 941 (D1019): always [maxLines] high - the panel grew and shrank with every game's story. */
+    steady: Boolean = false) {
     val lineH = androidx.compose.ui.unit.TextUnit(1.38f, androidx.compose.ui.unit.TextUnitType.Em)
     val boxH = with(androidx.compose.ui.platform.LocalDensity.current) { (size.sp * 1.38f).toDp() } * maxLines
     val scroll = androidx.compose.foundation.rememberScrollState()
@@ -813,7 +819,7 @@ private fun HeroParagraph(text: String, color: Color, size: Int, maxLines: Int) 
             scroll.animateScrollTo(0, tween(600))
         }
     }
-    Box(Modifier.fillMaxWidth().heightIn(max = boxH).verticalScroll(scroll)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = if (steady) boxH else 0.dp, max = boxH).verticalScroll(scroll)) {
         Text(text, color = color, fontSize = size.sp, lineHeight = lineH, textAlign = infoTextAlign(), modifier = Modifier.fillMaxWidth())
     }
 }
@@ -828,7 +834,7 @@ private fun OverviewPage(info: HeroInfo) {
             Spacer(Modifier.height(4.dp))
         }
         if (info.facts.isNotEmpty()) PageText(info.facts.joinToString(" · "), muted = true, size = 12, maxLines = 1)
-        info.summary?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(4.dp)); PageText(it, maxLines = 3) }
+        info.summary?.takeIf { it.isNotBlank() }?.let { Spacer(Modifier.height(4.dp)); PageText(it, maxLines = 3, steady = true) }
         info.lastPlayed?.let {
             Spacer(Modifier.height(4.dp))
             PageText("Last played " + relativeDays(it), muted = true, size = 12, maxLines = 1)

@@ -502,7 +502,7 @@ private fun DeskNameStrip(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                     titles.display(g.name), color = DeskInk, maxSize = if (compact) 14.sp else 18.sp, minSize = if (compact) 14.sp else 18.sp, // (940: one size for every name; a longer one slides)
                     // (Update 434: the `compact` flag is false on the GT78, so this is ONE line on every screen — the name shrinks to fit
                     // the card's width instead of wrapping under the second line; the card's height has room for exactly two lines.)
-                    maxLines = 1, fontWeight = FontWeight.Bold,
+                    maxLines = 1, extraLine = false, fontWeight = FontWeight.Bold,
                     maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { ((if (compact) 14.sp else 18.sp).toPx() * 1.3f).toInt() }, slideWhenCut = true
                 )
                 // (810 gallery, x1.3: 'Super Nintendo Entertainment System · Never played' slid up to the counter. The console's short

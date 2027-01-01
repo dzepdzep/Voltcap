@@ -72,4 +72,20 @@ class PartNames940Test {
         val without = homes.filter { "nameStopsAtParts(" !in File("src/main/java/com/shelf/launcher/ui/$it.kt").readText() }
         assertEquals(emptyList<String>(), without)
     }
+
+    /** 941 (D1017, D1019): what stands under a name never moves with the name's length, and the name never changes its size. Fails on 940. */
+    @Test fun theNameKeepsItsLineAndItsSize() {
+        fun src(f: String) = listOf(java.io.File("src/main/java/com/shelf/launcher/ui/$f"), java.io.File("app/src/main/java/com/shelf/launcher/ui/$f")).first { it.exists() }.readText()
+        val quest = src("StylePocketQuest.kt").lines()
+        org.junit.Assert.assertEquals("Pocket Quest, both panels", 2, quest.count { "maxLines = 1, extraLine = false" in it })
+        org.junit.Assert.assertTrue("Cover details", Regex("""fontSize = nameSize[\s\S]{0,420}?maxLines = 1,[^\n]*reserve = false, autoFit = false""").containsMatchIn(src("StyleCoverDetails.kt")))
+        val hero = src("HeroCarousel.kt")
+        org.junit.Assert.assertTrue("Hero: the story's room", hero.contains("PageText(it, maxLines = 3, steady = true)"))
+        org.junit.Assert.assertTrue("Hero: the title's room", hero.contains("Modifier.heightIn(min = titleH)"))
+    }
+
+    /** 941 (D1018): a small disc has no free corner for the count - it lay on the title. */
+    @Test fun aSmallDiscShowsNoCount() {
+        org.junit.Assert.assertFalse("Pocket Quest's strip", countOnDisc(76f)); org.junit.Assert.assertTrue("its big disc", countOnDisc(180f))
+    }
 }

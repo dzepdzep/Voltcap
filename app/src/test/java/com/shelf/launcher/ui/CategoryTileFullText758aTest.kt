@@ -35,7 +35,10 @@ class CategoryTileFullText758aTest {
     @Test fun tileNameKeepsItsFitAndBox() {
         val s = source("TileHome.kt")
         assertTrue("tile name through FullText", Regex("""FullText\(\n\s*shownName,""").containsMatchIn(s))
-        assertTrue("sized in one go, fixed box", s.contains("maxLines = 2,\n                    autoFit = false, reserve = false,"))
+        assertTrue("sized in one go, fixed box", s.contains("maxLines = nameMost,\n                    autoFit = false, reserve = false,"))
+        // (940: one line over the tiles, two under them; 941, D1017: one letter size, whatever the name's length)
+        assertTrue("two lines under the tiles", s.contains("val nameMost = if (nameBelow) 2 else 1"))
+        assertTrue("one letter size for every name", s.contains("val fitSp = 15f\n"))
         assertTrue("still rises on change", s.contains(".riseOnChange(focusedGame.stableKey, floor = 0.5f, ms = 180)"))
     }
 }
