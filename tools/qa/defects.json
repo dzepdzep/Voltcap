@@ -12961,14 +12961,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (update 933), not on hardware yet",
    "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-932/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/HomeEdit.kt",
     "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
    ],
-   "fix": "none yet"
+   "fix": "933: Edit Home keeps the button that ended it until it is let go (HomeEditState.ownsRelease); the home screen doesn't see that release. ThorFixes933Test."
   },
   {
    "id": "D999",
@@ -12976,7 +12976,7 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (update 933), not on hardware yet",
    "found": "1 Jan 2027, AYN Thor, qa-932-7eebdff, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-932/RESULTS.md",
@@ -12984,7 +12984,7 @@
     "app/src/main/java/com/shelf/launcher/ui/HomePartsQuick.kt",
     "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
    ],
-   "fix": "none yet"
+   "fix": "933: a part added by hand without a free place stays on and on the home screen, where Edit Home shows it, selected, and a line says it lies over something (HomePartsQuick.add). ThorFixes933Test."
   }
  ]
 }

@@ -89,7 +89,7 @@ class PinShortcutActivity : ComponentActivity() {
             board != null -> { pkg = board.packageName; asGame = false }
             picked != null -> {
                 pkg = picked
-                choices = AppWidgets.providers(this).filter { it.second.provider.packageName == picked }.map { (label, i) -> label.substringAfter(" · ") to i.provider }
+                choices = gameWidgetsFirst(AppWidgets.providers(this).filter { it.second.provider.packageName == picked }.map { (label, i) -> label.substringAfter(" · ") to i.provider })
                 step = when (choices.size) { 0 -> Step.NONE; 1 -> Step.WAIT; else -> Step.PICK }
             }
             else -> { finish(); return }
@@ -273,3 +273,6 @@ internal fun WidgetGameCard(appName: String, words: List<String>, playStation: B
         Chip("Add", accent = true, enabled = name.isNotBlank(), modifier = if (name.isNotBlank()) Modifier.initialFocus() else Modifier) { if (name.isNotBlank()) onAdd(name.trim(), platform) }
     }
 }
+
+/** 933 (pure): an app's widgets with the ones for a game first (PXPlay lists its whole-console widget before "Start PS5 game"). */
+internal fun <T> gameWidgetsFirst(all: List<Pair<String, T>>): List<Pair<String, T>> = all.sortedByDescending { Regex("\\bgames?\\b", RegexOption.IGNORE_CASE).containsMatchIn(it.first) }

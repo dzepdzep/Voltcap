@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-128 Update 933, what the Thor found in qa-932 (LEVEL 1, QA app) - OPEN
+1. **D998:** Edit Home, move a part, Start: Edit Home ends and NO window opens. The same with B, and with Start held for two seconds. The next Start press opens the game's Options as always.
+2. **D999:** Tile home, Edit Home > + Add > Play streak: the line says that it has no free place, the part is selected; move it, Start: it stands on the home screen where you put it. Also without moving it. Then take it off again.
+3. **Widget Board** (lower screen), Edit, "+ Play calendar" with at least three widgets on it: the board goes to the calendar. Take it off again.
+4. Settings > Library > PXPlay games: "Start PS5 game" first and lit. B, nothing added.
+5. Settings, Cube menu's Layout options: one sentence under Look, "More" opens the rest, by pad and by touch.
+
 ### HW-127 Update 931, games out of PXPlay (LEVEL 1, QA app) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-932-7eebdff, PXPlay 9.0.0: the two widgets read, 'Which widget?' PASS ('Start PS5 game' is the one for a game), B and Android's question sent away: nothing left behind
 Results: docs/qa-evidence/hw-20270101-932/RESULTS.md. Left, with the owner at the handheld: 1 Android's question allowed and PXPlay's own page, 2, 3, 4 cancel in that page and B on 'Is this the game?', 6; and 5 (D997).
 Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | grep versionName` and `adb -s <serial> shell dumpsys appwidget | grep -i -A12 psplay` (which widgets it has, their size, a configure page). Not installed: write NOT TESTED, install nothing.

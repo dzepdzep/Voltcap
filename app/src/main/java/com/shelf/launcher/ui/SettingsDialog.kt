@@ -6696,13 +6696,14 @@ internal fun GameSizeSlider(a: AppearanceSettings, onChange: (AppearanceSettings
 internal fun OverlayPartsChoice(layout: com.shelf.launcher.data.HomeLayout) {
     val f = com.shelf.launcher.data.Features
     val on = f.overlayPartsFor(layout)
+    val screen = screenSizeDp(); val font = androidx.compose.ui.platform.LocalDensity.current.fontScale
     SectionLabel("Game info on screen")
     Spacer(Modifier.height(6.dp))
     ChipFlow {
         // Update 104: the game's logo and description too, on every layout.
         overlayChoices(layout).forEach { (id, label) ->
             val sel = id in on
-            Chip((if (sel) "✓ " else "") + label, accent = sel) { HomePartsQuick.turn(layout, id) }
+            Chip((if (sel) "✓ " else "") + label, accent = sel) { HomePartsQuick.add(layout, id, screen.width.value, screen.height.value, font) }
         }
     }
     Spacer(Modifier.height(6.dp))

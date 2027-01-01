@@ -6919,6 +6919,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             }
                         )
                     }
+                    HomeEditState.ownsRelease(event) -> true
                     screensaverOn -> {
                         if (event.type == KeyEventType.KeyDown) {
                             screensaverOn = false

@@ -79,6 +79,18 @@ internal object HomePartsQuick {
 }
 
 /**
+ * 933 (D999): a part picked from a list of all parts (+ Add, "Game info on screen"). In a free place where the layout has one; where it has
+ * none the part is yours to place: it stays where Edit Home shows it (it was shown there and gone after Done). True: it has no free place.
+ */
+internal fun HomePartsQuick.add(layout: HomeLayout, part: String, w: Float, h: Float, font: Float): Boolean {
+    turn(layout, part)
+    val id = HomeWidgets.overlayId(layout, part)
+    if (!on(layout, part) || id !in Features.autoParts.value || part in places(layout, w, h, font, dockTop = false)) return false
+    Features.autoParts.value = Features.autoParts.value - id
+    return true
+}
+
+/**
  * Where the Voltcap row leaves the screen free, for the parts that place themselves (PartSpots.rowFree): from the status bar to the first
  * of its own pieces - the game header, the categories, the row - or under them with the row at the top. In 6 dp steps, so a title one
  * line longer on one game doesn't move them.

@@ -225,6 +225,10 @@ internal fun allowedSizesOf(context: Context, item: String): List<WidgetSize> =
     if (item.startsWith("app:")) item.removePrefix("app:").toIntOrNull()?.let { AppWidgets.allowedSizes(context, it) } ?: listOf(WidgetSize.NORMAL)
     else WidgetSize.entries
 
+/** 933 (pure): the place of a widget that has just been added ([before] to [now]); null when none was. */
+internal fun boardNewest(before: List<String>, now: List<String>): Int? =
+    if (now.size != before.size + 1) null else now.indexOfFirst { it !in before }.takeIf { it >= 0 }
+
 /** The page. */
 @Composable
 internal fun WidgetBoardPage(
@@ -252,6 +256,12 @@ internal fun WidgetBoardPage(
     LaunchedEffect(items) { if (dragId == null) order = items }
     LaunchedEffect(editing) { if (!editing) { selected = null; dragId = null } }
     val gridState = rememberLazyGridState()
+    // (933: a widget just added stands at the board's end, often below the fold - the press seemed to do nothing. The board goes to it.)
+    var known by remember { mutableStateOf(items) }
+    LaunchedEffect(items) {
+        val fresh = boardNewest(known, items); known = items
+        if (fresh != null) { repeat(2) { androidx.compose.runtime.withFrameNanos { } }; gridState.animateScrollToItem(fresh) }
+    }
     val padScope = androidx.compose.runtime.rememberCoroutineScope()
     // The controller (SecondPad) steps tile to tile with ▲ ▼, scrolling the board to the next one: a widget below the
     // fold (another app's, which can't take focus itself) used to be unreachable, the dock being the nearest thing below.

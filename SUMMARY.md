@@ -1,3 +1,13 @@
+# Update 933 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the Thor's results of qa-932
+- **Case stacks with a direction held (D137, D965):** measured on the Thor: 24 to 37 % of the frames late instead of 99 %, and handing pictures to the graphics chip takes 0.5 ms instead of 18. Most likely the narrower layers of 929; not proven alone.
+- **Edit Home, Start (D998):** the press that ends Edit Home no longer opens the lit game's Options too.
+- **Edit Home, + Add without a free place (D999):** "Play streak" in Tile home was ticked and never seen. A part added by hand now stays on the home screen where Edit Home shows it, is selected, and a line says that it lies over something and can be moved.
+- **Widget Board:** a widget just added is scrolled to; it stood below the edge and the press seemed to do nothing.
+- **PXPlay, "Which widget?":** the widget for a game ("Start PS5 game") comes first and is lit.
+- **Cube menu's options:** one sentence and "More" instead of six lines.
+- **Files:** `ui/`: HomeEdit, HomePartsQuick, LauncherScreen, SettingsDialog, WidgetBoard, PinShortcutActivity, StyleHomeSettings. Test: ThorFixes933Test (new). Evidence: docs/qa-evidence/hw-20270101-932.
+- **Checked (simulator):** the tests that name these files, static checks strict, QA self-tests. **NOT TESTED:** on hardware (HW-128).
+
 # Update 932 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - PXPlay's own days in the play calendar (in qa-932-7eebdff)
 Owner: "Can it somehow read as well whta ive pkayed from pxplay".
 - **Games started inside PXPlay:** with "Show in Continue playing" on for PXPlay and Usage access allowed, the play calendar shows the days and the time under "PXPlay", and they count for the days in a row. Which game it was, PXPlay tells nobody: the calendar doesn't guess. The same for the other streaming apps (Moonlight, Steam Link, GeForce NOW ...). Counted from now on, nothing from before.

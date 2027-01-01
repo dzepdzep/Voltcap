@@ -199,10 +199,9 @@ internal fun StyleHomeSettings(layout: HomeLayout) {
 private fun CubeSettings() {
     // 0.6.17: the Hub look.
     StyleChoice("Look", Features.CubeLook.values(), Features.cubeLook.state.value, { it.label }) { Features.cubeLook.value = it }
-    MutedNote(
+    LongNote( // (933: six lines stood above the switches)
         if (Features.cubeLook.state.value == Features.CubeLook.HUB)
-            "Hub: a glass cube whose faces are Games, Systems, Apps and Settings, a menu on the left and your game library on the " +
-                "right — the category tabs above a cover flow. ◀ ▶ the games, ▲ the tabs (◀ ▶ change the category), B the menu " +
+            "Hub: a glass cube with a menu on the left and your library on the right. Its faces are Games, Systems, Apps and Settings — the category tabs above a cover flow. ◀ ▶ the games, ▲ the tabs (◀ ▶ change the category), B the menu " +
                 "(▲ ▼ choose, A open). On narrow or portrait screens the Classic cube shows. The options below are the Classic look's, " +
                 "except colour, float, backdrop and reduced motion, which both use."
         else "Classic: the cube of your categories."

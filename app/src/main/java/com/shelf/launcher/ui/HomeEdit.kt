@@ -495,6 +495,15 @@ object HomeEditState {
     private var aDown = false
     private var aUsed = false
 
+    /** 933 (D998): the button pressed in Edit Home and not let go yet: its release is Edit Home's too (Start ended it and opened the game's options). */
+    private var held: Key? = null
+    fun ownsRelease(e: KeyEvent): Boolean {
+        if (held == null || held != e.key) return false
+        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0) return true // (still held)
+        held = null
+        return e.type == KeyEventType.KeyUp
+    }
+
     /**
      * Controller keys while editing. Always consumes them (the home screen stays still meanwhile: no game starts, the
      * row doesn't move). Update 212: A adjusts (the inspector), B goes back a step (Save / Discard / Keep editing at the
@@ -503,6 +512,7 @@ object HomeEditState {
      */
     fun onKey(e: KeyEvent, defaultOf: (String) -> Pair<Float, Float>): Boolean {
         this.defaultOf = defaultOf
+        if (e.type == KeyEventType.KeyDown) held = e.key else if (e.type == KeyEventType.KeyUp && held == e.key) held = null
         if (preview) {
             // Any button ends Preview (and does nothing else).
             if (e.type == KeyEventType.KeyDown) preview = false
@@ -1026,6 +1036,8 @@ internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss:
             MutedNote("Pick what to show; it appears on this layout and can be moved and resized. Its red ✕ takes it off again.")
             Spacer(androidx.compose.ui.Modifier.height(8.dp))
             val on = Features.overlayPartsFor(layout)
+            val screen = screenSizeDp(); val font = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            var over by remember { mutableStateOf<String?>(null) }
             val first = remember { androidx.compose.ui.focus.FocusRequester() }
             androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
             ChipFlow {
@@ -1036,11 +1048,15 @@ internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss:
                             // (Update 212: one step of Undo; a category title taken off before comes back with it.)
                             HomeEditSession.push("add")
                             // (860: to a free place of the layout, where there is one.)
-                            HomePartsQuick.turn(layout, id)
+                            val noRoom = HomePartsQuick.add(layout, id, screen.width.value, screen.height.value, font)
+                            // (933, D999: the part you just added is the one the D-pad moves next; without a free place it says so.)
+                            if (HomePartsQuick.on(layout, id)) HomeEditState.selected = HomeWidgets.overlayId(layout, id)
+                            over = if (noRoom) label else null
                         }
                     }
                 }
             }
+            over?.let { Spacer(androidx.compose.ui.Modifier.height(8.dp)); MutedNote("$it is on. ${layout.label} has no free place for it, so it lies over something: move it where you like, then Done.") }
             // (Update 202: only this layout's own parts and the ones every layout shares — another layout's parts aren't here.)
             val gone = Features.hiddenParts.state.value.filter { !it.startsWith(LayoutParts.PREFIX) || it.startsWith(LayoutParts.PREFIX + layout.name + ":") }
             if (gone.isNotEmpty()) {
