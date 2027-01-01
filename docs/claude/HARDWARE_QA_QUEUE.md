@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-131 Update 936, Cube menu's game popup and the fuller lower screen (LEVEL 1, QA app, Thor) - OPEN
+1. In a category with four games of one console: Hero carousel, Cardboard box, Spotlight: the covers under "More on ..." stand two and two (a game without details), each picks its game with one tap and with the lower screen's D-pad.
+2. Cinema, Card binder, Terminal and Green Core on a game you never played: covers at the foot; going from game to game they keep their size and place.
+3. Memory card and File select on a game without saves: rows of free slots, the words right under them.
+4. Card binder on a game with achievements, at the handheld's own text size: every line under the cards is whole.
+5. Timeline: the lower page shows the last seven days as the play calendar has them; a tap and the lower screen's A on it open the calendar on the main screen, B closes it.
+6. PXPlay open for a few minutes by hand, then Stats > this week's recap: PXPlay stands there by its name with its icon; its time is the calendar's for that day, not twice as much.
+7. Cube menu, a game's popup: the violet room with the cover on the cube. Five games opened and closed: the cover flies from the row onto the cube and back, no flash, no second cover. L1 / R1 and Left / Right of the keys as before; a tap on the cube's top, right side, small cube and cover opens Details, Achievements, Options, the game. Popclip on all four pages; late frames while it opens and while it stands (`gfxinfo`) beside another popup's.
+
 ### HW-130 Update 935, the two lines joined (LEVEL 1, QA app) - OPEN, START HERE
 One build holds what qa-932 / qa-934 and qa-847 / qa-850 had each for itself. On the Thor unless it says otherwise; about six minutes.
 1. Installs over the build that is there, everything as it was: layout, theme, home parts, categories, Widget Board. Ten cold starts, 0 crashes, no "isn't responding" (the joined app is larger: note the start times beside those of qa-932).

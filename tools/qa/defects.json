@@ -13631,6 +13631,32 @@
     "app/src/test/java/com/shelf/launcher/ui/CategoryPick893Test.kt"
    ],
    "fix": "935: LowerHalf / LowerCompanions / LowerCompanions3 pick through openCategory, and the lower screen's actions carry it."
+  },
+  {
+   "id": "D1003",
+   "title": "Lower screen, Card binder at large text: the last line of the next achievement was cut through the middle",
+   "rule": "text",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 936), not on hardware yet",
+   "found": "1 Jan 2027 cloud, CLOUD RENDER CARDS_thor_x13",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Continue844RoboTest.kt (cardsLeaveRoomForTheNextOne)"
+   ],
+   "fix": "936: the next achievement places whole lines only, and the cards are a little smaller where its three lines fit then."
+  },
+  {
+   "id": "D1004",
+   "title": "Play calendar: PXPlay opened from Voltcap as an app counted twice (Voltcap's own log and the app's time in front), and an app that isn't in the library was called by its package and looked up as a game",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 936), not on hardware yet",
+   "found": "1 Jan 2027 cloud, code review",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/Streams932Test.kt"
+   ],
+   "fix": "936: ContinueApps.unnamed takes the app's own sessions out too; playedApp gives its name and icon."
   }
  ]
 }

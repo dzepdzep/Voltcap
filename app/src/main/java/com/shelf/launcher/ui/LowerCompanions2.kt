@@ -251,6 +251,26 @@ private fun CSong(c: StyleCtx, np: com.shelf.launcher.data.NowPlaying, look: Low
 internal fun lowerHistory(keys: List<String>, lastPlayed: Map<String, Long>): List<Int> =
     keys.indices.filter { (lastPlayed[keys[it]] ?: 0L) > 0L }.sortedByDescending { lastPlayed[keys[it]] ?: 0L }
 
+/** 936: the room the right column of the play history needs before this week's days stand in it, dp: under it the game's own lines come first. */
+internal const val LOWER_WEEK_ROOM = 210f
+
+/** 936: this week's seven days out of the play calendar, the days in a row over them; a press opens the whole calendar on the main screen. */
+@Composable
+internal fun LowerWeek(look: LowerLook, book: com.shelf.launcher.data.PlayCalendar.Book? = rememberPlayBook()) {
+    val lit = SecondPad.active && SecondPad.focused == "lh-week"
+    val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, 12.dp))
+    val open = { CalendarDoor.ask = true }
+    Column(
+        Modifier.fillMaxWidth().clip(shape).border(if (lit) 2.dp else 1.dp, if (lit) look.accent else look.ink.copy(alpha = 0.14f), shape)
+            .padTarget("lh-week") { open() }.tapOnly { open() }.semantics { contentDescription = "Play calendar"; role = Role.Button }.padding(horizontal = 8.dp, vertical = 5.dp)
+    ) {
+        LowerText(book?.takeIf { it.streak > 0 }?.let { streakWords(it.streak, it.playedToday(), it.best).first } ?: "The last seven days", look.ink, 13f, look, bold = true)
+        Spacer(Modifier.height(4.dp))
+        WeekDots(book, look.ink, dot = 19.dp, modifier = Modifier.fillMaxWidth(), spread = true)
+    }
+    Spacer(Modifier.height(5.dp))
+}
+
 /**
  * 844: the timeline itself runs along the main screen; here is where the time went - the games with the most of it, a bar to each, and
  * what it comes to.
@@ -270,14 +290,15 @@ internal fun CHistory(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                     value = { stylePlaytime(c.playtime(it), played = true) }, share = { (c.playtime(it) ?: 0L) / top.coerceAtLeast(1L).toFloat() }, rest = true)
             }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(0.42f).fillMaxHeight()) {
+            BoxWithConstraints(Modifier.weight(0.42f).fillMaxHeight()) { Column(Modifier.fillMaxSize()) {
+                if (this@BoxWithConstraints.maxHeight >= LOWER_WEEK_ROOM.dp) LowerWeek(look)
                 LowerWholeRows(Modifier.fillMaxWidth()) {
                     if (total > 0L) CFact("All together", stylePlaytime(total, played = true), look)
                     CMeter("Played", "$played of ${c.games.size} games", played / c.games.size.coerceAtLeast(1).toFloat(), look)
                 }
                 Spacer(Modifier.height(4.dp))
                 LowerMore(c, g, look, Modifier.fillMaxWidth().weight(1f))
-            }
+            } }
         }
         Spacer(Modifier.height(6.dp))
         CBottom(c, g, look, tall, listOf(cDetails(c, look), cAchievements(c, g), CKey("lh-stats", "Statistics") { c.actions.stats() }))
@@ -484,12 +505,13 @@ internal fun CBinder(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 if (cards.isEmpty()) CShow(c, g, look, Modifier.fillMaxWidth().weight(1f))
                 else BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val gap = 6f
-                    val cardW = lowerCardWidth(maxWidth.value, maxHeight.value, cards.size, gap)
+                    val next = remember(list) { lowerNextTrophy(list) }
+                    val foot = if (next == null) 0f else 66f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+                    val cardW = lowerCardWidthOver(maxWidth.value, maxHeight.value, cards.size, gap, foot)
                     val cardH = cardW / 0.78f
                     val cols = lowerFit(maxWidth.value, cardW, gap)
                     val rows = lowerFit(maxHeight.value, cardH, gap)
                     val shown = cards.take(cols * rows)
-                    val next = remember(list) { lowerNextTrophy(list) }
                     val under = maxHeight.value - (shown.size + cols - 1) / cols * (cardH + gap)
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap.dp)) {
                         for ((r, line) in shown.chunked(cols).withIndex()) Row(horizontalArrangement = Arrangement.spacedBy(gap.dp)) {
@@ -531,6 +553,19 @@ internal fun lowerCardWidth(w: Float, h: Float, count: Int, gap: Float): Float {
     var c = 112f
     while (c > 58f) { if (lowerFit(w, c, gap) * lowerFit(h, c / 0.78f, gap) >= count) return c; c -= 2f }
     return if (h >= 150f) 58f else 50f
+}
+
+/** 936 (pure): [lowerCardWidth], a little smaller (to five sixths) where all the cards and the [foot] under them stand whole then. */
+internal fun lowerCardWidthOver(w: Float, h: Float, count: Int, gap: Float, foot: Float): Float {
+    val full = lowerCardWidth(w, h, count, gap)
+    if (foot <= 0f) return full
+    var c = full
+    while (c >= full * 5f / 6f) {
+        val cols = lowerFit(w, c, gap)
+        if (cols > 0 && (count + cols - 1) / cols * (c / 0.78f + gap) + foot <= h) return c
+        c -= 2f
+    }
+    return full
 }
 
 @Composable

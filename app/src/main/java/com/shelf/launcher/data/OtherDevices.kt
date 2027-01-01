@@ -143,3 +143,9 @@ fun goneGame(key: String): Game {
     val folder = path.substringBeforeLast('/').substringAfterLast('/').substringAfterLast(':')
     return Game(file.substringBeforeLast('.'), folder, 0, SourceType.ROM, romPath = key)
 }
+
+/** 936: an app in the play history that isn't in the library (PXPlay opened by hand): its own name and icon; null where [key] is no installed app. */
+fun playedApp(c: Context, key: String): Game? = if ('/' in key || '.' !in key) null else runCatching {
+    val pm = c.packageManager
+    Game(pm.getApplicationLabel(pm.getApplicationInfo(key, 0)).toString(), "App", 0, SourceType.APP, packageName = key)
+}.getOrNull()

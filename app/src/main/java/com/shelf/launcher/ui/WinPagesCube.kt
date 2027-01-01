@@ -1,11 +1,6 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,8 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -52,24 +45,19 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
 /*
- * P2 batch 2 (682q): the Cube menu window's own pages. The window is one face of the cube turned toward you (glass in the
- * cube's tint, its top and side faces in depth), so its pages are the cube's other faces - the face turns a quarter to the
- * next one - and they are built of the cube's own unit, the small square:
- *  - Details      = FACE 2 · SPECS: each fact on a square tile (label in the tint's light, value in white) set in a grid,
- *                   the story on a wide glass slab under them (a D-pad stop that scrolls).
- *  - Achievements = FACE 3 · CUBES: a wall of little cubes, one per achievement - lit (its top catching the light) for one you
- *                   have, a dark hollow cube for one to get - with the count; the list under it, each row led by its cube.
- *  - Options      = FACE 4 · CONTROLS: each option a square key on a slab; one that removes something is a red-edged key and
- *                   asks for a second A (NativeConfirm).
- * Motion: the next face turns in a quarter on its edge (rotationY, the side you went), the last one turns away.
+ * P2 batch 2 (682q), 936: the Cube menu window's own pages, in the words' place beside the cube (WinSceneCube.kt), which turns to the face that
+ * is the page. Built of the cube's own glass:
+ *  - Details      = each fact on a pane (label in the tint's light, value in white), the story on a wide pane under them (a D-pad stop).
+ *  - Achievements = a wall of little cubes, one per achievement - lit for one you have, hollow for one to get - and the list under it.
+ *  - Options      = each option a pane with its square key; one that removes something is red-edged and asks for a second A (NativeConfirm).
  */
 
-/** The face's name, as the cube's corner label shows it. Pure. */
+/** The page's name over the game's. Pure. */
 internal fun cubePageName(p: WinPage): String = when (p) {
-    WinPage.MAIN -> "FACE 1 · GAME"
-    WinPage.DETAILS -> "FACE 2 · SPECS"
-    WinPage.TROPHIES -> "FACE 3 · CUBES"
-    WinPage.OPTIONS -> "FACE 4 · CONTROLS"
+    WinPage.MAIN -> "GAME"
+    WinPage.DETAILS -> "DETAILS"
+    WinPage.TROPHIES -> "ACHIEVEMENTS"
+    WinPage.OPTIONS -> "OPTIONS"
 }
 
 /** How many little cubes the wall shows per row for [n] achievements in [widthDp] (each cube 14 dp + 3 dp gap), at least 1. Pure. */
@@ -77,26 +65,23 @@ internal fun cubeWallColumns(widthDp: Float, cube: Float = 14f, gap: Float = 3f)
 
 internal fun cubeMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransform = fadeIn(tween(NATIVE_PAGE_MS / 2, delayMillis = NATIVE_PAGE_MS / 3)) togetherWith fadeOut(tween(NATIVE_PAGE_MS / 3))
 
+/** 936: the corners of the cube's panes and keys, as the home's menu. */
+private val CUBE_PANE = RoundedCornerShape(10.dp)
+private val CUBE_KEY = RoundedCornerShape(6.dp)
+
+/** 936: room for the larger letters. */
+@Composable
+internal fun cubeRoomy(ctx: WinSceneCtx): Boolean = ctx.maxH / androidx.compose.ui.platform.LocalDensity.current.fontScale > 360.dp
+
 private val CUBE_DANGER = Color(0xFFFF5A5F)
 
-/** One of the cube's other faces (face 1 is the game itself, drawn by CubeTurnFace). [a] the tint's light, [glass] the face's dark. */
+/** One of the cube's other pages (the first is the game itself - CubeGame). [a] the tint's light. */
 @Composable
-internal fun AnimatedVisibilityScope.CubePage(ctx: WinSceneCtx, p: WinPage, live: Boolean, a: Color, glass: Color, modifier: Modifier) {
-    val anim = rememberAnimationsEnabled()
-    // The quarter turn: the face comes round on its left edge as it enters, goes round on its right as it leaves.
-    val turn by transition.animateFloat(transitionSpec = { if (anim) tween(NATIVE_PAGE_MS, easing = FastOutSlowInEasing) else snap() }, label = "cubeTurn") {
-        when (it) { EnterExitState.PreEnter -> -70f; EnterExitState.Visible -> 0f; EnterExitState.PostExit -> 70f }
-    }
-    val m = modifier.graphicsLayer {
-        rotationY = turn
-        transformOrigin = TransformOrigin(if (turn < 0f) 0f else 1f, 0.5f)
-        cameraDistance = 10f * density
-        flatTextFor3d()
-    }
+internal fun CubePage(ctx: WinSceneCtx, p: WinPage, live: Boolean, a: Color, modifier: Modifier) {
     when (p) {
-        WinPage.DETAILS -> CubeSpecs(ctx, live, a, glass, m)
-        WinPage.TROPHIES -> CubeWall(ctx, live, a, glass, m)
-        WinPage.OPTIONS -> CubeControls(ctx, live, a, glass, m)
+        WinPage.DETAILS -> CubeSpecs(ctx, live, a, modifier)
+        WinPage.TROPHIES -> CubeWall(ctx, live, a, modifier)
+        WinPage.OPTIONS -> CubeControls(ctx, live, a, modifier)
         WinPage.MAIN -> {}
         else -> ctx.pageFor(p, modifier, live) // (Performance: the shared page - not a face of the cube yet)
     }
@@ -104,24 +89,24 @@ internal fun AnimatedVisibilityScope.CubePage(ctx: WinSceneCtx, p: WinPage, live
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun CubeSpecs(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, modifier: Modifier) {
+private fun CubeSpecs(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Modifier) {
+    val roomy = cubeRoomy(ctx)
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(a)) {
-        // The fact tiles: square-cornered, the label in the tint's light, the value in white.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            nativeFacts(ctx, setOf("Trophies", "Console")).forEach { f ->
-                Column(Modifier.width(118.dp).clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.28f))
-                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(3.dp)).padding(5.dp)) {
-                    Text(f.label.uppercase(), color = a, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    Text(f.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 15.sp)
-                }
+        // The facts side by side over the whole width, every pane of a row as high as its neighbours.
+        NativeFactGrid(nativeFacts(ctx, setOf("Trophies", "Console")), cell = 112.dp, gap = 6.dp, max = 4, back = {
+            Box(Modifier.fillMaxSize().clip(CUBE_PANE).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.16f), CUBE_PANE))
+        }) { _, f ->
+            Column(Modifier.padding(horizontal = 10.dp, vertical = if (roomy) 8.dp else 6.dp)) {
+                Text(f.label.uppercase(), color = a, fontSize = if (roomy) 10.sp else 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                WholeWordsText(f.value, color = Color.White, fontSize = if (roomy) 14.sp else 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = if (roomy) 18.sp else 15.sp)
             }
         }
         Spacer(Modifier.height(6.dp))
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
-            Text(ctx.summary ?: "No story on this face yet.", color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 17.sp,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(glass.copy(alpha = 0.55f))
-                    .border(if (on) 2.dp else 1.dp, if (on) a else Color.White.copy(alpha = 0.15f), RoundedCornerShape(3.dp)).padding(8.dp))
+            Text(ctx.summary ?: "No story for this game yet.", color = Color.White.copy(alpha = 0.88f), fontSize = if (roomy) 14.sp else 12.sp, lineHeight = if (roomy) 21.sp else 17.sp,
+                modifier = Modifier.fillMaxWidth().clip(CUBE_PANE).background(Color.White.copy(alpha = 0.07f))
+                    .border(if (on) 2.dp else 1.dp, if (on) a else Color.White.copy(alpha = 0.15f), CUBE_PANE).padding(horizontal = 12.dp, vertical = 9.dp))
         }
     }
 }
@@ -160,7 +145,7 @@ internal fun cubesInARow(total: Int, fit: Int): Int {
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, modifier: Modifier) {
+private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Modifier) {
     val t = rememberNativeTrophies(ctx)
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
@@ -178,7 +163,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
             NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 // (682ag, owner review 23 Nov, KONKR x1.3: "ORDER · SET / ORDER" - the key is the order itself behind the order
                 // mark, in whole words; its name stays its spoken label)
-                Box(Modifier.clip(RoundedCornerShape(3.dp)).background(if (on) a else Color.Transparent).border(1.dp, a, RoundedCornerShape(3.dp))
+                Box(Modifier.clip(CUBE_PANE).background(if (on) a else Color.Transparent).border(1.dp, a, CUBE_PANE)
                     .padding(horizontal = 6.dp, vertical = 3.dp).semantics(mergeDescendants = true) { contentDescription = "Order: " + t.order.afterOrder }) {
                     WholeWordsText("⇅ " + t.order.label.uppercase(), color = if (on) cubeInkOn(a) else a, fontSize = 10.sp, fontWeight = FontWeight.Black, lineHeight = 13.sp)
                 }
@@ -208,11 +193,11 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                 androidx.compose.runtime.key(ach.id) {
                     val opened = openId == ach.id
                     NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { on ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(if (on) a.copy(alpha = 0.18f) else Color.Black.copy(alpha = 0.18f))
-                            .border(1.dp, if (on) a else Color.Transparent, RoundedCornerShape(3.dp)).padding(5.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(CUBE_PANE).background(if (on) a.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.06f))
+                            .border(1.dp, if (on) a else Color.Transparent, CUBE_PANE).padding(5.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (!slim) { LittleCube(earned, a, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)) }
-                                Box(Modifier.size(26.dp).clip(RoundedCornerShape(3.dp)).background(Color.Black)) {
+                                Box(Modifier.size(26.dp).clip(CUBE_KEY).background(Color.Black)) {
                                     NativeBadgeMark(ach.title, earned)
                                     AsyncImage(com.shelf.launcher.data.RaBadges.url(ach.badgeName), ach.title, contentScale = ContentScale.Crop,
                                         colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
@@ -243,7 +228,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                 }
             }
             if (t.all.isEmpty()) item {
-            Text("No cubes on this face - the game has no achievements.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text("This game has no achievements.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
             }
         }
     }
@@ -251,7 +236,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
 }
 
 @Composable
-private fun CubeControls(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, modifier: Modifier) {
+private fun CubeControls(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     val confirm = rememberNativeConfirm(ctx)
     Column(modifier.nativeScroll(a), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -260,11 +245,11 @@ private fun CubeControls(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color
                 androidx.compose.runtime.LaunchedEffect(on) { if (!on) confirm.leave(i) }
                 val armed = confirm.armed == i
                 val c = if (o.destructive) CUBE_DANGER else a
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = if (on) 0.34f else 0.2f))
-                    .border(1.dp, if (on) c else Color.White.copy(alpha = 0.12f), RoundedCornerShape(3.dp)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(CUBE_PANE).background(Color.White.copy(alpha = if (on) 0.16f else 0.07f))
+                    .border(1.dp, if (on) c else Color.White.copy(alpha = 0.12f), CUBE_PANE).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     // The square key: pressed in (filled) while it has the focus.
-                    Box(Modifier.size(22.dp).clip(RoundedCornerShape(3.dp)).background(if (on || armed) c else Color.Transparent)
-                        .border(2.dp, c, RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(22.dp).clip(CUBE_KEY).background(if (on || armed) c else Color.Transparent)
+                        .border(2.dp, c, CUBE_KEY), contentAlignment = Alignment.Center) {
                         OptionGlyph(o, if (on || armed) cubeInkOn(c) else c, 14.dp)
                     }
                     Spacer(Modifier.width(8.dp))
@@ -273,15 +258,15 @@ private fun CubeControls(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color
                         o.sub?.let { WinFullText(it, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         // (682v, owner 18 Nov: the confirmation readable and spaced - 12 sp on 16, a 6 dp gap above, room inside its box)
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black,
-                            lineHeight = 16.sp, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(CUBE_DANGER.copy(alpha = 0.85f))
+                            lineHeight = 16.sp, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(CUBE_PANE).background(CUBE_DANGER.copy(alpha = 0.85f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
             }
         }
-        if (ctx.options.isEmpty()) Text("No controls on this face.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+        if (ctx.options.isEmpty()) Text("No options for this game.", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
     }
 }
 
 
-private fun cubeInkOn(c: Color): Color = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF111111))
+internal fun cubeInkOn(c: Color): Color = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF111111))

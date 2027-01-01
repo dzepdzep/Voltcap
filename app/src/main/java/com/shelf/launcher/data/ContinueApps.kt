@@ -138,7 +138,8 @@ object ContinueApps {
     fun unnamed(streams: List<PlaytimeStore.Session>, sessions: List<PlaytimeStore.Session>, games: Map<String, String>): List<PlaytimeStore.Session> {
         var left = streams.sortedBy { it.start }
         for (s in sessions.sortedBy { it.start }) {
-            val app = games[s.key] ?: continue
+            // (936: the app itself opened from Voltcap is in Voltcap's own log under its package: that time counted twice)
+            val app = games[s.key] ?: s.key.takeIf { k -> streams.any { it.key == k } } ?: continue
             var ms = s.ms
             left = left.mapNotNull { x ->
                 val end = x.start + x.ms

@@ -2607,6 +2607,17 @@
    "base_commit": "claude/sleepy-darwin-fo12qy f453166e",
    "tree_hash": "claude/sleepy-darwin-fo12qy f453166e",
    "note": "qa-846-21596cd + update 847 (HW-61 step 16); rollback qa-846-21596cd; the full check runs on the commit that adds this row (same app code); artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-935-d7721fb",
+   "apk_sha256": "af0c4fba42987864df761bc0f4666b18a2c991d7129425bbb58bb652df9d767c",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53155748749)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum d7721fb6",
+   "tree_hash": "97523720b24821fad12ebb294f2206563419bff0",
+   "note": "the two lines joined (update 935): qa-932-7eebdff + 933, 934 and qa-847-f453166 + 848 to 850 (HW-130); rollbacks those two; artifact of the run (14 days)"
   }
  ]
 }

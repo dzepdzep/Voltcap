@@ -133,7 +133,8 @@ internal fun lowerMoreLines(meta: GameMetadata?, playMs: Long): List<Triple<Stri
 /** The next achievement to go for, in two or three lines. Nothing while none is known. */
 @Composable
 internal fun LowerNext(next: RaAchievementDetail, look: LowerLook) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    // (936: whole lines only - in a low foot the last one was cut through the middle)
+    LowerWholeRows(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         CCaption(listOf("Next to earn", lowerPoints(next, "points")).filter { it.isNotEmpty() }.joinToString(" - "), look)
         LowerText(next.title.orEmpty(), look.ink, 14f, look, lines = 2, bold = true)
         next.description?.takeIf { it.isNotBlank() }?.let { LowerText(it, look.muted, 12f, look, lines = 2) }
@@ -155,18 +156,32 @@ internal fun LowerMore(c: StyleCtx, g: Game, look: LowerLook, modifier: Modifier
     val lines = remember(meta, c.state.playtime[g.stableKey]) { lowerMoreLines(meta, c.playtime(g) ?: 0L) }
     val go = remember(g.stableKey, c.state.raAchievementDetails[g.stableKey]) { lowerNextTrophy(c.state.raAchievementDetails[g.stableKey]) }
     BoxWithConstraints(modifier) {
-        val picH = minOf(maxWidth * 9f / 16f, maxHeight * 0.62f)
-        val show = picture && maxHeight >= 110.dp && !(inside && pictures.isEmpty())
+        val bare = alike && lines.isEmpty() && !(next && go != null)
+        // (936: what is in its box gives the covers under it the room they need; where it would be too small for its own sign then, they
+        // stand alone - Disc station had the piece and a hole, and its case lies beside it)
+        val rest = maxHeight - (LOWER_REST_DP + 10f + 58f * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
+        val picH = minOf(maxWidth * 9f / 16f, maxHeight * 0.62f).let {
+            if (pictures.isNotEmpty() || lines.isNotEmpty() || (next && go != null)) it
+            else if (bare) minOf(it, rest)
+            // (with nothing else to stand here the piece has the room to itself, over the one line that says so)
+            else maxOf(it, minOf(maxWidth * 1.15f, maxHeight - (8f + 40f * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp))
+        }
+        val show = picture && maxHeight >= 110.dp && !(inside && pictures.isEmpty()) &&
+            !(bare && pictures.isEmpty() && picH < 104.dp && maxHeight >= LOWER_REST_DP.dp + 50.dp && c.games.size > 1)
         Column(Modifier.fillMaxSize()) {
             if (show) { LowerPicture(c, g, look, Modifier.fillMaxWidth().height(picH), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }; Spacer(Modifier.height(6.dp)) }
-            if (alike && lines.isEmpty() && !(next && go != null)) {
+            if (bare) {
                 CCaption("More about it comes when the game has been matched.", look)
                 Spacer(Modifier.height(4.dp))
                 LowerAlike(c, look, Modifier.fillMaxWidth().weight(1f))
-            } else LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) {
-                if (next && go != null) LowerNext(go, look)
-                for ((label, value, share) in lines) CMeter(label, value, share, look)
-                if (lines.isEmpty() && !(next && go != null)) CCaption("More about it comes when the game has been matched.", look)
+            } else {
+                LowerWholeRows(Modifier.fillMaxWidth()) {
+                    if (next && go != null) LowerNext(go, look)
+                    for ((label, value, share) in lines) CMeter(label, value, share, look)
+                    if (lines.isEmpty() && !(next && go != null)) CCaption("More about it comes when the game has been matched.", look)
+                }
+                // (936: half the column stood empty under a new game's few lines. Not while its next achievement is still on its way to that room.)
+                if (alike && (!next || go != null || c.progress(g) == null)) LowerAlikeRow(c, look, Modifier.fillMaxWidth().weight(1f))
             }
         }
     }
@@ -189,8 +204,9 @@ internal fun lowerAlike(platforms: List<String>, focus: Int, n: Int): Pair<Boole
 internal fun LowerAlike(c: StyleCtx, look: LowerLook, modifier: Modifier) = BoxWithConstraints(modifier) {
     if (maxHeight >= LOWER_REST_DP.dp) {
         val room = maxHeight - 22.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
-        val (n, high, rows) = lowerRestGrid(maxWidth.value, room.value)
         val platforms = remember(c.games) { c.games.map { it.platform } }
+        val all = remember(platforms, c.focus) { lowerAlike(platforms, c.focus, Int.MAX_VALUE).second.size }
+        val (n, high, rows) = lowerFewGrid(all, maxWidth.value, room.value)
         val (same, order) = remember(platforms, c.focus, n, rows) { lowerAlike(platforms, c.focus, n * rows) }
         if (order.isNotEmpty()) Column(Modifier.fillMaxSize()) {
             CCaption(if (same) "More on ${com.shelf.launcher.data.ConsoleNames.label(platforms[c.focus])}" else "Also in ${c.categoryLabel}", look)
@@ -200,6 +216,27 @@ internal fun LowerAlike(c: StyleCtx, look: LowerLook, modifier: Modifier) = BoxW
                     for (i in line) LowerTile(c, look, i, false, Modifier.width((high * 0.72f).dp).height(high.dp), id = "lh-alike-$i")
                 }
             }
+        }
+    }
+}
+
+/** 936 (pure, dp): the height of the covers in [LowerAlikeRow], three beside each other in [w]; 0 where [h], the room under the facts, is too low for them. */
+internal fun lowerAlikeRowHigh(w: Float, h: Float, caption: Float): Float =
+    minOf((w - 12f) / 3f / 0.72f, 132f).let { if (it >= 60f && h >= it + caption + 10f) it else 0f }
+
+/** 936: one row of [lowerAlike]'s covers at the foot of the column: the same size and place whatever stands over it, so nothing moves from game to game. */
+@Composable
+internal fun LowerAlikeRow(c: StyleCtx, look: LowerLook, modifier: Modifier) = BoxWithConstraints(modifier, contentAlignment = Alignment.BottomStart) {
+    val caption = 22f * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+    val high = lowerAlikeRowHigh(maxWidth.value, maxHeight.value, caption)
+    val platforms = remember(c.games) { c.games.map { it.platform } }
+    val n = lowerFit(maxWidth.value, high * 0.72f, 6f).coerceAtLeast(3)
+    val (same, order) = remember(platforms, c.focus, n) { lowerAlike(platforms, c.focus, n) }
+    if (high > 0f && order.size > 1) Column {
+        CCaption(if (same) "More on ${com.shelf.launcher.data.ConsoleNames.label(platforms[c.focus])}" else "Also in ${c.categoryLabel}", look)
+        Spacer(Modifier.height(4.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (i in order) LowerTile(c, look, i, false, Modifier.width((high * 0.72f).dp).height(high.dp), id = "lh-alike-$i")
         }
     }
 }
@@ -250,6 +287,17 @@ internal fun lowerRestGrid(w: Float, h: Float): Triple<Int, Float, Int> {
     return if (small >= high * 0.8f) Triple(lowerFit(w, small * 0.72f, 6f).coerceAtLeast(3), small, rows + 1) else Triple(n, high, rows)
 }
 
+/**
+ * 936 (pure, dp): [lowerRestGrid] for [count] covers that all fit one page: in even rows where that makes them no smaller (four stood as three and
+ * a lonely one under them, two or three in a corner of the room), a cover at most 190 high. More than a page of them: the grid as it is.
+ */
+internal fun lowerFewGrid(count: Int, w: Float, h: Float): Triple<Int, Float, Int> {
+    val usual = lowerRestGrid(w, h)
+    if (count < 2 || count > usual.first * usual.third) return usual
+    val even = (1..count).filter { count % it == 0 }.map { n -> val rows = count / n; Triple(n, minOf((h - 6f * (rows - 1)) / rows, (w - 6f * (n - 1)) / n / 0.72f, 190f), rows) }
+    return even.maxByOrNull { it.second }?.takeIf { it.second >= usual.second } ?: usual
+}
+
 /** 848: what stands in the room a short list leaves: covers of the category's games you haven't tried, as many as fit whole. A tap goes to one. */
 @Composable
 internal fun LowerRest(c: StyleCtx, look: LowerLook, modifier: Modifier) {
@@ -260,7 +308,7 @@ internal fun LowerRest(c: StyleCtx, look: LowerLook, modifier: Modifier) {
         Spacer(Modifier.height(4.dp))
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // (three beside each other at least, a little smaller where the list is narrow)
-            val (n, high, rows) = lowerRestGrid(maxWidth.value, maxHeight.value)
+            val (n, high, rows) = lowerFewGrid(order.size, maxWidth.value, maxHeight.value)
             val itemH = high.dp; val itemW = itemH * 0.72f
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (line in order.take(n * rows).chunked(n)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

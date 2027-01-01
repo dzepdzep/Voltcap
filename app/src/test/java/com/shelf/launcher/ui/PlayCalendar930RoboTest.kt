@@ -17,6 +17,8 @@ import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.PlayCalendar
 import com.shelf.launcher.data.PlaytimeStore.Session
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
 import com.shelf.launcher.data.SourceType
 import com.shelf.launcher.ui.theme.AppTheme
 import com.shelf.launcher.ui.theme.ShelfLauncherTheme
@@ -121,6 +123,25 @@ internal class PlayCalendar930RoboTest {
     }
 
     /** The small ones: the home's part and the second screen's widget in its three sizes. */
+    /** 936: this week's days on Timeline's lower page: the days in a row in words, at every text size whole, and a press opens the calendar. */
+    @Test @Config(qualifiers = "w700dp-h760dp-hdpi") fun theWeekOnTheLowerScreen() {
+        var host: android.view.View? = null
+        CalendarDoor.ask = false
+        compose.setContent { host = androidx.compose.ui.platform.LocalView.current.rootView; ShelfLauncherTheme(appTheme = AppTheme.EMBER) {
+            val look = lowerLookFor(com.shelf.launcher.data.HomeLayout.TIMELINE, resumed = false)
+            androidx.compose.foundation.layout.Row(Modifier.background(androidx.compose.ui.graphics.Color(0xFF16161E)), androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(190.dp, 70.dp)) { androidx.compose.foundation.layout.Column { LowerWeek(look, made()) } }
+                Box(Modifier.size(190.dp, 70.dp)) { androidx.compose.foundation.layout.Column { LowerWeek(look, PlayCalendar.book(emptyList(), now)) } }
+            }
+        } }
+        frames(5)
+        if (System.getenv("VOLTCAP_CALENDAR") != null) File(listOf("app/build", "build").map(::File).first { it.exists() }, "calendar930/week.png").also { it.parentFile!!.mkdirs() }.outputStream().use { hardwareShot(host!!).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue(says("5 days in a row")); assertTrue(says("The last seven days"))
+        compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Play calendar")).onFirst().performClick(); frames(3)
+        assertTrue("the press opens the calendar", CalendarDoor.ask)
+        CalendarDoor.ask = false
+    }
+
     @Test @Config(qualifiers = "w700dp-h760dp-hdpi") fun theSmallCards() {
         var host: android.view.View? = null
         compose.setContent { host = androidx.compose.ui.platform.LocalView.current.rootView; ShelfLauncherTheme(appTheme = AppTheme.EMBER) { androidx.compose.foundation.layout.Column(Modifier, androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {

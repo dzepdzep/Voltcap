@@ -53,12 +53,12 @@ class NativePagesBatch2Test {
     @Test fun cubeTurnsToItsOtherFaces() {
         assertTrue(nativePages(WinScene.CUBE_FACE))
         for (p in WinPage.values()) assertFalse("$p", sharedPageFor(WinScene.CUBE_FACE, p))
-        assertEquals("FACE 2 · SPECS", cubePageName(WinPage.DETAILS)); assertEquals("FACE 3 · CUBES", cubePageName(WinPage.TROPHIES))
-        assertEquals("FACE 4 · CONTROLS", cubePageName(WinPage.OPTIONS))
+        assertEquals("DETAILS", cubePageName(WinPage.DETAILS)); assertEquals("ACHIEVEMENTS", cubePageName(WinPage.TROPHIES))
+        assertEquals("OPTIONS", cubePageName(WinPage.OPTIONS))
         assertEquals(5, cubeWallColumns(82f)); assertEquals(1, cubeWallColumns(5f))
-        val scene = between(src("WinSceneFamilies.kt"), "internal fun CubeTurnFace(", "// ───────────────────────────── Console hub")
+        val scene = src("WinSceneCube.kt")
         assertFalse(scene.contains("ctx.pageBody("))
-        assertTrue(scene.contains("CubePage(ctx, pg, pageLive, a, faceBottom,"))
+        assertTrue(scene.contains("CubePage(ctx, pg, pageLive, a,"))
         assertEquals(1, src("WinPagesCube.kt").split("ctx.pageFor(").size - 1)
     }
 

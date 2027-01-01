@@ -778,7 +778,7 @@ private fun HubCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title
 internal class HubFaceArt(val label: String, val icon: Painter)
 
 /** Soft rays of light falling from above onto the cube. */
-private fun DrawScope.hubRays(cx: Float, t: Float, tint: Color) {
+internal fun DrawScope.hubRays(cx: Float, t: Float, tint: Color) {
     val ray = Path()
     for (i in 0 until 3) {
         val a = 0.05f + 0.025f * sin(t * 0.5f + i * 2.1f)
@@ -794,7 +794,7 @@ private fun DrawScope.hubRays(cx: Float, t: Float, tint: Color) {
 }
 
 /** Specks of light drifting up and twinkling (fewer over the library). */
-private fun DrawScope.hubSpecks(t: Float, tint: Color, libX: Float) {
+internal fun DrawScope.hubSpecks(t: Float, tint: Color, libX: Float, /** 936: none at all past [libX] - words stand there. */ clear: Boolean = false) {
     val col = lerp(tint, Color.White, 0.55f)
     for (i in 0 until 46) {
         val rx = ((i * 7919) % 1000) / 1000f
@@ -802,7 +802,7 @@ private fun DrawScope.hubSpecks(t: Float, tint: Color, libX: Float) {
         val sp = 0.008f + ((i * 31) % 10) / 1000f
         val x = rx * size.width + sin(t * 0.3f + i) * 6f
         val y = ((ry - t * sp) % 1f + 1f) % 1f * size.height
-        if (x > libX && i % 3 != 0) continue
+        if (x > libX && (clear || i % 3 != 0)) continue
         val tw = 0.25f + 0.35f * (0.5f + 0.5f * sin(t * (1.1f + (i % 5) * 0.3f) + i * 1.7f))
         val r = (1f + (i % 4) * 0.5f) * density
         drawCircle(col.copy(alpha = tw), r, Offset(x, y))
@@ -810,7 +810,7 @@ private fun DrawScope.hubSpecks(t: Float, tint: Color, libX: Float) {
 }
 
 /** The lit ring on the floor under the cube. */
-private fun DrawScope.hubFloor(cx: Float, y: Float, half: Float, tint: Color, k: Float) {
+internal fun DrawScope.hubFloor(cx: Float, y: Float, half: Float, tint: Color, k: Float) {
     val w = half * 3.4f
     val h = half * 0.62f
     drawOval(Brush.radialGradient(listOf(tint.copy(alpha = 0.45f * k), Color.Transparent), Offset(cx, y), w / 2f), Offset(cx - w / 2f, y - h / 2f), Size(w, h))
@@ -822,12 +822,12 @@ private fun DrawScope.hubFloor(cx: Float, y: Float, half: Float, tint: Color, k:
 }
 
 /** Small glass cubes floating and turning round the big one. */
-private fun DrawScope.hubMiniCubes(tools: CubeTools, cx: Float, cy: Float, half: Float, t: Float, tint: Color) {
+internal fun DrawScope.hubMiniCubes(tools: CubeTools, cx: Float, cy: Float, half: Float, t: Float, tint: Color, /** 936: they stay left of this. */ right: Float = Float.MAX_VALUE) {
     val spots = floatArrayOf(-1.9f, 0.9f, 0.16f, 1.75f, -1.2f, 0.12f, -1.6f, -1.25f, 0.1f, 2.05f, 1.15f, 0.13f, 1.2f, 1.9f, 0.09f, -0.6f, 1.95f, 0.11f)
     for (i in 0 until spots.size / 3) {
-        val sx = cx + spots[i * 3] * half + sin(t * 0.4f + i) * half * 0.06f
         val sy = cy + spots[i * 3 + 1] * half + cos(t * 0.35f + i * 1.3f) * half * 0.08f
         val s = half * spots[i * 3 + 2]
+        val sx = (cx + spots[i * 3] * half + sin(t * 0.4f + i) * half * 0.06f).coerceAtMost(right - s * 1.9f)
         drawGlassCube(tools, sx, sy, s, Math.toRadians((t * 18f + i * 47f).toDouble()).toFloat(), Math.toRadians((22f + i * 9f).toDouble()).toFloat(), tint)
     }
 }
@@ -873,9 +873,11 @@ private fun DrawScope.drawGlassCube(tools: CubeTools, cx: Float, cy: Float, half
  * [top]; the faces turned away drawn first as faint glass so their edges show through. [sel]: the face lit for the part
  * you're on (the f index; -2 none). [small]: the Settings cube — only its front face (f0) carries a picture.
  */
-private fun DrawScope.drawHubCube(
+internal fun DrawScope.drawHubCube(
     tools: CubeTools, hits: CubeHits, cx: Float, cy: Float, half: Float, yaw: Float, pitch: Float,
-    left: HubFaceArt?, right: HubFaceArt?, top: HubFaceArt?, sel: Int, tint: Color, lit: Float, small: Boolean = false
+    left: HubFaceArt?, right: HubFaceArt?, top: HubFaceArt?, sel: Int, tint: Color, lit: Float, small: Boolean = false,
+    /** 936: the top's picture square to the face (the game window's cube stands almost straight; the home's is seen over its corner). */
+    square: Boolean = false
 ) {
     val cyw = cos(yaw); val syw = sin(yaw); val cp = cos(pitch); val sp = sin(pitch)
     val v = tools.v
@@ -928,7 +930,7 @@ private fun DrawScope.drawHubCube(
         drawPath(path, tint.copy(alpha = (if (here) 0.32f else 0.16f) * lit), style = Stroke(glowW * 1.8f))
         drawPath(path, tint.copy(alpha = (if (here) 0.5f else 0.28f) * lit), style = Stroke(glowW))
         val art = when (f) { 0 -> left; 1 -> right; 4 -> top; else -> null }
-        hubFace(tools, art, light, tint, here, lit, rotate = if (f == 4) -45f else 0f, small = small)
+        hubFace(tools, art, light, tint, here, lit, rotate = if (f == 4 && !square) -45f else 0f, small = small)
         drawPath(path, edge.copy(alpha = (if (here) 1f else 0.8f) * (0.6f + 0.4f * lit)), style = Stroke((if (here) 2.6f else 1.8f) * density))
     }
     hits.count = hitN

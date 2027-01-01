@@ -51,6 +51,8 @@ class Fixes842RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var focus by mutableIntStateOf(20)
+    /** The game the drawn home was last built for. */
+    @Volatile private var seen = -1
     @org.junit.After fun leave() { KeyInput.lastWasKey = false; qa(false) }
 
     private fun qa(on: Boolean) = QaTrace::class.java.getDeclaredField("on").apply { isAccessible = true }.setBoolean(null, on)
@@ -62,6 +64,7 @@ class Fixes842RoboTest {
         val media = games.associate { it.stableKey to emptyList<Pair<String, String>>() }
         compose.mainClock.autoAdvance = false
         compose.setContent {
+            val at = focus; androidx.compose.runtime.SideEffect { seen = at }
             val st = LauncherUiState(games = games, focusedIndex = focus, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = layout))
             com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.fillMaxSize().background(Color(0xFF101318))) { StyleHome(layout, st, emptyMap(), emptyList(), actions) } }
         }
@@ -79,7 +82,9 @@ class Fixes842RoboTest {
         home(HomeLayout.STACKS, games); frames(40)
         val counts = QaTrace::class.java.getDeclaredField("counts").apply { isAccessible = true }.get(null) as java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>
         qa(true); org.robolectric.shadows.ShadowLog.clear(); counts.clear()
-        repeat(5) { compose.runOnUiThread { focus++ }; frames(40) }
+        // (936: failed a second time on one of CI's two machines, with nothing counted at all: the home hadn't been built for the new game yet. Wait for it.)
+        repeat(5) { compose.runOnUiThread { focus++ }; frames(40); var more = 0; while (seen != focus && more++ < 50) frames(4) }
+        assertEquals("the home follows the selection", focus, seen)
         val logged = org.robolectric.shadows.ShadowLog.getLogs().mapNotNull { l -> Regex("StkItem=(\\d+)").find(l.msg.orEmpty())?.groupValues?.get(1)?.toInt() }.sum()
         val n = logged + (counts["StkItem"]?.get() ?: 0)
         println("StkItem per step: ${n / 5f}")

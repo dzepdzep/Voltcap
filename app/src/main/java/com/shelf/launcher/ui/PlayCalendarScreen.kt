@@ -126,14 +126,16 @@ private fun CalendarPage(
     val first = P.monthOf(book.since ?: book.today)
     val hostView = androidx.compose.ui.platform.LocalView.current
     var lit by remember { mutableStateOf(openedByPad(hostView)) }
+    // qa-ok: STALE-PRODUCE (every achievement here is under its own day: the month before can't stand in this one)
     val unlocks by produceState(unlocksGiven.orEmpty(), month) {
         if (unlocksGiven == null) value = runCatching { RecapAchievements.byDay(context, P.startOf(month), P.startOf(P.monthFrom(month, 1)) - 1) }.getOrDefault(emptyMap())
     }
-    fun gameOf(key: String): Game = byKey[key] ?: book.others[key]?.let { Game(it.name.ifBlank { key.substringAfterLast('/') }, it.platform, 0, SourceType.ROM, romPath = key) } ?: com.shelf.launcher.data.goneGame(key)
+    val apps = remember { HashMap<String, Game?>() } // (936: an app has its own name and icon; it was looked up as a game called like its package)
+    fun gameOf(key: String): Game = byKey[key] ?: book.others[key]?.let { Game(it.name.ifBlank { key.substringAfterLast('/') }, it.platform, 0, SourceType.ROM, romPath = key) } ?: apps.getOrPut(key) { com.shelf.launcher.data.playedApp(context, key) } ?: com.shelf.launcher.data.goneGame(key)
     val page = (0L until 42L).map { P.pageStart(month, Calendar.getInstance().firstDayOfWeek) + it }
     val plays = book.days[day]?.games.orEmpty()
     val unknown = page.flatMap { book.days[it]?.games.orEmpty() }.map { it.key }.distinct().filter { it !in byKey }
-    LaunchedEffect(unknown) { if (unknown.isNotEmpty()) onNeedForeignCovers(unknown.map { gameOf(it) }) }
+    LaunchedEffect(unknown) { unknown.map { gameOf(it) }.filter { it.sourceType != SourceType.APP }.let { if (it.isNotEmpty()) onNeedForeignCovers(it) } }
 
     fun go(to: Long) {
         val d = to.coerceIn(minOf(first, book.today), book.today)
@@ -409,7 +411,7 @@ internal fun rememberPlayBook(): PlayCalendar.Book? {
 
 /** The last seven days as round marks, today ringed. */
 @Composable
-private fun WeekDots(book: PlayCalendar.Book?, ink: Color, dot: Dp = 24.dp, modifier: Modifier = Modifier, spread: Boolean = false) {
+internal fun WeekDots(book: PlayCalendar.Book?, ink: Color, dot: Dp = 24.dp, modifier: Modifier = Modifier, spread: Boolean = false) {
     val f = remember { utcFormat("EEE") }
     val today = book?.today ?: com.shelf.launcher.data.localDay(System.currentTimeMillis())
     Row(modifier, horizontalArrangement = if (spread) Arrangement.SpaceBetween else Arrangement.spacedBy(6.dp)) { (today - 6..today).forEach { d ->

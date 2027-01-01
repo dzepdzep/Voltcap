@@ -30,6 +30,22 @@ class Streams932Test {
         assertEquals(emptyList<Session>(), ContinueApps.streams(app))
     }
 
+    /** 936: the recap counts PXPlay's own time as the calendar does, by its name; PXPlay opened from Voltcap is in both logs and counts once (D1004). */
+    @Test fun theRecapCountsItOnce() {
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals(listOf(Session(px, 200 * m, 15 * m)), ContinueApps.unnamed(listOf(Session(px, 100 * m, 30 * m), Session(px, 200 * m, 15 * m)), listOf(Session(px, 100 * m, 30 * m)), emptyMap()))
+        val now = System.currentTimeMillis()
+        app.getSharedPreferences(Profiles.run { ensure(app); fileFor("continue_apps") }, 0).edit().putString("streams", ContinueApps.packStreams(listOf(Session(px, now - 40 * m, 25 * m)))).commit()
+        val week = YearRecap.Period(now - 60 * m, now, "t", "t", YearRecap.Kind.WEEK, 0)
+        assertEquals(25 * m, YearRecap.build(app, week) { null }.totalMs); assertEquals(px, YearRecap.build(app, week) { null }.topGames.single().key)
+        assertEquals(listOf(25 * m), YearRecap.totals(app, listOf(week))); assertEquals(px, YearRecap.keysIn(app, week).single().key)
+        ContinueApps.clear(app, px)
+        // its name and icon, not "psplay.grill"
+        org.robolectric.Shadows.shadowOf(app.packageManager).installPackage(android.content.pm.PackageInfo().apply { packageName = px; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = px; nonLocalizedLabel = "PXPlay" } })
+        assertEquals("PXPlay", playedApp(app, px)?.name); assertEquals(SourceType.APP, playedApp(app, px)?.sourceType)
+        assertEquals(null, playedApp(app, "/roms/gba/a.gba")); assertEquals(null, playedApp(app, "com.not.there"))
+    }
+
     @Test fun aGameStartedHereIsNotCountedAgain() {
         // The game ran 60 min in front, with a break; afterwards 20 min something else in PXPlay.
         val s = listOf(Session(px, 100 * m, 30 * m), Session(px, 200 * m, 30 * m), Session(px, 300 * m, 20 * m), Session("com.limelight", 100 * m, 30 * m))

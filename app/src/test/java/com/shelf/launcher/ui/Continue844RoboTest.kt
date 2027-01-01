@@ -130,6 +130,41 @@ internal class Continue844RoboTest {
         assertEquals(1, lowerRestGrid(280f, 120f).third); assertEquals("nearly two: two", 2, lowerRestGrid(280f, 232f).third)
     }
 
+    /** 936: a card's free slots fill their box in rows and never push the words out. */
+    @Test fun freeSlotsFillTheirBox() {
+        assertEquals(1, lowerFreeRows(130f, 70f, 58f)); assertEquals(2, lowerFreeRows(230f, 70f, 66f)); assertEquals(3, lowerFreeRows(600f, 70f, 104f))
+        for (h in 140..500 step 10) for (side in listOf(58f, 80f, 104f)) { val r = lowerFreeRows(h.toFloat(), 70f, side); assertTrue(r == 1 || r * (side + 10f) + 70f <= h) }
+    }
+
+    /** 936: the covers at the foot of the facts have one size per column, and stand only where they fit whole. */
+    @Test fun coversUnderTheFactsKeepTheirSize() {
+        assertEquals(0f, lowerAlikeRowHigh(186f, 90f, 22f)); assertEquals(0f, lowerAlikeRowHigh(100f, 300f, 22f))
+        assertEquals(lowerAlikeRowHigh(186f, 130f, 22f), lowerAlikeRowHigh(186f, 400f, 22f)); assertTrue(lowerAlikeRowHigh(186f, 130f, 22f) > 70f)
+        for (w in 120..460 step 20) for (h in 60..300 step 15) { val x = lowerAlikeRowHigh(w.toFloat(), h.toFloat(), 28f); assertTrue(x == 0f || x + 38f <= h && x * 0.72f * 3 + 12f <= w + 0.5f) }
+    }
+
+    /** 936: the binder's cards give the next one's three lines the room they need, by a little at most. */
+    @Test fun cardsLeaveRoomForTheNextOne() {
+        assertEquals(lowerCardWidth(480f, 190f, 12, 6f), lowerCardWidthOver(480f, 190f, 12, 6f, 0f))
+        for (w in listOf(300f, 480f, 620f)) for (h in 120..320 step 10) for (n in listOf(4, 12, 40)) {
+            val full = lowerCardWidth(w, h.toFloat(), n, 6f); val x = lowerCardWidthOver(w, h.toFloat(), n, 6f, 86f)
+            assertTrue(x <= full && x >= full * 5f / 6f - 0.01f)
+            if (x < full) { val cols = lowerFit(w, x, 6f); assertTrue((n + cols - 1) / cols * (x / 0.78f + 6f) + 86f <= h) }
+        }
+    }
+
+    /** 936: a page of few covers stands in even rows, never smaller than before, inside its room; a longer list keeps its grid. Fails on 935 (3 + 1). */
+    @Test fun fewCoversStandInEvenRows() {
+        assertEquals("four: two and two", 2 to 2, lowerFewGrid(4, 186f, 200f).let { it.first to it.third })
+        for (w in listOf(150f, 186f, 240f, 300f, 420f)) for (h in listOf(112f, 150f, 200f, 260f)) for (k in 1..14) {
+            val (n, high, rows) = lowerFewGrid(k, w, h); val usual = lowerRestGrid(w, h)
+            assertTrue("$k in $w x $h", high >= usual.second - 0.01f || k > usual.first * usual.third)
+            assertTrue("room for all that were there", n * rows >= minOf(k, usual.first * usual.third))
+            assertTrue("inside", rows * high + 6f * (rows - 1) <= h + 0.5f && n * high * 0.72f + 6f * (n - 1) <= w + 0.5f)
+            if (k > usual.first * usual.third) assertEquals(usual, lowerFewGrid(k, w, h))
+        }
+    }
+
     /** 848: what stands under a short list: games not played yet, else the ones left alone longest; it doesn't depend on the one you're on, so nothing moves when you pick one. */
     @Test fun whatStandsUnderAShortList() {
         val keys = listOf("a", "b", "c", "d")

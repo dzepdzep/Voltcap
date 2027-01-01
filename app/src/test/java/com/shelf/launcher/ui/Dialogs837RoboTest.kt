@@ -295,6 +295,8 @@ internal class Dialogs837RoboTest(private val name: String) {
         val on = androidx.compose.runtime.mutableStateOf(true)
         lateinit var root: android.view.View
         val theme = System.getenv("VOLTCAP_DIALOGS_THEME")?.let { n -> com.shelf.launcher.ui.theme.AppTheme.entries.first { it.name == n } } // 883: e.g. LOBBY, the light one
+        val layout = System.getenv("VOLTCAP_DIALOGS_LAYOUT")
+        if (layout != null) MotionPrefs.layout = HomeLayout.valueOf(layout) // (936: in the window of a home layout)
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = theme ?: com.shelf.launcher.ui.theme.AppTheme.EMBER) {
             root = androidx.compose.ui.platform.LocalView.current
             Box(Modifier.fillMaxSize().background(com.shelf.launcher.ui.theme.ShelfTheme.colors.background), contentAlignment = Alignment.Center) { if (on.value) all.getValue(name)() } } }
@@ -302,7 +304,7 @@ internal class Dialogs837RoboTest(private val name: String) {
         if (draw && name == "SaveExplorerConnected") repeat(20) { Thread.sleep(100); frames(6) } // (its saves are made on a thread of their own)
         if (draw) {
             val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: root.rootView
-            val f = java.io.File("build/dialogs837/${w}x${h}_x$font" + (theme?.let { "_" + it.name } ?: "")).apply { mkdirs() }.resolve("$name.png")
+            val f = java.io.File("build/dialogs837/${w}x${h}_x$font" + (theme?.let { "_" + it.name } ?: "") + (layout?.let { "_$it" } ?: "")).apply { mkdirs() }.resolve("$name.png")
             val shot = hardwareShot(v)
             java.io.FileOutputStream(f).use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             // 883: writing that hardly reads on what is behind it (a list beside the pictures, for the light theme's look-through).

@@ -72,6 +72,17 @@ object YearRecap {
         return here + there.filter { (it.key to it.start) !in seen }
     }
 
+    /**
+     * 932, for the recaps too since 936: PXPlay and its like, opened by hand: the day and the time, under the app's name (the games started from
+     * here are in [sessions] by their own).
+     */
+    internal fun withStreams(c: Context, sessions: List<PlaytimeStore.Session>): List<PlaytimeStore.Session> = sessions + runCatching {
+        val games = PinnedShortcuts.games(c).mapNotNull { g -> PinnedShortcuts.packageOf(g)?.takeIf(PlayReady::streams)?.let { g.stableKey to it } }.toMap()
+        ContinueApps.unnamed(ContinueApps.streams(c), sessions, games).filter { !StatsExclusions.excluded(c, it.key) }
+    }.getOrDefault(emptyList())
+
+    private fun allPlay(c: Context) = withStreams(c, allSessions(c))
+
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** When Voltcap was first used: the earliest of the install time and the first logged session. */
@@ -145,14 +156,14 @@ object YearRecap {
 
     /** Every key with play in [period] (hidden ones too), most time first: for the "Remove apps" list. */
     fun keysIn(c: Context, period: Period): List<GameTime> = runCatching {
-        allSessions(c).filter { it.start in period.from..period.to && it.ms > 0 }
+        allPlay(c).filter { it.start in period.from..period.to && it.ms > 0 }
             .groupBy { it.key }.map { (k, s) -> GameTime(k, s.sumOf { it.ms }, s.size) }.sortedByDescending { it.ms }
     }.getOrDefault(emptyList())
 
     /** 857: the time in each of [periods], as their recaps count it (Stats' week / month / year cards). Blocking. */
     fun totals(c: Context, periods: List<Period>): List<Long> = runCatching {
         val hidden = hiddenKeys(c)
-        val all = allSessions(c).filter { it.ms > 0 && it.key !in hidden }
+        val all = allPlay(c).filter { it.ms > 0 && it.key !in hidden }
         periods.map { p -> all.sumOf { if (it.start in p.from..p.to) it.ms else 0L } }
     }.getOrDefault(periods.map { 0L })
 
@@ -190,13 +201,13 @@ object YearRecap {
     }
 
     private fun hasPlay(c: Context, period: Period): Boolean = runCatching {
-        allSessions(c).filter { it.start in period.from..period.to }.sumOf { it.ms } >= 30 * 60_000L
+        allPlay(c).filter { it.start in period.from..period.to }.sumOf { it.ms } >= 30 * 60_000L
     }.getOrDefault(false)
 
     /** Builds the recap. [platformOf] maps a game key to its platform (from the library). Blocking: call off the main thread. */
     fun build(c: Context, period: Period, platformOf: (String) -> String?): Recap {
         val hidden = hiddenKeys(c)
-        val all = allSessions(c)
+        val all = allPlay(c)
         val sessions = all.filter { it.start in period.from..period.to && it.ms > 0 && it.key !in hidden }
         val beforeMs = before(period)?.let { b -> all.sumOf { if (it.start in b && it.key !in hidden) it.ms.coerceAtLeast(0L) else 0L } }?.takeIf { it > 0L }
         val others = if (Features.recapOtherDevices.value) runCatching { OtherDevices.info(c) }.getOrDefault(emptyMap()) else emptyMap()

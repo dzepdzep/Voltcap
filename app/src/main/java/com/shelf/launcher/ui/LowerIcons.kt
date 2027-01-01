@@ -132,19 +132,27 @@ internal fun LowerNoSaves(words: String, look: LowerLook) = BoxWithConstraints(M
     val slots = lowerFreeSlots(maxWidth.value, maxHeight.value, 62f * scale)
     // (848: as large as the box has room for)
     val side = minOf((maxWidth - 20.dp) / 3, maxHeight - (70f * scale).dp).coerceIn(LOWER_SLOT.dp, 104.dp)
-    Column(Modifier.fillMaxSize()) {
-        if (slots > 0) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-            repeat(slots) { i ->
-                val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, 10.dp))
-                Box(
-                    Modifier.size(side).clip(shape).background(look.ink.copy(alpha = if (i == 0) 0.10f else 0.05f)).border(1.dp, look.ink.copy(alpha = if (i == 0) 0.40f else 0.18f), shape),
-                    contentAlignment = Alignment.Center
-                ) { if (i == 0) Icon(Icons.Filled.Save, null, tint = look.accent, modifier = Modifier.size(side * 0.5f)) }
+    // (936: as many rows of them as there is room for, like a real card, and the words right under them - three stood alone in the middle and the words far below)
+    val rows = lowerFreeRows(maxHeight.value, 70f * scale, side.value)
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
+        if (slots > 0) repeat(rows) { r ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                repeat(slots) { i ->
+                    val first = i == 0 && r == 0
+                    val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, 10.dp))
+                    Box(
+                        Modifier.size(side).clip(shape).background(look.ink.copy(alpha = if (first) 0.10f else 0.05f)).border(1.dp, look.ink.copy(alpha = if (first) 0.40f else 0.18f), shape),
+                        contentAlignment = Alignment.Center
+                    ) { if (first) Icon(Icons.Filled.Save, null, tint = look.accent, modifier = Modifier.size(side * 0.5f)) }
+                }
             }
         }
         LowerText(words, look.muted, 13f, look, lines = 3)
     }
 }
+
+/** 936 (pure, dp): how many rows of free slots of [side] stand over words of [words] in a box of [h]: one to three. */
+internal fun lowerFreeRows(h: Float, words: Float, side: Float): Int = ((h - words) / (side + 10f)).toInt().coerceIn(1, 3)
 
 /** 845: one free slot, dp. */
 internal const val LOWER_SLOT = 58f

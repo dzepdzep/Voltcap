@@ -250,7 +250,7 @@ internal fun noArtCaptionShown(consoleNamedBeside: Boolean, longestPx: Int, room
 
 /** The game's picture filling its room (Smart Fill, Batch 523: a light crop, else whole over its soft copy — never bars), or [SceneNoArt]. */
 @Composable
-private fun SceneArt(ctx: WinSceneCtx, url: String?, modifier: Modifier, well: Color, consoleNamedBeside: Boolean = false) {
+internal fun SceneArt(ctx: WinSceneCtx, url: String?, modifier: Modifier, well: Color, consoleNamedBeside: Boolean = false) {
     SmartArt(url, ctx.name, modifier, well = well, noArt = { m -> SceneNoArt(ctx, m, consoleNamedBeside = consoleNamedBeside) })
 }
 
@@ -650,110 +650,6 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
                     ink.copy(alpha = 0.35f), ink, RoundedCornerShape(50), size = 11.sp)
             }
         }
-    }
-}
-
-// ───────────────────────────── Cube menu: a face of the cube turns toward you ─────────────────────────────
-
-/** Update 508: how the cube's faces take the light (lerp amounts toward white / black). */
-internal class CubeShade(val topLight: Float, val topFar: Float, val sideTop: Float, val sideFoot: Float)
-internal val cubeShade = CubeShade(topLight = 0.38f, topFar = 0.12f, sideTop = 0.52f, sideFoot = 0.84f)
-
-@Composable
-internal fun CubeTurnFace(ctx: WinSceneCtx) {
-    val side = minOf(ctx.maxW - 40.dp, ctx.maxH - 30.dp, 470.dp)
-    val tintPick = com.shelf.launcher.data.Features.cubeTint.state.value
-    val tint = if (tintPick == com.shelf.launcher.data.Features.CubeTint.THEME) ctx.accent else Color(tintPick.argb)
-    val a = lerp(tint, Color.White, 0.25f)
-    val faceTop = lerp(tint, Color.Black, 0.38f); val faceBottom = lerp(tint, Color.Black, 0.74f)
-    val depth = 22.dp
-    // 529s (owner P3, physical pickups): the game's picture leaves its place in the row and travels into the face's inset as
-    // the face turns in, and back out into its place as it turns away - one picture (WinSceneStorageFlight.kt PickupTarget / PickupOverlay).
-    val origin = LocalSceneOrigin.current
-    val flight = remember { StorageFlightSlot() }
-    flight.panelAt = with(LocalDensity.current) { Offset(0f, depth.toPx()) }
-    var rootAt by remember { mutableStateOf<Offset?>(null) }
-    val flying = origin != null
-    androidx.compose.runtime.CompositionLocalProvider(LocalStorageFlight provides (if (flying) flight else null)) {
-    Box(Modifier.size(side + depth, side + depth).storageFlightRoot { if (rootAt != it) rootAt = it }) {
-        // The cube's top and right faces (its depth), drawn behind the face: it reads as a solid cube, not a card.
-        Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = sceneStage(ctx.reveal(), 0.2f, 0.7f) }) {
-            val d = depth.toPx(); val s = side.toPx()
-            // (Update 508, owner: "subtle light and shading on the top and side faces". One light, up and to the left: the top
-            // catches it — brightest at its back-left corner — the side is in shade, darkest toward the floor; the edges facing
-            // the light carry a fine highlight, the far ones a dark line. Drawn once with the face, no per-frame light.)
-            val top = Path().apply { moveTo(0f, d); lineTo(d, 0f); lineTo(d + s, 0f); lineTo(s, d); close() }
-            drawPath(top, Brush.linearGradient(listOf(lerp(tint, Color.White, cubeShade.topLight), lerp(tint, Color.Black, cubeShade.topFar)),
-                start = Offset(d, 0f), end = Offset(s, d)))
-            val right = Path().apply { moveTo(s, d); lineTo(d + s, 0f); lineTo(d + s, s); lineTo(s, s + d); close() }
-            drawPath(right, Brush.verticalGradient(listOf(lerp(tint, Color.Black, cubeShade.sideTop), lerp(tint, Color.Black, cubeShade.sideFoot)), startY = 0f, endY = s + d))
-            // A faint band of shade along the side's front edge (where it turns away from the light).
-            drawPath(right, Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent), startX = s, endX = s + d * 0.6f))
-            val hi = Color.White.copy(alpha = 0.55f); val lo = Color.Black.copy(alpha = 0.45f); val px = 1.2f.dp.toPx()
-            drawLine(hi, Offset(0f, d), Offset(s, d), px)                 // top face's front edge, toward the light
-            drawLine(hi.copy(alpha = 0.35f), Offset(0f, d), Offset(d, 0f), px) // its left edge
-            drawLine(hi.copy(alpha = 0.25f), Offset(s, d), Offset(d + s, 0f), px) // the corner where top meets side
-            drawLine(lo, Offset(d + s, 0f), Offset(d + s, s), px)         // the side's far edge
-            drawLine(lo.copy(alpha = 0.3f), Offset(d, 0f), Offset(d + s, 0f), px) // the top's back edge
-        }
-        // The front face: opaque glass (no picture showing through the writing), turning a quarter in on its left edge.
-        Column(Modifier.offset(y = depth).size(side).graphicsLayer {
-            val e = sceneEase(ctx.reveal())
-            rotationY = (1f - e) * -90f
-            transformOrigin = TransformOrigin(0f, 0.5f)
-            cameraDistance = 10f * density
-            alpha = if (ctx.reveal() < 0.02f) (if (flying) PREWARM_ALPHA else 0f) else 1f
-            shape = RoundedCornerShape(6.dp); clip = true
-            flatTextFor3d()
-        }.then(if (flying) Modifier.onGloballyPositioned { flight.panel = it } else Modifier).background(Brush.linearGradient(listOf(faceTop, faceBottom)))
-            // (Update 508: the same light on the front — a soft sheen from its top-left corner.)
-            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent), start = Offset.Zero, end = Offset(260f, 260f)))
-            .border(2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.4f))), RoundedCornerShape(6.dp)).padding(14.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                // The game on the face as a square inset, whole.
-                // (682q: on the cube's other faces the inset is a small mark - the face's room goes to the page)
-                val inset = if (ctx.page == WinPage.MAIN) minOf(side * 0.3f, 120.dp) else 52.dp
-                Box(Modifier.size(inset).winCoverShape(ctx).storageFlightSlot(true)
-                    // (871, D814: its frame comes with the picture that flies in - it stood there empty)
-                    .graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }.clip(RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
-                    // (682q: the small mark on the other faces is the picture only - a game without one shows the face's glass,
-                    // never its console's name squeezed into 52 dp)
-                    // (682ag: not an empty square - the console's initials on the game's colour, as the no-art plates)
-                    if (ctx.page != WinPage.MAIN && (ctx.cover ?: ctx.wide) == null && ctx.appPackage == null) Box(Modifier.fillMaxSize().background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
-                        if (ArtFallback.automatic()) NoArtThumb(ctx.g) else
-                        Text(studioInitials(ctx.console), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials in a 52 dp mark)
-                    }
-                    else SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize().graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }, faceBottom)
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).graphicsLayer { if (flying) alpha = sceneStage(ctx.reveal(), 0.8f, 1f) }) { // (871, D814: once the picture has passed)
-                    val facePage = rememberHeadingPage(ctx.page) // (682ag: the face's name turns with the face, not before it)
-                    // (893: whole words - "ENTERTAIN / MENT" with large text; the console's short name where they don't fit)
-                    if (facePage == WinPage.MAIN) FullTextOrShort(ctx.console.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black,
-                        style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 1.5.sp), maxLines = 3, reserve = false)
-                    else if (ctx.pageTight()) WinFullText(cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                    else Text(cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                    StableFullText(ctx.name, color = Color.White, fontSize = if (ctx.page == WinPage.MAIN) 20.sp else 15.sp, maxLines = if (ctx.page == WinPage.MAIN) 3 else 2,
-                        fontWeight = FontWeight.Black, reserve = false)
-                }
-            }
-            // (682r: on the other faces the gaps tighten - the face's room goes to the page)
-            Spacer(Modifier.height(if (ctx.page == WinPage.MAIN) 8.dp else 4.dp))
-            // (682q, P2 batch 2: the cube's other faces - SPECS, CUBES, CONTROLS - WinPagesCube.kt; face 1 is the game.)
-            // (868: the face always fills - with few facts the keys stood in its middle over an empty lower half; they are at its foot now.)
-            NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "cubePage", move = ::cubeMove) { pg, pageLive ->
-                if (pg == WinPage.MAIN) Column { SceneFactsBody(ctx, Color.White.copy(alpha = 0.6f), Color.White, omit = setOf("Console")) }
-                else CubePage(ctx, pg, pageLive, a, faceBottom, Modifier.fillMaxSize())
-            }
-            Spacer(Modifier.height(if (ctx.page == WinPage.MAIN) 8.dp else 4.dp))
-            KeyRow(sceneKeys(ctx), slots = sceneKeySlots(ctx)) { k ->
-                SceneKey(k, Color.Black.copy(alpha = 0.35f), a, Color.White, inkOn(a), Color.White.copy(alpha = 0.3f), Color.White, RoundedCornerShape(6.dp))
-            }
-        }
-        if (origin != null) PickupTarget(flight, rootAt, uniform = false) {
-            SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)), faceBottom)
-        }
-    }
     }
 }
 

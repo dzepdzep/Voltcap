@@ -142,12 +142,14 @@ internal fun YearRecapDialog(
             else foreignCover(k) ?: disc
         }
     }
+    val apps = remember { HashMap<String, Game?>() } // (936: PXPlay opened by hand - by its name and icon)
+    fun appOf(k: String): Game? = apps.getOrPut(k) { com.shelf.launcher.data.playedApp(context, k) }
     fun nameOf(key: String?): String = key?.let { k ->
         byKey[k]?.name?.let { gameDisplayName(it) } ?: others[k]?.name?.takeIf { it.isNotBlank() }?.let { gameDisplayName(it) }
-            ?: k.substringAfterLast('/').substringBeforeLast('.')
+            ?: appOf(k)?.name ?: k.substringAfterLast('/').substringBeforeLast('.')
     } ?: "—"
     // (829: a game without a cover shows its console, not a blank square)
-    val gameOf: (String?) -> Game? = { k -> k?.let { byKey[it] ?: others[it]?.let { i -> Game(i.name, i.platform, 0, com.shelf.launcher.data.SourceType.ROM, romPath = it) } } }
+    val gameOf: (String?) -> Game? = { k -> k?.let { byKey[it] ?: others[it]?.let { i -> Game(i.name, i.platform, 0, com.shelf.launcher.data.SourceType.ROM, romPath = it) } ?: appOf(it) } }
     // Update 418: the period's podium / hero covers and its badges are queued into Coil's cache as soon as the recap is known
     // (non-blocking enqueue; covers of other devices' / removed games arrive through onNeedForeignCovers and re-run this), so
     // the podium, rows and backdrop don't show a blank frame while their picture loads. Disposed with the dialog.
