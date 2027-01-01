@@ -44,8 +44,9 @@ half4 main(float2 fc) {
         float span = 0.9 + fw * 0.3;
         float seg = fract(uv.x / span);
         float sag = y0 + 0.06 * 4.0 * seg * (1.0 - seg);
-        col = mix(col, float3(0.05), (1.0 - smoothstep(0.0, px, abs(uv.y - sag))) * 0.7);
-        float lx = uv.x * (7.0 - fw * 2.0);
+        col = mix(col, float3(0.46, 0.33, 0.3), (1.0 - smoothstep(0.0, px, abs(uv.y - sag))) * 0.8);
+        float per = 7.0 - fw * 2.0;
+        float lx = uv.x * per;
         float id = floor(lx);
         float f = fract(lx) - 0.5;
         float segc = fract((id + 0.5) / (7.0 - fw * 2.0) / span);
@@ -54,11 +55,24 @@ half4 main(float2 fc) {
         float2 lp = float2((f - sw * (7.0 - fw * 2.0)) / (7.0 - fw * 2.0), uv.y - hang);
         float s = 0.028 - fw * 0.004;
         float lan = length(lp * float2(1.0, 0.8)) - s;
+        // (923: its hook up to the string - the lanterns floated beside it.)
+        float up = uv.y - (hang - 0.045);
+        float hook = (1.0 - smoothstep(0.0, px, abs(f / per - sw * sat(up / 0.045)))) * step(0.0, up) * step(up, 0.045);
+        col = mix(col, float3(0.46, 0.33, 0.3), hook * 0.8);
         float3 lc = hash11(id + fw * 13.0) < 0.6 ? mix(float3(1.0, 0.35, 0.2), A, 0.3) : mix(float3(1.0, 0.85, 0.5), S, 0.3);
         float ribs = 0.85 + 0.15 * step(0.5, fract(lp.y / s * 3.0));
         float3 lit = lc * (1.1 + 0.3 * sin(t * 3.0 + id)) * ribs;
         col = mix(col, lit, 1.0 - smoothstep(0.0, px, lan));
-        col += lc * glow(max(lan, 0.0), 0.02) * 0.35;
+        // (923: the light of the lanterns on both sides too, fading out on its own - each one's glow stopped at a
+        // straight line halfway to the next and striped the sky.)
+        for (int j = 0; j < 3; j++) {
+            float nid = id + float(j) - 1.0;
+            float nseg = fract((nid + 0.5) / per / span);
+            float ndx = lx - nid - 0.5 - 0.02 * sin(t * 1.4 + nid * 1.3 + fw) * per;
+            float2 np = float2(ndx / per, uv.y - y0 - 0.24 * nseg * (1.0 - nseg) - 0.045);
+            float3 nc = hash11(nid + fw * 13.0) < 0.6 ? mix(float3(1.0, 0.35, 0.2), A, 0.3) : mix(float3(1.0, 0.85, 0.5), S, 0.3);
+            col += nc * glow(max(length(np * float2(1.0, 0.8)) - s, 0.0), 0.02) * 0.35 * smoothstep(1.3, 0.1, abs(ndx));
+        }
         // Caps.
         float cap = sdRoundBox(lp - float2(0.0, -s * 0.85), float2(s * 0.45, s * 0.12), 0.002);
         col = mix(col, float3(0.08), 1.0 - smoothstep(0.0, px, cap));
@@ -76,7 +90,16 @@ half4 main(float2 fc) {
     col = mix(col, mix(float3(0.85, 0.2, 0.2), float3(0.95), step(0.5, fract(uv.x * 40.0))) * 0.7, awn);
     // Warm stall light and a crowd of shapes in front of it.
     col += mix(S, float3(1.0, 0.7, 0.35), 0.5) * under * exp(-(uv.y - roofY) * 6.0) * 0.45;
-    float crowd = step(0.88 - 0.04 * hash11(floor(uv.x * 25.0)) - 0.02 * sin(uv.x * 160.0), uv.y);
+    // (923: heads and shoulders - it was a row of spikes.)
+    float crowd = step(0.955, uv.y);
+    for (int k = 0; k < 2; k++) {
+        float cx = uv.x * 21.0 + float(k) * 0.5;
+        float cid = floor(cx) + float(k) * 37.0;
+        float fx = (fract(cx) - 0.5 + 0.14 * (hash11(cid + 3.0) - 0.5)) / 21.0;
+        float hy = 0.915 - 0.035 * hash11(cid) - 0.002 * abs(sin(t * 1.6 + cid));
+        crowd = max(crowd, 1.0 - smoothstep(0.0, px, length(float2(fx, (uv.y - hy) * 0.9)) - 0.0105));
+        crowd = max(crowd, 1.0 - smoothstep(0.9, 1.0, length(float2(fx / 0.019, (uv.y - hy - 0.05) / 0.037))));
+    }
     col = mix(col, float3(0.03, 0.03, 0.05), crowd);
     col += mix(A, S, 0.5) * flash * 0.15 * (1.0 - crowd);
 

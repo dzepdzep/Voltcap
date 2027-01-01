@@ -88,10 +88,15 @@ half4 main(float2 fc) {
         if (uv.y > top) {
             float3 rock = mix(mix(BG, A, 0.35) * 0.6, mix(BG, S, 0.3) * 0.9, scale * 0.6 + 0.2);
             // Lit face towards the sun (left of each peak), shadow on the other side.
-            rock *= 0.7 + 0.45 * step(local, 0.0) * (1.0 - fl * 0.2);
+            // (923: the edge between the two wanders down from the summit and the faces blend into one foot - a
+            // straight line down to the plain made boxes of the hills.)
+            float deep = sat((uv.y - top) / max(baseY - top, 0.001));
+            float bend = (vnoise(float2(uv.y * 45.0, id0 + fl * 7.0)) - 0.5) * 0.5 * deep;
+            float lit = mix(smoothstep(0.04, -0.04, local + bend), 0.5, smoothstep(0.25, 0.85, deep));
+            rock *= 0.7 + 0.45 * lit * (1.0 - fl * 0.2);
             // Snow on the tall peaks.
             float snow = smoothstep(0.35, 0.55, hgt) * smoothstep(top + H * 0.12 * hgt, top, uv.y);
-            rock = mix(rock, float3(0.95, 0.96, 1.0) * (0.75 + 0.25 * step(local, 0.0)), snow);
+            rock = mix(rock, float3(0.95, 0.96, 1.0) * (0.75 + 0.25 * lit), snow);
             // Rim light where the ridge stands against the sun.
             rock += sunRim * 0.6 * exp(-(uv.y - top) * 160.0) * exp(-abs(uv.x - sunP.x) / (sunR * 1.6)) * (0.4 + 0.6 * scale);
             // Distance haze (towards the sky, not the sun, so the range stays solid).
