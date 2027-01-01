@@ -6,11 +6,12 @@
 float4 hexCell(float2 p) {
     float2 r = float2(1.0, 1.7320508);
     float2 h = r * 0.5;
-    float2 a = mod(p, r) - h;
-    float2 b = mod(p - h, r) - h;
-    float2 gv = dot(a, a) < dot(b, b) ? a : b;
-    float2 id = p - gv;
-    return float4(gv, id);
+    // (the tile's middle from its whole numbers: p - gv was a hair different from pixel to pixel, and a tile at the edge came out in two parts)
+    float2 ca = (floor(p / r) + 0.5) * r;
+    float2 cb = (floor((p - h) / r) + 1.0) * r;
+    float2 a = p - ca;
+    float2 b = p - cb;
+    return dot(a, a) < dot(b, b) ? float4(a, ca) : float4(b, cb);
 }
 
 float hexDist(float2 p) {

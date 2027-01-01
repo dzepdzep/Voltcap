@@ -1,5 +1,5 @@
 // Summer sky: a deep anime-blue sky, big cel-shaded cumulus clouds drifting by (flat bottoms,
-// bright tops, one hard shadow tone), a sun with a lens streak and ghosts, a contrail slowly
+// bright tops, one hard shadow tone), a sun with a lens streak, a contrail slowly
 // drawing itself across, birds now and then, and power lines swaying gently in the foreground.
 
 // Cloud density for one layer: puffy noise in a band standing on a flat base line (nothing
@@ -26,19 +26,11 @@ half4 main(float2 fc) {
     float3 hor = mix(A, float3(1.0), 0.6);
     float3 col = mix(top, hor, pow(sat(uv.y / 0.95), 1.5));
 
-    // Sun up on the right, its glow, a soft streak and lens ghosts towards the middle.
+    // Sun up on the right, its glow, a soft streak.
     float2 sc = float2(asp * 0.84, 0.14);
     float sd = length(uv - sc);
     col += mix(S, float3(1.0), 0.5) * exp(-sd * 4.5) * 0.4;
     col += float3(1.0) * exp(-abs(uv.y - sc.y) * 90.0) * exp(-abs(uv.x - sc.x) * 2.5) * 0.18;
-    float2 toC = float2(asp * 0.5, 0.5) - sc;
-    for (int k = 0; k < 3; k++) {
-        float fk = float(k);
-        float2 gp = sc + toC * (0.55 + fk * 0.45);
-        float gr = 0.025 + fk * 0.02;
-        float gd = length(uv - gp);
-        col += mix(S, A, fk * 0.4) * (1.0 - smoothstep(gr * 0.85, gr, gd)) * 0.06;
-    }
     col = mix(col, float3(1.0), 1.0 - smoothstep(0.042, 0.047, sd));
 
     // Contrail: a plane drawing a line across over 40 s, the line spreading and fading behind it.

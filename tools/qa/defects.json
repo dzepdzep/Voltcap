@@ -12746,6 +12746,72 @@
    "found": "1 Jan 2027, cloud renders (853x480)",
    "evidence": "window renders",
    "fix": "WinScenesStyled.kt: the name alone where its lines don't fit."
+  },
+  {
+   "id": "D982",
+   "title": "Eight backgrounds showed straight cuts: leaves, soft lights, lantern glow, cracks and hills ended at the edges of an invisible grid",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "browser drawings of the scenes, 1280x720",
+   "fix": "chill_shade, calm_drift, festival, terra, mountains: each thing ends inside its cell or reaches into the next; chill_hex: the number of a tile from whole numbers; handheld_boot: a soft rim; cel_sky: no lens spots behind the clouds."
+  },
+  {
+   "id": "D983",
+   "title": "Cover tunnel: the lit frame edges were big white slabs, and the turn jumped back at every start over",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "browser drawings",
+   "fix": "art_tunnel: the smallest turned frame a point lies in is the one in front; the turn goes with the frame's real depth."
+  },
+  {
+   "id": "D984",
+   "title": "Covers and suns squashed or stretched to their box (Cartridge 16, Handheld, Comic panels)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "browser drawings",
+   "fix": "Cropped at their own shape."
+  },
+  {
+   "id": "D985",
+   "title": "A long song name on a label scene shrank to 18 px of 104 and was then cut with an ellipsis",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "code review; songLines tests",
+   "fix": "NowPlayingScene.songLines: two lines, split at the space nearest the middle."
+  },
+  {
+   "id": "D986",
+   "title": "File select's window: white name on a yellow or pastel file; DETAILS / OPTIONS under 2.6 to 1 on a green or orange one",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "WindowSweep893RoboTest, which takes the colour another test left behind",
+   "fix": "WinScenes.FileCardBack: fsInk as on the front, the heading and the stars on a dark tab."
+  },
+  {
+   "id": "D987",
+   "title": "Preset backgrounds: Apply pressed right after a pick could put the one before it on",
+   "rule": "R23",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders",
+   "evidence": "PresetsTap862RoboTest, once on one of two CI machines",
+   "fix": "PresetsCard: the choice is read at the press."
   }
  ]
 }

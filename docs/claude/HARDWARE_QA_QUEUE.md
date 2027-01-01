@@ -365,6 +365,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-120 Update 923, backgrounds and main screens (LEVEL 1, QA app) - OPEN
+1. Settings > theme, one after the other: Leaf shade, Night drift, Summer festival, Terra, Mountains forming, Cover tunnel, Comic pages, 16-bit cartridge, Handheld, Hex lattice, Handheld boot, Summer sky (the music ones with music playing). Each is the moving scene, not the plain fallback picture; no straight cuts; it runs as smoothly as before (Summer festival and Cover tunnel: gfxinfo, 20 s). Afterwards the theme that was set before (D982 to D984).
+2. A song with a long name on Tape deck or Polaroid: two lines, whole (D985).
+3. File select: a yellow and a green file, its window, Details and Options: name, page name and stars easy to read, nothing cut (D986). popclip on one.
+4. Arcade, Magazine, Orbit deck (a name of two lines), Pocket classic: look once; nothing on each other.
 ### HW-119 Update 922, game windows and lower-screen pages (LEVEL 1, QA app) - OPEN
 1. A game's window > Options in Voltcap row, Case stacks, Bubble home, Library panel, Disc station, Resume & discover: a sign before every line, nothing cut; the D-pad goes through every line as before, A opens the right one. popclip on two of them.
 2. The same windows' first page with a well-known game and with one never played: the story stands in the free half, ends with a whole sentence, the keys haven't moved.

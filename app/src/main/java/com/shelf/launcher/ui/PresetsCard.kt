@@ -362,7 +362,9 @@ private fun SuggestedBackgrounds(
     val onAt = if (here) all.indexOfFirst { P.isOn(it, appearance) } else -1
     var picked by remember(all) { androidx.compose.runtime.mutableIntStateOf(0) }
     var open by remember(all) { mutableStateOf(false) }
-    val at = if (onAt >= 0) onAt else picked.coerceIn(0, all.lastIndex)
+    // (923: read at the press - a press that came right after a pick still put the one before it on.)
+    fun now() = if (onAt >= 0) onAt else picked.coerceIn(0, all.lastIndex)
+    val at = now()
     val b = all[at]
     val buttons: @Composable () -> Unit = {
         when {
@@ -370,8 +372,8 @@ private fun SuggestedBackgrounds(
                 Chip("✓ This background", accent = false, enabled = false) {}
                 if (P.canGoBack(appearance)) Chip("Back to my background", accent = false) { onBack() }
             }
-            here -> Chip("Use this background", accent = false, enabled = !applying) { onUse(at) }
-            else -> Chip("Apply with this background", accent = false, enabled = !applying) { onApplyWith(at) }
+            here -> Chip("Use this background", accent = false, enabled = !applying) { onUse(now()) }
+            else -> Chip("Apply with this background", accent = false, enabled = !applying) { onApplyWith(now()) }
         }
         if (all.size > 1) Chip(if (open) "Show less" else "${all.size - 1} more backgrounds", accent = false) { open = !open }
     }

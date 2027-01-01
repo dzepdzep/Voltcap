@@ -94,7 +94,7 @@ class ManyConsoles908RoboTest {
         val made = ArrayList<Int>(); val blank = ArrayList<Int>()
         for (pass in 1..3) {
             val m = DerivedArt.misses; val c0 = os.processCpuTime; val t0 = cpu()
-            repeat(63) { compose.runOnUiThread { StepPace.mark(); focus = if (pass % 2 == 1) focus + 1 else focus - 1 }; repeat(3) { frames(1); Thread.sleep(8) }; if (!ready(focus)) blank += focus }
+            repeat(63) { compose.runOnUiThread { StepPace.mark(); focus = if (pass % 2 == 1) focus + 1 else focus - 1 }; repeat(3) { val f0 = System.nanoTime(); frames(1); Thread.sleep((16 - (System.nanoTime() - f0) / 1000000).coerceIn(1, 16)) }; if (!ready(focus)) blank += focus } // (923: at a display's pace, 16 ms a frame; twice as fast as any handheld holds a direction before)
             made += DerivedArt.misses - m
             println("912 pass $pass: made ${made.last()}, screen's thread ${"%.0f".format(cpu() - t0)} ms, everything ${(os.processCpuTime - c0) / 1000000} ms")
             frames(20); Thread.sleep(300)
