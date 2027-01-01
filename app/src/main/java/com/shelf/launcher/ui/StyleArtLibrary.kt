@@ -517,8 +517,8 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
 
 @Composable
 internal fun ArtLibrarySettings() {
-    MutedNote(
-        "The game's art fills the screen; a slim rail on the left (All games, Favourites, Recent, Search, Sort, Achievements, Settings), a glass " +
+    LongNote(
+        "The game's art fills the screen, with the list of games on glass in front of it. A slim rail on the left (All games, Favourites, Recent, Search, Sort, Achievements, Settings), a glass " +
             "panel with the category's games in a list that glides under a highlight, and the game's logo, facts, achievements and Play beside it. " +
             "▲ ▼ move through the list, ◀ opens the rail, ▶ goes to Play, A opens the game, L2 / R2 change category."
     )

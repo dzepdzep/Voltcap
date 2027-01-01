@@ -155,7 +155,7 @@ private data class SettingsCategory(
 private val CATEGORIES = listOf(
     // Update 82: what used to be one Appearance page with 19 sub-pages, split by what it's about.
     SettingsCategory("Home", "The home layout and its presets, where the games, name and buttons sit, what's next to the row, the details window.", Icons.Filled.Home),
-    SettingsCategory("Game look", "What every game is drawn as — covers, cases, cartridges, discs — its corners, effect, frame and artwork. The same in every layout.", Icons.Filled.Album),
+    SettingsCategory("Game look", "Covers, cases, cartridges or discs, their corners, frames and artwork. The same in every layout.", Icons.Filled.Album),
     SettingsCategory("Theme", "Themes and colours, the background, the interface style, size and text, effects and lights.", Icons.Filled.Palette),
     // Update 137: the screensaver has its own place (it was a group inside Theme).
     SettingsCategory("Screensaver", "When it starts, what it shows with and without music, the second screen while it runs, fading to black, and the lights.", Icons.Filled.Bedtime),
@@ -912,13 +912,15 @@ private fun HomeContent(
     // Moving things by hand: one place to find it (it used to sit only under Music player and the home Options menu).
     CollapsibleSection("Move & resize (Edit Home)") {
         ShelfCard {
+            // (928: a paragraph of ten lines stood here.)
             MutedNote(
-                "Edit Home lets you drag anything on the home screen and resize it by pulling its corner handle: the music player, " +
-                    "the round shortcuts, the whole game header or each piece of it (title, continue line, stat boxes, Play & buttons, " +
-                    "console badge), the category name, the game info and news cards, the game row and the game you're on in it, the clock & " +
-                    "battery, the button legend, the Now playing card and the lyrics line — and each layout's own parts. " +
-                    "+ Add brings the news bar and the rest onto any layout. Tap one to pick it. With a controller: D-pad moves, L1 / R1 pick the next one, " +
-                    "L2 / R2 resize, X puts one back, Y undoes the last step, R3 opens Art position for the covers, boxes, cartridges or discs, A or B is done. Settings closes while you edit."
+                "Everything on the home screen can sit somewhere else: music player, shortcuts, names, clock, cards, the games themselves. " +
+                    "Tap a part, drag it, and pull its corner to make it bigger or smaller. + Add brings more parts, news and achievements too."
+            )
+            Spacer(Modifier.height(6.dp))
+            KeyHints(
+                "D-pad" to "Move", "L1 / R1" to "Next part", "L2 / R2" to "Size", "X" to "Put it back", "Y" to "Undo",
+                "R3" to "Art position", "A / B" to "Done"
             )
             Spacer(Modifier.height(8.dp))
             ChipFlow {
@@ -1303,7 +1305,7 @@ private fun GameLookContent(appearance: AppearanceSettings, onChange: (Appearanc
         FoldGroup("Artwork priority", summary = com.shelf.launcher.data.Features.artPriority.state.value.label, key = "art_priority") {
         ShelfCard {
             SectionLabel("Artwork priority")
-            MutedNote(
+            LongNote(
                 "Which picture fills the background on the home screen, the hero carousel, the game popup and the " +
                     "second screen. A background you picked yourself (Artwork & details) always wins, and each game can " +
                     "have its own priority (Game settings › Look for this game)."
@@ -1464,7 +1466,7 @@ private fun ThemeContent(
         }
         FoldGroup("Shade on the game's art", summary = com.shelf.launcher.data.Features.heroShade.state.value.label, key = "bg_shade", startOpen = true) {
             ShelfCard {
-                MutedNote(
+                LongNote(
                     "Whenever the game's art is the background (Game art, Blurred art, the art behind the Side menu, Spotlight and Icon bar). " +
                         "Console style is how a PS5-like home does it: darker from the left edge where the text is, along the top and the bottom, " +
                         "and slightly in the corners, so the middle of the picture shines and the text reads on any art."
@@ -1800,7 +1802,7 @@ private fun ThemeContent(
                 onChange = { onChange(appearance.copy(idleSaver = it)) }
             )
             FormGap(8f)
-            MutedNote(
+            LongNote(
                 "If the home screen stutters with an animated background (Retroid Pocket Classic, Konkr and " +
                     "other lighter handhelds), pick Low or Lowest: the scene is drawn at a fraction of the " +
                     "screen's resolution and fewer times a second, then smoothly stretched — the soft glows " +
@@ -2503,7 +2505,7 @@ private fun EverythingAtOnceCard() {
         val running = E.stage != null
         var parts by remember { mutableStateOf(com.shelf.launcher.data.EverythingScrape.Part.values().toSet()) }
         Text("Fetch everything that's missing", modifier = jumpAnchor("Fetch everything that's missing"), color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        MutedNote(
+        LongNote(
             "For every game, whatever it doesn't have yet: artwork (the kinds ticked under Scraping), details (ticked under " +
                 "Game details), its real case, disc, cartridge and spine scans, screenshots and a video clip for Video previews. " +
                 "One after another in the background; it pauses while you play. Games that have something are left as they are."
@@ -3453,7 +3455,7 @@ private fun ThemeSwatches(current: AppTheme, onSelect: (AppTheme) -> Unit) {
                 }
             }
         }
-        MutedNote("Every theme has its own scene: pick \"Animated theme\" under Behind the dock to use it as the home background. Its colours, blur and dim are in Theme look below. ⊘ keeps its own colours (album cover, game art or a picture); ◐ mostly its own: custom colours only tint it.")
+        LongNote("Every theme has its own scene: pick \"Animated theme\" under Behind the dock to use it as the home background. Its colours, blur and dim are in Theme look below. ⊘ keeps its own colours (album cover, game art or a picture); ◐ mostly its own: custom colours only tint it.")
     }
 }
 
@@ -3634,7 +3636,7 @@ private fun SavedArtCard(
     com.shelf.launcher.Breadcrumbs.mark("SavedArtCard")
     ShelfCard {
         SectionLabel("Saved on this device")
-        MutedNote(
+        LongNote(
             "Covers, wide art, backgrounds, logos, box / disc / spine scans and screenshots are kept on the device as files, " +
                 "so they load instantly and work offline. Each one is saved the first time it loads and stays until you clear it — " +
                 "Android, updates and restarts never remove it."
@@ -4374,7 +4376,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             onChange = { com.shelf.launcher.data.Features.backRatingOthers.value = it }
         )
         FormGap(8f)
-        MutedNote("A rating is printed only when it was found for that very game — Steam's store record for a Steam game, the game's ScreenScraper record for a ROM — as plain text (\"USK 16\"), not the rating body's own symbol. Nothing is guessed: no rating found, none printed. Android apps have no public rating source, so none. Backs printed from a console's own back template keep that template's print and get nothing added.")
+        LongNote("A rating is printed only when it was found for that very game — Steam's store record for a Steam game, the game's ScreenScraper record for a ROM — as plain text (\"USK 16\"), not the rating body's own symbol. Nothing is guessed: no rating found, none printed. Android apps have no public rating source, so none. Backs printed from a console's own back template keep that template's print and get nothing added.")
         FormGap(12f)
         RowChoice(
             "Box sides (cardboard boxes)", com.shelf.launcher.data.Features.BoxSides.values(),
@@ -4481,7 +4483,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             "Case region", com.shelf.launcher.data.Features.CaseRegionChoice.values(),
             com.shelf.launcher.data.Features.caseRegion.state.value, { it.label }
         ) { com.shelf.launcher.data.Features.caseRegion.value = it }
-        MutedNote("The 3D cases are drawn as sold in each region: a PAL PlayStation case is thicker, a European DS case clear, a Japanese GameCube case small and clear, a Super Famicom box a different shape. A game's file name says its region — (USA), (Europe), (Japan); this picks one for games whose name doesn't.")
+        LongNote("The 3D cases are drawn as sold in each region: a PAL PlayStation case is thicker, a European DS case clear, a Japanese GameCube case small and clear, a Super Famicom box a different shape. A game's file name says its region — (USA), (Europe), (Japan); this picks one for games whose name doesn't.")
         FormGap(10f)
         // (Update 202: the case looks' size notes went — Case size's choices say it — and so did "Original cases": it's
         // Cases › Case › "Your game's real case scan" / "Always the drawn case" now.)
@@ -6087,7 +6089,7 @@ private fun AppStorageCard() {
     val allowed = remember(refresh) { com.shelf.launcher.data.AppStorage.canUseRootFolder() }
     ShelfCard {
         SectionLabel("Where Voltcap keeps its files")
-        MutedNote("Saved artwork, guides, your music and sounds, ROM list, RetroAchievements data, crash reports, settings snapshots and a full settings copy (Settings/voltcap-settings.json), and Drive sync backups / conflicts. Only Android's own settings database and your sign-ins have to stay private.")
+        LongNote("Saved artwork, guides, your music and sounds, ROM list, RetroAchievements data, crash reports, settings snapshots and a full settings copy (Settings/voltcap-settings.json), and Drive sync backups / conflicts. Only Android's own settings database and your sign-ins have to stay private.")
         Spacer(Modifier.height(6.dp))
         RadioLine("Voltcap's private folder", !root, "Android/data — hidden, removed with the app.") {
             root = false; com.shelf.launcher.data.AppStorage.setUseRootFolder(context, false)
@@ -6705,7 +6707,7 @@ internal fun OverlayPartsChoice(layout: com.shelf.launcher.data.HomeLayout) {
         PercentSlider("Backing", f.partBackingSolid.state.value, { f.partBackingSolid.value = ((it / 5) * 5).coerceIn(0, 100) }, min = 0, max = 100, valueText = { if (it == 0) "Light" else "$it %" })
     }
     Spacer(Modifier.height(4.dp))
-    MutedNote(
+    LongNote(
         "One press puts a part on this layout, in a free place where there is one; drag it anywhere in Edit Home. They are " +
             "the same parts as the Voltcap row's game header, info and news. Which stat boxes and buttons show: Settings › Home › Next to the row › Game header."
     )

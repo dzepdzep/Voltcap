@@ -227,7 +227,7 @@ internal fun gapLabel(dp: Int): String = if (dp == 0) "None" else "$dp dp"
 
 @Composable
 internal fun TwinIconsSettings() {
-    MutedNote("Made for handhelds with two screens. The top screen shows the game you're on as a big icon in a frame, its name and console on a card under it. The bottom screen is a grid of square game icons, round tool buttons above it and an Open bar under it. ◀ ▶ ▲ ▼ move round the icons, ▲ from the top row reaches the tool buttons, ▼ from the bottom row the Open bar. With one screen, both halves show together.")
+    LongNote("Made for handhelds with two screens. The top screen shows the game you're on as a big icon in a frame, its name and console on a card under it. The bottom screen is a grid of square game icons, round tool buttons above it and an Open bar under it. ◀ ▶ ▲ ▼ move round the icons, ▲ from the top row reaches the tool buttons, ▼ from the bottom row the Open bar. With one screen, both halves show together.")
     Spacer(Modifier.height(10.dp))
     StyleChoice("Icons per row", arrayOf(4, 5, 6, 7), Features.twinCols.state.value, { "$it" }) { Features.twinCols.value = it }
     // Update 179.
@@ -235,7 +235,7 @@ internal fun TwinIconsSettings() {
     // Update 309.
     StyleChoice("Colours", Features.TwinTone.values(), Features.twinIconsTone.state.value, { it.label }) { Features.twinIconsTone.value = it }
     TwinFullTopSwitch()
-    MutedNote("The tool buttons are your round shortcuts (Settings, Search, Achievements, Notifications, Music, Categories: the ones you keep in Settings › Home › Round shortcuts). The bottom half goes to the second screen when Settings › Screens › Use the second screen is on.")
+    LongNote("The tool buttons are your round shortcuts (Settings, Search, Achievements, Notifications, Music, Categories: the ones you keep in Settings › Home › Round shortcuts). The bottom half goes to the second screen when Settings › Screens › Use the second screen is on.")
 }
 
 // ---- Top screen: the game you're on ----

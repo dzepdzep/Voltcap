@@ -311,7 +311,7 @@ private fun lcdOf(src: android.graphics.Bitmap): androidx.compose.ui.graphics.Im
 /** Update 330: Settings › Home › Layout options (Airy home). Every one its own "ah_…" Features pref. */
 @Composable
 internal fun AiryHomeSettings() {
-    MutedNote(
+    LongNote(
         "A light, airy row of rounded tiles under drifting bubbles: the one you're on in the middle, lifted and ringed in " +
             "the accent colour, its name above the row, a small pixel display top right. ◀ ▶ along the row, A opens the game, " +
             "L2 / R2 the next category. Tap a tile to pick it, again to open it; swipe along."

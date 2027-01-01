@@ -301,7 +301,7 @@ private fun CaseFlowTitle(c: StyleCtx, g: Game) {
 /** Update 330: Settings › Home › Layout options (Case flow). Every one its own "cf_…" Features pref. */
 @Composable
 internal fun CaseFlowSettings() {
-    MutedNote(
+    LongNote(
         "Your games as real 3D cases on a curved carousel: the one you're on in the middle facing you, the others turned aside " +
             "along the curve, their mirror images on the floor. ◀ ▶ move, A brings the case forward and opens its window (Inspect " +
             "there turns it round: back, spine, sides), B sets it back. Tap a case to bring it to the middle, tap it again to " +

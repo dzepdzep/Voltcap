@@ -43,6 +43,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -1184,6 +1186,40 @@ internal fun MutedNote(text: String) {
     com.shelf.launcher.Breadcrumbs.mark("MutedNote")
     // (827: a little room above - an explanation sat against the chips it explains.)
     Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
+}
+
+/** 928 (pure): a long explanation as its first sentence and the rest; the rest is null when it is short enough to stand there whole. */
+internal fun splitNote(text: String): Pair<String, String?> {
+    if (text.length <= 220 || '\n' in text) return text to null
+    var at = text.indexOf(". ", 30)
+    if (at > 240) at = -1
+    if (at < 0) return text to null
+    val rest = text.substring(at + 2).trim()
+    return if (rest.length < 80) text to null else text.substring(0, at + 1) to rest
+}
+
+/**
+ * 928 (owner: "not too much blandness"): a page began with a grey paragraph of six to ten lines. What it is stands there, and a small
+ * More opens the rest (how it is played, what goes with what) right under it.
+ */
+@Composable
+internal fun LongNote(text: String) {
+    val (first, rest) = remember(text) { splitNote(text) }
+    if (rest == null) MutedNote(text)
+    else {
+        var open by androidx.compose.runtime.saveable.rememberSaveable(first) { mutableStateOf(false) }
+        Column {
+            MutedNote(if (open) "$first $rest" else first)
+            Row(
+                Modifier.padding(top = 4.dp).heightIn(min = 28.dp).shelfClickable(uiRounded(14.dp)) { open = !open }.padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(if (open) "Less" else "More", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(4.dp))
+                Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, null, tint = ShelfTheme.accent, modifier = Modifier.size(16.dp))
+            }
+        }
+    }
 }
 
 /**

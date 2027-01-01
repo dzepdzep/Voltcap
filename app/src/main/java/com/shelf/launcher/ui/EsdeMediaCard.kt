@@ -48,7 +48,7 @@ internal fun EsdeMediaCard() {
     }
     SettingsHeading("ES-DE artwork")
     ShelfCard {
-        MutedNote(
+        LongNote(
             "Uses the covers, screenshots, fan art, marquees, disc / cartridge photos and clips ES-DE has already downloaded. " +
                 "Read only: nothing in ES-DE's folder is changed. Matched by console and exact ROM file name. Your own picks in Artwork & details always come first."
         )

@@ -481,7 +481,7 @@ private fun StoragePreview(c: StyleCtx, modifier: Modifier) {
 /** Update 330: Settings › Home › Layout options (Storage boxes). Every one its own "st_…" Features pref. */
 @Composable
 internal fun StorageBoxesSettings() {
-    MutedNote(
+    LongNote(
         "Each category a storage box of small game icons on its own wallpaper, the game you're on big in the preview beside it. " +
             "◀ ▶ ▲ ▼ through the box — past its sides to the box before / after — A opens the game, L2 / R2 the next category. " +
             "Tap an icon to pick it, again to open it; swipe across the box to change box."

@@ -119,15 +119,7 @@ internal fun InterfaceStyleSettings() {
             else if (was == Features.UiStyle.PIXEL) F.pixelUi.value = false
         }
         Spacer(Modifier.height(6.dp))
-        MutedNote(
-            "Glass: dark glass panels with a top sheen. Energy capsule: panels like the Voltcap capsule — a dark dot-matrix " +
-                "core with a glowing double rim. 32-bit console: flat panels with a pixel bevel and scanlines, a hard pixel " +
-                "focus frame and dashed lines (the headings in the 32-bit type). All three use your theme's colours, the voltage " +
-                "line and the accent switches. Memory card: smoky translucent plastic with a label strip and grip ridges. " +
-                "CRT: softly lit screens with scanlines and a red / blue fringe (the focus splits too). Neon sign: dark panels " +
-                "edged by a glowing tube that flickers on. Cartridge: plastic shells with side grips and the content on a " +
-                "label with an accent stripe. Classic: the look before."
-        )
+        MutedNote(F.uiStyle.state.value.line) // (928: only the one you picked; all eight stood here in one paragraph)
     }
     Spacer(Modifier.height(8.dp))
     PixelStyleCard()

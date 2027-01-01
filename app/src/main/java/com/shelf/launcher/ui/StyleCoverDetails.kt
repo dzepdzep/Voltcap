@@ -565,9 +565,9 @@ private fun CoverCaseShelf(c: StyleCtx, bigAspect: Float, accent: Color, modifie
 
 @Composable
 internal fun CoverDetailsSettings() {
-    MutedNote(
-        "The game you're on as a big 3D box at the upper left (the console's own case, or its real scan) under its name, its year, studio, genre and " +
-            "story beside it, and the other games as smaller cases on a shelf at the lower right, turned so their spines and fronts show. " +
+    LongNote(
+        "The game you're on as a big 3D box with its story beside it, the others as smaller cases on a shelf. At the upper left the console's own case or its " +
+            "real scan under the name, with year, studio and genre; the other games as smaller cases on a shelf at the lower right, turned so their spines and fronts show. " +
             "◀ ▶ move along the shelf (the next case comes out into the big place), A or a tap opens the game, swipe the shelf to move. " +
             "The box faces you or stands turned like the others (Game look › The one you're on)."
     )

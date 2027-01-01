@@ -245,7 +245,7 @@ internal fun StyleCardBinder(c: StyleCtx, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun CardBinderSettings() {
-    MutedNote("Your games as collectible cards: the cover in a framed window, the console as its type, and time played, achievements, last played and rarity stars at the bottom. The card you're on stands big in the middle, the others fan out either side. ◀ ▶ move through the hand, A plays, Y (or holding A) turns the card over. Tap a card to pick it, hold the one in the middle to turn it over, or swipe along.")
+    LongNote("Your games as collectible cards: the cover in a framed window, the console as its type, and time played, achievements, last played and rarity stars at the bottom. The card you're on stands big in the middle, the others fan out either side. ◀ ▶ move through the hand, A plays, Y (or holding A) turns the card over. Tap a card to pick it, hold the one in the middle to turn it over, or swipe along.")
     Spacer(Modifier.height(10.dp))
     PercentSlider(
         "Fan angle", Features.cardsFan.state.value, { Features.cardsFan.value = it.coerceIn(0, 15) },

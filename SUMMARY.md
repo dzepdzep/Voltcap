@@ -1,3 +1,11 @@
+# Update 928 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - Settings without walls of text (NOT in qa-924-c4f3442)
+- **Layout options and other long explanations:** one sentence says what it is; a small "More" opens the rest right under it (`LongNote`, `splitNote`). Nothing was cut. Steps, sign-in, privacy and permission texts stay whole.
+- **Move & resize (Edit Home):** three short lines and the buttons as small pictures instead of ten lines of text.
+- **Interface style:** only the line of the style you picked, not all eight.
+- **Pocket classic, Pocket ribbon, Green Core without games:** "No games yet"; A on Pocket classic's game panel and in Green Core's games leads to the ROM folders.
+- **Files:** `ui/`: DialogChrome (LongNote), SettingsDialog, VoltSettings, PocketClassic, PocketRibbon, StyleGreenCore, and the layouts' own options; `data/Features.kt` (a line per interface style). Tests: LongNote928Test, LongNote928RoboTest (new).
+- **Checked (simulator):** all 241 test classes that touch these files, static checks strict. CLOUD RENDER of the pages. **NOT TESTED:** on hardware.
+
 # Update 927 (1 Jan 2027, cloud session, branch `claude/volt-iq-museum`) - the handheld no longer keeps waking at 80 % (D992, owner's report)
 - **What happened:** where the 80 % limit cuts the charger off (`input_suspend`, the Flip 2), Android says "not plugged" and lights the screen. Voltcap took that for a pulled cable, let go, the charger came back (the screen lights again), and it was still 80 %: cut off again, every 1-2 seconds.
 - **Now:** "not plugged" while Voltcap itself holds the charger off counts as its own doing. It stays off until under 77 %, and on the way down from above 80 % until it is there. A cut-off left from before a restart is taken over (the charger stayed off until the next reboot).

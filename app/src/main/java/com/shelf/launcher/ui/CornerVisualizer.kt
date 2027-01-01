@@ -244,7 +244,7 @@ internal fun CornerVisualizerSettings() {
                 }
             }
         }
-        MutedNote(
+        LongNote(
             "Small space scenes in a corner of the home screen that move with the music, in the song's colours: " +
                 "a ringed planet, orbiting moons, a pulsar, a black hole or a nebula. They follow the real sound when a " +
                 "music theme listens (React to the real beat), otherwise a steady beat. Light: one small drawing, paused " +

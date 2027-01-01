@@ -1220,9 +1220,15 @@ object Features {
 
     // ---- Interface style (update 24) ----
     /** Volt: Voltcap's own look (glass panels, accent focus glow, voltage lines). Classic: the look before. */
-    enum class UiStyle(val label: String) {
-        VOLT("Glass"), CAPSULE("Energy capsule"), PIXEL("32-bit console"), MEMORY_CARD("Memory card"),
-        CRT("CRT"), NEON("Neon sign"), CARTRIDGE("Cartridge"), CLASSIC("Classic")
+    enum class UiStyle(val label: String, val line: String) {
+        VOLT("Glass", "Dark glass panels with light along the top, in your theme's colours."),
+        CAPSULE("Energy capsule", "A dark core of small dots with a glowing double rim, like the Voltcap capsule."),
+        PIXEL("32-bit console", "Flat panels with pixel edges and scanlines, and headings in the old letters."),
+        MEMORY_CARD("Memory card", "Smoky see-through plastic with a label strip and grip ridges."),
+        CRT("CRT", "Softly lit screens with scanlines and a red and blue fringe."),
+        NEON("Neon sign", "Dark panels edged by a glowing tube that flickers on."),
+        CARTRIDGE("Cartridge", "Plastic shells with side grips, and everything on a label."),
+        CLASSIC("Classic", "Voltcap's first look: plain and quiet.")
     }
     val uiStyle = EnumPref("ui_style", UiStyle.VOLT, UiStyle.values())
     /** 901: Easy to see: a thick frame, plain strong writing, solid panels - over your own settings, which stay (EasySee). */

@@ -477,7 +477,7 @@ private fun heroLaunch(context: android.content.Context, intent: android.content
 /** Update 158: Settings › Home › Layout options › Hero tiles options. */
 @Composable
 internal fun HeroTilesSettings() {
-    MutedNote("The game you're on as a big picture across the top, its logo on it; one or two rows of square tiles under it, the one you're on bigger with a glowing ring. Along the bottom: ⓘ details and ✕ close (while the game is open), a dock of apps and the menu (☰). ◀ ▶ along the rows, ▲ ▼ between them, ▼ from the bottom row onto the dock.")
+    LongNote("The game you're on as a big picture across the top, its logo on it; one or two rows of square tiles under it, the one you're on bigger with a glowing ring. Along the bottom: ⓘ details and ✕ close (while the game is open), a dock of apps and the menu (☰). ◀ ▶ along the rows, ▲ ▼ between them, ▼ from the bottom row onto the dock.")
     Spacer(Modifier.height(10.dp))
     StyleChoice("Rows of tiles", arrayOf(1, 2), Features.heroTilesRows.state.value, { if (it == 1) "One row" else "Two rows" }) { Features.heroTilesRows.value = it }
     PercentSlider(

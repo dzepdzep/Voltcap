@@ -532,7 +532,7 @@ private fun NightBar(c: StyleCtx, g: Game, on: Boolean, pull: () -> Float, col: 
 /** Update 330: Settings › Home › Layout options (Night menu). Every one its own "nm_…" Features pref. */
 @Composable
 internal fun NightMenuSettings() {
-    MutedNote(
+    LongNote(
         "Your games as slanted bars under a full moon over water: the one you're on pulled out in white with a pointer and " +
             "framed big on the left. ▲ ▼ through the list, ◀ ▶ a screen at a time, A opens the game, L2 / R2 the next category. " +
             "Tap a bar to pick it, again to open it; drag the list."

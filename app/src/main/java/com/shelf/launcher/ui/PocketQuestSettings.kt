@@ -41,8 +41,8 @@ import kotlin.math.min
 /** Settings › Home › Layout options (Pocket Quest). Every switch is a Features pref ("pq_…"), backed up with the rest. */
 @Composable
 internal fun PocketQuestSettings() {
-    MutedNote(
-        "A full-screen game menu in the style of the great 32-bit handheld RPGs: the game you're on big in the middle with its " +
+    LongNote(
+        "A full-screen game menu in the style of the great 32-bit handheld RPGs. The game you're on stands big in the middle with its " +
             "details and Play, your games along the bottom, consoles as tabs on top, pixel-art scenery behind. " +
             "◀ ▶ move · ▲ the panel and the top bar · A " + (if (Features.pqAPlays.state.value) "plays" else "opens the game window") +
             " · Y details · X favourite · " + (if (Features.pqBumpers.state.value) "L1 / R1 (or L2 / R2) console" else "L2 / R2 console · R1 quick settings · L1 shortcuts") +

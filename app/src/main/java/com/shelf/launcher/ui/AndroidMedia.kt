@@ -93,7 +93,7 @@ internal fun AndroidMediaChoice() {
         }
     }
     FormGap(4f)
-    MutedNote(
+    LongNote(
         "Android games have no cartridge or disc of their own: a disc suits them best. A shell or cartridge pack you picked " +
             "stays as it is; one game can be set on its own (its menu › Disc or cartridge…). Only how it's drawn — never its " +
             "console, category or how it starts."

@@ -64,7 +64,7 @@ internal fun BatterySaverDriver() {
 /** The settings (Settings › Device › Battery saver; the R1 Battery saver tile's popup). */
 @Composable
 internal fun BatterySaverSettings() {
-    MutedNote(
+    LongNote(
         "Low battery: below the level set here (not plugged in) the theme animation holds still, covers stop moving, " +
             "video clips wait and the card effects rest. Moving through your games stays as it is, and plugged in " +
             "everything comes back. Games are never slowed down."
@@ -155,7 +155,7 @@ internal fun SecondDimSettings() {
     if (both) MutedNote(
         "Nothing touched or pressed on either screen for that long, and both dim. Any press or touch lights both up again. " +
             "They stay lit while you read a guide or a manual, or have the full music player open with a song playing."
-    ) else MutedNote(
+    ) else LongNote(
         "Nobody touching the second screen and nothing pressed in Voltcap for that long — also while a game runs on " +
             "the other screen — and it dims: the game's pictures go black-and-white, everything else stays in colour, " +
             "just darker, so you can still read and use it. Touch it to light it up again (that touch doesn't press anything)."

@@ -150,7 +150,7 @@ internal fun twinDeskKey(ctx: StyleKeyCtx): Boolean {
 
 @Composable
 internal fun TwinDeskSettings() {
-    MutedNote("Made for handhelds with two screens. The top screen is a desk: a clock and this month's calendar on squared paper, with the game you're on under them. The bottom screen lists your games as wide panels, with round buttons for quick settings, Settings and the screensaver. ▲ ▼ move through the games, ▶ goes to the round buttons. With one screen, both halves show together.")
+    LongNote("Made for handhelds with two screens. The top screen is a desk: a clock and this month's calendar on squared paper, with the game you're on under them. The bottom screen lists your games as wide panels, with round buttons for quick settings, Settings and the screensaver. ▲ ▼ move through the games, ▶ goes to the round buttons. With one screen, both halves show together.")
     Spacer(Modifier.height(10.dp))
     // Update 180: what the top screen shows (one thing alone sits in the middle, bigger).
     SectionLabel("Top screen shows")

@@ -39,7 +39,7 @@ internal fun RunningGamesCard() {
     Spacer(Modifier.height(12.dp))
     ShelfCard {
         SectionLabel("Running games")
-        MutedNote(
+        LongNote(
             "Games still open in the background get a green ring and an \"Open\" tag on the grid and the second screen " +
                 "(Mark open games below turns that off). " +
                 "A brings one back exactly where you were, X closes it. Starting another game in the same emulator " +

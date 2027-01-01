@@ -1162,7 +1162,7 @@ private fun mix(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * 
 /** Update 330: Settings › Home › Layout options (Cardboard box). Every one its own "box_…" Features pref. */
 @Composable
 internal fun CardboardBoxSettings() {
-    MutedNote(
+    LongNote(
         "Looking down into cardboard storage boxes: two tightly packed rows of cases, spines up; when a box is full the rest go " +
             "on in the next. The case you're on comes up a little; A pulls it right out and its window opens beside it, B puts it " +
             "back in its slot. ◀ ▶ along a row — past the box's side, the box before / after — ▲ ▼ the other row, Y turns the " +

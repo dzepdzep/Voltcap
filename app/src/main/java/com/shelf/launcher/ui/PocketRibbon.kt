@@ -334,7 +334,7 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
                     drawLine(REdge, Offset(size.width / 2f + uPx * 6f, size.height - uPx * 6f), Offset(size.width / 2f, size.height), uPx)
                 }
             }
-            if (n == 0) PocketText(this, "There's nothing here.", 24f, 8f, 208f, 34f, 8f, RMuted, font, TextAlign.Center)
+            if (n == 0) PocketText(this, pocketNothing(gamesMode), 24f, 8f, 208f, 34f, 8f, RMuted, font, TextAlign.Center)
             else {
                 val it0 = item(cur)
                 if (Features.ribbonNames.state.value) {

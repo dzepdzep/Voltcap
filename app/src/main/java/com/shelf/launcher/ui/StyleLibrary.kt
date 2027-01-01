@@ -691,7 +691,7 @@ private fun LibraryTile(
 /** Settings › Home › Layout options (Library panel). */
 @Composable
 internal fun LibrarySettings() {
-    MutedNote("Like a PC game library: the game you're on in a panel on the left (its cover, time played, achievements, last played, a few lines about it, Play and Details), the category's games as a grid on the right, and the categories as tabs along the top. ▲ ▼ ◀ ▶ move in the grid, ◀ from the first column reaches Play and Details, ▲ from the top row the tabs (L2 / R2 change the category too).")
+    LongNote("Like a PC game library: the game you're on at the left, the others as a grid beside it. In a panel on the left (its cover, time played, achievements, last played, a few lines about it, Play and Details), the category's games as a grid on the right, and the categories as tabs along the top. ▲ ▼ ◀ ▶ move in the grid, ◀ from the first column reaches Play and Details, ▲ from the top row the tabs (L2 / R2 change the category too).")
     Spacer(Modifier.height(10.dp))
     Text("Games per row", color = ShelfTheme.textMuted, fontSize = 12.sp)
     Spacer(Modifier.height(6.dp))

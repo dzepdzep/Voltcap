@@ -28,7 +28,7 @@ import com.shelf.launcher.data.Features
 
 @Composable
 internal fun PocketClassicSettings() {
-    MutedNote(
+    LongNote(
         "A 2004-style two-screen pocket menu. Top: your name, the time and battery in a thin bar in your colour, a clock " +
             "and this month's calendar. Bottom: the game you're on (◀ ▶ change it, A opens its game window; with Game window off, A starts it), Achievements, the category " +
             "you're in (A: its games) and All categories (A: every category), with Settings, Statistics and Sleep along the " +
@@ -57,7 +57,7 @@ internal fun PocketRibbonSettings() {
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) note = if (PocketPhoto.set(context, uri)) { Features.ribbonTop.value = Features.RibbonTop.PHOTO; "Photo set." } else "Couldn't use that picture."
     }
-    MutedNote(
+    LongNote(
         "A 2008-style two-screen pocket menu. Top: a framed picture. Bottom: a row of square icons — your categories; A " +
             "opens one and its games fill the row, B goes back — with the one you're on in the middle, its name in a speech " +
             "bubble and a START tab under it (START starts the game, A opens its game window). Swipe the row, tap the scroll bar."

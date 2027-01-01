@@ -365,6 +365,9 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-125 Update 928, long explanations (LEVEL 1, QA app) - OPEN - needs a build after qa-924
+1. Settings > Home > Layout options in Arcade cabinets, Cube menu, Case stacks: one sentence and "More". By the pad: Down reaches More, A opens it, the page does not jump, Down goes on to the first option. By touch: one tap.
+2. Settings > Home > Move & resize: the buttons as small pictures, whole; with a finger they are not there.
 ### HW-124 The handheld wakes at 80 % (D992) - OPEN - LEVEL 2, READING ONLY, on the AYN Thor and the Flip 2, about 3 minutes each
 The owner's published Voltcap does the charging; the QA app never touches it. Read only: no setting, no write to a charging file, nothing started, stopped or cleared. Nothing has to be charged for it, Android kept the history.
 1. `adb -s <serial> shell dumpsys battery`; `adb -s <serial> shell dumpsys power | grep -iE "wake|plugged"`; `adb -s <serial> logcat -d -b system,main,events | grep -iE "Waking up|WAKE_REASON|screen_toggled|battery_status|power_screen"`.

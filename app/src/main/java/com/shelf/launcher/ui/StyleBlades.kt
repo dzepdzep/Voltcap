@@ -933,7 +933,7 @@ private fun BladeGamerCard(c: StyleCtx, p: BladePalette) {
 /** Update 344: Settings › Home › Layout options (Blades). Each its own "bl_…" Features pref. */
 @Composable
 internal fun BladesSettings() {
-    MutedNote(
+    LongNote(
         "Five overlapping blades — Spotlight, Games, Systems, Media, Settings. ◀ ▶ slide the next blade open, ▲ ▼ move down " +
             "its list, A opens, B goes back. L2 / R2 change the category, Start the game's options, R1 the quick menu (sort & filter), Select Settings. Tap a " +
             "blade's edge to open it, swipe across to slide."

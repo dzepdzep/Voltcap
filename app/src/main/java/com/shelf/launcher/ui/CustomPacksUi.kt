@@ -81,7 +81,7 @@ internal fun CustomPacksCard() {
             Box(Modifier.weight(1f)) { SectionLabel("Your own themes & visualizers") }
             VoltHelpButton(VoltTopic.CUSTOM_PACKS, moreLabel = "How to make one", onMore = { tutorial = true })
         }
-        MutedNote(
+        LongNote(
             "Add an animated theme or a music visualizer you made (or got from someone) as one small text file. " +
                 "Voltcap checks it against its rules first, test-builds it on this device, and draws it smaller and slower " +
                 "than the built-in ones, so it can't overload the app."

@@ -918,7 +918,7 @@ private fun LiveInfoPanel(c: StyleCtx, g: Game, compact: Boolean) {
 /** Update 344: Settings › Home › Layout options (Bubble home). Each its own "bv_…" Features pref. */
 @Composable
 internal fun BubblesSettings() {
-    MutedNote(
+    LongNote(
         "Your games as glossy bubbles, a page at a time; A unfolds the game's LiveArea with its big Start button, B peels it " +
             "back. ◀ ▶ along, ▲ ▼ between the rows and pages; in the LiveArea ◀ ▶ the next game, ▼ its round buttons. Tap a " +
             "bubble to pick it, again to open it; swipe up / down for the pages; drag or tap the page's corner to peel it."

@@ -140,7 +140,7 @@ internal fun PacksSetupStep() {
     } }
     ShelfCard {
         Text("Download extra art?", color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        MutedNote(
+        LongNote(
             "Your cartridge pack, console spines, disc-console shells and 3D models, from Voltcap's page on GitHub. " +
                 "Without them the looks use Voltcap's own drawn cartridges, discs and spines. " +
                 "Not now? Download them any time in Settings › Game look › Extra art packs."

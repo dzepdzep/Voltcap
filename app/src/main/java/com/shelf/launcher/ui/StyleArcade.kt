@@ -184,7 +184,7 @@ internal fun arcadeKey(ctx: StyleKeyCtx): Boolean = when (ctx.key) {
 
 @Composable
 internal fun ArcadeSettings() {
-    MutedNote(
+    LongNote(
         "Your games as arcade machines: its gameplay on the screen (a clip once you rest on it, where it has one), its logo on " +
             "the lit marquee, its art on the side panel. Showcase: the one you're on big, a row of small machines along the " +
             "bottom. Arcade hall: the machines standing round the room, the one you're on stepping forward. ◀ ▶ the games, ▼ Play " +

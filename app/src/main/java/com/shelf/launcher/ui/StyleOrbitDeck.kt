@@ -471,7 +471,7 @@ private fun OrbitCart(c: StyleCtx?, g: Game, on: Boolean, url: String, col: Feat
 /** Update 330: Settings › Home › Layout options (Orbit deck). Every one its own "od_…" Features pref. */
 @Composable
 internal fun OrbitDeckSettings() {
-    MutedNote(
+    LongNote(
         "Your games as discs on an orbit round a glowing core in deep space: the one you're on at the front, big and slowly " +
             "spinning, the others round the orbit behind it. ◀ ▶ turn the orbit, A opens the game, L2 / R2 the next category. " +
             "Tap a disc to pick it, again to open it; swipe to turn the orbit."

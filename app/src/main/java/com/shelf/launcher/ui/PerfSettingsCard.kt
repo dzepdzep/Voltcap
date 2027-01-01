@@ -86,7 +86,7 @@ fun PerfSettingsCard() {
     ShelfCard {
         PercentSlider("Size (100 = normal)", cfg.overlayScale, { v -> PerfSettings.update(context) { it.copy(overlayScale = v) } }, min = 50, max = 200)
         PercentSlider("Opacity (lower = more see-through)", cfg.overlayOpacity, { v -> PerfSettings.update(context) { it.copy(overlayOpacity = v) } }, min = 20, max = 100)
-        MutedNote("Applies to the performance readout, the music player and the achievements overlay, live while a game runs. While playing, one quiet notification covers the overlays, with Size and Opacity buttons; the Quick Settings tile (Overlay) does the same from Android's shade.")
+        LongNote("Applies to the performance readout, the music player and the achievements overlay, live while a game runs. While playing, one quiet notification covers the overlays, with Size and Opacity buttons; the Quick Settings tile (Overlay) does the same from Android's shade.")
     }
     Spacer(Modifier.height(12.dp))
     // Update 224 (#107 / #108): the overlays' own controls (fold arrows, the achievements list ▲ ▼) quiet down when untouched.
@@ -254,7 +254,7 @@ fun PerfSettingsCard() {
                 }
             }
         }
-        MutedNote("Shows whatever is playing — Spotify, YouTube Music or any other player — with the current lyric line when lyrics are on (Settings › Home › Music player). With \"Tap to open controls\", a tap on the chip opens play / pause, previous / next and your Spotify playlists and albums; tap outside (or wait a few seconds) to close it. Only the chip itself takes touches; the controller always stays with the game.")
+        LongNote("Shows whatever is playing — Spotify, YouTube Music or any other player — with the current lyric line when lyrics are on (Settings › Home › Music player). With \"Tap to open controls\", a tap on the chip opens play / pause, previous / next and your Spotify playlists and albums; tap outside (or wait a few seconds) to close it. Only the chip itself takes touches; the controller always stays with the game.")
     }
     // RetroAchievements on top of the game, in its own corner.
     SettingsHeading("Achievements over games")
@@ -288,7 +288,7 @@ fun PerfSettingsCard() {
                 }
             }
             FormGap(4f)
-            MutedNote("Tap the overlay to open it: how far you are into the set on top, then Left, Missable and Unlocked lists with badges. Tap 📍 on an achievement (in the overlay while playing, or in a game's achievement list) to pin the one you're working on; it then stays on the small overlay. \"Voltcap look\" uses your accent colour and a glass panel; off, it's the plain dark box.")
+            LongNote("Tap the overlay to open it: how far you are into the set on top, then Left, Missable and Unlocked lists with badges. Tap 📍 on an achievement (in the overlay while playing, or in a game's achievement list) to pin the one you're working on; it then stays on the small overlay. \"Voltcap look\" uses your accent colour and a glass panel; off, it's the plain dark box.")
             Spacer(Modifier.height(6.dp))
             SectionLabel("Achievements corner")
             ChipFlow {

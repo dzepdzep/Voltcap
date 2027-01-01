@@ -337,7 +337,7 @@ internal fun timelineKey(ctx: StyleKeyCtx): Boolean = timelineHistoryKey(ctx)
 @Composable
 internal fun TimelineSettings() {
     // Update 151: the history (periods down the screen) instead of the line across it.
-    MutedNote("Your games as a history: big year headings (and months, by last played or added) down a time line on the left, each with a row of that time's games. The row you're in is bigger; the game you're on has its name and date under it. ▲ ▼ move between years / months, ◀ ▶ along a row, ▲ at the top the order button (A changes the order). Swipe to scroll; tap a game to pick it, tap it again to open it.")
+    LongNote("Your games as a history: big year headings (and months, by last played or added) down a time line on the left, each with a row of that time's games. The row you're in is bigger; the game you're on has its name and date under it. ▲ ▼ move between years / months, ◀ ▶ along a row, ▲ at the top the order button (A changes the order). Swipe to scroll; tap a game to pick it, tap it again to open it.")
     Spacer(Modifier.height(10.dp))
     val current = Features.timelineBy.state.value
     ChoiceLabel("Order", bottom = 6.dp)

@@ -725,7 +725,7 @@ internal fun caseStacksKey(ctx: StyleKeyCtx): Boolean = when (ctx.key) {
 
 @Composable
 internal fun CaseStacksSettings() {
-    MutedNote("Your games as stacks of spines either side of the case you're on (or the carousel: R1 › Carousel, its Arch and Box flow views), your round shortcuts as a tool strip along the top, and a panel along the bottom with the game's name, a big clock, free storage and the number of games. Everything takes your theme's colours. ◀ ▶ move, ▲ the tool strip, ▼ the panel's buttons (Options, Favourite, Details, Play). Tap a game to pick it, tap it again to open it, or swipe along.")
+    LongNote("Your games as stacks of spines either side of the case you're on. Your round shortcuts are a tool strip along the top, and a panel stands along the bottom with the game's name, a big clock, free storage and the number of games. Everything takes your theme's colours. Instead of the stacks: R1 › Carousel, its Arch and Box flow views. ◀ ▶ move, ▲ the tool strip, ▼ the panel's buttons (Options, Favourite, Details, Play). Tap a game to pick it, tap it again to open it, or swipe along.")
     Spacer(Modifier.height(10.dp))
     SwitchRow(
         Icons.Filled.ViewInAr, "Stacks in perspective",

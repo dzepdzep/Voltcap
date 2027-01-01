@@ -300,7 +300,7 @@ internal fun greenCoreKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean
             when {
                 isB -> { if (first) gcBack(c); take() }
                 // A (the game window), X, Y, L / R: the home screen's own — nothing to act on without games.
-                !isDir -> if (c.games.isEmpty() && (k == Key.ButtonX || k == Key.ButtonY || isA)) take() else false
+                !isDir -> if (c.games.isEmpty() && (k == Key.ButtonX || k == Key.ButtonY || isA && !EmptyShelf.wantsA)) take() else false
                 (if (carousel) !vertical else vertical) -> {
                     if (!gcStepGame(c, if (fwd) 1 else -1) && first && vertical) reach(!fwd)
                     take()
@@ -574,7 +574,7 @@ private fun GcGameList(c: StyleCtx, compact: Boolean, reduced: Boolean) {
             GcHeader(c, "GAMES · ${c.categoryLabel.uppercase()}", if (c.games.isEmpty()) null else "${c.focus + 1} / ${c.games.size}", accent, compact, tools = true, short = c.categoryLabel.uppercase())
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
             if (c.games.isEmpty()) {
-                GcNothing("NO TITLES IN THIS CATEGORY · L2 / R2 FOR ANOTHER", accent, Modifier.weight(1f).fillMaxWidth())
+                GcNothing(if (EmptyShelf.wantsA) "NO GAMES YET · A ADDS YOUR FOLDER" else "NO TITLES IN THIS CATEGORY · L2 / R2 FOR ANOTHER", accent, Modifier.weight(1f).fillMaxWidth())
             } else {
                 Row(Modifier.weight(1f).fillMaxWidth()) {
                     GcList(c, compact, reduced, accent, Modifier.weight(0.56f).fillMaxHeight())
@@ -803,7 +803,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         val w = maxWidth
         val h = maxHeight
         if (n == 0) {
-            GcNothing("NO TITLES IN THIS CATEGORY · L2 / R2 FOR ANOTHER", accent, Modifier.fillMaxSize())
+            GcNothing(if (EmptyShelf.wantsA) "NO GAMES YET · A ADDS YOUR FOLDER" else "NO TITLES IN THIS CATEGORY · L2 / R2 FOR ANOTHER", accent, Modifier.fillMaxSize())
         } else {
             val aspect = if (spinesOn(c.type)) 0.5f else styleAspect(c.type).coerceIn(0.5f, 1.9f)
             val stripH = if (compact) 62.dp else 76.dp

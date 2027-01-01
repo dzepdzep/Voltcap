@@ -208,7 +208,7 @@ private fun CubeSettings() {
         else "Classic: the cube of your categories."
     )
     Spacer(Modifier.height(10.dp))
-    MutedNote(
+    LongNote(
         "A translucent cube whose sides are your categories, its top face Apps and its bottom face Settings. ◀ ▶ turn it, " +
             "▲ ▼ tip it, A opens the face turned to you. Opening a category docks the cube out of the way and the games fill " +
             "the rest of the screen: ◀ ▶ the games, ▼ Play / Details, ▲ the docked cube (turn it to another category), " +
@@ -405,7 +405,7 @@ private fun SpotSettings() {
     if (Features.spotLook.state.value == Features.SpotLook.ROW_MENU) MutedNote("Row & menu: round buttons with your profile, points and the time on top (▲), the row with the game you're on big and Start under it, then Overview · Recent activity · Related (▼).")
     // Update 132.
     if (Features.spotLook.state.value == Features.SpotLook.HOME_MENU) {
-        MutedNote("Home menu: your profile, your shortcuts as icons and the time along the very top (▲, the name of the one you're on under it), a row of big tiles with the game's name under the one you're on, and what the buttons do along the bottom (▼; each one is also a button).")
+        LongNote("Home menu: a row of big tiles, like a console's own menu. Your profile, your shortcuts as icons and the time along the very top (▲, the name of the one you're on under it), a row of big tiles with the game's name under the one you're on, and what the buttons do along the bottom (▼; each one is also a button).")
         FormGap(10f)
         Toggle(Icons.Filled.PlayArrow, "Button hints along the bottom", "What A, X, Y, Start and Select do on the game you're on. They stand in for the legend on this look.", Features.spotHints)
         Toggle(Icons.Filled.Label, "Status bar", "The status bar along the top too. Off: the menu's own profile, battery and clock (the very top is the menu's).", Features.spotStatusBar)

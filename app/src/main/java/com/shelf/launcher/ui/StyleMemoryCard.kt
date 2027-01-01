@@ -639,7 +639,7 @@ private fun McBoxIcon(cover: String, depth: Features.McDepth, turnMod: Modifier)
 /** Update 330: Settings › Home › Layout options (Memory card). Every one its own "mc_…" Features pref. */
 @Composable
 internal fun MemoryCardSettings() {
-    MutedNote(
+    LongNote(
         "Your games as small save icons floating on a memory-card screen: the category top left, the game you're on top right. " +
             "PS2 games show the 3D icon of their own save when one is on your memory cards (only read, never changed); the others " +
             "their icon or logo, a small disc or box of their cover, or a plain memory-card symbol. ◀ ▶ ▲ ▼ move, A opens the game, " +

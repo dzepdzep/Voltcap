@@ -443,7 +443,7 @@ private fun CameraAlbum(
 /** Update 344: Settings › Home › Layout options (Pocket camera). Each its own "pc_…" Features pref. */
 @Composable
 internal fun PocketCameraSettings() {
-    MutedNote(
+    LongNote(
         "Your games as dithered photos in four shades: the one you're on big in the viewfinder, the album of the games " +
             "before and after either side. ◀ ▶ the games, ▲ ▼ the photo (cover, screenshot, artwork), A the game's camera " +
             "menu. Tap an album photo to pick it, swipe across for the next one."

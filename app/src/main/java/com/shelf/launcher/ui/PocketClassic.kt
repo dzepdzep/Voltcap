@@ -234,7 +234,7 @@ private fun PocketTopBrowse(s: PocketScope, c: StyleCtx, font: androidx.compose.
     val cur = PocketNav.cursor.coerceIn(0, (n - 1).coerceAtLeast(0))
     with(s) {
         val uPx = d(1f).value * density
-        if (n == 0) PocketText(s, "There's nothing here.", 20f, 84f, 216f, 20f, 9f, MutedC, font, TextAlign.Center)
+        if (n == 0) PocketText(s, pocketNothing(games), 20f, 84f, 216f, 20f, 9f, MutedC, font, TextAlign.Center)
         else if (games) {
             val g = c.games[cur]
             val shot = c.state.screenshots[g.stableKey]?.firstOrNull() ?: c.backdrop(g)
@@ -442,7 +442,7 @@ private fun PocketHome(s: PocketScope, c: StyleCtx, accent: Color, font: android
             Box(Modifier.at(4f - cx, 2f, 32f, 32f).background(Color(0xFFF4F5F7))) {
                 if (g != null) PocketGameArt(c, g, Modifier.fillMaxSize())
             }
-            if (g == null) PocketText(s, "There are no games here.", 40f - cx, 0f, 136f, 36f, 8f, MutedC, font, TextAlign.Center, maxLines = 2)
+            if (g == null) PocketText(s, if (EmptyShelf.wantsA) "No games yet.\nAdd games" else "There are no games here.", 40f - cx, 0f, 136f, 36f, 8f, if (EmptyShelf.wantsA) InkC else MutedC, font, TextAlign.Center, maxLines = 2)
             else {
                 PocketText(s, titles.display(g.name), 40f - cx, 4f, 136f, 18f, 8.5f, InkC, font, TextAlign.Center, maxLines = 2)
                 PocketText(s, titles.console(g.platform), 40f - cx, 23f, 136f, 10f, 6.5f, MutedC, font, TextAlign.Center, short = titles.consoleShort(g.platform))
@@ -626,7 +626,7 @@ private fun PocketBrowser(s: PocketScope, c: StyleCtx, accent: Color, font: andr
         }
         // The name of the one you're on, in a flat panel along the bottom.
         Box(Modifier.at(18f, 162f, 220f, 26f)) { Canvas(Modifier.fillMaxSize()) { drawRect(PaperC); pocketOutline(uPx, EdgeC) } }
-        if (n == 0) PocketText(s, "There's nothing here.", 22f, 162f, 212f, 26f, 8f, MutedC, font, TextAlign.Center)
+        if (n == 0) PocketText(s, pocketNothing(games), 22f, 162f, 212f, 26f, 8f, MutedC, font, TextAlign.Center)
         else if (games) {
             val g = c.games[cur]
             PocketText(s, titles.display(g.name), 22f, 163f, 212f, 14f, 8f, InkC, font, TextAlign.Center)
@@ -665,11 +665,14 @@ private fun pocketFlash(id: Int) {
     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ if (PocketNav.pressed == id) PocketNav.pressed = -1 }, 140L)
 }
 
+/** 928: the words of an empty Pocket page: a library without games says so. */
+internal fun pocketNothing(games: Boolean): String = if (games && EmptyShelf.wantsA) "No games yet." else "There's nothing here."
+
 internal fun pocketActivate(c: StyleCtx, spot: Int) {
     pocketFlash(spot)
     when (spot) {
         // Update 330 (from PR #12): A on the game opens its game window (Game window off: it starts, as StyleActions.open does).
-        CARD -> c.game?.let { c.actions.open() }
+        CARD -> if (c.game != null) c.actions.open() else EmptyShelf.add?.let { pocketPlaySound(UiSound.SELECT); it() } // (928: an empty library leads to the ROM folders)
         ACH -> { val g = c.game; if (g != null) c.actions.achievements(g) else c.actions.achievementsHub() }
         CAT -> { pocketPlaySound(UiSound.OPEN); PocketNav.gamesFromAll = false; PocketNav.cursor = c.focus; PocketNav.page = PocketNav.Page.GAMES }
         ALL -> { pocketPlaySound(UiSound.OPEN); PocketNav.cursor = c.stop.coerceAtLeast(0); PocketNav.page = PocketNav.Page.CATEGORIES }

@@ -423,7 +423,7 @@ private fun mixC(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) *
 /** Update 330: Settings › Home › Layout options (File select). Every one its own "fs_…" Features pref. */
 @Composable
 internal fun FileSelectSettings() {
-    MutedNote(
+    LongNote(
         "Your games as chunky save-file blocks, a page at a time: each labelled with its console, with its cover, name, a star with the achievements " +
             "earned and time played. The one you're on bounces and rocks gently. ◀ ▶ ▲ ▼ through the page — past its sides the next " +
             "page slides in — A opens the game, L2 / R2 the next category. Tap a block to pick it, again to open it; swipe to turn the page."
