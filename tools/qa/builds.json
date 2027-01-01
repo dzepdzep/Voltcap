@@ -2519,6 +2519,17 @@
    "base_commit": "claude/volt-iq-museum 60c34f43",
    "tree_hash": "claude/volt-iq-museum 60c34f43",
    "note": "qa-920-813c18d + update 921 (icons, empty pages, Timeline; HW-118); rollback qa-920-813c18d; the full check runs on the commit that adds this row (same app code); artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-922-e1cd602",
+   "apk_sha256": "e7ad41869dc2b90889d7226a22b155899c0ef9429586bb30ed60541721b9d4ae",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53116985185)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum e1cd6028",
+   "tree_hash": "claude/volt-iq-museum e1cd6028",
+   "note": "qa-921-60c34f4 + update 922 (windows and lower-screen pages without empty halves, pictures for words; HW-119); rollback qa-921-60c34f4; full check run 53116985035 of the same commit; artifact of the run (14 days)"
   }
  ]
 }
