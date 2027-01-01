@@ -2123,6 +2123,17 @@
    "base_commit": "claude/sleepy-darwin-fo12qy d93f33e",
    "tree_hash": "claude/sleepy-darwin-fo12qy d93f33e",
    "note": "qa-843-2f0baf8 + update 844 (the lower screen as a continuation, D625, D632 to D636; HW-61 step 13); rollback qa-843-2f0baf8; full check run 53059506836: 6019 tests, 3 FAIL, all in the checks themselves (no covers in the cloud; a source-text test), corrected in the commit that adds this row; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-846-21596cd",
+   "apk_sha256": "6793f09e5361424f8174575b32e8385d0f4c5fa05ee330e53e9b5ecb87290e18",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53124725864)",
+   "patch_sha256": null,
+   "base_commit": "claude/sleepy-darwin-fo12qy 21596cd",
+   "tree_hash": "claude/sleepy-darwin-fo12qy 21596cd",
+   "note": "qa-844-d93f33e + updates 845 and 846 (D637 to D649; HW-61 step 15); rollback qa-844-d93f33e; full check run 53124725861 of the same commit: success; artifact of the run (14 days)"
   }
  ]
 }
