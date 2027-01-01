@@ -368,7 +368,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 ### HW-125 Update 928, long explanations (LEVEL 1, QA app) - OPEN - needs a build after qa-924
 1. Settings > Home > Layout options in Arcade cabinets, Cube menu, Case stacks: one sentence and "More". By the pad: Down reaches More, A opens it, the page does not jump, Down goes on to the first option. By touch: one tap.
 2. Settings > Home > Move & resize: the buttons as small pictures, whole; with a finger they are not there.
-### HW-124 The handheld wakes at 80 % (D992) - OPEN - LEVEL 2, READING ONLY, on the AYN Thor and the Flip 2, about 3 minutes each
+### HW-124 The handheld wakes at 80 % (D992) - RUN for the Thor 1 Jan 2027 (reading only, the published Voltcap 0.7.2, PRODUCTION evidence): the stop leaves the charger plugged, no wake at 80 % in two recorded stops with the screen off. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20270101-924/RESULTS.md. On the Thor `-plugged` is not the reason; Android's history of 1 Jan had no 78 to 82 % in it (the level stayed at 87 to 90 %). What woke the owner's Thor is not explained: read it again right after it happens.
 The owner's published Voltcap does the charging; the QA app never touches it. Read only: no setting, no write to a charging file, nothing started, stopped or cleared. Nothing has to be charged for it, Android kept the history.
 1. `adb -s <serial> shell dumpsys battery`; `adb -s <serial> shell dumpsys power | grep -iE "wake|plugged"`; `adb -s <serial> logcat -d -b system,main,events | grep -iE "Waking up|WAKE_REASON|screen_toggled|battery_status|power_screen"`.
 2. `adb -s <serial> shell dumpsys batterystats --history > history.txt`: the lines from about 78 % to 82 % of the last charges. Wanted: does `-plugged` / `+plugged` stand beside `+screen`, once or again and again, and how far apart. Copy those lines only (the whole file names installed apps: keep it out of the results).
@@ -380,20 +381,24 @@ The fix itself can only be seen in the published app (Level 3, the owner's step)
 2. An empty category (Favorites without a favourite): "Nothing in this category yet", L2 / R2 go on.
 3. Only if the QA app's library is empty anyway (never empty it for this): "No games yet", A and a tap on Add games open the ROM folders, B leads back to the home.
 4. Achievements as badges: the percentage directly under the name. Panels: "Systems" below can be read.
-### HW-122 Case stacks with Right held: where the time goes (D137, D965; LEVEL 1, QA app, AYN Thor) - OPEN - a measurement, about 3 minutes
+### HW-122 Case stacks with Right held: where the time goes (D137, D965; LEVEL 1, QA app, AYN Thor) - RUN 1 Jan 2027, AYN Thor, qa-924-c4f3442, one run of each mode: sync+upload is the slow stage in `all` (18.4 ms of 64.8, the rest is waiting); nodepth (26 % late), nomirror (41 %), flat (58 %) make it clearly better, nowarm doesn't; all and all2 do not differ
+Results: docs/qa-evidence/hw-20270101-924/RESULTS.md, the whole table.
 Works with qa-924-c4f3442 (its hooks are in it already); the script and the reader are in the branch since update 925.
 1. Push `tools/qa/device/held925.sh`, `vqa.sh` and `qaguard.sh` into one folder on the device, `sh held925.sh held1`. Made-up covers as in the runs before. It saves the settings first and puts them back. If `vqa.sh hold` can't hold a direction on this device, use the way of the earlier D137 runs, the same for every mode.
 2. Pull `/sdcard/pc/held1`, `python3 tools/qa/tools/framestats.py --stages held1`: copy the whole table into RESULTS.md. `all` and `all2` are the same thing at the start and at the end: if they differ a lot, say so, the rest is then no proof.
 3. Wanted: which stage of a frame is the slow one in `all`, and which single mode (nomirror, nodepth, nowarm, flat) makes it clearly better. No fix, no guess.
-### HW-121 Update 924 (LEVEL 1, QA app) - OPEN - first
+### HW-121 Update 924 (LEVEL 1, QA app) - RUN 1 Jan 2027, AYN Thor, qa-924-c4f3442, 0 crashes: 1 PASS (D966). 2 needs a 4:3 handheld: OPEN
+Results: docs/qa-evidence/hw-20270101-924/RESULTS.md.
 1. What should I play?: R1 six times to Travel, close, open again - by the pad and by touch, three times each: Travel stands whole and underlined in the strip (D966). Then L1 back, a swipe of the strip by finger: it stays where the finger left it. The strips of Settings and of a home (Library, Live tiles) as before.
 2. Only with a 4:3 handheld (RP Nova): Twin desk, Twin icons, Twin showcase fill the width, the calendar can be read, the lit row's frame is whole (D988).
-### HW-120 Update 923, backgrounds and main screens (LEVEL 1, QA app) - OPEN
+### HW-120 Update 923, backgrounds and main screens (LEVEL 1, QA app) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-924-c4f3442, 0 crashes: 1 PASS for the twelve scenes (D982 to D984 only seen blurred behind the Voltcap row), 3 PASS (D986), 4 PASS; 2 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20270101-924/RESULTS.md. Left on the Thor: 1 the same backgrounds in a home that doesn't blur them (D982 to D984), 2 a song with a long name (the made-up one is short), 1 Mountains forming with a song (without one it does not move), 3 popclip.
 1. Settings > theme, one after the other: Leaf shade, Night drift, Summer festival, Terra, Mountains forming, Cover tunnel, Comic pages, 16-bit cartridge, Handheld, Hex lattice, Handheld boot, Summer sky (the music ones with music playing). Each is the moving scene, not the plain fallback picture; no straight cuts; it runs as smoothly as before (Summer festival and Cover tunnel: gfxinfo, 20 s). Afterwards the theme that was set before (D982 to D984).
 2. A song with a long name on Tape deck or Polaroid: two lines, whole (D985).
 3. File select: a yellow and a green file, its window, Details and Options: name, page name and stars easy to read, nothing cut (D986). popclip on one.
 4. Arcade, Magazine, Orbit deck (a name of two lines), Pocket classic: look once; nothing on each other.
-### HW-119 Update 922, game windows and lower-screen pages (LEVEL 1, QA app) - OPEN
+### HW-119 Update 922, game windows and lower-screen pages (LEVEL 1, QA app) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-924-c4f3442, 0 crashes: 1 PASS, 2 PASS, 3 PASS but for Music (D996), 5 PASS (D981) but for D995. The Flip 2 was not connected: OPEN for it
+Results: docs/qa-evidence/hw-20270101-924/RESULTS.md. New: D995, D996. Left on the Thor: 1 popclip, 3 the taps on a folder and on a music app, 4 (no News came to the foot), 6 only with large text, Stats' fifth number (needs a game marked as finished).
 1. A game's window > Options in Voltcap row, Case stacks, Bubble home, Library panel, Disc station, Resume & discover: a sign before every line, nothing cut; the D-pad goes through every line as before, A opens the right one. popclip on two of them.
 2. The same windows' first page with a well-known game and with one never played: the story stands in the free half, ends with a whole sentence, the keys haven't moved.
 3. Lower screen: Games (few consoles), Music with nothing playing, Details of a game without pictures, Performance, Widgets: filled, nothing cut; a tap on a folder and on a music app does what it says.
@@ -401,6 +406,7 @@ Works with qa-924-c4f3442 (its hooks are in it already); the script and the read
 5. Coverflow details' window > More: the name still stands above the keys (D981). Stats: the five numbers on one line.
 6. Only if the handheld already has large text: Night menu and Rental shop, Options: Continue clear of the page, whole (D980).
 ### HW-118 Update 921, icons and empty pages (LEVEL 1, QA app; in qa-921-60c34f4) - PARTLY RUN 1 Jan 2027, AYN Thor, qa-921-60c34f4, 0 crashes: 1 PASS, 2 PASS for Achievements (D972), 3 PASS for month and week (D973), 4 PASS (D974), 6 PASS for Who is playing? and Resume home; 5 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Again, 1 Jan 2027, AYN Thor, qa-924-c4f3442 (docs/qa-evidence/hw-20270101-924/RESULTS.md): 3 'Last year' PASS; opened by touch, the first A changes nothing on the screen, the second one works.
 Results: docs/qa-evidence/hw-20270101-921/RESULTS.md. Nothing new. Left on the Thor: 1 popclip and one emulator's own picker, 2 Profile, RomM, Steam, 3 'Last year', 5, 6 What's new and a guide's chapters.
 1. Sort games, a game's Status, Emulators (and one emulator's picker), Edit Home > + Add and Elements: icons beside the words, nothing cut, the D-pad goes through every line as before. popclip on two of them.
 2. Achievements (every game), Profile, RomM and a Steam game's achievements while that account is NOT connected (never disconnect one for this): the button is lit when the page opens; A closes the page and opens that very setting (D972). B from there goes home, no second window behind.
@@ -409,6 +415,7 @@ Results: docs/qa-evidence/hw-20270101-921/RESULTS.md. Nothing new. Left on the T
 5. Lower screen while a game runs: the cover at full height, time, total and achievements beside it, "Back to Voltcap" whole.
 6. Who is playing?, What's new, Resume home with a game never played, a guide's chapter list: look at them once.
 ### HW-117 Updates 919 and 920 (LEVEL 1, QA app; in qa-920-813c18d) - RUN 1 Jan 2027, AYN Thor, qa-921-60c34f4, 0 crashes: 1 FAIL for What should I play? (D966: opened again, Travel is out of sight), PASS for Settings and a home's strip; 2 (D967), 3 (D968), 5 (D970), 6 (D971) PASS; 4 PASS for the dark box (D969), a scan arriving NOT TESTED; 7 memory and late pictures not better (D965, D137), three runs. The Flip 2 was not connected: OPEN for it
+Again, 1 Jan 2027, AYN Thor, qa-924-c4f3442 (docs/qa-evidence/hw-20270101-924/RESULTS.md): 1 PASS (D966). 4 a scan arriving NOT TESTED again: none came in the film. 7 see HW-122.
 Results: docs/qa-evidence/hw-20270101-921/RESULTS.md. Left on the Thor: D966, D965, D137, 2 popclip, 4 a scan that arrives.
 1. What should I play?: pick Travel with R1, close, open again: Travel stands whole in the strip, a game is lit (D966). The same with a late tab in Settings and in a home's category strip: up into the strip and down again, the chosen tab is back in view, nothing jumps or trembles.
 2. A long popup (Steam games, Emulators, Sort games, a game's Options menu) by D-pad to its last line and back: the edge fades, the lit line is whole and clear of it, nothing trembles (D967). popclip on two of them.
@@ -453,6 +460,7 @@ Level 1, QA app only. Font 1.6, parts 1.5 by the hook, never the device's own se
 5. (914) Record crate, largest text: Details and Achievements show Play first, Down shows the other key.
 
 ### HW-111 Update 911, Volt Museum (branch `claude/volt-iq-museum`) - PARTLY RUN 31 Dec 2026 on the Thor (qa-915-9653854, 0 crashes): **D956 first, the museum doesn't open**; by way of the list 2, 5, 7 PASS, 1 PASS but for D957, 3 PASS but for the tap on the floor, 4 and 6 measured (D958), 8, 9, 11 in part, 10 NOT TESTED. The Flip 2 was not connected: OPEN for it
+Again, 1 Jan 2027, AYN Thor, qa-924-c4f3442 (docs/qa-evidence/hw-20270101-924/RESULTS.md): 5 `drawn` stood still for 16 s and for 36 s; in between the view moved by itself for about 5 s (hand, stick or the app: not known).
 Again, 31 Dec 2026, AYN Thor, qa-918-fb8aefb (docs/qa-evidence/hw-20261231-918/RESULTS.md): 8 PASS for the three looks, 5 drawn doesn't grow in 6 s and no lines once closed. Left on the Thor: 5 a whole minute and battery, 8 the shortcut when off.
 Again, 31 Dec 2026, AYN Thor, qa-917-9236b5b (docs/qa-evidence/hw-20261231-917/RESULTS.md): it opens (D956), D957 to D959 fixed, 60 a second in Automatic; 3 PASS, 8 off PASS for the chip, 9 PASS on the Thor, 6 measured once more. Left on the Thor: 5 battery and gfxinfo, 8 the shortcut when off, 10.
 Results: docs/qa-evidence/hw-20261231-915/RESULTS.md. New: D956 to D959.

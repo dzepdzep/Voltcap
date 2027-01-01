@@ -1633,7 +1633,8 @@
     "docs/qa-evidence/hw-20261231-915/RESULTS.md",
     "docs/qa-evidence/hw-20261231-917/RESULTS.md",
     "docs/qa-evidence/hw-20261231-918/RESULTS.md",
-    "docs/qa-evidence/hw-20270101-921/RESULTS.md"
+    "docs/qa-evidence/hw-20270101-921/RESULTS.md",
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md"
    ],
    "hardware_904": "Right held 2 s, 5 times, category All (made-up games of many consoles): 104 to 127 frames, 91 to 99 % janky, 90 % of them within 85 to 101 ms. Super Nintendo alone (25 games), twice: 326 and 354 frames, 18 to 19 %, 21 to 23 ms. Voltcap row in All beside it: 21 %, 29 to 30 ms.",
    "fix": " | Update 908 (31 Dec): with many consoles every new case read its console's template, edge and logo pictures on the screen's thread (74 pictures in 40 steps in All, 39 in one console). They are kept by size and made off it now: 0 in Case stacks, Case flow and Rental shop; the logos of the library's consoles are read 2.5 s after the start. To be measured on the Thor (HW-108.2). | Update 912: one 48 MB store held the fronts (1.2 MB each) and the sides (0.3 MB each) of the cases; in All they pushed each other out and 290 pictures were painted again per pass over 64 games, on all cores. The sides have their own store, no picture is painted twice, at most three at a time, the next cases are made ahead: about 110 per pass (cloud, counted).",
@@ -1642,7 +1643,8 @@
    "hardware_917": "All, Right held 2 s, 5 times: 88 to 97 % late, 50th 42 to 69 ms.",
    "hardware_918": "All, Right held 2 s: 81 to 99 % late, 50th 42 to 73 ms; qa-917 beside it 80 to 99 %, 40 to 77 ms.",
    "hardware_921": "All, Right held 2 s, 15 holds: 79 to 99 % late, 50th 42 to 77 ms.",
-   "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122)."
+   "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122).",
+   "hardware_924": "held925.sh: all 98.95 % late, 64.8 ms, sync+upload 18.4; nodepth 25.7 %, nomirror 40.7 %, flat 58.0 %, nowarm 98.94 %, all2 97.85 %; Case flow 15.3 %."
   },
   {
    "id": "D138",
@@ -12562,12 +12564,14 @@
    "evidence": [
     "docs/qa-evidence/hw-20261231-917/RESULTS.md",
     "docs/qa-evidence/hw-20261231-918/RESULTS.md",
-    "docs/qa-evidence/hw-20270101-921/RESULTS.md"
+    "docs/qa-evidence/hw-20270101-921/RESULTS.md",
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md"
    ],
    "fix": "918: the big fronts painted only for their small copy (up to 48 cases ahead, about 1.3 MB each) are given back at once instead of waiting for the garbage collector. Whether that was the 113 MB is not known: only a measurement can say. 920: the fronts of far-off games without a cover are drawn small from the start (320 wide instead of 480 and 600) and given back at once; the big drawing is neither kept nor left for the garbage collector. Tests: ManyConsoles908RoboTest.aFarGamesFrontIsDrawnSmallAndNothingElseIsKept. Not measured on hardware.",
    "hardware_918": "Right after five holds, 4 runs each, MB: qa-917 403, 431, 576, 659 (average 517); qa-918 402, 513, 518, 677 (average 528). A minute later 352 to 375 in all eight. Native Heap swings with the clearing of pictures; the 113 MB of the first measurement lie inside one build's own swing.",
    "hardware_921": "Right after five holds, three runs, MB: 623, 567, 489 (average 560; qa-918 average 528, qa-917 517); a minute later 368, 364, 368.",
-   "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122)."
+   "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122).",
+   "hardware_924": "Right after the held modes, MB: all 426, one 407, nomirror 481, nodepth 383, nowarm 400, flat 408, flow 531, all2 510."
   },
   {
    "id": "D966",
@@ -12575,14 +12579,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed again in update 924 (1 Jan 2027), waits for the hardware check (HW-121)",
+   "status": "fixed in update 924, verified on hardware (1 Jan 2027, AYN Thor, qa-924-c4f3442)",
    "found": "31 Dec 2026, cloud render / simulator",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/VoltIqKeys910RoboTest.kt",
-    "docs/qa-evidence/hw-20270101-921/RESULTS.md"
+    "docs/qa-evidence/hw-20270101-921/RESULTS.md",
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md"
    ],
    "fix": "919: WholeChipRow keeps the chip the D-pad is on (it was put back at each redraw) and aims at its own chip again once the light has left the strip. 924: the strip also looks again whenever it has come to rest or its tabs have moved (not when your finger moved it), and goes back to its own tab when no tab is lit. StripRest924RoboTest (a tab that grows in front pushed yours out on the old code); the exact Thor case could not be made to happen in the simulator.",
-   "hardware_921": "Six times R1: Travel stands whole. Closed and opened again (twice): the page is Travel's, a game is lit, but the strip shows Continue Adventure to Battery Saver; the same 3 s later. The cloud test may open it before the strip's width is known, or without the touch that opens it here."
+   "hardware_921": "Six times R1: Travel stands whole. Closed and opened again (twice): the page is Travel's, a game is lit, but the strip shows Continue Adventure to Battery Saver; the same 3 s later. The cloud test may open it before the strip's width is known, or without the touch that opens it here.",
+   "hardware_924": "Three times by pad, three times by touch: Travel whole at 1455 to 1598 of 1920 and underlined; L1 goes back; moved by a finger the strip stays there."
   },
   {
    "id": "D967",
@@ -12761,10 +12767,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in update 922 (1 Jan 2027), not checked on hardware",
+   "status": "fixed in update 922, verified on hardware (1 Jan 2027, AYN Thor, qa-924-c4f3442)",
    "found": "1 Jan 2027, cloud renders (853x480)",
-   "evidence": "window renders",
-   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit."
+   "evidence": "window renders; docs/qa-evidence/hw-20270101-924/RESULTS.md",
+   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit.",
+   "hardware_924": "More open: the name stays above the keys."
   },
   {
    "id": "D982",
@@ -12772,10 +12779,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "status": "fixed in update 923 (1 Jan 2027), on hardware only looked at blurred (1 Jan 2027, AYN Thor, qa-924-c4f3442)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "browser drawings of the scenes, 1280x720",
-   "fix": "chill_shade, calm_drift, festival, terra, mountains: each thing ends inside its cell or reaches into the next; chill_hex: the number of a tile from whole numbers; handheld_boot: a soft rim; cel_sky: no lens spots behind the clouds."
+   "evidence": "browser drawings of the scenes, 1280x720; docs/qa-evidence/hw-20270101-924/RESULTS.md",
+   "fix": "chill_shade, calm_drift, festival, terra, mountains: each thing ends inside its cell or reaches into the next; chill_hex: the number of a tile from whole numbers; handheld_boot: a soft rim; cel_sky: no lens spots behind the clouds.",
+   "hardware_924": "All twelve backgrounds of HW-120.1 show the scene; no straight cut seen, but the Voltcap row blurs them: a fine edge would not show."
   },
   {
    "id": "D983",
@@ -12783,10 +12791,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "status": "fixed in update 923 (1 Jan 2027), on hardware only looked at blurred (1 Jan 2027, AYN Thor, qa-924-c4f3442)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "browser drawings",
-   "fix": "art_tunnel: the smallest turned frame a point lies in is the one in front; the turn goes with the frame's real depth."
+   "evidence": "browser drawings; docs/qa-evidence/hw-20270101-924/RESULTS.md",
+   "fix": "art_tunnel: the smallest turned frame a point lies in is the one in front; the turn goes with the frame's real depth.",
+   "hardware_924": "No white slabs, 20 s at rest 414 pictures, 0 late. The turn starting over was not filmed."
   },
   {
    "id": "D984",
@@ -12794,10 +12803,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "status": "fixed in update 923 (1 Jan 2027), on hardware only looked at blurred (1 Jan 2027, AYN Thor, qa-924-c4f3442)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "browser drawings",
-   "fix": "Cropped at their own shape."
+   "evidence": "browser drawings; docs/qa-evidence/hw-20270101-924/RESULTS.md",
+   "fix": "Cropped at their own shape.",
+   "hardware_924": "Comic pages: the suns are round. Mountains forming: the same picture 1 s later without a song."
   },
   {
    "id": "D985",
@@ -12816,10 +12826,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in update 923 (1 Jan 2027), not checked on hardware",
+   "status": "fixed in update 923, verified on hardware (1 Jan 2027, AYN Thor, qa-924-c4f3442)",
    "found": "1 Jan 2027, cloud renders",
-   "evidence": "WindowSweep893RoboTest, which takes the colour another test left behind",
-   "fix": "WinScenes.FileCardBack: fsInk as on the front, the heading and the stars on a dark tab."
+   "evidence": "WindowSweep893RoboTest, which takes the colour another test left behind; docs/qa-evidence/hw-20270101-924/RESULTS.md",
+   "fix": "WinScenes.FileCardBack: fsInk as on the front, the heading and the stars on a dark tab.",
+   "hardware_924": "A yellow and a green file, window, Details, Options: readable. popclip NOT TESTED."
   },
   {
    "id": "D987",
@@ -12882,12 +12893,42 @@
    "rule": "other",
    "severity": "high",
    "release_blocking": false,
-   "status": "fixed in code in update 927 (1 Jan 2027); cause proven for the Flip 2 by the log of 15 Nov 2026, for the Thor not known yet (HW-124)",
+   "status": "fixed in code in update 927 (1 Jan 2027); cause proven for the Flip 2 by the log of 15 Nov 2026; on the Thor the stop leaves the charger plugged, its wake is not explained (read 1 Jan 2027, Voltcap 0.7.2, PRODUCTION, reading only)",
    "found": "1 Jan 2027, owner's report (the published Voltcap; the QA app never touches charging)",
-   "evidence": "log of 15 Nov 2026 (HW-3): input_suspend switched on and off every 1-2 s at 79-80 %; ChargeLoop927Test",
+   "evidence": "log of 15 Nov 2026 (HW-3): input_suspend switched on and off every 1-2 s at 79-80 %; ChargeLoop927Test; docs/qa-evidence/hw-20270101-924/RESULTS.md",
    "cause": "input_suspend takes the charger offline, Android says 'not plugged' and lights the screen; Voltcap took that for a pulled cable, let go, and the charger came back as a new plug-in. The same loop on the way down from above 80 %.",
    "fix": "ChargeLimiter.kt: while Voltcap holds the input off, 'not plugged' is its own doing (wantPause, wantDrain); a cut-off left from before a restart is taken over; on a Retroid battery_charging_enabled (the charger stays online) is tried before input_suspend (quietFirst).",
-   "left": "Where input_suspend is the only switch, Android still lights the screen once when it stops and once when it charges again under 77 %."
+   "left": "Where input_suspend is the only switch, Android still lights the screen once when it stops and once when it charges again under 77 %.",
+   "hardware_924": "AYN Thor, reading only: no input_suspend switch, 'charger' in every row after both stops with the screen off. 78 to 82 % was not in Android's history. Flip 2 not read."
+  },
+  {
+   "id": "D995",
+   "title": "Stats, nothing played: the card 'Play something and it shows up here' touches the row of numbers above it, no gap",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-924-c4f3442, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StatsContent.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D996",
+   "title": "Lower screen, Music with nothing playing: a note and one line in a large dark page; with the music layout 'Lyrics stage' (the default) MusicNothingYet is never reached",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "1 Jan 2027, AYN Thor, qa-924-c4f3442, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20270101-924/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt"
+   ],
+   "fix": "none yet"
   }
  ]
 }
