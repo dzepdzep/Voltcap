@@ -1863,6 +1863,8 @@ internal fun GameWindow(
         ) {
             // (936: Cube menu's window stands in Cube menu's own room, over the whole screen.)
             if (scene == WinScene.CUBE_FACE) CubeWinRoom { if (caseFlight || spriteFlight) grow.value.coerceIn(0f, 1f) else 1f }
+            // (937: and Circuit board's on its board.)
+            if (scene == WinScene.CHIP_SHEET) CircuitWinRoom { if (caseFlight || spriteFlight) grow.value.coerceIn(0f, 1f) else 1f }
             BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
                 val maxW = maxWidth
                 val maxH = maxHeight

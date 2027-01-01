@@ -729,6 +729,13 @@ internal fun MemCardWindow(ctx: WinSceneCtx) {
                 if (ctx.total > 0) "Achievements  ${ctx.earned} / ${ctx.total}" else null,
                 if (save?.mesh != null) (if (save.fromDb) "Icon from PS2IODB" else "Save icon from your memory card") else null
             ).forEach { FullText(it, color = Color.White, fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.End, style = outline) }
+            // (937: the story on the browser's glass beside the icon - the middle of the screen stood empty)
+            if (!onPage && !bigPageText() && ctx.maxH >= 400.dp) ctx.summary?.takeIf { it.isNotBlank() }?.let { story ->
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0xFF1C1E22).copy(alpha = 0.55f)).border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp)) { StoryPreview(story, 6, Color.White.copy(alpha = 0.92f), keep = ctx.held) }
+                }
+            }
         }
         // The icon, big, over its light.
         Box(

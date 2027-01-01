@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +50,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -198,7 +200,8 @@ private fun SceneFactsColumn(ctx: WinSceneCtx, label: Color, value: Color, font:
 @Composable
 internal fun LiveTilesPanel(ctx: WinSceneCtx) {
     val a = ctx.accent
-    val w = minOf(ctx.maxW, 620.dp)
+    val tiles = ctx.maxW >= 700.dp && ctx.maxH >= 420.dp && !bigPageText()
+    val w = minOf(ctx.maxW, if (tiles) 800.dp else 620.dp)
     // (743a, P2 class C: the panel's own pages - about / achievements / options under a pivot heading, WinPagesLive.kt; L1 / R1
     // from anywhere on the panel. On a short window (or large text on a mid one) the name and pivot step down.)
     val main = ctx.page == WinPage.MAIN
@@ -232,11 +235,13 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
         Spacer(Modifier.height(if (main || !short) 8.dp else 4.dp))
         if (main) Row(Modifier.weight(1f, fill = false)) {
             // (913: never taller than the row - on a low window with large text it stood over the name above it)
-            Box(Modifier.widthIn(max = minOf(w * 0.3f, 160.dp)).aspectRatio(1f).winCoverShape(ctx).background(a)) {
+            val side = if (tiles) 228.dp else minOf(w * 0.3f, 160.dp)
+            val room = rememberCoverRoom(ctx, side, side)
+            Box(Modifier.widthIn(max = room).aspectRatio(room / side).winCoverShape(ctx).background(a)) {
                 (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) } ?: SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) { SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, upperLabels = false, omit = setOf("Console")) }
+            Column(Modifier.weight(1f)) { if (tiles) LiveFactTiles(ctx, a) else SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, upperLabels = false, omit = setOf("Console")) }
         } else LivePageArea(ctx, LiveInk(a), Modifier.fillMaxWidth().weight(1f), short)
         Spacer(Modifier.height(10.dp))
         // The keys as small flat tiles in the accent. (743a: on its pages the row keeps the first page's slots - Play stays put.)
@@ -244,6 +249,30 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
             SceneKeyStyled(k, if (k.primary) a else Color(0xFF2A2A2A), Color.White, if (k.primary) onColor(a) else Color.White, Color(0xFF111111),
                 Color.Transparent, Color.White, RectangleShape, height = 40.dp)
         }
+    }
+}
+
+/** 937: the game's facts as live tiles, flat and square as the home's own - the first in the accent, the achievements with their bar. */
+@Composable
+private fun LiveFactTiles(ctx: WinSceneCtx, a: Color) {
+    val facts = nativeFacts(ctx, setOf("Console"))
+    val sc = rememberScrollState()
+    Column(Modifier.keepRoom(ctx).sceneFadeEdges(sc).verticalScroll(sc)) {
+        NativeFactGrid(facts, 130.dp, 4.dp) { i, f ->
+            val lit = i == 0
+            val ink = if (lit) onColor(a) else Color.White
+            Row(Modifier.fillMaxWidth().background(if (lit) a else Color(0xFF242424)).heightIn(min = 54.dp).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                factIcon(f.label)?.let { Icon(it, null, tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)) }
+                Column(Modifier.weight(1f)) {
+                    WholeWordsText(f.value, color = ink, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.Light)
+                    Text(f.label.lowercase(), color = ink.copy(alpha = if (lit) 0.85f else 0.6f), fontSize = 10.sp, lineHeight = 13.sp)
+                    if (f.label == "Trophies" && ctx.total > 0) Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(3.dp).background(ink.copy(alpha = 0.16f))) {
+                        Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().background(if (lit) ink else a))
+                    }
+                }
+            }
+        }
+        ctx.summary?.let { Box(Modifier.padding(top = 10.dp)) { StoryPreview(it, 4, Color.White.copy(alpha = 0.78f)) } }
     }
 }
 
@@ -261,13 +290,15 @@ internal fun DashCard(ctx: WinSceneCtx) {
     val a = ctx.accent
     val w = minOf(ctx.maxW, 640.dp)
     val surface = Color(0xFF1C1F26)
+    // (937: cut at two corners as the home's own panels - its option)
+    val cut: androidx.compose.ui.graphics.Shape = if (com.shelf.launcher.data.Features.dashCut.state.value) CutCornerShape(topEnd = 16.dp, bottomStart = 16.dp) else RoundedCornerShape(12.dp)
     Column(Modifier.width(w).heightIn(max = ctx.maxH).graphicsLayer {
         val e = sceneEase(ctx.reveal())
         translationY = (1f - e) * size.height * 0.18f
         alpha = (ctx.reveal() * 2f).coerceIn(0f, 1f)
-        shape = RoundedCornerShape(12.dp); clip = true
+        shape = cut; clip = true
         shadowElevation = 16.dp.toPx() * e
-    }.background(surface).border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))) {
+    }.background(surface).border(1.dp, Color.White.copy(alpha = 0.14f), cut)) {
         // Header strip with the art.
         // (674h, D332 x1.3: on a short window (KONKR; Flip 2 with More open) the art took 30 % first and the three stat widgets
         // were laid out 0-1 px high. There the strip is a band of 16 %; the stats keep their room.)
@@ -408,7 +439,7 @@ internal fun SideDrawer(ctx: WinSceneCtx) {
 @Composable
 internal fun SpotPoster(ctx: WinSceneCtx) {
     val h = minOf(ctx.maxH, 560.dp)
-    val w = minOf(ctx.maxW, 720.dp)
+    val w = minOf(ctx.maxW, 860.dp)
     Box(Modifier.width(w).height(h).graphicsLayer {
         val e = sceneEase(ctx.reveal())
         alpha = e
@@ -434,7 +465,8 @@ internal fun SpotPoster(ctx: WinSceneCtx) {
         // The spotlight: dark round the edges, a pool of light on the title.
         Canvas(Modifier.fillMaxSize()) {
             drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)), center = Offset(size.width * 0.5f, size.height * pool), radius = size.maxDimension * 0.7f))
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.9f)), startY = size.height * (if (onPage) 0.2f else 0.45f)))
+            // (937: the empty stage keeps its light - what stands in it is seen)
+            if (onPage || !noArt) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.9f)), startY = size.height * (if (onPage) 0.2f else 0.45f)))
         }
         // (Update 505: as on the Spotlight home — its light Play pill, the other keys on its dark themed cards, the one you're on
         // lit in the theme's accent (was a fixed warm yellow), readable on the poster's dark.)
@@ -444,7 +476,9 @@ internal fun SpotPoster(ctx: WinSceneCtx) {
             // (682ag, owner 23 Nov 13:32 - "Spotlight's headings competing with busy cover artwork": over a picture the title
             // block - the page's name, the logo or name, the facts line - sits on the bill's own dark plate, a lit hairline at
             // its foot; the no-art stage keeps its open title.)
-            Column(Modifier.then(if (noArt) Modifier else Modifier.spotTitlePlate(lit)), horizontalAlignment = Alignment.CenterHorizontally) {
+            // (937: on the first page the bill is the whole story - its poster, the facts, what it is about; the title alone stood over an empty stage)
+            if (!onPage && !noArt && w >= 640.dp && h >= 400.dp && !bigPageText()) SpotBill(ctx, lit, h)
+            else Column(Modifier.then(if (noArt) Modifier else Modifier.spotTitlePlate(lit)), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (onPage) Text(spotPageName(ctx.page), color = lit, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                 // (Update 476, D261: a logo address that fails to load — gone, offline, not cached — left the poster with no name at
                 // all. The name in text is the fallback for both: no logo, or a logo that didn't load.)
@@ -475,12 +509,38 @@ internal fun SpotPoster(ctx: WinSceneCtx) {
     }
 }
 
+/** 937: Spotlight's bill on the first page: the poster in the light, the title beside it, the facts with their signs, the story's first lines. */
+@Composable
+private fun SpotBill(ctx: WinSceneCtx, lit: Color, h: Dp) {
+    val logoFailed = androidx.compose.runtime.remember(ctx.logo) { androidx.compose.runtime.mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        if (ctx.cover != null) {
+            val ch = minOf(h * 0.46f, 230.dp)
+            Box(Modifier.size(rememberCoverRoom(ctx, ch, minOf(h * 0.52f, 260.dp)), ch).winCoverShape(ctx, 1f, 0f).drawBehind {
+                // its light on the stage
+                for (i in 3 downTo 1) { val o = i * 5.dp.toPx(); drawRect(lit.copy(alpha = 0.07f), Offset(-o, -o), androidx.compose.ui.geometry.Size(size.width + 2 * o, size.height + 2 * o)) }
+            }.border(2.dp, Color.White.copy(alpha = 0.9f)).padding(2.dp)) { WinCover(ctx, Modifier.fillMaxSize()) }
+            Spacer(Modifier.width(18.dp))
+        }
+        Column(Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(alpha = 0.62f)).padding(horizontal = 18.dp, vertical = 14.dp)) {
+            ctx.logo?.takeIf { !logoFailed.value }?.let { SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(0.7f).height(minOf(h * 0.15f, 70.dp)),
+                contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { logoFailed.value = true }) }
+                ?: StableFullText(ctx.name.uppercase(), color = Color.White, fontSize = 26.sp, maxLines = 2, fontWeight = FontWeight.Black, letterSpacing = 2.sp, reserve = false)
+            Text(ctx.headConsole.uppercase(), color = lit, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+            Column(Modifier.heightIn(max = h * 0.42f)) { SceneFactsBody(ctx, Color.White.copy(alpha = 0.6f), Color.White, omit = setOf("Console")) }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+}
+
 // ───────────── Icon bar: a flyout rising from the dock ─────────────
 
 @Composable
 internal fun DockFlyout(ctx: WinSceneCtx) {
     val a = ctx.accent
-    val w = minOf(ctx.maxW, 600.dp)
+    val w = minOf(ctx.maxW, 660.dp)
+    // (937: room for the story, and a cover you can see)
+    val roomy = ctx.page == WinPage.MAIN && ctx.maxH >= 420.dp && !bigPageText()
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Column(Modifier.width(w).heightIn(max = ctx.maxH).graphicsLayer {
             val e = sceneEase(ctx.reveal())
@@ -491,7 +551,8 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).clip(RoundedCornerShape(18.dp)).background(Color(0xFF20232A).copy(alpha = 0.96f))
                 .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(18.dp)).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(if (ctx.pageTight()) 40.dp else 72.dp).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
+                    val coverH = if (ctx.pageTight()) 40.dp else if (roomy) 112.dp else 72.dp
+                    Box(Modifier.size(rememberCoverRoom(ctx, coverH, coverH), coverH).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
                         // (682y, owner 18 Nov "avoid empty black areas when artwork is unavailable": the console's plate instead)
                         (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
                             ?: SceneNoArt(ctx, Modifier.fillMaxSize())
@@ -500,6 +561,14 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
                     Column(Modifier.weight(1f)) {
                         StableFullText(ctx.name, color = Color.White, fontSize = 18.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                         Text(ctx.headConsole + " · " + ctx.played, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                        if (roomy && ctx.total > 0) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = a, modifier = Modifier.size(14.dp))
+                            Text("${ctx.earned} / ${ctx.total}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp))
+                            Box(Modifier.width(140.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.14f))) {
+                                Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(a))
+                            }
+                        }
+                        if (roomy) ctx.summary?.let { Box(Modifier.padding(top = 6.dp)) { StoryPreview(it, 2, Color.White.copy(alpha = 0.72f), keep = ctx.held) } }
                     }
                 }
                 // (682y, P2 batch 4: the flyout's own pages - grouped cards, round icons, a grouped list - WinPagesDock.kt.)
@@ -571,7 +640,7 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
 @Composable
 internal fun DiscoverCard(ctx: WinSceneCtx) {
     val a = ctx.accent
-    val w = minOf(ctx.maxW, 700.dp)
+    val w = minOf(ctx.maxW, 880.dp) // (937: 700 - its keys slid behind arrows with room free at both sides)
     // (Update 469, Odin at 1.3× text with its Performance key: the status line under the keys was cut at the card's foot —
     // with larger text the card may take more of the screen and the keys are a little lower.)
     val big = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
@@ -584,7 +653,7 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
         // The big square — (update 467, popup gate: as tall as the card, it left the discover card ~210 dp on the KONKR, the
         // keys one per line and the facts a 14 dp sliver showing half a line; it now leaves the card at least 290 dp).
         val side = minOf(h, (w - 10.dp - 290.dp).coerceAtLeast(140.dp))
-        Box(Modifier.size(side).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+        Box(Modifier.size(rememberCoverRoom(ctx, side, side), side).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
             // (682v, owner 18 Nov: "Resume & Discover: avoid large empty black areas when artwork is unavailable" - with no
             // picture, or one that does not load, the square is the game's own discover tile: its colour, console and name.)
             val noArt: @Composable (Modifier) -> Unit = { m -> DiscoverNoArt(ctx, a, m) }
@@ -651,55 +720,54 @@ internal fun ChipSheet(ctx: WinSceneCtx) {
     // (Update 504, popup identity: the board the home layout shows — Layout options › Board colours. Only the green board
     // was ever drawn here, so the default "Your theme's colours" Circuit opened a green board with gold traces.)
     val (pcb, trace, silk) = circuitSheetColors()
-    val w = minOf(ctx.maxW, 620.dp)
+    val room = chipRoom(ctx.maxW.value, ctx.maxH.value, androidx.compose.ui.platform.LocalDensity.current.fontScale,
+        androidx.compose.runtime.remember(ctx.g.stableKey) { CoverAspects.rawOf(ctx.cover) })
+    val onPage = ctx.page != WinPage.MAIN
     // (726a, P2: the sheet's own sections - WinPagesChip.kt. On them the sheet takes a steady height so the pin list has room
     // to scroll; L1 / R1 turn the sections wherever the D-pad is.)
-    Box(Modifier.width(w).heightIn(max = if (ctx.page != WinPage.MAIN) minOf(ctx.maxH, 480.dp) else ctx.maxH).nativeBumpers(ctx).graphicsLayer {
-        // Powers up from the trace: a line that opens into the board.
-        val e = sceneEase(ctx.reveal())
-        scaleY = 0.05f + 0.95f * e
-        alpha = (ctx.reveal() * 3f).coerceIn(0f, 1f)
-    }.clip(CutCornerShape(8.dp)).background(pcb).border(2.dp, trace.copy(alpha = 0.7f), CutCornerShape(8.dp))) {
-        // (Update 424: the traces follow the sheet's size instead of setting it — fillMaxSize made the sheet as tall as the screen
-        // allows, its lower half empty board with a few vias.)
-        Canvas(Modifier.matchParentSize()) {
-            // Traces along the edges with their vias.
-            val s = Stroke(1.5.dp.toPx())
-            for (i in 0 until 6) {
-                val y = size.height * (0.1f + i * 0.16f)
-                // (819, RP Nova: 12 % of the sheet ran through the print - they end in the margin left of it)
-                val end = minOf(size.width * 0.12f, 28.dp.toPx())
-                drawLine(trace.copy(alpha = 0.25f), Offset(0f, y), Offset(end, y), s.width)
-                drawCircle(trace.copy(alpha = 0.4f), 3.dp.toPx(), Offset(end, y), style = s)
-            }
-        }
-        Column(Modifier.padding(start = 36.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
+    val tall = if (onPage) minOf(ctx.maxH, 480.dp) else ctx.maxH
+    // (937: the chip on its line, the sheet on the chip's traces - WinSceneChip.kt)
+    Row(Modifier.width(room.total.dp).heightIn(max = tall).nativeBumpers(ctx).chipWires(room, trace, ctx.reveal), verticalAlignment = Alignment.CenterVertically) {
+        if (room.beside) { ChipPackage(ctx, room, trace); Spacer(Modifier.width(CHIP_GAP.dp)) }
+        val cut = CutCornerShape(8.dp)
+        Column(Modifier.weight(1f).heightIn(max = tall).graphicsLayer {
+            // Powers up from the trace: a line that opens into the sheet.
+            val e = sceneEase(ctx.reveal())
+            scaleY = 0.05f + 0.95f * e
+            alpha = (ctx.reveal() * 3f).coerceIn(0f, 1f)
+        }.clip(cut).background(pcb.copy(alpha = 0.94f)).border(1.5.dp, trace.copy(alpha = 0.7f), cut).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text("DATASHEET  ·  ${ctx.headConsole.uppercase()}", color = trace, fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
             StableFullText(ctx.name, color = silk, fontSize = 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
             // (726a: on its sections the sheet names the one shown - numbered as a datasheet's, after the old one has gone)
             val heading = rememberHeadingPage(ctx.page)
             if (heading != WinPage.MAIN) Text("SECTION ${chipSectionNo(heading)}  ·  ${chipPageName(heading)}", color = trace, fontSize = 11.sp,
                 fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            Spacer(Modifier.height(6.dp))
-            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN).fillMaxWidth(), label = "chipPage", move = ::chipMove) { pg, pageLive ->
+            Spacer(Modifier.height(8.dp))
+            NativePages(ctx, Modifier.weight(1f, fill = onPage).fillMaxWidth(), label = "chipPage", move = ::chipMove) { pg, pageLive ->
             if (pg == WinPage.MAIN) {
                 // Pins: the facts numbered like a chip's pinout.
                 // (674g, x1.3 f674f / k674f with More open: the pinout took up to 45 % of the window first and the status line under
                 // the keys was cut (Flip 2) or 0 px (KONKR). The pinout gives way - it scrolls - and the keys and that line keep theirs.)
-                Column(Modifier.heightIn(max = ctx.maxH * 0.45f).verticalScroll(rememberScrollState())) {
-                    sceneFacts(ctx).forEachIndexed { i, (l, v) ->
-                        Row(Modifier.padding(vertical = 1.dp)) {
-                            Text("P%02d".format(i + 1), color = trace, fontSize = 10.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.width(36.dp))
-                            Text(l.uppercase(), color = silk.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.width(96.dp))
-                            Text(v, color = silk, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                val sc = rememberScrollState()
+                Column(Modifier.keepRoom(ctx).sceneFadeEdges(sc).verticalScroll(sc)) {
+                    // (937: the console is in the sheet's head, the achievements are the charge bar)
+                    shownFacts(ctx, setOf("Console", "Trophies")).forEachIndexed { i, (l, v) ->
+                        Row(Modifier.padding(vertical = 1.5.dp)) {
+                            Text("P%02d".format(i + 1), color = trace, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.width(factLabelW(36.dp)))
+                            Text(l.uppercase(), color = silk.copy(alpha = 0.65f), fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.width(factLabelW(104.dp)))
+                            Text(v, color = silk, fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
                         }
                     }
+                    if (ctx.total > 0 || ctx.trophiesRoom) ChipCharge(ctx, trace, silk)
+                    ctx.summary?.let { Box(Modifier.padding(top = 8.dp)) { StoryPreview(it, 3, silk.copy(alpha = 0.8f)) } }
                 }
             } else ChipPage(ctx, pg, pageLive, pcb, trace, silk, Modifier.fillMaxSize())
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
+            // (937: the keys in the board's own colour - they were green on every board)
+            val key = androidx.compose.ui.graphics.lerp(pcb, trace, 0.10f)
             KeyRow(sceneKeys(ctx), slots = sceneKeySlots(ctx)) { k ->
-                SceneKey(k, Color(0xFF07261A), trace, silk, Color(0xFF07261A), trace.copy(alpha = 0.4f), trace, CutCornerShape(4.dp), font = FontFamily.Monospace, upper = true, size = 11.sp)
+                SceneKey(k, key, trace, silk, com.shelf.launcher.ui.theme.textOn(trace, Color(0xFF0B0D10)), trace.copy(alpha = 0.4f), trace, CutCornerShape(4.dp), font = FontFamily.Monospace, upper = true, size = 11.sp)
             }
         }
     }

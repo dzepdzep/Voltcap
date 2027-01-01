@@ -267,6 +267,19 @@ internal fun WinCover(ctx: WinSceneCtx, modifier: Modifier, noArt: @Composable (
  */
 internal fun Modifier.winCoverShape(ctx: WinSceneCtx, up: Float = 0f, across: Float = 0f): Modifier = coverShape(wholeShape(ctx.cover, alone = true), up = up, across = across)
 
+/**
+ * 937: how wide a cover [h] high stands, at most [most] - known from the home that has just shown it, and kept while the window is open: a tall
+ * cover stood in a square place with a hole between it and the words. Not known yet: the whole place, as before (nothing moves when it comes).
+ */
+@Composable
+internal fun rememberCoverRoom(ctx: WinSceneCtx, h: Dp, most: Dp): Dp {
+    val shape = remember(ctx.g.stableKey) { CoverAspects.rawOf(ctx.cover) }
+    return coverRoom(shape, h.value, most.value).dp
+}
+
+/** 937 (pure): [shape] is w / h of the cover, null where it isn't known. */
+internal fun coverRoom(shape: Float?, h: Float, most: Float): Float = if (shape == null || shape <= 0f) most else (h * shape).coerceIn(minOf(most, h * 0.4f), most)
+
 private fun inkOn(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF15171C))
 
 // ───────────────────────────── Game shelf: the case comes off the shelf ─────────────────────────────
@@ -658,19 +671,23 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
 @Composable
 internal fun HubNameplate(ctx: WinSceneCtx) {
     val a = ctx.accent
-    val w = minOf(ctx.maxW, 680.dp)
+    val w = minOf(ctx.maxW, 760.dp)
     val compact = ctx.maxH < 400.dp
     val metal = Brush.linearGradient(listOf(Color(0xFF3E434C), Color(0xFF262A30), Color(0xFF3A3F47)))
     val plate = RoundedCornerShape(10.dp)
     // (P2 / 681d: the plate's own pages - WinPagesHub.kt; a steady height on them so the service record has room to scroll.)
-    Column(Modifier.width(w).heightIn(max = if (ctx.page != WinPage.MAIN) minOf(ctx.maxH, 460.dp) else ctx.maxH).nativeBumpers(ctx).graphicsLayer {
+    // (937: as its home stands on the game's own picture, so does the plate - the brushed metal where there is none)
+    val art = ctx.backdrop ?: ctx.wide?.takeIf { it != ctx.cover }
+    val most = if (ctx.page != WinPage.MAIN) minOf(ctx.maxH, 460.dp) else ctx.maxH
+    Box(Modifier.width(w).heightIn(max = if (ctx.page != WinPage.MAIN) minOf(ctx.maxH, 460.dp) else ctx.maxH).nativeBumpers(ctx).graphicsLayer {
         // Out of the console list on the left: it slides in from that side, the nameplate first.
         val e = sceneEase(ctx.reveal())
         translationX = (1f - e) * -size.width * 0.18f
         alpha = (ctx.reveal() * 2f).coerceIn(0f, 1f)
         shape = plate; clip = true
         shadowElevation = 14.dp.toPx() * e
-    }.background(metal).drawBehind {
+    }.then(if (art != null) Modifier.background(Color(0xFF0E1014)) else Modifier.background(metal)).drawBehind {
+        if (art != null) return@drawBehind
         // Brushed metal and the plate's four screws.
         var y = 0f; val step = 3.dp.toPx()
         while (y < size.height) { drawLine(Color.White.copy(alpha = 0.025f), Offset(0f, y), Offset(size.width, y), 1f); y += step }
@@ -679,6 +696,11 @@ internal fun HubNameplate(ctx: WinSceneCtx) {
             drawCircle(Color(0xFF15171B), r, c); drawLine(Color(0xFF6A707A), c - Offset(r * 0.7f, 0f), c + Offset(r * 0.7f, 0f), 1.2f)
         }
     }.border(2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.Black.copy(alpha = 0.45f))), plate)) {
+        if (art != null) {
+            SmartArt(art, null, Modifier.matchParentSize(), request = rememberBackdropRequest(art), maxCrop = SmartFill.maxCropFor(art, ctx.cover))
+            Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = if (ctx.page == WinPage.MAIN) 0.58f else 0.72f)).background(Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.35f), 1f to Color.Black.copy(alpha = 0.2f))))
+        }
+        Column(Modifier.heightIn(max = most)) {
         // The console's engraved nameplate across the top, its power light in the hub's colour.
         Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 12.dp).graphicsLayer { alpha = sceneStage(ctx.reveal(), 0f, 0.5f) },
             verticalAlignment = Alignment.CenterVertically) {
@@ -717,6 +739,7 @@ internal fun HubNameplate(ctx: WinSceneCtx) {
                 }
             }
         }
+        }
     }
 }
 
@@ -730,7 +753,7 @@ internal fun timelineDated(year: String?): Boolean = !year.isNullOrBlank() && ye
 @Composable
 internal fun TimelineHang(ctx: WinSceneCtx) {
     val a = ctx.accent
-    val w = minOf(ctx.maxW, 680.dp)
+    val w = minOf(ctx.maxW, 760.dp)
     // (893: with large text the year ran out of its circle)
     val node = 46.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.2f)
     val dated = timelineDated(ctx.year.known())
@@ -773,7 +796,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
             shadowElevation = 12.dp.toPx() * e
         }.background(themeDark(Color(0xFF1A1D23))).border(1.dp, a.copy(alpha = 0.45f), RoundedCornerShape(10.dp)).padding(14.dp)) {
             Row(Modifier.weight(1f, fill = onPage), verticalAlignment = Alignment.Top) {
-                val aw = if (compact) 64.dp else 86.dp
+                val aw = if (compact) 64.dp else if (ctx.maxH >= 440.dp && !bigPageText()) 132.dp else 86.dp // (937: a cover you can see)
                 Box(Modifier.widthIn(max = aw).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(4.dp))) { SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color.Black, consoleNamedBeside = ctx.console.isNotBlank()) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {

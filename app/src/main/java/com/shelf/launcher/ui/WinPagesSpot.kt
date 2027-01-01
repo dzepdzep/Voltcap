@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -266,6 +267,14 @@ internal fun SpotNoArtStage(ctx: WinSceneCtx, modifier: Modifier) {
                     style = androidx.compose.ui.text.TextStyle(letterSpacing = 3.sp), maxLines = if (bigPageText()) 1 else 2, reserve = false,
                     textAlign = TextAlign.Center) } // (822: its second line stood at the left under the centred bill)
                 ctx.genres?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
+            }
+            // (937: the console in the light, standing on the stage - it was a title over an empty dark room)
+            if (ctx.appPackage == null && ArtFallback.automatic()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                // (where the bill leaves it the room to be seen)
+                if (maxHeight >= 84.dp) ConsolePicture(ctx.g.platform, Modifier.fillMaxWidth().height(maxHeight).padding(top = 14.dp, start = 24.dp, end = 24.dp).drawBehind {
+                    drawOval(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent), androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.94f), size.width * 0.42f),
+                        androidx.compose.ui.geometry.Offset(size.width * 0.1f, size.height * 0.86f), androidx.compose.ui.geometry.Size(size.width * 0.8f, size.height * 0.16f))
+                })
             }
         }
     }

@@ -3,6 +3,10 @@ package com.shelf.launcher.ui
 import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.Icons
 
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.horizontalScrollAxisRange
@@ -605,6 +609,16 @@ internal fun sceneKeyWidth(a: WinAction, size: TextUnit, font: FontFamily?, uppe
     }
 }
 
+/** 937: the sign beside a fact of a game window (the lower screen's own, and what only a window lists). Pure. */
+internal fun factIcon(label: String): ImageVector? = when (label) {
+    "Year" -> lowerFactIcon("Released")
+    "Played" -> lowerFactIcon("Time")
+    "Last played" -> Icons.Filled.History
+    "Trophies" -> Icons.Filled.EmojiEvents
+    "Console" -> lowerFactIcon("Played")
+    else -> lowerFactIcon(label)
+}
+
 /** The first page's facts, label over value in two columns, or the other page's body. */
 @Composable
 internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: Color, font: FontFamily? = null, upperLabels: Boolean = true,
@@ -642,6 +656,8 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
             } + with(d) { 8.dp.roundToPx() }
         }
         androidx.compose.runtime.LaunchedEffect(viewW, wordPx, asLines) { if (!asLines && viewW > 0 && wordPx > viewW / 2) tight = true }
+        // (937: a sign beside each fact only where the longest word still has its half of the line)
+        val signsPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxOf(2 * wordPx + (44.dp * scale).roundToPx(), 250.dp.roundToPx()) }
         // (Update 476, D260: a story cut by the room faded out mid-sentence with nothing saying there was more. While the box
         // can scroll further, a small cue at its bottom edge says where the whole story is.)
         // (529m, owner #15: the cue lay over the facts it cut - "Full story on Details ›" across "Action" and "PLAYED" on the
@@ -688,13 +704,22 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
               } }
             } else facts.chunked(2).forEach { pair ->
                 val pixel = font != null && font != FontFamily.Monospace
+                val signs = font == null && viewW > signsPx
                 Row(Modifier.fillMaxWidth().padding(bottom = if (pixel) 7.dp else 4.dp)) {
                     pair.forEach { (l, v) ->
+                        // (937: each fact with its sign, as on the lower screen; the achievements with their bar. Not in the windows that print - monospace, pixel letters.)
+                        if (signs) factIcon(l)?.let { ic -> androidx.compose.material3.Icon(ic, null, tint = label, modifier = Modifier.padding(top = 2.dp, end = 7.dp).size(15.dp * scale)) }
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(if (upperLabels) l.uppercase() else l, color = label, fontSize = 9.sp * scale, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontFamily = font, softWrap = false)
                             // (819: the Pocket windows' pixel letters fill their line - the value stood against its label)
                             if (pixel) Spacer(Modifier.height(3.dp))
-                            WholeWordsText(v, color = value, fontSize = 12.sp * scale, lineHeight = 14.sp * scale, fontWeight = FontWeight.SemiBold, fontFamily = font)
+                            if (signs && l == "Trophies" && ctx.total > 0) Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(v, color = value, fontSize = 12.sp * scale, lineHeight = 14.sp * scale, fontWeight = FontWeight.SemiBold, softWrap = false)
+                                Box(Modifier.padding(start = 8.dp).weight(1f, fill = false).width(84.dp * scale).height(4.dp).clip(RoundedCornerShape(2.dp)).background(value.copy(alpha = 0.16f))) {
+                                    Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(if (ctx.earned >= ctx.total) com.shelf.launcher.ui.theme.Ds.gold else value.copy(alpha = 0.85f)))
+                                }
+                            }
+                            else WholeWordsText(v, color = value, fontSize = 12.sp * scale, lineHeight = 14.sp * scale, fontWeight = FontWeight.SemiBold, fontFamily = font)
                         }
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))

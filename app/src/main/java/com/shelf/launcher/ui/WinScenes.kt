@@ -1996,7 +1996,10 @@ private fun OdConsole(ctx: WinSceneCtx, glow: Color, clock: androidx.compose.run
                         }
                     }
                 }
-            } else if (!ctx.summary.isNullOrBlank()) {
+            }
+            // (937: under the tracks too where the console has the room - its lower half stood empty)
+            if (!ctx.summary.isNullOrBlank() && (ctx.total <= 0 || ctx.maxH >= 430.dp && !bigPageText())) {
+                if (ctx.total > 0) Spacer(Modifier.height(12.dp))
                 StoryPreview(ctx.summary, 5, Color(0xFFC5D0E0), keep = ctx.held)
             }
             if (ctx.chips.isNotEmpty()) {
