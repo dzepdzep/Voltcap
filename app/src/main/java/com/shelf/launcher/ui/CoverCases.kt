@@ -295,9 +295,10 @@ internal object SpineCache {
         // Update 369: the plain spine shown meanwhile for the next game that needs one made.
         val uk = "$res|$landscape|" + com.shelf.launcher.data.Packs.version.intValue
         if (untitled.get(uk) == null) runCatching { flatOf(context, res)?.let { untitled.put(uk, orientSpine(it, landscape)) } }
-        val out = runCatching { orientSpine(OwnSpines.compose(context, res, title, accent), landscape) }.getOrNull() ?: return null
+        val made = runCatching { orientSpine(OwnSpines.compose(context, res, title, accent), landscape) }.getOrNull() ?: return null
+        keepLow(key, made)
+        val out = onGpu(made) // (929)
         titledMap.put(key, out)
-        keepLow(key, out)
         return out
     }
 
@@ -309,9 +310,10 @@ internal object SpineCache {
         if (untitled.get(uk) == null) runCatching { untitled.put(uk, orientSpine(f, landscape)) }
         val tpl = CustomSpines.byRes(res)
         val named = if (tpl != null && !title.isNullOrBlank()) runCatching { spineWithTitle(f, tpl, title) }.getOrDefault(f) else f
-        val out = orientSpine(named, landscape)
+        val made = orientSpine(named, landscape)
+        keepLow(key, made)
+        val out = if (made === f) made else onGpu(made) // (929)
         titledMap.put(key, out)
-        keepLow(key, out)
         QaTrace.event("spine made", "${out.width}x${out.height} cache=${titledMap.size() / 1024}/${titledMap.maxSize() / 1024}KB")
         return out
     }

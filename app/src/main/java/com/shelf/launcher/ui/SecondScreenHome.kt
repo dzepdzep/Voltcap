@@ -400,7 +400,8 @@ fun SecondScreenHome(
                             onPrevious = onPrevious,
                             onSeek = onSeek,
                             modifier = Modifier.fillMaxSize().clip(uiRounded(18.dp)),
-                            onSettings = onOpenMusicSettings
+                            onSettings = onOpenMusicSettings,
+                            nothing = { MusicNothingYet(allApps, Color.White, launchFromDock) }
                         )
                     } else if (fullMusic && nowPlaying != null) {
                     FullMusicScreen(
@@ -1078,7 +1079,7 @@ private val MUSIC_APPS = listOf("com.spotify.music", "com.google.android.apps.yo
 
 /** 922: nothing playing: a record at rest and your own music apps, one press each - a small note in the middle of an empty page before. */
 @Composable
-internal fun MusicNothingYet(apps: List<Game>, onApp: (Game) -> Unit) {
+internal fun MusicNothingYet(apps: List<Game>, /** 929: the stage is dark whatever the theme. */ ink: Color = ShelfTheme.colors.textPrimary, onApp: (Game) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val players by androidx.compose.runtime.produceState(emptyList<Game>(), apps) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
@@ -1097,10 +1098,10 @@ internal fun MusicNothingYet(apps: List<Game>, onApp: (Game) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Filled.MusicNote, size = 34.dp)
                     Spacer(Modifier.width(10.dp))
-                    FullText("Nothing playing", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                    FullText("Nothing playing", color = ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Start music in any app and it shows up here.", color = ShelfTheme.colors.textPrimary.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 18.sp)
+                Text("Start music in any app and it shows up here.", color = ink.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 18.sp)
                 if (players.isNotEmpty()) {
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { players.forEach { a -> DockSlot(a, onClick = { onApp(a) }, onLongClick = {}) } }
@@ -1140,7 +1141,7 @@ private fun MusicPage(
     onOpenPlayer: () -> Unit = {}
 ) {
     if (nowPlaying == null) {
-        MusicNothingYet(apps, onApp)
+        MusicNothingYet(apps, onApp = onApp)
     } else {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             MusicPlayer(nowPlaying, onPlayPause, onNext, onPrevious, onSeek, modifier = Modifier.tapOnly(onOpenPlayer), artBackdrop = false)

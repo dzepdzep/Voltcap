@@ -1,7 +1,5 @@
 package com.shelf.launcher.ui
 
-import android.app.Activity
-import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -50,44 +48,12 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 internal fun SecondScreenToolsSettings(hasSecondScreen: Boolean) {
     val context = LocalContext.current
     var picking by remember { mutableStateOf(false) }
-    var pending by remember { mutableStateOf<Pair<Int, AppWidgetProviderInfo>?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
     val raw = Features.widgetBoardItems.state.value
     val items = remember(raw) { WidgetBoardItems.list() }
 
-    fun finish(id: Int, ok: Boolean) {
-        if (ok) { WidgetBoardItems.add("app:$id"); message = "Added to the Widget Board." }
-        else { AppWidgets.delete(context, id); message = "Not added." }
-        pending = null
-    }
-    val configureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        pending?.let { finish(it.first, r.resultCode == Activity.RESULT_OK) }
-    }
-    fun configureOrFinish(id: Int, info: AppWidgetProviderInfo) {
-        val cfg = info.configure
-        if (cfg == null) finish(id, true)
-        else runCatching {
-            configureLauncher.launch(Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).setComponent(cfg).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
-        }.onFailure { finish(id, true) }
-    }
-    val bindLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        val p = pending
-        if (p != null) { if (r.resultCode == Activity.RESULT_OK) configureOrFinish(p.first, p.second) else finish(p.first, false) }
-    }
-    fun addWidget(info: AppWidgetProviderInfo) {
-        val id = AppWidgets.host(context).allocateAppWidgetId()
-        pending = id to info
-        val bound = runCatching { AppWidgets.manager(context).bindAppWidgetIdIfAllowed(id, info.provider) }.getOrDefault(false)
-        if (bound) configureOrFinish(id, info)
-        else runCatching {
-            // Android asks the person before one app may show another's widget.
-            bindLauncher.launch(
-                Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
-            )
-        }.onFailure { finish(id, false) }
-    }
+    // 931: the whole way (Android's question, the widget's own settings) is PinShortcutActivity's now: a widget whose settings page isn't
+    // open to other apps used to land on the board without having been set up.
+    fun addWidget(info: AppWidgetProviderInfo) = PinShortcutActivity.addToBoard(context, info.provider)
     val pickWallpaper = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -141,7 +107,6 @@ internal fun SecondScreenToolsSettings(hasSecondScreen: Boolean) {
             }
         }
         Chip("Add a widget from another app…") { picking = true }
-        message?.let { MutedNote(it) }
         Spacer(Modifier.height(14.dp))
 
         Text("Wallpapers", color = ShelfTheme.textMuted, fontSize = 12.sp)

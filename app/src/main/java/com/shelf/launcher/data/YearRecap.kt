@@ -63,7 +63,7 @@ object YearRecap {
     }
 
     /** Update 117: this device's sessions, plus the other devices' (Features.recapOtherDevices). */
-    private fun allSessions(c: Context): List<PlaytimeStore.Session> {
+    internal fun allSessions(c: Context): List<PlaytimeStore.Session> {
         val here = PlaytimeStore(c.applicationContext).loadSessions()
         if (!Features.recapOtherDevices.value) return here
         val there = runCatching { OtherDevices.sessions(c) }.getOrDefault(emptyList())

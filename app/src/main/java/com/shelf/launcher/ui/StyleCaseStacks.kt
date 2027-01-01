@@ -493,18 +493,23 @@ private fun StacksItem(
 ) {
     androidx.compose.runtime.SideEffect { if (QaTrace.on) QaTrace.count("StkItem") } // (Update 492, D137: rebuilds per move)
     val onTap by rememberUpdatedState(tap)
+    // (929, D137 / D965: a case standing in a stack shows its spine and nothing else, but its buffer - each turned case has one, and one for
+    // its reflection - was as wide as the whole case: forty of them, about 45 MB, filled the graphics memory. As wide as the spine now, about
+    // the same middle; the whole case only for those whose front is made.)
+    val wide = if (c != null) geo.caseW else geo.spineW
+    val widePx = if (c != null) geo.caseWPx else geo.spineWPx
     Box(
         // (Update 826, D561: the layer reaches down over the reflection. A turned layer is drawn into its own buffer, cut to its
         // size (flatTextFor3d) - the reflection, under it, was cut off: it went out for every move and popped back in at the end,
         // and the spines at the sides, always turned, never had one.)
         Modifier
             .layout { m, c0 -> val p = m.measure(c0); layout(p.width, p.height) { p.place(0, 0, order(i)) } }
-            .size(geo.caseW, geo.caseH)
+            .size(wide, geo.caseH)
             .layerRoomBelow(geo.caseH * (if (mirror) STACKS_MIRROR else 0f))
             .graphicsLayer {
                 val r = i - pos()
                 val s = geo.scale(r)
-                translationX = geo.x(r) - geo.caseWPx / 2f
+                translationX = geo.x(r) - widePx / 2f
                 translationY = geo.base(r) - geo.caseHPx
                 scaleX = s
                 scaleY = s
@@ -527,7 +532,7 @@ private fun StacksItem(
                     val rad = Math.toRadians(th.toDouble())
                     val cs = cos(rad).toFloat()
                     val sn = sin(rad).toFloat()
-                    val left0 = (geo.caseWPx - (geo.caseWPx * cs + geo.spineWPx * sn)) / 2f
+                    val left0 = (widePx - (geo.caseWPx * cs + geo.spineWPx * sn)) / 2f
                     if (r >= 0f) {
                         // Coming from (or going to) the right-hand stack: the spine on the left of the corner.
                         translationX = left0 + geo.spineWPx * sn - geo.spineWPx

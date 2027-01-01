@@ -414,7 +414,7 @@ private class PreviewPainter(
             HomeWidgets.PROGRESS -> 260f to 34f
             HomeWidgets.DESC -> 380f to 124f
             HomeWidgets.NEWS -> 380f to 84f
-            HomeWidgets.CLIP, HomeWidgets.PLAYER -> PartSpots.natural(p.part)
+            HomeWidgets.CLIP, HomeWidgets.PLAYER, HomeWidgets.STREAK -> PartSpots.natural(p.part)
             else -> 170f to 52f
         }
         val ww = dw * (place?.scale ?: p.scale) / 700f; val hh = dh * (place?.scale ?: p.scale) / 394f
@@ -443,6 +443,7 @@ private class PreviewPainter(
                 for (i in 0..5) rect(inX + inW * i / 6f, y + hh * 0.54f, inW / 7.6f, hh * 0.32f, if (i < 2) cover(i) else soft, 2f)
             }
             HomeWidgets.PROGRESS -> { dot(inX + ww * 0.03f, y + hh / 2f, 3f, accent); rect(inX + inW * 0.16f, y + hh * 0.4f, inW * 0.84f, hh * 0.2f, soft, 2f); rect(inX + inW * 0.16f, y + hh * 0.4f, inW * 0.5f, hh * 0.2f, accent, 2f) }
+            HomeWidgets.STREAK -> { dot(inX + ww * 0.05f, y + hh * 0.3f, 4f, accent); line(inX + inW * 0.18f, y + hh * 0.24f, inW * 0.5f, ink, 0.022f); for (i in 0..6) dot(inX + inW * (i + 0.5f) / 7f, y + hh * 0.72f, 2.6f, if (i > 2) accent else soft) }
             HomeWidgets.NEWS -> { line(inX, y + hh * 0.2f, inW * 0.18f, accent, 0.02f); line(inX, y + hh * 0.48f, inW, ink, 0.022f); line(inX, y + hh * 0.7f, inW * 0.7f, ink, 0.022f) }
             HomeWidgets.DESC -> for (i in 0..4) line(inX, y + hh * (0.14f + i * 0.17f), inW * (if (i == 4) 0.6f else 1f), ink.copy(alpha = 0.75f), 0.018f)
             else -> { rect(inX, y + hh * 0.18f, hh * 0.64f * h / w, hh * 0.64f, Color(0xFFFFC83D), 3f); line(inX + ww * 0.32f, y + hh * 0.44f, inW * 0.55f, ink, 0.022f) }

@@ -63,6 +63,10 @@ internal fun StatsContent(
     }
     val now = System.currentTimeMillis()
     val stats = remember(sessions, playtime, games) { computeStats(sessions, playtime, games, now) }
+    // (930: the days in a row are the play calendar's - one count, so the two pages never say different numbers.)
+    val streak by androidx.compose.runtime.produceState(0, com.shelf.launcher.data.Features.recapOtherDevices.state.value) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.shelf.launcher.data.PlayCalendar.load(context).streak }.getOrDefault(0) }
+    }
     val mastered = raCompletion.count {
         val award = RaAward.from(it.HighestAwardKind)
         award == RaAward.MASTERED || award == RaAward.COMPLETED
@@ -72,7 +76,7 @@ internal fun StatsContent(
     // (857: this week and this month stand on the recap cards right above.)
     val tiles = buildList {
         add("All time" to tileTime(stats.total))
-        add("Daily streak" to if (stats.streak == 1) "1 day" else "${stats.streak} days")
+        add("Daily streak" to if (streak == 1) "1 day" else "$streak days")
         add("Games played" to stats.gamesPlayed.toString())
         add("Mastered" to mastered.toString())
         if (statuses.isNotEmpty()) {
@@ -90,6 +94,7 @@ internal fun StatsContent(
 
     // Nothing played: said once, in the middle, not in three empty cards (857).
     val nothing = sessions.isEmpty() && stats.topGames.isEmpty()
+    if (nothing) Spacer(Modifier.height(12.dp)) // (929, D995: it touched the numbers above)
     if (nothing) ShelfCard { EmptyState("Play something and it shows up here: week by week, by console and by game.", icon = androidx.compose.material.icons.Icons.Filled.SportsEsports) }
     // Last 8 weeks.
     if (!nothing) {
@@ -154,7 +159,6 @@ internal fun StatsContent(
 
 private data class Stats(
     val total: Long,
-    val streak: Int,
     val gamesPlayed: Int,
     /** Oldest → newest, 8 entries: (label, ms). */
     val weeks: List<Pair<String, Long>>,
@@ -190,17 +194,6 @@ private fun computeStats(
         label to sessions.filter { it.start in from until to }.sumOf { it.ms }
     }
 
-    // Streak: consecutive days with play, ending today (or yesterday, if
-    // nothing yet today — the streak isn't broken until the day is over).
-    val days = sessions.map { startOfDay(it.start) }.toSet()
-    var day = startOfDay(now)
-    if (day !in days) day = Calendar.getInstance().apply { timeInMillis = day; add(Calendar.DAY_OF_YEAR, -1) }.timeInMillis
-    var streak = 0
-    while (day in days) {
-        streak++
-        day = Calendar.getInstance().apply { timeInMillis = day; add(Calendar.DAY_OF_YEAR, -1) }.timeInMillis
-    }
-
     val byKey = games.associateBy { it.stableKey }
     val consoles = playtime.entries
         .groupBy { byKey[it.key]?.platform?.let { p -> com.shelf.launcher.data.ConsoleNames.label(p) } ?: "Other" }
@@ -213,7 +206,6 @@ private fun computeStats(
 
     return Stats(
         total = playtime.values.sum(),
-        streak = streak,
         gamesPlayed = playtime.count { it.value > 0 },
         weeks = weeks,
         consoles = consoles,
@@ -307,12 +299,18 @@ internal fun WeekBars(weeks: List<Pair<String, Long>>) {
 /** 857: a game's small cover in a list: its own, an app's icon, else its console's plate. */
 @Composable
 internal fun StatsCover(g: Game, cover: String?, width: androidx.compose.ui.unit.Dp = 30.dp, height: androidx.compose.ui.unit.Dp = 40.dp) {
+    StatsCoverBox(g, cover, width, height)
+    Spacer(Modifier.width(10.dp))
+}
+
+/** 930: [StatsCover] without the gap after it. */
+@Composable
+internal fun StatsCoverBox(g: Game, cover: String?, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp) {
     androidx.compose.foundation.layout.Box(Modifier.size(width, height).coverShape(wholeShape(cover), up = 0.5f).clip(RoundedCornerShape(6.dp)).background(ShelfTheme.accent.copy(alpha = 0.18f))) {
         if (cover != null) CoverOnCard(cover, null, cover)
         else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
         else NoArtThumb(g)
     }
-    Spacer(Modifier.width(10.dp))
 }
 
 /** Name, a bar relative to the top entry, and the time. */

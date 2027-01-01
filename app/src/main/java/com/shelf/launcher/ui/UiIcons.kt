@@ -97,6 +97,7 @@ internal fun homePartIcon(id: String): ImageVector = if (id.startsWith(LayoutPar
     HomeWidgets.PROGRESS -> Icons.Filled.LinearScale
     HomeWidgets.AWARD -> Icons.Filled.MilitaryTech
     HomeWidgets.CLIP -> Icons.Filled.OndemandVideo
+    HomeWidgets.STREAK -> Icons.Filled.LocalFireDepartment
     else -> Icons.Filled.Widgets
 }
 

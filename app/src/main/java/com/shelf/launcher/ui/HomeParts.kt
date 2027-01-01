@@ -111,6 +111,7 @@ internal fun overlayPartWidth(part: String): androidx.compose.ui.unit.Dp? = when
     HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.ACH -> 300.dp
     HomeWidgets.LOGO_RA -> 120.dp
     HomeWidgets.PROGRESS -> 260.dp
+    HomeWidgets.STREAK -> 232.dp
     HomeWidgets.CLIP -> PartSpots.CLIP_W.dp
     HomeWidgets.PLAYER -> PartSpots.PLAYER_W.dp
     HomeWidgets.CATEGORY, HomeWidgets.H_BADGE, HomeWidgets.H_ACTIONS, HomeWidgets.H_PLAY, HomeWidgets.H_BUTTONS, HomeWidgets.AWARD -> null

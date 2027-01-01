@@ -28,6 +28,7 @@ internal object PartSpots {
         HomeWidgets.CLIP -> CLIP_W to CLIP_W * 9f / 16f
         HomeWidgets.PLAYER, HomeWidgets.MUSIC -> PLAYER_W to 61f
         HomeWidgets.AWARD -> 170f to 60f
+        HomeWidgets.STREAK -> 232f to 100f
         else -> 360f to 90f
     }
 
@@ -48,7 +49,7 @@ internal object PartSpots {
 
     private fun wanted(part: String, room: Float): Float = when (part) {
         HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.LOGO_RA -> 0.8f
-        HomeWidgets.AWARD -> 0.95f
+        HomeWidgets.AWARD, HomeWidgets.STREAK -> 0.95f
         else -> minOf(room, COLUMN) / natural(part).first
     }.coerceAtMost(if (part == HomeWidgets.PLAYER) 1.5f else 1f)
 

@@ -27,6 +27,7 @@ object BuiltinShortcuts {
     val all = listOf(
         Entry("voltcap:achievements", "Achievements"),
         Entry("voltcap:stats", "Play stats"),
+        Entry("voltcap:calendar", "Play calendar"),
         Entry("voltcap:profile", "Profile"),
         Entry("voltcap:spotify", "Play Spotify"),
         Entry("voltcap:music", "Music"),

@@ -728,7 +728,9 @@ internal fun LyricsStage(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
     /** Update 201: the page's own settings (Settings › Screens › Second screen art & music › Music page layout). */
-    onSettings: (() -> Unit)? = null
+    onSettings: (() -> Unit)? = null,
+    /** 929 (D996): what stands in the middle with nothing playing and no idle picture of your own. */
+    nothing: (@Composable () -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("LyricsStage")
     val context = LocalContext.current
@@ -915,7 +917,8 @@ internal fun LyricsStage(
                     if (ShelfNotificationListener.isBuiltIn(context)) "Music needs Notification access (Settings › Permissions)."
                     else "Other apps' music isn't in the compatibility version (Settings › Updates & downloads has the full version)."
                 )
-                if (react && !hasMic) add("Simulated beat: no Microphone permission.")
+                if (np == null) Unit // (929: without a song there is no beat to explain)
+                else if (react && !hasMic) add("Simulated beat: no Microphone permission.")
                 else if (react && noShare) add("Simulated beat: this device doesn't share its sound.")
                 else if (react && deaf) add("Simulated beat: no sound reaches Voltcap (the player may send it straight to the hardware).")
             }
@@ -981,7 +984,8 @@ internal fun LyricsStage(
                             StageStatusLine(status.takeIf { statusByLyrics }, Modifier.padding(end = volumeRoom))
                         }
                     }
-                    if (np == null && idlePicture.isEmpty()) {
+                    if (np == null && idlePicture.isEmpty() && nothing != null) Box(Modifier.fillMaxSize()) { nothing() } // (929, D996)
+                    else if (np == null && idlePicture.isEmpty()) {
                         // (923: with its sign, as every empty page - a faint line alone stood in the middle of the whole screen)
                         Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.size(56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {

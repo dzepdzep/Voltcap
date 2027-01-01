@@ -56,9 +56,9 @@ Facts, re-checked 2 Dec 2026:
 | Feature | State | Next |
 |---|---|---|
 | PXPlay app entry, Continue playing, opened-app handling | REL (update 450 / 451) | keep |
-| **Per-game widgets** (bind PXPlay's game widget, fire its own click on A) | NOT STARTED (research done) | spike in the QA app: list PXPlay's AppWidgetProviderInfo (`dumpsys appwidget`, read-only), bind through VoltCap's existing AppWidgetHost (second-screen Hub, update 386), send the widget's own PendingIntent |
-| **Pinned shortcuts** (if PXPlay offers "Add to home screen" per game) | NOT STARTED | VoltCap is a home app and accepts `CONFIRM_PIN_SHORTCUT` already: check on a QA handheld |
-| **Individual PS5 game entries with artwork + direct launch** | NOT STARTED | each bound widget / pinned shortcut becomes one PS5 game record (existing PS5 platform, artwork lookup, categories); the PXPlay app entry and existing PS5 entries kept; no duplicates |
+| **Per-game widgets** (bind PXPlay's game widget, fire its own click on A) | BUILT (931), not tested with a real PXPlay (HW-127) | spike in the QA app: list PXPlay's AppWidgetProviderInfo (`dumpsys appwidget`, read-only), bind through VoltCap's existing AppWidgetHost (second-screen Hub, update 386), send the widget's own PendingIntent |
+| **Pinned shortcuts** (if PXPlay offers "Add to home screen" per game) | BUILT (931), not tested with a real PXPlay (HW-127) | VoltCap is a home app and accepts `CONFIRM_PIN_SHORTCUT` already: check on a QA handheld |
+| **Individual PS5 game entries with artwork + direct launch** | BUILT (931), not tested with a real PXPlay (HW-127) | each bound widget / pinned shortcut becomes one PS5 game record (existing PS5 platform, artwork lookup, categories); the PXPlay app entry and existing PS5 entries kept; no duplicates |
 | Owner steps | - | PXPlay 9.x on a QA handheld + console pairing |
 
 ## 4. AutoTDP / performance - PR #25 (`claude/autotdp-audit`, kept separate)

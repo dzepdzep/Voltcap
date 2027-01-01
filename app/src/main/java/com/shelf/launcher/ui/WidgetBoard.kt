@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Memory
@@ -103,9 +104,11 @@ object WidgetBoardItems {
     const val VOLUME_MIXER = "builtin:VOLUME_MIXER"
     /** Update 348: the volume of the app on each screen (SoundPerScreenWidget). */
     const val SOUND_SCREENS = "builtin:SOUND_SCREENS"
+    /** 930: the play calendar: days in a row and the month (CalendarWidget). */
+    const val CALENDAR = "builtin:CALENDAR"
 
     /** Update 299: the built-in widgets, in the order they're offered. */
-    val BUILTINS = listOf(NOW_PLAYING to "Now Playing", SYSTEM_STATS to "System Stats", SCREEN_MIRROR to "Screen Mirror", VOLUME_MIXER to "Volume Mixer", SOUND_SCREENS to "Sound per screen")
+    val BUILTINS = listOf(NOW_PLAYING to "Now Playing", CALENDAR to "Play calendar", SYSTEM_STATS to "System Stats", SCREEN_MIRROR to "Screen Mirror", VOLUME_MIXER to "Volume Mixer", SOUND_SCREENS to "Sound per screen")
 
     fun list(): List<String> = Features.widgetBoardItems.value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
     fun set(items: List<String>) { Features.widgetBoardItems.value = items.distinct().joinToString(",") }
@@ -229,7 +232,9 @@ internal fun WidgetBoardPage(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** 930: opens the play calendar on the main screen. */
+    onCalendar: () -> Unit = {}
 ) {
     com.shelf.launcher.Breadcrumbs.mark("WidgetBoardPage")
     val context = LocalContext.current
@@ -345,7 +350,7 @@ internal fun WidgetBoardPage(
                             .fillMaxWidth()
                             .height(if (size == WidgetSize.EXPANDED) minOf(size.heightDp.dp, viewH) else size.heightDp.dp)
                             .clip(shape)
-                            .then(if (editing) Modifier else Modifier.padTarget("wb-card-$id", onMove = { d -> cardMove(id, d) }) { })
+                            .then(if (editing) Modifier else Modifier.padTarget("wb-card-$id", onMove = { d -> cardMove(id, d) }) { if (id == WidgetBoardItems.CALENDAR) onCalendar() })
                             .background(ShelfTheme.colors.surface.copy(alpha = 0.78f))
                             .then(
                                 if (editing) Modifier.border(if (isSel) 3.dp else 1.5.dp, if (isSel) ShelfTheme.accent else Color.White.copy(alpha = 0.35f), shape)
@@ -358,6 +363,7 @@ internal fun WidgetBoardPage(
                             id == WidgetBoardItems.SCREEN_MIRROR -> ScreenMirrorWidget(Modifier.fillMaxSize())
                             id == WidgetBoardItems.VOLUME_MIXER -> VolumeMixerWidget(size)
                             id == WidgetBoardItems.SOUND_SCREENS -> SoundPerScreenWidget(size)
+                            id == WidgetBoardItems.CALENDAR -> CalendarWidget(size, onCalendar)
                             id.startsWith("app:") -> id.removePrefix("app:").toIntOrNull()?.let { AppWidgetView(it) }
                         }
                         if (editing) {
@@ -452,6 +458,7 @@ internal fun widgetIcon(id: String): androidx.compose.ui.graphics.vector.ImageVe
     WidgetBoardItems.SCREEN_MIRROR -> androidx.compose.material.icons.Icons.Filled.Cast
     WidgetBoardItems.VOLUME_MIXER -> androidx.compose.material.icons.Icons.Filled.Tune
     WidgetBoardItems.SOUND_SCREENS -> androidx.compose.material.icons.Icons.Filled.VolumeUp
+    WidgetBoardItems.CALENDAR -> androidx.compose.material.icons.Icons.Filled.CalendarMonth
     else -> androidx.compose.material.icons.Icons.Filled.Widgets
 }
 

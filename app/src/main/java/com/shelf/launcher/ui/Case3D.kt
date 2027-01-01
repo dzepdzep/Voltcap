@@ -346,7 +346,7 @@ internal fun Case3D(
         else "plain|${g.hue}|${System.identityHashCode(appIcon)}|$title"
     ) { if (consoleFront) drawnConsoleFront(ctx, title, g.platform, consolePic, frontShape) else plainFront(title, g.hue, appIcon?.asAndroidBitmap()) }
     val smallKey = SmallFronts.key(g, title, (ownFront ?: cover) as? String)
-    val face = rememberDerived((front ?: noCover).takeIf { bandDone }, faceKind, alias = faceModel != null, model = faceModel) { f -> makeCaseFace(f, shape, band, tplFront, fit, spec, noArt).also { m -> SmallFronts.note(smallKey, m) } }
+    val face = rememberDerived((front ?: noCover).takeIf { bandDone }, faceKind, alias = faceModel != null, model = faceModel) { f -> makeCaseFace(f, shape, band, tplFront, fit, spec, noArt).let { m -> SmallFronts.note(smallKey, m); if (m === f) m else onGpu(m) } }
     // (886, D872: the front it had stays while the next one is made - its scans arrived, its cover was changed - never an empty case in between.)
     val lastFace = remember(g.stableKey) { arrayOfNulls<android.graphics.Bitmap>(1) }
     if (face != null) lastFace[0] = face
@@ -590,7 +590,17 @@ internal class CaseLook(
         private fun dominantOf(b: android.graphics.Bitmap): Int? =
             DerivedArt.of(b, "dominant") { dominantNow(b) ?: NO_AVERAGE }.takeIf { it != NO_AVERAGE }
 
-        private fun dominantNow(b: android.graphics.Bitmap): Int? = runCatching {
+        /** 929: the colours a case takes from [made], known for its copy [kept] in the graphics memory too (reading that one back is slow). */
+        fun carry(made: android.graphics.Bitmap, kept: android.graphics.Bitmap) {
+            if (made === kept) return
+            // (Written in directly: two small reads, not pictures made - DerivedArt.misses counts those, ManyConsoles908RoboTest.)
+            DerivedArt.alias(kept, "dominant", DerivedArt.peek<Int>(made, "dominant") ?: dominantNow(made) ?: NO_AVERAGE)
+            val edge = "avg|${0.92f}|${0f}|${1f}|${1f}"
+            DerivedArt.alias(kept, edge, DerivedArt.peek<Int>(made, edge) ?: averageNow(made, 0.92f, 0f, 1f, 1f) ?: NO_AVERAGE)
+        }
+
+        private fun dominantNow(src: android.graphics.Bitmap): Int? = runCatching {
+            val b = src.readable()
             val n = 40
             val counts = HashMap<Int, IntArray>()
             for (j in 0 until n) for (i in 0 until n) {
@@ -610,7 +620,8 @@ internal class CaseLook(
             0xFF000000.toInt() or ((best[1] / best[0]) shl 16) or ((best[2] / best[0]) shl 8) or (best[3] / best[0])
         }.getOrNull()
 
-        private fun averageNow(b: android.graphics.Bitmap, l: Float, t: Float, r: Float, bt: Float): Int? = runCatching {
+        private fun averageNow(src: android.graphics.Bitmap, l: Float, t: Float, r: Float, bt: Float): Int? = runCatching {
+            val b = src.readable()
             val x0 = (l * b.width).toInt().coerceIn(0, b.width - 1); val y0 = (t * b.height).toInt().coerceIn(0, b.height - 1)
             val x1 = (r * b.width).toInt().coerceIn(x0 + 1, b.width); val y1 = (bt * b.height).toInt().coerceIn(y0 + 1, b.height)
             val nx = minOf(12, x1 - x0); val ny = minOf(24, y1 - y0)
@@ -624,6 +635,9 @@ internal class CaseLook(
         }.getOrNull()
     }
 }
+
+/** 929: a finished front or side for the graphics memory, with the colours its case takes from it read first. */
+internal fun onGpu(made: android.graphics.Bitmap): android.graphics.Bitmap = gpuPicture(made).also { CaseLook.carry(made, it) }
 
 /** Update 186: a keep case (DVD-style), a clear jewel case (CDs) or a cardboard box (cartridges). */
 internal const val CASE_KEEP = 0
@@ -1000,7 +1014,10 @@ internal object DerivedArt {
     private fun <T : Any> makeNamed(key: String, make: () -> T): T {
         misses++
         if (key.startsWith("drawn|") || key.startsWith("app|")) MainThreadPictures.note()
-        val v = make()
+        val made = make()
+        // (929, D137: a case side is finished here - into the graphics memory, see [gpuPicture].)
+        @Suppress("UNCHECKED_CAST")
+        val v = if (made is android.graphics.Bitmap && storeOf("n|$key") === sides) onGpu(made).also { if (it !== made && key.startsWith("caseSide|")) made.recycle() } as T else made
         storeOf("n|$key").put("n|$key", Entry(null, v, bytesOf(v, null)))
         return v
     }
@@ -1024,9 +1041,10 @@ internal object SmallFronts {
     fun plenty() { if (map.maxSize() < PLENTY) map.resize(PLENTY) }
     private const val PLENTY = 12 * 1024 * 1024
     /** Keeps [face] small (away from the screen's thread). */
-    fun note(key: String, face: android.graphics.Bitmap) {
-        if (map.get(key) != null || face.width <= 0 || face.height <= 0) return
+    fun note(key: String, picture: android.graphics.Bitmap) {
+        if (map.get(key) != null || picture.width <= 0 || picture.height <= 0) return
         runCatching {
+            val face = picture.readable()
             val w = minOf(W, face.width); val h = (w.toFloat() * face.height / face.width).toInt().coerceAtLeast(1)
             // (Half first, so it is not grainy.)
             val half = if (face.width >= w * 3) android.graphics.Bitmap.createScaledBitmap(face, w * 2, h * 2, true) else face

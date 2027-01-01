@@ -41,6 +41,20 @@ object RecapAchievements {
     private val raDate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
     private fun parse(d: String?): Long? = d?.let { runCatching { synchronized(raDate) { raDate.parse(it)?.time } }.getOrNull() }
 
+    /**
+     * 930: the achievements earned on each day ([localDay]) from [from] to [to]: RetroAchievements' own dates when an account is linked and answers,
+     * else the days Voltcap noticed them on ([PlayJournal]).
+     */
+    suspend fun byDay(context: Context, from: Long, to: Long): Map<Long, List<PlayCalendar.Unlock>> = withContext(Dispatchers.IO) {
+        val app = context.applicationContext
+        val creds = runCatching { RaCredentialsStore(app).load() }.getOrNull()
+        val ra = creds?.let { RetroAchievementsRepository(createRetroAchievementsApi()).fetchEarnedBetween(it.username, it.apiKey, from, to) }
+        if (ra != null) ra.distinctBy { it.AchievementID }.mapNotNull { a -> parse(a.Date)?.let { it to PlayCalendar.Unlock(RaBadges.url(a.BadgeName), a.Title) } }
+            .sortedBy { it.first }.groupBy({ localDay(it.first) }, { it.second })
+        else PlayJournal.between(app, from, to).filter { it.kind == PlayJournal.Kind.UNLOCK && it.count > 0 }.sortedBy { it.at }
+            .groupBy({ localDay(it.at) }, { e -> List(e.count) { i -> PlayCalendar.Unlock(e.badges.getOrNull(i), null) } }).mapValues { it.value.flatten() }
+    }
+
     suspend fun build(
         context: Context,
         period: YearRecap.Period,

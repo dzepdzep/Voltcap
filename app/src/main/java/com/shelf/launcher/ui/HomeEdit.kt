@@ -99,6 +99,8 @@ object HomeWidgets {
     /** 860: the game's trailer / gameplay clip on a card of its own, and the music player with its own place on a layout. */
     const val CLIP = "clip"
     const val PLAYER = "player"
+    /** 930: the days in a row and the last seven days; a tap opens the play calendar. */
+    const val STREAK = "streak"
 
     /** 860: the size of a part in a free place it found itself (PartSpots); a size of your own comes first. */
     internal val autoScale = mutableStateMapOf<String, Float>()
@@ -188,6 +190,7 @@ object HomeWidgets {
         CLIP -> "Game clip"
         PLAYER -> "Music player (its own place)"
         AWARD -> "Award badge"
+        STREAK -> "Play streak"
         LOGO_SGDB -> "Logo (SteamGridDB)"
         LOGO_RA -> "Logo (RetroAchievements)"
         else -> if (id.startsWith(LayoutParts.PREFIX)) LayoutParts.registered[id] ?: id.substringAfterLast(':') else baseId(id)
@@ -1059,7 +1062,9 @@ internal fun overlayChoices(layout: com.shelf.launcher.data.HomeLayout): List<Pa
         // Update 119.
         HomeWidgets.PROGRESS to "Achievement progress bar", HomeWidgets.AWARD to "Award badge",
         // 860.
-        HomeWidgets.CLIP to "Game clip", HomeWidgets.PLAYER to "Music player (its own place)"
+        HomeWidgets.CLIP to "Game clip", HomeWidgets.PLAYER to "Music player (its own place)",
+        // 930.
+        HomeWidgets.STREAK to "Play streak"
     )
     val rest = listOf(
         HomeWidgets.H_TITLE to "Title", HomeWidgets.H_LINE to "Continue line", HomeWidgets.H_STATS to "Stat boxes",

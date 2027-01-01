@@ -274,7 +274,7 @@ internal fun timelineFootRoom(fontScale: Float): Dp {
     }.dp
 }
 
-private val FOOT_PARTS = listOf(HomeWidgets.ACH to 142f, HomeWidgets.NEWS to 98f, HomeWidgets.DESC to 90f, HomeWidgets.PLAYER to 100f, HomeWidgets.PROGRESS to 50f, HomeWidgets.CLIP to 180f, HomeWidgets.AWARD to 70f)
+private val FOOT_PARTS = listOf(HomeWidgets.ACH to 142f, HomeWidgets.NEWS to 98f, HomeWidgets.DESC to 90f, HomeWidgets.PLAYER to 100f, HomeWidgets.PROGRESS to 50f, HomeWidgets.CLIP to 180f, HomeWidgets.AWARD to 70f, HomeWidgets.STREAK to 110f)
 
 /** One period: the time line and its dot in the gutter, the heading(s), and the row of games. */
 @Composable

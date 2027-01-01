@@ -1217,7 +1217,8 @@ internal object BoxCaseDraw {
     private val rect = android.graphics.RectF()
 
     /** The spine picture's average colour (a coarse grid of samples), for the case's own body colour on its sides and ends. */
-    fun average(b: android.graphics.Bitmap): Int {
+    fun average(src: android.graphics.Bitmap): Int {
+        val b = runCatching { src.readable() }.getOrDefault(src) // (929)
         if (b.width < 1 || b.height < 1) return 0xFF808080.toInt()
         var r = 0L; var g = 0L; var bl = 0L; var n = 0
         for (i in 0 until 6) for (j in 0 until 12) {

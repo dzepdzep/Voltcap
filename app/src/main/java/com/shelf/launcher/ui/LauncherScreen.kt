@@ -804,6 +804,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     val batteryWatchContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) { com.shelf.launcher.data.BatteryWatch.start(batteryWatchContext) }
     MuseumKeeper(uiState)
+    LaunchedEffect(CalendarDoor.ask) { if (CalendarDoor.ask) { CalendarDoor.ask = false; calendarFromStats = false; hubScreen = HubScreen.CALENDAR } }
     LaunchedEffect(MuseumDoor.ask) { if (MuseumDoor.ask) { MuseumDoor.ask = false; showMuseum = true } }
     LaunchedEffect(MuseumDoor.shut) { if (MuseumDoor.shut) { MuseumDoor.shut = false; showMuseum = false } }
     // Update 112: the animations follow the layout on screen (its own choices, Home › Animations › per layout).
@@ -2332,6 +2333,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             "voltcap:whattoplay" -> { showWhatToPlay = true; return "What to play: on the main screen" }
             "voltcap:museum" -> { showMuseum = true; return "Volt Museum: on the main screen" }
             "voltcap:stats" -> { hubScreen = HubScreen.STATS; return "Stats: on the main screen" }
+            "voltcap:calendar" -> { hubScreen = HubScreen.CALENDAR; return "Play calendar: on the main screen" }
             "voltcap:search" -> { showSearchBar = true; return "Search: on the main screen" }
             "voltcap:vsettings" -> { showSettings = true; return "Settings: on the main screen" }
             "voltcap:screensaver" -> screensaverOn = true
@@ -2485,7 +2487,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             state.nowPlaying,
                             onPlayPause = { viewModel.mediaPlayPause() },
                             onNext = { viewModel.mediaNext() },
-                            onPrevious = { viewModel.mediaPrevious() }
+                            onPrevious = { viewModel.mediaPrevious() }, onCalendar = { openFromSecond("voltcap:calendar") }
                         )
                         com.shelf.launcher.data.SecondPage.WALL -> {
                             val wallGames = remember(visibleGames, state.art, state.artOverrides) {
@@ -5155,6 +5157,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     onSeek = { viewModel.mediaSeekTo(it) }, width = w ?: PartSpots.PLAYER_W.dp
                                 )
                             }
+                            // 930: the days in a row, whatever game is in front.
+                            else if (part == HomeWidgets.STREAK) PartBackingBox(state.appearance.homeLayout) { HomeStreakPart(if (HomeEditState.active) null else ({ CalendarDoor.ask = true })) }
                             else if (focusedGame == null) Unit
                             else if (part == HomeWidgets.CLIP) HomeClipPart(focusedGame, clipShot, clipUrl,
                                 paused = com.shelf.launcher.data.BatterySaver.low || HomeIdle.rest || panelHold || clipCovered || homeCovered || HomeEditState.active ||
@@ -6308,8 +6312,19 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             games = state.games, playtime = state.playtime, completion = state.raCompletionById.values,
             appearance = state.appearance, onAppearanceChange = { viewModel.setAppearance(it) },
             statuses = state.playStatuses, onOpenRecap = { yearRecap = it },
-            onDismiss = { hubScreen = null }
+            onDismiss = { hubScreen = null }, onCalendar = { calendarFromStats = true; hubScreen = HubScreen.CALENDAR }
         )
+        // 930: what was played on which day. Opened from Stats it goes back there.
+        HubScreen.CALENDAR -> {
+            val lookedUp by viewModel.vaultArt.collectAsState()
+            PlayCalendarScreen(
+                games = state.games,
+                coverFor = { k -> state.artOverrides[k]?.cover ?: state.art[k]?.gridUrl ?: lookedUp[k] },
+                onNeedForeignCovers = { gs -> viewModel.loadVaultArt(gs) },
+                onOpenGame = { g -> calendarFromStats = false; hubScreen = null; openPicked(g) },
+                onDismiss = { hubScreen = if (calendarFromStats) HubScreen.STATS else null; calendarFromStats = false }
+            )
+        }
         null -> Unit
     }
     if (showMenu) {
@@ -6449,6 +6464,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     when (id) {
                         "voltcap:achievements" -> hubScreen = HubScreen.ACHIEVEMENTS // Update 419: always the full hub
                         "voltcap:stats" -> hubScreen = HubScreen.STATS
+                        "voltcap:calendar" -> hubScreen = HubScreen.CALENDAR
                         "voltcap:profile" -> hubScreen = HubScreen.PROFILE
                         "voltcap:spotify" -> MusicApps.playPause(shortcutsContext, state.nowPlaying?.isPlaying == true)
                         "voltcap:music" -> showSpotify = true
@@ -7964,7 +7980,8 @@ private fun gameWindowOptions(
             "Status: " + (state.playStatuses[g.stableKey]?.status?.let { "${it.glyph} ${it.label}" } ?: "none"), "Playing, finished, dropped or wishlist", onClick = go(onStatus)
         ))
         if (state.appearance.userCollections) add(WinOption("Collections", "Add it to one of your own lists", onClick = go(onCollections)))
-        if (isRom) {
+        val pinned = com.shelf.launcher.data.PinnedShortcuts.isShortcut(g)
+        if (isRom && !pinned) { // (931: a pinned game has no emulator and no file to match)
             add(WinOption("Emulator for ${com.shelf.launcher.data.ConsoleNames.label(g.platform)}", "Which app — and core — runs this console", onClick = go(onEmulator)))
             add(WinOption("Achievement matching", if (g.raGameId != null) "Hash, custom hash or game ID" else "Not linked yet — see why, or set a hash or ID", onClick = go(onMatching)))
             if (g.raGameId != null) add(WinOption("Refetch achievement icon", "Ask RetroAchievements again for its icon", onClick = go { viewModel.refetchRaIcon(g) }))
@@ -7974,6 +7991,7 @@ private fun gameWindowOptions(
             add(WinOption(if (ownIcon) "Use scraped art again" else "Use the app's icon as art") { g.packageName?.let { viewModel.toggleAppIconArt(it) } })
             val emu = g.packageName in uiState.emulatorPackages
             add(WinOption(if (emu) "Not an emulator" else "Mark as emulator") { g.packageName?.let { viewModel.toggleAppEmulator(it) } })
+            if (g.packageName == com.shelf.launcher.data.GameClients.PXPLAY) add(WinOption("Add a PS5 or PS4 game", "One game out of PXPlay becomes a game here and starts from here", onClick = go { PinShortcutActivity.addGame(context, g.packageName) }))
             add(WinOption("Hide from library", destructive = true, onClick = go { viewModel.hideApp(g) }))
             g.packageName?.let { pkg ->
                 add(WinOption("Uninstall", "Android asks you to confirm", destructive = true, onClick = go {
@@ -7987,7 +8005,7 @@ private fun gameWindowOptions(
         if (g.sourceType == com.shelf.launcher.data.SourceType.STEAM) {
             add(WinOption("Remove from library", destructive = true, onClick = go { g.steamAppId?.let(viewModel::removeSteamGame) }))
         }
-        if (com.shelf.launcher.data.PinnedShortcuts.isShortcut(g)) {
+        if (pinned) {
             add(WinOption("Remove shortcut", "Takes it out of Voltcap (the game stays in its app)", destructive = true, onClick = go { com.shelf.launcher.data.PinnedShortcuts.remove(context, g.stableKey) }))
         }
         // Last: the app's own Android settings (the app itself, or the emulator that runs the game).

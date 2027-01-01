@@ -1644,7 +1644,8 @@
    "hardware_918": "All, Right held 2 s: 81 to 99 % late, 50th 42 to 73 ms; qa-917 beside it 80 to 99 %, 40 to 77 ms.",
    "hardware_921": "All, Right held 2 s, 15 holds: 79 to 99 % late, 50th 42 to 77 ms.",
    "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122).",
-   "hardware_924": "held925.sh: all 98.95 % late, 64.8 ms, sync+upload 18.4; nodepth 25.7 %, nomirror 40.7 %, flat 58.0 %, nowarm 98.94 %, all2 97.85 %; Case flow 15.3 %."
+   "hardware_924": "held925.sh: all 98.95 % late, 64.8 ms, sync+upload 18.4; nodepth 25.7 %, nomirror 40.7 %, flat 58.0 %, nowarm 98.94 %, all2 97.85 %; Case flow 15.3 %.",
+   "attempt_929": "929: the Thor showed 18 ms of 'sync + upload' a frame, gone without the mirror or without the depth. Every spine, side and lying case is now handed to the graphics chip once as a fixed picture (immutable, HARDWARE) instead of a painted bitmap that may be sent again each frame, and spine-only cases no longer take a layer as wide as the whole case. CLOUD pictures before / after: the same but for finely smoothed edges. Whether it is faster is NOT KNOWN until held925.sh has run on the Thor (all against nogpu, HW-126)."
   },
   {
    "id": "D138",
@@ -12571,7 +12572,8 @@
    "hardware_918": "Right after five holds, 4 runs each, MB: qa-917 403, 431, 576, 659 (average 517); qa-918 402, 513, 518, 677 (average 528). A minute later 352 to 375 in all eight. Native Heap swings with the clearing of pictures; the 113 MB of the first measurement lie inside one build's own swing.",
    "hardware_921": "Right after five holds, three runs, MB: 623, 567, 489 (average 560; qa-918 average 528, qa-917 517); a minute later 368, 364, 368.",
    "investigation_925": "CLOUD, whole home drawn with Right held, runs in turns: one console 13.1 / 7.1 / 5.9 ms and All 9.6 / 6.9 / 5.7 ms a frame, so the app's own work there is the same in both; no picture is made on the screen's thread. The cause is NOT found. tools/qa/device/held925.sh + framestats.py --stages name the slow part of a frame on the Thor, one thing switched off at a time (HW-122).",
-   "hardware_924": "Right after the held modes, MB: all 426, one 407, nomirror 481, nodepth 383, nowarm 400, flat 408, flow 531, all2 510."
+   "hardware_924": "Right after the held modes, MB: all 426, one 407, nomirror 481, nodepth 383, nowarm 400, flat 408, flow 531, all2 510.",
+   "attempt_929": "929: the Thor showed 18 ms of 'sync + upload' a frame, gone without the mirror or without the depth. Every spine, side and lying case is now handed to the graphics chip once as a fixed picture (immutable, HARDWARE) instead of a painted bitmap that may be sent again each frame, and spine-only cases no longer take a layer as wide as the whole case. CLOUD pictures before / after: the same but for finely smoothed edges. Whether it is faster is NOT KNOWN until held925.sh has run on the Thor (all against nogpu, HW-126)."
   },
   {
    "id": "D966",
@@ -12907,13 +12909,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (929), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-924-c4f3442, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-924/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StatsContent.kt"
    ],
-   "fix": "none yet"
+   "fix": "929: the empty card keeps the same gap as the cards above it."
   },
   {
    "id": "D996",
@@ -12921,14 +12923,27 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in code (929), to be checked on the Thor",
    "found": "1 Jan 2027, AYN Thor, qa-924-c4f3442, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20270101-924/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondScreenHome.kt",
     "app/src/main/java/com/shelf/launcher/ui/LyricsStage.kt"
    ],
-   "fix": "none yet"
+   "fix": "929: the Lyrics stage shows MusicNothingYet too (sign, line, the key to the players) and no beat status without a song."
+  },
+  {
+   "id": "D997",
+   "title": "Widget Board, Add a widget: a widget whose settings page isn't open to other apps landed on the board without having been set up",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (931)",
+   "found": "1 Jan 2027, reading the code for the PXPlay games",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PinShortcutActivity.kt"
+   ],
+   "fix": "931: Android's widget host opens the settings page (startAppWidgetConfigureActivityForResult) instead of an intent of Voltcap's own; cancelled leaves nothing behind."
   }
  ]
 }

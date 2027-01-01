@@ -1006,6 +1006,7 @@ internal object SettingsIndex {
         // Update 837 (D645): settings the search did not know by the name on their own row.
         E("ROM folders", "Library", null, "lib_games", "Your games"),
         E("Steam games", "Library", null, "lib_games", "Your games"),
+        E("PXPlay games", "Library", null, "lib_games", "Your games"),
         E("Apps in your library", "Library", null, "lib_games", "Your games"),
         E("Android games or apps?", "Library", null, "lib_games", "Your games"),
         E("Shortcuts", "Library", null, "lib_games", "Your games"),

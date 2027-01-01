@@ -30,7 +30,8 @@ internal object HomePartsQuick {
     /** The parts with a switch, in the order shown. */
     val list = listOf(
         HomeWidgets.NEWS to "News", HomeWidgets.ACH to "Achievements", HomeWidgets.CLIP to "Game clip", HomeWidgets.PLAYER to "Music player",
-        HomeWidgets.LOGO to "Game logo", HomeWidgets.DESC to "Description", HomeWidgets.PROGRESS to "Progress bar", HomeWidgets.AWARD to "Award"
+        HomeWidgets.LOGO to "Game logo", HomeWidgets.DESC to "Description", HomeWidgets.PROGRESS to "Progress bar", HomeWidgets.AWARD to "Award",
+        HomeWidgets.STREAK to "Play streak"
     )
 
     /** The parts of [layout] that find their place themselves: switched on here or by a preset, and never moved by you. */

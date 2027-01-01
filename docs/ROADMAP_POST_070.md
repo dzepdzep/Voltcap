@@ -128,7 +128,7 @@ Plan (documented surfaces only, no coordinate automation, no private APIs):
    Spike: list PXPlay's AppWidgetProviderInfo on a QA handheld (dumpsys appwidget), bind one in the QA app, fire it.
 3. Show each pinned PXPlay game as a PS5 game (existing PS5 platform, artwork, category) - one record per game, the PXPlay app
    entry and existing PS5 entries kept.
-State: NOT STARTED (research only; re-checked 2 Dec 2026: the 9.0.0 notes confirm per-game widgets that open the game on the selected
+**State 1 Jan 2027: BUILT in update 931 (owner asked again), by way 2, NOT TESTED with a real PXPlay (HW-127).** Earlier: NOT STARTED (research only; re-checked 2 Dec 2026: the 9.0.0 notes confirm per-game widgets that open the game on the selected
 console and "improved widget launch handling"; still no documented Android intent). Needs PXPlay 9.x on a QA handheld and the owner's
 console pairing (owner step).
 

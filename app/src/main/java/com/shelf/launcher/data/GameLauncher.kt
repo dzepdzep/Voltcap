@@ -97,6 +97,7 @@ object GameLauncher {
         if (com.shelf.launcher.ui.TestHooks.interceptLaunch("launcher.game", game.stableKey)) {
             // (native runtimes, hardware launch validation: the isolated QA app never starts a game - it logs the exact intent it would
             // have sent, so a person can replay that intent with `am start` and prove the chain without the QA app launching anything)
+            PinnedShortcuts.widgetPlan(context, game)?.let { android.util.Log.e("VoltcapQA", "LAUNCH planned $it") }
             if (game.sourceType == SourceType.ROM) runCatching {
                 plannedRomIntents(context, game, config, romRoot).forEachIndexed { i, it -> android.util.Log.e("VoltcapQA", "LAUNCH planned[$i] ${describeIntent(it)}") }
             }

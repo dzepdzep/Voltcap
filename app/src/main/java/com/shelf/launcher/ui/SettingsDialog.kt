@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Wallpaper
@@ -798,6 +799,8 @@ fun SettingsDialog(
                                     }
                                 }
                                 "Stats" -> Column {
+                                    CalendarCard { CalendarDoor.ask = true } // (930)
+                                    Spacer(Modifier.height(12.dp))
                                     RecapsCard(onOpenYearRecap)
                                     Spacer(Modifier.height(12.dp))
                                     StatsContent(
@@ -2381,10 +2384,14 @@ private fun LibraryContent(
     onAppsAlwaysUseIcons: (Boolean) -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("LibraryContent")
+    val c = LocalContext.current
+    val pxplay = remember { runCatching { c.packageManager.getApplicationInfo(com.shelf.launcher.data.GameClients.PXPLAY, 0) }.isSuccess }
     SettingsHeading("Games")
     SettingsGrid {
         item { m -> ActionCard(Icons.Filled.Folder, "ROM folders", "Choose a folder and scan for games", onOpenRomLibrary, m) }
         item { m -> ActionCard(Icons.Filled.VideogameAsset, "Steam games", "Games launched through GameNative", onOpenSteamGames, m) }
+        // 931: PS5 / PS4 games out of PXPlay, each its own game here.
+        item { m -> ActionCard(Icons.Filled.Cast, "PXPlay games", if (pxplay) "Add a PS5 or PS4 game that starts straight from Voltcap" else "PS5 and PS4 games from the PXPlay app, started from here", { PinShortcutActivity.addGame(c, com.shelf.launcher.data.GameClients.PXPLAY) }, m) }
     }
     SettingsHeading("Apps")
     SettingsGrid {

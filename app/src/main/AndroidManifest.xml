@@ -240,6 +240,10 @@
             <intent-filter>
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
             </intent-filter>
+            <!-- 931: and widgets: PXPlay offers a single PS5 game that way. -->
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />
+            </intent-filter>
         </activity>
         <!-- Quick Settings: the volume mixer (volume per app). -->
         <service

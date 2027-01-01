@@ -392,6 +392,7 @@ internal fun builtinIcon(id: String?): androidx.compose.ui.graphics.vector.Image
     in R1_IDS -> R1Shortcut.icon(id)
     "voltcap:achievements" -> androidx.compose.material.icons.Icons.Filled.EmojiEvents
     "voltcap:stats" -> androidx.compose.material.icons.Icons.Filled.BarChart
+    "voltcap:calendar" -> androidx.compose.material.icons.Icons.Filled.CalendarMonth
     "voltcap:spotify" -> androidx.compose.material.icons.Icons.Filled.PlayCircle
     "voltcap:music" -> androidx.compose.material.icons.Icons.Filled.MusicNote
     "voltcap:saves" -> androidx.compose.material.icons.Icons.Filled.SdCard

@@ -53,7 +53,7 @@ import com.shelf.launcher.ui.theme.ShelfTheme
  *  - Stats: play time, streaks, weeks, consoles and the recaps.
  *  - Profile: the RetroAchievements profile, awards, friends and Achievement of the Week.
  */
-internal enum class HubScreen { ACHIEVEMENTS, STATS, PROFILE }
+internal enum class HubScreen { ACHIEVEMENTS, STATS, PROFILE, CALENDAR }
 
 private enum class AchTab(val label: String) { GAMES("Games"), NEAR("Near completion"), TIMELINE("Timeline") }
 
@@ -352,13 +352,16 @@ internal fun StatsScreen(
     onOpenRecap: (com.shelf.launcher.data.YearRecap.Period) -> Unit,
     onDismiss: () -> Unit,
     onShown: () -> Unit = {},
-    coverFor: ((Game) -> String?)? = null
+    coverFor: ((Game) -> String?)? = null,
+    /** 930: the play calendar. */
+    onCalendar: (() -> Unit)? = null
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onShown() }
     ShelfDialog(
         icon = Icons.Filled.BarChart, title = "Stats", subtitle = "How much you play",
         onDismiss = onDismiss, widthFraction = 0.92f, maxContentHeightFraction = 0.74f
     ) {
+        if (onCalendar != null) { CalendarCard(onCalendar); Spacer(Modifier.height(12.dp)) }
         RecapsCard(onOpenRecap)
         Spacer(Modifier.height(12.dp))
         StatsContent(

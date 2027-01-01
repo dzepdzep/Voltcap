@@ -44,7 +44,7 @@ class Batch488Test {
         val s = src("CoverCases.kt")
         assertTrue(s.contains("low != null -> SpineCache.Titled(false, low)"))
         assertTrue(s.indexOf("low != null -> SpineCache.Titled(false, low)") < s.indexOf("else -> SpineCache.Titled(false, SpineCache.peekUntitled(res, landscape))"))
-        assertEquals(2, Regex("keepLow\\(key, out\\)").findAll(s).count())
+        assertEquals(2, Regex("keepLow\\(key, made\\)").findAll(s).count())
     }
 
     @Test fun stacksSpacingRebuildsTheGeometry() {

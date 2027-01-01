@@ -31,6 +31,8 @@ internal class LauncherUiFlags(viewModel: LauncherViewModel, context: Context, i
     var showSaveExplorer by mutableStateOf(false)
     /** Achievements / Stats / Profile, each on its own screen (not inside Settings). */
     var hubScreen by mutableStateOf<HubScreen?>(null)
+    /** 930: the play calendar was opened from Stats: closing it goes back there. */
+    var calendarFromStats by mutableStateOf(false)
     /** Hero carousel: which info page (◀ ▶) is showing; kept when the game changes. */
     var heroPage by mutableStateOf(0)
     var showShortcuts by mutableStateOf(false)

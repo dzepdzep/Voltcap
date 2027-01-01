@@ -365,6 +365,22 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-127 Update 931, games out of PXPlay (LEVEL 1, QA app) - OPEN - needs the build after qa-924 and PXPlay 9 on the handheld (the owner's own, paired with the console)
+Reading only first: `adb -s <serial> shell dumpsys package psplay.grill.com | grep versionName` and `adb -s <serial> shell dumpsys appwidget | grep -i -A12 psplay` (which widgets it has, their size, a configure page). Not installed: write NOT TESTED, install nothing.
+1. QA app > Settings > Library > "PXPlay games". Android asks once whether Voltcap may show widgets; then PXPlay's own page to pick the game (the owner picks: it is their account). Note every screen in between and which of PXPlay's widgets is the one for a game.
+2. "Is this the game?" shows the game's name (or "Which game is it?" and the name is typed). Add: a PlayStation 5 game in the QA library, with cover and story after a moment. Its window has no "Emulator for" and no "Achievement matching", and has "Remove shortcut".
+3. Play in the QA app is blocked on purpose: `adb logcat -d | grep "LAUNCH planned widget"` names the key it would press; it must be about as large as the whole widget, not "none". PXPlay itself is not started by the check. Whether the press starts the game on the console shows only in the published app.
+4. Cancel in PXPlay's page, and B on each card: nothing added, no second widget in `dumpsys appwidget`.
+5. Settings > Second screen tools > Add a widget (any app): lands on the Widget Board as before (D997).
+
+### HW-126 Updates 929 and 930 (LEVEL 1, QA app) - OPEN - needs a build after qa-924
+1. **Case stacks with Right held (D137, D965), FIRST:** `tools/qa/device/held925.sh` with the modes `all` and `nogpu`, in turns, three times each: `nogpu` is the old way in the same build. Late frames, "sync + upload" and memory of both. One number alone says nothing, only the pair does.
+2. Case stacks, Case flow, Game shelf: the cases look as before (no blur, no wrong colours, no blank spine), also after Settings and back and after a theme change.
+3. **Play calendar:** `voltcap_test_playfix on`, then Stats > the flame card (or `--es voltcap_test_calendar on`). D-pad: a day; L1 / R1 and L2 / R2: a month; Y: today; A: that day's games, A again: the game's window; B goes back step by step. Touch: a day, a swipe for the month. Popclip on it. `voltcap_test_playfix off`, no play time at all: the calm empty page.
+4. Edit Home > + Add > "Play streak" in Voltcap row and Tiles: whole, not on other text, a tap opens the calendar; take it out again.
+5. Lower screen > Widgets > Edit > "Play calendar" in its three sizes; a press opens the calendar on the main screen. Take it off again.
+6. Stats without play time: a gap above the card (D995). Lower screen, Music with nothing playing: sign, line and key (D996).
+
 ### HW-125 Update 928, long explanations (LEVEL 1, QA app) - OPEN - needs a build after qa-924
 1. Settings > Home > Layout options in Arcade cabinets, Cube menu, Case stacks: one sentence and "More". By the pad: Down reaches More, A opens it, the page does not jump, Down goes on to the first option. By touch: one tap.
 2. Settings > Home > Move & resize: the buttons as small pictures, whole; with a finger they are not there.

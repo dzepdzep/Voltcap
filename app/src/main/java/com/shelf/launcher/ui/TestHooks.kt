@@ -426,7 +426,7 @@ internal object TestHooks {
         // Update 467: `--es voltcap_test_clip <tag>` — every control / text and how much of it shows, into
         // <external files>/qa_clip/<tag>.json (QaClip; tools/qa/tools/geomcheck.py --clip). Optional `--ei voltcap_test_clip_ms`.
         intent?.getStringExtra("voltcap_test_clip")?.let { if (enabled(context)) QaClip.request(context, it, (intent.getIntExtra("voltcap_test_clip_ms", 700)).toLong()) }
-        intent?.getStringExtra("voltcap_test_warm")?.let { if (enabled(context)) warmMode = it }
+        intent?.getStringExtra("voltcap_test_warm")?.let { if (enabled(context)) { if (it != warmMode && (it == "nogpu" || warmMode == "nogpu")) DerivedArt.clear(); warmMode = it } } // (929: nogpu = finished case pictures stay out of the graphics memory)
         intent?.getStringExtra("voltcap_test_badgewarm")?.let { v -> if (enabled(context)) BadgeWarm.enabled = v != "off" }
         // Update 503: `--es voltcap_test_artfix "delay=800"|off` — late-arriving fixture art + achievements, QA app only (QaArtFixture.kt).
         // Hardware QA, 12 Nov: `--es voltcap_test_scanfix on|off` - session-only scanned spines / fronts for the fixture games (QaArtFixture.scans).
@@ -613,6 +613,8 @@ internal object TestHooks {
             panelHold.value = intent.getBooleanExtra("voltcap_test_panelhold", true)
             android.util.Log.e("VoltcapQA", "panelhold=${panelHold.value}")
         }
+        // 930: `--es voltcap_test_calendar on`: the play calendar, as its shortcut opens it (QA).
+        if (intent?.getStringExtra("voltcap_test_calendar") == "on" && enabled(context)) CalendarDoor.ask = true
         intent?.getStringExtra("voltcap_test_museum_quality")?.let { v -> if (enabled(context)) museumQuality.value = com.shelf.launcher.data.Features.MuseumQuality.values().firstOrNull { it.name == v } }
         if (intent?.hasExtra("voltcap_test_museum") == true && enabled(context)) {
             museum.intValue = intent.getIntExtra("voltcap_test_museum", 0).coerceIn(0, 200)

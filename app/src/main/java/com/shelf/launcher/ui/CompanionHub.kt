@@ -224,7 +224,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                             state.nowPlaying,
                             onPlayPause = { vm.mediaPlayPause() },
                             onNext = { vm.mediaNext() },
-                            onPrevious = { vm.mediaPrevious() }
+                            onPrevious = { vm.mediaPrevious() }, onCalendar = { ask("voltcap:calendar") }
                         )
                         com.shelf.launcher.data.SecondPage.MAGNIFIER -> MagnifierPage(Modifier.fillMaxSize())
                         com.shelf.launcher.data.SecondPage.WALL -> {
