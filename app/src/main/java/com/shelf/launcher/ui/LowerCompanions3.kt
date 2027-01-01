@@ -55,7 +55,8 @@ internal fun CGameRows(
 ) {
     val leadW = (26f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
     val valueW = (88f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
-    if (order.isEmpty()) Box(modifier.padding(8.dp)) { LowerText(empty, look.muted, 13f, look, lines = 3) }
+    if (order.isEmpty() && rest) LowerNothing(c, look, empty, modifier)
+    else if (order.isEmpty()) Box(modifier.padding(8.dp)) { LowerText(empty, look.muted, 13f, look, lines = 3) }
     else CList(order.size, LOWER_ROW_DP.dp, modifier, upTo = LOWER_ROW_HIGH, rest = if (rest) { { LowerRest(c, look, it) } } else null) { n ->
         order[n].let { i ->
             val game = c.games[i]
@@ -222,7 +223,7 @@ internal fun CCharts(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Column(Modifier.weight(0.6f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CGameRows(c, look, "lh-top", order,
                     when (kind) { LowerChart.MOST -> "Nothing played here yet."; LowerChart.RECENT -> "Nothing played here yet."; LowerChart.FAVORITE -> "No favorites here yet. The star adds one." },
-                    Modifier.fillMaxWidth().weight(1f), lead = { n, _ -> "${n + 1}" },
+                    Modifier.fillMaxWidth().weight(1f), rest = true, lead = { n, _ -> "${n + 1}" },
                     value = { game ->
                         when (kind) {
                             LowerChart.RECENT -> lowerAgo(now - (c.lastPlayed(game) ?: now))
@@ -279,7 +280,7 @@ internal fun CSleeve(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.54f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption(if (tracks.isEmpty()) "Track list" else "Track list - ${tracks.count { it.earned() }} of ${tracks.size} played through", look, Modifier.padding(horizontal = 8.dp))
-                if (tracks.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText(lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), look.muted, 13f, look, lines = 2) }
+                if (tracks.isEmpty()) LowerNothing(c, look, lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading), Modifier.fillMaxWidth().weight(1f))
                 else CList(tracks.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
                     tracks[n].let { t ->
                         CRow(look, "lh-track-$n", "Track ${lowerTrackNo(n, tracks.size)}: ${t.title.orEmpty()}", onClick = { c.actions.achievements(g) }) { ink, look ->
@@ -312,7 +313,9 @@ internal fun CQueue(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
     val now = remember(keys, c.state.lastPlayedAt) { System.currentTimeMillis() }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(6.dp)) {
+            // (849: nothing to continue yet: the game you're on instead of an empty box)
+            if (resume.isEmpty()) LowerMore(c, g, look, Modifier.weight(1f).fillMaxHeight())
+            else Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("Continue", look, Modifier.padding(horizontal = 8.dp))
                 CGameRows(c, look, "lh-resume", resume, "Nothing played here yet.", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" }, value = { lowerAgo(now - (c.lastPlayed(it) ?: now)) })
             }

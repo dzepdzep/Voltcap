@@ -87,7 +87,7 @@ internal class Companion838RoboTest {
     private val art = if (File(artDir, "box_Chrono_Trigger.png").exists())
         games.indices.associate { i -> games[i].stableKey to GameArt(gridUrl = f("box", lib[i].third), heroUrl = f("sna", lib[i].third)) } else emptyMap()
 
-    private class Shot(val layout: HomeLayout, val w: Dp, val h: Dp, val font: Float, val focus: String, val name: String, val music: Boolean = false)
+    private class Shot(val layout: HomeLayout, val w: Dp, val h: Dp, val font: Float, val focus: String, val name: String, val music: Boolean = false, val new: Boolean = false)
     private var shot by mutableStateOf<Shot?>(null)
     private var host: android.view.View? = null
     private var playWord = ""
@@ -121,7 +121,7 @@ internal class Companion838RoboTest {
                 "Every town has its own story, every dungeon its own trick, and the road between them is never as short as it looks on the map.",
             2001, 91, 34, listOf("Role-playing", "Adventure"), "Studio North", 14.0, 24.5, 41.0, metacritic = 88, publisher = "Harbor Games"
         )
-        return LauncherUiState(
+        val full = LauncherUiState(
             games = games, focusedIndex = sorted.indexOf(fg), appearance = AppearanceSettings(homeLayout = s.layout), art = art,
             playtime = mapOf(fg.stableKey to 12_000_000L, key("Chrono Trigger") to 80_000_000L, key("Super Metroid") to 30_000_000L, key("Advance Wars") to 4_000_000L),
             lastPlayedAt = mapOf(fg.stableKey to now - 5 * day, key("Chrono Trigger") to now - 40 * day, key("Super Metroid") to now - day, key("Advance Wars") to now - 300 * day),
@@ -129,6 +129,8 @@ internal class Companion838RoboTest {
             raAchievementDetails = mapOf(fg.stableKey to ach), favorites = setOf(sorted[1].stableKey, key("Chrono Trigger")), metadata = mapOf(fg.stableKey to meta),
             nowPlaying = if (s.music) NowPlaying("A long song title that goes on for a while", "The Band", "com.example.music", true, album = "The Album", durationMs = 225_000L, positionMs = 60_000L) else null
         )
+        // (849: a library nobody has played in yet, a game without achievements)
+        return if (!s.new) full else full.copy(playtime = emptyMap(), lastPlayedAt = emptyMap(), raAchievementDetails = emptyMap(), favorites = emptySet())
     }
 
     private fun actions() = StyleActions(
@@ -303,6 +305,26 @@ internal class Companion838RoboTest {
         assertTrue(lowerKeysTakeIcons(listOf("Details", "Search"), listOf(11f, 10f), 260f, 1f)); assertFalse(lowerKeysTakeIcons(listOf("Details", "Achievements"), listOf(11f, 16f), 200f, 1f))
         assertEquals("In sync", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 0L, 0L)); assertEquals("Not set up for this game", lowerSyncWord(null, 0L, 0L))
         assertEquals("In sync - 3 days ago", lowerSyncWord(com.shelf.launcher.data.SyncState.SYNCED, 5L, 3 * day))
+    }
+
+    /** 849: nothing played, no achievements, no favorites: every lower screen is whole there too, and its lists don't stand empty. */
+    @Test fun aNewLibraryIsNotAnEmptyPage() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        val only = pictures?.split(Regex("[ ,]+"))?.filter { it.isNotBlank() && it != "1" }?.toSet().orEmpty()
+        val bad = ArrayList<String>()
+        for (l in halves) {
+            if (only.isNotEmpty() && l.name !in only) continue
+            for (font in listOf(1f, 1.3f)) {
+                val s = Shot(l, sizes[0].first, sizes[0].second, font, star, "${l}_new_x${if (font == 1f) "10" else "13"}", new = true)
+                shot = s
+                if (pictures != null) settleLoads() else frames(12)
+                bad += faults(s.name, sizes[0].first, sizes[0].second, star)
+                if (buttons().size < 7) bad += "${s.name}: only ${buttons().size} keys"
+                if (pictures != null) save(s)
+            }
+        }
+        assertTrue(bad.take(40).joinToString("\n"), bad.isEmpty())
     }
 
     @Test fun everyCompanionIsWholeOnTheLowerScreen() {

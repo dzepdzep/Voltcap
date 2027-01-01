@@ -1,3 +1,11 @@
+# Update 849 - the lower screen of a new library, and of games without achievements (second-screen line, 1 Jan 2027)
+Owner's wish: keep improving the second screen. 47 lower screens drawn with a library nobody has played in yet: nine were a line of text in an empty box.
+- Night and Rental shop (charts), Arcade (high scores), Timeline, Arctic, Record crate: their words, and under them the covers of games to begin with, in one to three rows (`LowerNothing`, `lowerRestGrid`).
+- Resume and Hero tiles: with nothing to continue the game you're on stands there (picture, story, critics) instead of an empty "Continue".
+- Terminal and Green Core: covers of games not played yet under the commands, until something was started.
+- Pocket Quest: covers under a short quest log. Cards: the card to go for under the binder; a game without achievements shows its pictures there.
+- Files: ui/LowerMore.kt, LowerCompanions.kt, LowerCompanions2.kt, LowerCompanions3.kt. Tests: Companion838RoboTest.aNewLibraryIsNotAnEmptyPage (every layout, two text sizes), Continue844RoboTest. CLOUD RENDER; on hardware NOT TESTED (HW-61 step 18).
+
 # Update 848 (1 Jan 2027, cloud session, `claude/sleepy-darwin-fo12qy`; NOT merged, NOT released) - a fuller lower screen; the Thor's results of qa-847
 Owner: "keep improving the 2nd screen". CLOUD RENDER; no handheld yet (HW-61 step 17).
 - **Cinema's lower screen:** the song with its cover (a record without one), its bar and keys on top; under it the game goes on in pictures, with what to earn next and how long the story still is. Without music that is the whole page. It was an empty page with a note in the middle.

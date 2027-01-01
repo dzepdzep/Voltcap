@@ -199,6 +199,19 @@ internal fun lowerUntried(keys: List<String>, lastPlayed: Map<String, Long>): Pa
 /** The least room the covers under a short list are worth, dp. */
 internal const val LOWER_REST_DP = 112f
 
+/**
+ * 848 / 849 (pure, dp): covers beside each other (three at least), their height, and their rows: a second and a third one where they fit, a little
+ * smaller (to four fifths) where they nearly do.
+ */
+internal fun lowerRestGrid(w: Float, h: Float): Triple<Int, Float, Int> {
+    val n = lowerFit(w, minOf(h, 132f) * 0.72f, 6f).coerceAtLeast(3)
+    val high = minOf(h, 132f, (w - 6f * (n - 1)) / n / 0.72f)
+    val rows = ((h + 6f) / (high + 6f)).toInt().coerceIn(1, 3)
+    if (rows == 3) return Triple(n, high, rows)
+    val small = (h - 6f * rows) / (rows + 1)
+    return if (small >= high * 0.8f) Triple(lowerFit(w, small * 0.72f, 6f).coerceAtLeast(3), small, rows + 1) else Triple(n, high, rows)
+}
+
 /** 848: what stands in the room a short list leaves: covers of the category's games you haven't tried, as many as fit whole. A tap goes to one. */
 @Composable
 internal fun LowerRest(c: StyleCtx, look: LowerLook, modifier: Modifier) {
@@ -209,12 +222,24 @@ internal fun LowerRest(c: StyleCtx, look: LowerLook, modifier: Modifier) {
         Spacer(Modifier.height(4.dp))
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             // (three beside each other at least, a little smaller where the list is narrow)
-            val n = lowerFit(maxWidth.value, minOf(maxHeight, 132.dp).value * 0.72f, 6f).coerceAtLeast(3)
-            val itemW = minOf(maxHeight * 0.72f, 132.dp * 0.72f, (maxWidth - 6.dp * (n - 1)) / n); val itemH = itemW / 0.72f
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (i in order.take(n)) LowerTile(c, look, i, false, Modifier.width(itemW).height(itemH), id = "lh-rest-$i")
+            val (n, high, rows) = lowerRestGrid(maxWidth.value, maxHeight.value)
+            val itemH = high.dp; val itemW = itemH * 0.72f
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (line in order.take(n * rows).chunked(n)) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (i in line) LowerTile(c, look, i, false, Modifier.width(itemW).height(itemH), id = "lh-rest-$i")
+                }
             }
         }
+    }
+}
+
+/** 849: a list with nothing in it yet: its words, and under them the covers of games to begin with - it was one line in an empty box. */
+@Composable
+internal fun LowerNothing(c: StyleCtx, look: LowerLook, words: String, modifier: Modifier) = BoxWithConstraints(modifier) {
+    val high = maxHeight >= (LOWER_REST_DP + 70f).dp
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.padding(8.dp)) { LowerText(words, look.muted, 13f, look, lines = 3) }
+        if (high) LowerRest(c, look, Modifier.fillMaxWidth().weight(1f))
     }
 }
 

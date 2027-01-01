@@ -112,6 +112,15 @@ internal class Continue844RoboTest {
         assertTrue(lowerUnderLetter(emptyList(), 0, 3).isEmpty())
     }
 
+    /** 849: one, two or three rows of covers, always inside the room, three beside each other at least. */
+    @Test fun theCoversFillTheRoomUnderAList() {
+        for (w in listOf(180f, 240f, 300f, 520f)) for (h in 60..420 step 7) {
+            val (n, high, rows) = lowerRestGrid(w, h.toFloat())
+            assertTrue("$w x $h: $n x $rows of $high", n >= 3 && rows in 1..3 && rows * high + (rows - 1) * 6f <= h + 0.1f && n * high * 0.72f + (n - 1) * 6f <= w + 0.1f)
+        }
+        assertEquals(1, lowerRestGrid(280f, 120f).third); assertEquals("nearly two: two", 2, lowerRestGrid(280f, 232f).third)
+    }
+
     /** 848: what stands under a short list: games not played yet, else the ones left alone longest; it doesn't depend on the one you're on, so nothing moves when you pick one. */
     @Test fun whatStandsUnderAShortList() {
         val keys = listOf("a", "b", "c", "d")

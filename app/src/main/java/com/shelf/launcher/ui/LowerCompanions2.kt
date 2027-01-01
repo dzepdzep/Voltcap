@@ -438,7 +438,7 @@ internal fun CQuests(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                 CCaption("Quest log - $done of ${quests.size} done", look, Modifier.padding(horizontal = 8.dp))
                 // (two lines to a quest: the row grows with the text size, so the second is never cut)
                 val rowH = (4f + 40f * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).dp
-                CList(quests.size, rowH, Modifier.fillMaxWidth().weight(1f)) { n ->
+                CList(quests.size, rowH, Modifier.fillMaxWidth().weight(1f), rest = { LowerRest(c, look, it) }) { n ->
                     quests[n].let { q ->
                         CRow(look, "lh-quest-$n", "Quest: ${q.title}", rowHeight = rowH, // (842, D625: only "start this game once" starts it; the hours played open its details - a tap to read one started the game)
                             onClick = { if (q.achievement) c.actions.achievements(g) else if (q.starts) c.actions.play(g) else c.actions.open() }) { ink, look ->
@@ -479,13 +479,17 @@ internal fun CBinder(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Column(Modifier.weight(1f).fillMaxHeight().cPlate(look).padding(10.dp)) {
                 CCaption(if (cards.isEmpty()) lowerNoAchievements(c.progress(g), g.stableKey in c.state.raAchievementDetailsLoading) else "Collected $have of ${cards.size} cards", look)
                 Spacer(Modifier.height(4.dp))
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                // (849: a game without achievements left the whole binder empty: it goes on in pictures there)
+                if (cards.isEmpty()) CShow(c, g, look, Modifier.fillMaxWidth().weight(1f))
+                else BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     val gap = 6f
                     val cardW = lowerCardWidth(maxWidth.value, maxHeight.value, cards.size, gap)
                     val cardH = cardW / 0.78f
                     val cols = lowerFit(maxWidth.value, cardW, gap)
                     val rows = lowerFit(maxHeight.value, cardH, gap)
                     val shown = cards.take(cols * rows)
+                    val next = remember(list) { lowerNextTrophy(list) }
+                    val under = maxHeight.value - (shown.size + cols - 1) / cols * (cardH + gap)
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap.dp)) {
                         for ((r, line) in shown.chunked(cols).withIndex()) Row(horizontalArrangement = Arrangement.spacedBy(gap.dp)) {
                             for ((k, a) in line.withIndex()) {
@@ -506,6 +510,8 @@ internal fun CBinder(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
                                 }
                             }
                         }
+                        // (849: the card to go for, in the room under them)
+                        if (next != null && under >= 56f) LowerWholeRows(Modifier.fillMaxWidth().weight(1f)) { LowerNext(next, look) }
                     }
                 }
             }
@@ -548,16 +554,17 @@ internal fun CConsole(c: StyleCtx, g: Game, look: LowerLook) {
             )
             val keysH = (LOWER_KEY + 6.dp) * lines.size
             val order = remember(c.games, c.state.lastPlayedAt) { lowerHistory(c.games.map { it.stableKey }, c.state.lastPlayedAt) }
-            val log = maxHeight - keysH >= 90.dp && order.isNotEmpty()
+            val log = maxHeight - keysH >= (if (order.isEmpty()) LOWER_REST_DP + 24f else 90f).dp
             Column(Modifier.fillMaxSize()) {
                 CList(lines.size, LOWER_KEY + 6.dp, if (log) Modifier.fillMaxWidth().height(keysH) else Modifier.fillMaxSize()) { n -> Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (k in lines[n]) LowerKey(look, k.id, k.label, Modifier.weight(1f), primary = k.primary, picked = k.picked, desc = k.desc, onClick = k.run)
                 } }
                 // (844: what ran last, in the room under the commands)
                 if (log) Column(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp).cPlate(look).padding(6.dp)) {
-                    CCaption("> last started", look, Modifier.padding(horizontal = 8.dp))
+                    if (order.isEmpty()) LowerRest(c, look, Modifier.fillMaxWidth().weight(1f)) // (849: nothing ran yet: what could)
+                    else CCaption("> last started", look, Modifier.padding(horizontal = 8.dp))
                     val now = remember(order) { System.currentTimeMillis() }
-                    CGameRows(c, look, "lh-log", order, "", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" }, value = { lowerAgo(now - (c.lastPlayed(it) ?: now)) })
+                    if (order.isNotEmpty()) CGameRows(c, look, "lh-log", order, "", Modifier.fillMaxWidth().weight(1f), lead = { _, _ -> "" }, value = { lowerAgo(now - (c.lastPlayed(it) ?: now)) })
                 }
             }
         }

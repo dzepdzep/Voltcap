@@ -663,7 +663,7 @@ private fun CDeck(c: StyleCtx, g: Game, look: LowerLook) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(0.58f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption("High scores - time played", look, Modifier.padding(horizontal = 8.dp))
-                if (scores.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) { LowerText("No scores yet. Play a game to set one.", look.muted, 13f, look, lines = 2) }
+                if (scores.isEmpty()) LowerNothing(c, look, "No scores yet. Play a game to set one.", Modifier.fillMaxWidth().weight(1f))
                 else CList(scores.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f), upTo = LOWER_ROW_HIGH, rest = { LowerRest(c, look, it) }) { n ->
                     scores[n].let { i ->
                         val game = c.games[i]
