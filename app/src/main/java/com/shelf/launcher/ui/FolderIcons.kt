@@ -23,6 +23,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -170,10 +175,10 @@ internal fun FolderIconMenu(
                 folder.name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 maxLines = 2, reserve = false, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
             )
-            FolderMenuItem("Open", "foldermenu-open", onOpen)
-            FolderMenuItem("Change icon…", "foldermenu-change", onChange)
-            if (hasOwnIcon) FolderMenuItem("Reset icon", "foldermenu-reset", onReset)
-            FolderMenuItem("Close", "foldermenu-close", onClose)
+            FolderMenuItem(Icons.Filled.FolderOpen, "Open", "foldermenu-open", onOpen)
+            FolderMenuItem(Icons.Filled.Image, "Change icon…", "foldermenu-change", onChange)
+            if (hasOwnIcon) FolderMenuItem(Icons.Filled.Restore, "Reset icon", "foldermenu-reset", onReset)
+            FolderMenuItem(Icons.Filled.Close, "Close", "foldermenu-close", onClose)
             Text(
                 "Any picture works: PNG, JPG, WebP, and animated GIF / WebP play. The picker opens on the top screen.",
                 color = ShelfTheme.textMuted, fontSize = 11.sp, lineHeight = 14.sp,
@@ -184,12 +189,15 @@ internal fun FolderIconMenu(
 }
 
 @Composable
-private fun FolderMenuItem(text: String, id: String, onClick: () -> Unit) {
-    Text(
-        text, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp,
-        modifier = Modifier.fillMaxWidth().padTarget(id) { onClick() }.clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 11.dp)
-    )
+private fun FolderMenuItem(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, id: String, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Row(
+        Modifier.fillMaxWidth().padTarget(id) { onClick() }.clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.material3.Icon(icon, null, tint = ShelfTheme.accent, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(text, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp)
+    }
 }
 
 /**

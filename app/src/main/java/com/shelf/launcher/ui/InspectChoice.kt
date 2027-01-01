@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.ViewInAr
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -86,11 +88,11 @@ internal fun InspectChoiceDialog(onDone: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ChoiceCard(
-                        "Inspect", "Drag it (or use the right stick) to turn it and look at every side, under it too. Left alone for 2 s it turns back, then sways gently.",
+                        androidx.compose.material.icons.Icons.Filled.ViewInAr, "Inspect", "Drag it (or use the right stick) to turn it and look at every side, under it too. Left alone for 2 s it turns back, then sways gently.",
                         Modifier.weight(1f).fillMaxHeight().focusRequester(first), onFocus = { if (it) lit = true }
                     ) { pick(Features.InspectMode.INSPECT) }
                     ChoiceCard(
-                        "Wobble", "No turning by hand: it just sways gently left and right, as on the home rows.",
+                        androidx.compose.material.icons.Icons.Filled.Vibration, "Wobble", "No turning by hand: it just sways gently left and right, as on the home rows.",
                         Modifier.weight(1f).fillMaxHeight(), onFocus = { if (it) lit = true }
                     ) { pick(Features.InspectMode.WOBBLE) }
                 }
@@ -102,7 +104,7 @@ internal fun InspectChoiceDialog(onDone: () -> Unit) {
 }
 
 @Composable
-private fun ChoiceCard(title: String, text: String, modifier: Modifier, onFocus: (Boolean) -> Unit = {}, onClick: () -> Unit) {
+private fun ChoiceCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, text: String, modifier: Modifier, onFocus: (Boolean) -> Unit = {}, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val c = ShelfTheme.colors
     Column(
@@ -117,6 +119,8 @@ private fun ChoiceCard(title: String, text: String, modifier: Modifier, onFocus:
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        IconBadge(icon, size = 52.dp)
+        Spacer(Modifier.height(10.dp))
         Text(title, color = c.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
         Text(text, color = c.textMuted, fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)

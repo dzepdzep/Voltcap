@@ -83,21 +83,21 @@ internal fun GamePlayStatsDialog(
                 if (month > 0) add("Last 30 days" to PlaytimeStore.format(month))
                 if (sessions.isNotEmpty()) add("Sessions" to sessions.size.toString())
                 if (sessions.size > 1) { add("Average" to PlaytimeStore.format(average)); add("Longest" to PlaytimeStore.format(longest)) }
+                // (921: these too - they were grey lines of text under the boxes.)
+                first?.let { add("First played" to dateFmt.format(java.util.Date(it))) }
+                lastPlayedAt?.takeIf { it > 0 }?.let { // (837: "(373 d ago)" next to the date said nothing more - the day in words only while it's recent.)
+                    val days = com.shelf.launcher.data.daysAgo(it, now)
+                    add("Last played" to if (days < 7) lastPlayedLabel(it) else dateFmt.format(java.util.Date(it)))
+                }
+                raProgress?.NumPossibleAchievements?.takeIf { it > 0 }?.let { possible ->
+                    add("Achievements" to com.shelf.launcher.data.achievementProgress(raProgress.NumAchieved ?: 0, possible))
+                }
             }
             boxes.chunked(3).forEachIndexed { r, line ->
                 if (r > 0) Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { line.forEach { (label, value) -> StatBox(label, value, Modifier.weight(1f)) } }
             }
             Spacer(Modifier.height(10.dp))
-            first?.let { MutedNote("First played ${dateFmt.format(java.util.Date(it))}") }
-            lastPlayedAt?.takeIf { it > 0 }?.let { // (837: "(373 d ago)" next to the date said nothing more - the day in words only while it's recent.)
-                val days = com.shelf.launcher.data.daysAgo(it, now)
-                MutedNote("Last played ${dateFmt.format(java.util.Date(it))}" + if (days < 7) " (${lastPlayedLabel(it).lowercase()})" else "") }
-            val possible = raProgress?.NumPossibleAchievements
-            if (possible != null && possible > 0) {
-                val got = raProgress?.NumAchieved ?: 0
-                MutedNote("Achievements $got / $possible (${got * 100 / possible}%)")
-            }
             // (Plain if, never an early return inside a composable — see AppIcons.kt.)
             val src = sources
             if (src != null && total > 0L) {
@@ -145,6 +145,6 @@ private fun StatBox(label: String, value: String, modifier: Modifier = Modifier)
     ) {
         // (749a, rule 11: value and label shown whole - readable size, then a slide; reserve = false keeps the box as it was.)
         FullText(value, color = ShelfTheme.colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
-        FullText(label, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 1, reserve = false)
+        Row(verticalAlignment = Alignment.CenterVertically) { StatMark(label); FullText(label, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 1, reserve = false) }
     }
 }

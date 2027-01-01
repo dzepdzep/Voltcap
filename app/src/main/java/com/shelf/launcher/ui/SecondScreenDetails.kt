@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -198,6 +199,6 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
 @Composable
 private fun NoGameNote() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("No game selected.", color = ShelfTheme.textMuted, fontSize = 13.sp)
+        EmptyState("Pick a game on the main screen and everything about it shows here.", icon = androidx.compose.material.icons.Icons.Filled.SportsEsports)
     }
 }

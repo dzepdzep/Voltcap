@@ -178,8 +178,9 @@ internal fun SteamAchievementsDialog(
         onDismiss = onDismiss, showRarity = showRarity, refreshNote = note.takeIf { achievements.isNotEmpty() }, onRetry = onRetry, onOpenHub = onOpenHub,
         title = "Steam achievements",
         emptyText = if (connected) note ?: steamProblemText(null) else steamProblemText(SteamAchievements.Problem.NOT_CONNECTED),
+        emptyAction = if (connected) null else ({ SettingsGoChip("Connect Steam", "Accounts", "Steam achievements", Modifier.initialFocus(), onDismiss) }),
         tools = {
-            if (achievements.isEmpty() && !loading && note != null) Chip("Try again", accent = false) { onRetry() }
+            if (connected && achievements.isEmpty() && !loading && note != null) Chip("Try again", accent = false) { onRetry() }
             if (com.shelf.launcher.data.SteamAppIds.wants(game)) Chip("AppID ${known.steamAppId}", accent = false) { relink = true }
         }
     )
@@ -187,7 +188,7 @@ internal fun SteamAchievementsDialog(
 
 /** 818: what stood in the way of a game's Steam achievements, and what to do about it. */
 internal fun steamProblemText(p: SteamAchievements.Problem?): String = when (p) {
-    SteamAchievements.Problem.NOT_CONNECTED -> "Connect your Steam account first: Settings › Accounts › Steam achievements."
+    SteamAchievements.Problem.NOT_CONNECTED -> "Connect your Steam account to see this game's achievements here (Settings › Accounts › Steam achievements)."
     SteamAchievements.Problem.NO_ANSWER -> "Steam didn't answer. Check your connection and open this again."
     SteamAchievements.Problem.KEY_REFUSED -> "Steam refused the Web API key. Save it again, or remove it, under Settings › Accounts › Steam achievements."
     SteamAchievements.Problem.PRIVATE -> "Steam won't share your unlocks for this game. In Steam › Edit profile › Privacy settings, set \"My profile\" and \"Game details\" to Public."

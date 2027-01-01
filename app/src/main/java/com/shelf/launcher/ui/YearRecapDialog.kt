@@ -218,6 +218,8 @@ internal fun YearRecapDialog(
                         Key.ButtonA, Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> {
                             val kinds = YearRecap.Kind.values()
                             when {
+                                // (921: a stretch with nothing in it has one button: the one before.)
+                                bar < 0 && recap?.let { it.totalMs <= 0L } == true -> if (e.nativeKeyEvent.repeatCount == 0) step(-1)
                                 bar < 0 -> if (e.nativeKeyEvent.repeatCount == 0) onDismiss() // (867: the A that opened it, still held, never closes it)
                                 bar < kinds.size -> switchTo(YearRecap.period(kinds[bar]))
                                 bar == kinds.size -> step(-1)
@@ -263,7 +265,7 @@ internal fun YearRecapDialog(
                 if (r == null) {
                     Text("Adding it all up…", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
                 } else if (r.totalMs <= 0L) {
-                    RecapNothing(shown)
+                    RecapNothing(shown, lit && bar < 0) { step(-1) }
                 } else {
                 val podium: @Composable () -> Unit = {
                     if (r.topGames.isNotEmpty()) key(shown.id, hiddenVersion) { RecapPodium(r.topGames.take(3), coverFor, ::nameOf, gameOf) }
@@ -363,7 +365,7 @@ private fun recapNoun(p: YearRecap.Period) = p.kind.label.lowercase()
 
 /** 856: a stretch with no play: said in the middle, with what to press for another one. */
 @Composable
-private fun RecapNothing(p: YearRecap.Period) {
+private fun RecapNothing(p: YearRecap.Period, lit: Boolean, onEarlier: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.SportsEsports, null, tint = ShelfTheme.accent, modifier = Modifier.size(32.dp))
@@ -372,6 +374,9 @@ private fun RecapNothing(p: YearRecap.Period) {
         Text(if (p.offset < 0) "Nothing played that ${recapNoun(p)}" else "Nothing played this ${recapNoun(p)} yet", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
         Text(RECAP_KEYS, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        // (921: on the first days of a week, month or year the page is always empty - the last one is one press away.)
+        Spacer(Modifier.height(14.dp))
+        RecapPill("◀  " + if (p.offset < 0) "The ${recapNoun(p)} before" else "Last ${recapNoun(p)}", selected = true, focused = lit, onClick = onEarlier)
     }
 }
 
@@ -703,7 +708,7 @@ private fun RecapTile(label: String, value: String, modifier: Modifier) {
             .padding(horizontal = Ds.s3, vertical = Ds.s2)
     ) {
         FullText(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 2, reserve = false)
-        FullText(label, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, reserve = false)
+        Row(verticalAlignment = Alignment.CenterVertically) { StatMark(label); FullText(label, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, reserve = false) }
     }
 }
 

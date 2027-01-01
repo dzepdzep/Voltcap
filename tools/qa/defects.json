@@ -12636,6 +12636,39 @@
    "found": "31 Dec 2026, AYN Thor, qa-918-fb8aefb (seen in the evidence)",
    "evidence": "docs/qa-evidence/hw-20261231-918/hw115_museum911.jpg (3third); MuseumPage911RoboTest",
    "fix": "MuseumScreen.kt: it is hidden right before a picture, as the name card is; the entrance hall shows it in full."
+  },
+  {
+   "id": "D972",
+   "title": "Empty pages (achievements hub, Profile, RomM, a game's Steam achievements) name a setting but have no way to it; Steam's offers 'Try again' with no account connected",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 921 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish921RoboTest",
+   "fix": "UiIcons.kt SettingsGo / SettingsGoChip: a button, lit when the page opens, closes the page and opens that setting."
+  },
+  {
+   "id": "D973",
+   "title": "Recap: on the first days of a week, month or year the page is empty with nothing to press",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 921 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Dialogs837RoboTest pictures Recap_MONTH and Recap_YEAR",
+   "fix": "YearRecapDialog.kt: 'Last week / month / year' on the empty page, by A and by touch."
+  },
+  {
+   "id": "D974",
+   "title": "Timeline with a single period: the lower half of the screen is empty, and 'Never played' stands under every game below the heading 'Never played'",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in update 921 (1 Jan 2027), not checked on hardware",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "TimelineHeading823RoboTest (fails on the old code: the row ends in the upper half)",
+   "fix": "StyleTimelineHistory.kt: one period's row takes the room of the others; no date line for games without a date."
   }
  ]
 }

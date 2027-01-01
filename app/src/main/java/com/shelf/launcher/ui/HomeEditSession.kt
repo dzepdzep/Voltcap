@@ -518,11 +518,15 @@ internal fun HomeElementsSheet(onDismiss: () -> Unit) {
             val off = on && r != null && (r.right < 0f || r.bottom < 0f || r.left > sw || r.top > sh)
             val sel = id == HomeEditState.selected
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(
+                Row(
                     Modifier.weight(1f).then(if (i == 0) Modifier.focusRequester(first) else Modifier)
                         .shelfClickable { HomeEditState.selected = id; onDismiss(); HomeEditState.inspectorTab = 0; HomeEditState.styling = id }
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    IconBadge(homePartIcon(id), size = 32.dp, tint = if (on) null else ShelfTheme.textMuted)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
                     FullText(
                         (if (sel) "● " else "") + HomeWidgets.label(id), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold, maxLines = 1, reserve = false
@@ -531,6 +535,7 @@ internal fun HomeElementsSheet(onDismiss: () -> Unit) {
                         listOfNotNull(if (!on) "Hidden" else null, if (off) "Off the screen" else null, HomeEditSession.scopeOf(id)).joinToString(" · "),
                         color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 1, reserve = false
                     )
+                    }
                 }
                 Spacer(Modifier.width(8.dp))
                 Chip(if (on) "Hide" else "Show", accent = !on) { HomeEditSession.toggleShown(id) }

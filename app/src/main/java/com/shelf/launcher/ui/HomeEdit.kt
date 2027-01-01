@@ -1029,7 +1029,7 @@ internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss:
                 overlayChoices(layout).forEachIndexed { i, (id, label) ->
                     val sel = id in on
                     Box(if (i == 0) Modifier.focusRequester(first) else Modifier) {
-                        Chip((if (sel) "✓ " else "+ ") + label, accent = sel) {
+                        Chip((if (sel) "✓ " else "") + label, accent = sel, icon = homePartIcon(id)) {
                             // (Update 212: one step of Undo; a category title taken off before comes back with it.)
                             HomeEditSession.push("add")
                             // (860: to a free place of the layout, where there is one.)
@@ -1044,7 +1044,7 @@ internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss:
                 Spacer(androidx.compose.ui.Modifier.height(10.dp))
                 SectionLabel("Taken off")
                 Spacer(androidx.compose.ui.Modifier.height(6.dp))
-                ChipFlow { gone.forEach { id -> Chip("↺ " + HomeWidgets.label(id), accent = false) { HomeEditSession.push("show"); HomeWidgets.restore(id) } } }
+                ChipFlow { gone.forEach { id -> Chip("↺ " + HomeWidgets.label(id), accent = false, icon = homePartIcon(id)) { HomeEditSession.push("show"); HomeWidgets.restore(id) } } }
             }
     }
 }

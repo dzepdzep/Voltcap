@@ -75,6 +75,12 @@ internal class TimelineHeading823RoboTest {
             }
             compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it) }
             org.junit.Assert.assertTrue("$c: no heading found", seen.isNotEmpty())
+            // 921: the one row there is fills the screen, its name still on it, and "Never played" is not under every game again.
+            val art = compose.onAllNodes(androidx.compose.ui.test.hasText("Chrono Trigger"), useUnmergedTree = true).fetchSemanticsNodes().maxByOrNull { it.boundsInRoot.bottom }!!.boundsInRoot
+            org.junit.Assert.assertTrue("$c: the name ends at ${art.bottom}: the lower half is empty", art.bottom > c.second.value * 0.68f)
+            org.junit.Assert.assertTrue("$c: the name ends at ${art.bottom}: off the screen", art.bottom + 14f * c.third <= c.second.value)
+            val never = compose.onAllNodes(androidx.compose.ui.test.hasText("Never played", substring = true), useUnmergedTree = true).fetchSemanticsNodes().size
+            org.junit.Assert.assertTrue("$c: 'Never played' stands there $never times", never <= 2)
             seen.forEach { org.junit.Assert.assertFalse("$c: 'Never played' is ${it.multiParagraph.height} high in ${it.size.height}", it.didOverflowHeight) }
         }
     }

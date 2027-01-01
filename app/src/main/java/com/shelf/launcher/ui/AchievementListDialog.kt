@@ -94,6 +94,8 @@ fun AchievementListDialog(
     /** 831: the same page for a Steam game (SteamAchievementsDialog): its name, what an empty list says, chips of its own. */
     title: String = "Achievements",
     emptyText: String? = null,
+    /** 921: the button that goes with [emptyText] (connect the account). */
+    emptyAction: (@Composable () -> Unit)? = null,
     tools: (@Composable () -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AchievementListDialog")
@@ -289,7 +291,7 @@ fun AchievementListDialog(
                     if (emptyText != null) emptyText
                     else if (refreshNote.isNullOrBlank()) "No achievement data came back for this game — double-check the linked RetroAchievements ID."
                     else "Nothing saved yet for this game. Open it again when you're online.",
-                    icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents
+                    icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents, action = emptyAction
                 )
                 if (!isLoading && !refreshNote.isNullOrBlank()) { MutedNote(refreshNote); Spacer(Modifier.height(8.dp)); Chip("Retry", accent = false) { onRetry() } }
             } }

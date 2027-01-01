@@ -1,5 +1,13 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Text
@@ -49,10 +57,21 @@ internal fun WhatsNewDialog(version: String, notes: String, onDismiss: () -> Uni
     // (837: the frame every other window has; the notes scroll in it, the button always shows.)
     ShelfDialog(Icons.Filled.AutoAwesome, "What's new", "Voltcap $version", onDismiss, widthFraction = 0.72f, footer = { Chip("OK", modifier = Modifier.initialFocus(), onClick = onDismiss) }) {
                 ReadStop()
-                // (Markdown marks from the release notes left out: plain lines read better here.)
-                Text(
-                    notes.lines().joinToString("\n") { it.trimStart('#', ' ').replace("**", "").replace(Regex("^[-*] "), "•  ") },
-                    color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 19.sp
-                )
+                // (Markdown marks from the release notes left out. 921: a section's name stands out, and a wrapped point stays in line
+                // with its own first word - it was one grey block of text.)
+                notes.lines().forEach { raw ->
+                    val line = raw.trim().replace("**", "")
+                    when {
+                        line.isBlank() -> Spacer(Modifier.height(6.dp))
+                        line.startsWith("#") -> Text(line.trimStart('#', ' '), color = ShelfTheme.accent, fontSize = 15.sp, lineHeight = 20.sp,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                        line.startsWith("- ") || line.startsWith("* ") -> Row(Modifier.padding(vertical = 3.dp)) {
+                            androidx.compose.material3.Icon(Icons.Filled.Check, null, tint = ShelfTheme.accent, modifier = Modifier.padding(top = 2.dp).size(15.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(line.drop(2).trim(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.weight(1f))
+                        }
+                        else -> Text(line, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                    }
+                }
     }
 }

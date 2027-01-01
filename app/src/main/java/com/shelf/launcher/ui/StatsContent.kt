@@ -229,7 +229,10 @@ private fun Tile(label: String, value: String, modifier: Modifier) {
             .background(ShelfTheme.colors.surfaceRaised)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Text(label.uppercase(), color = ShelfTheme.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            StatMark(label)
+            Text(label.uppercase(), color = ShelfTheme.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+        }
         Spacer(Modifier.height(2.dp))
         // Long values ("12.5 h" is fine, anything wordier) get smaller instead
         // of being cut off — "under a minute" used to show as just "under a".

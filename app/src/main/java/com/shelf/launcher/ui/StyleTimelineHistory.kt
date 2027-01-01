@@ -229,7 +229,11 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
         val aspect = styleAspect(c.type).coerceIn(0.13f, 1.8f)
         // The row you're in: cards about a third of the height (never wider than about a third of the width); the
         // other rows smaller, so the periods around it show too.
-        val bigH = minOf(maxHeight * 0.34f * k, maxHeight * 0.42f, maxWidth * 0.34f / aspect).coerceAtLeast(40.dp)
+        // (921: a category with one period - everything never played, one year - has no other rows to show: its row takes their room too,
+        // the lower half of the screen was empty. Always clear of its heading above and the name and the date under it.)
+        val words = with(androidx.compose.ui.platform.LocalDensity.current) { (if (compact) 64.sp else 84.sp).toDp() } + 14.dp
+        val bigH = if (rows.size == 1) minOf(maxHeight * 0.58f * k, (maxHeight - words) / ON_GROW, maxWidth * 0.34f / aspect).coerceAtLeast(40.dp)
+            else minOf(maxHeight * 0.34f * k, maxHeight * 0.42f, maxWidth * 0.34f / aspect).coerceAtLeast(40.dp)
         val smallH = bigH * 0.62f
         val geo = HistoryGeo(
             bigW = bigH * aspect, bigH = bigH, smallW = smallH * aspect, smallH = smallH,
@@ -334,7 +338,9 @@ private fun HistoryRow(
                         c, g, real, here = here, sel = here && inGames, big = on, cardW = cardW, cardH = cardH, capW = geo.capW,
                         // (Update 341: the cards beside the one you're on keep their date to themselves: the name pill, wider than its
                         // card, would half cover it.)
-                        date = if (on && (here || (dates && !(geo.capW > cardW && abs(p - place) == 1)))) text.date(mode, data.stamp[p]) else null, accent = accent, compact = compact,
+                        date = if (on && (here || (dates && !(geo.capW > cardW && abs(p - place) == 1)))
+                            // (921: under "Never played" every game said "Never played" once more)
+                            && data.stamp[p] != NO_DATE) text.date(mode, data.stamp[p]) else null, accent = accent, compact = compact,
                         onPick = if (onPick != null) ({ onPick(p) }) else null // (Update 156)
                     )
                 }

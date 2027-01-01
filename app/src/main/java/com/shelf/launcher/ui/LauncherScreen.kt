@@ -947,6 +947,15 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         PacksFirstAsk(onDone = {})
     }
     // "Replay the Volt guide": the first-time setup with Volt again.
+    // 921: "Connect …" on an empty page: that page has closed itself; the setting it needs opens (its windows over the home close too).
+    LaunchedEffect(SettingsGo.to) {
+        val (section, label) = SettingsGo.to ?: return@LaunchedEffect
+        SettingsGo.to = null
+        val e = settingsPlace(section, label)
+        GamePopup.game = null; showNotifications = false
+        prepareSettingsJump(e?.section ?: section, e?.subpage, e?.foldKey, e?.label)
+        menuStartCategory = e?.section ?: section; showMenu = true
+    }
     LaunchedEffect(VoltHub.replay) { if (VoltHub.replay) { VoltHub.replay = false; showSettings = false; showMenu = false; showFirstRun = true } }
     fun closeAllDialogs() {
         viewingAchievementsForGame = null; HubPlace.from = false

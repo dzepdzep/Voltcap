@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -45,7 +46,8 @@ internal fun WhoIsPlayingScreen(names: List<String?>, active: Int, onPick: (Int)
     Dialog(onDismissRequest = onSkip, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
         // (Update 514: the whole display on a Retroid too — see ProfileSelectScreen.)
         ImmersiveDialogWindow()
-        Box(Modifier.fillMaxSize().background(Color(0xF2080A0E)), contentAlignment = Alignment.Center) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (883: dark in every theme, its button too)
+        Box(Modifier.fillMaxSize().background(Color(0xF2080A0E))
+            .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(ShelfTheme.accent.copy(alpha = 0.16f), Color.Transparent))), contentAlignment = Alignment.Center) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (883: dark in every theme, its button too)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Who is playing?", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
@@ -67,10 +69,14 @@ internal fun WhoIsPlayingScreen(names: List<String?>, active: Int, onPick: (Int)
                                 .padding(18.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            // (921: a figure stands there until the picture is in, or while there is no internet - not an empty disc.)
+                            Box(Modifier.size(96.dp).clip(CircleShape).background(ShelfTheme.accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Person, null, tint = ShelfTheme.accent, modifier = Modifier.size(52.dp))
                             AsyncImage(
                                 "https://media.retroachievements.org/UserPic/$name.png", name, contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(96.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f))
+                                modifier = Modifier.fillMaxSize()
                             )
+                            }
                             Spacer(Modifier.height(12.dp))
                             FullText(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                             if (slot == active) Text("Last played", color = ShelfTheme.accent, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))

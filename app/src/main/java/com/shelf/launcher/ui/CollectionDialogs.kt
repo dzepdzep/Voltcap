@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.CollectionsBookmark
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -80,17 +81,18 @@ internal fun PlayStatusDialog(
     ) {
         PlayStatus.values().forEach { st ->
             MenuRow(
-                if (st == current) Icons.Filled.CheckBox else Icons.Filled.CheckBoxOutlineBlank,
-                "${st.glyph}  ${st.label}",
+                statusIcon(st),
+                st.label,
                 when (st) {
                     PlayStatus.PLAYING -> "On the go right now"
                     PlayStatus.FINISHED -> "Done — the random pick skips it"
                     PlayStatus.DROPPED -> "Not for you — the random pick skips it"
                     PlayStatus.WISHLIST -> "Want to play it"
                     PlayStatus.BACKLOG -> "Lined up to play next — \"What should I play?\" favours it"
-                }
+                },
+                chosen = st == current
             ) { onPick(st) }
         }
-        if (current != null) MenuRow(Icons.Filled.CheckBoxOutlineBlank, "No status", destructive = true) { onPick(null) }
+        if (current != null) MenuRow(Icons.Filled.Close, "No status", destructive = true) { onPick(null) }
     }
 }

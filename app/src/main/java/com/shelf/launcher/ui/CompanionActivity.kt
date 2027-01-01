@@ -1,5 +1,13 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Icon
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -263,57 +271,45 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(24.dp)) {
             // The game's card takes the room left above the player and the Back row (and scrolls on a short
             // screen), so the player and Back never get pushed off the bottom.
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            // 921: it fills that room - the cover as tall as it (it stood small in the top corner, the screen under it empty), the
+            // facts beside it with their icons, both in the middle.
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val roomH = maxHeight
+            val coverH = minOf(roomH, maxWidth * 0.36f / 0.72f, 340.dp).coerceAtLeast(134.dp)
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = roomH),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+            ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .width(96.dp)
-                        .height(134.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(inkTint(0.08f))
-                ) {
-                    if (info.coverUrl != null) {
-                        AsyncImage(
-                            model = info.coverUrl, contentDescription = info.title,
-                            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize() // (898: a square or wide cover whole)
-                        )
-                    }
+                if (info.coverUrl != null) AsyncImage(
+                    model = info.coverUrl, contentDescription = info.title,
+                    contentScale = ContentScale.Fit, modifier = Modifier.size(coverH * 0.72f, coverH) // (898: a square or wide cover whole)
+                ) else Box(Modifier.size(coverH * 0.72f, coverH).clip(RoundedCornerShape(12.dp)).background(inkTint(0.08f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.SportsEsports, null, tint = ShelfTheme.accent, modifier = Modifier.size(coverH * 0.3f))
                 }
-                Spacer(Modifier.width(18.dp))
+                Spacer(Modifier.width(24.dp))
                 Column(Modifier.weight(1f)) {
                     // (750a, rule 11: whole title and console - wrap, a readable size, then a slide.)
                     FullText(
-                        gameDisplayName(info.title), color = ShelfTheme.colors.textPrimary, fontSize = 24.sp,
+                        gameDisplayName(info.title), color = ShelfTheme.colors.textPrimary, fontSize = 26.sp,
                         fontWeight = FontWeight.Bold, maxLines = 2, reserve = false
                     )
-                    FullText(com.shelf.launcher.data.ConsoleNames.display(info.platform), color = statusReadable(ShelfTheme.secondary, ShelfTheme.background, 6.5f), fontSize = 14.sp, fontWeight = FontWeight.Bold, reserve = false)
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        "This session  " + clock(session),
-                        color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold
-                    )
+                    FullText(com.shelf.launcher.data.ConsoleNames.display(info.platform), color = statusReadable(ShelfTheme.secondary, ShelfTheme.background, 6.5f), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
+                    Spacer(Modifier.height(16.dp))
+                    PlayingFact(Icons.Filled.Timer, clock(session), "This session")
                     val total = info.playtimeMs + session
-                    if (total >= 60_000L) {
-                        Text("Played ${PlaytimeStore.format(total)} in total", color = ShelfTheme.textMuted, fontSize = 13.sp)
-                    }
+                    if (total >= 60_000L) PlayingFact(Icons.Filled.History, PlaytimeStore.format(total), "Played in total")
                     if (info.raPossible > 0) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            com.shelf.launcher.data.achievementProgress(info.raEarned, info.raPossible) + " achievements",
-                            color = ShelfTheme.colors.textPrimary, fontSize = 13.sp
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Box(
-                            Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp))
-                                .background(inkTint(0.15f))
-                        ) {
+                        PlayingFact(Icons.Filled.EmojiEvents, com.shelf.launcher.data.achievementProgress(info.raEarned, info.raPossible), "Achievements")
+                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(inkTint(0.15f))) {
                             Box(
                                 Modifier.fillMaxWidth((info.raEarned.toFloat() / info.raPossible).coerceIn(0f, 1f))
-                                    .height(5.dp).background(ShelfTheme.accent)
+                                    .height(6.dp).background(ShelfTheme.accent)
                             )
                         }
                     }
                 }
+            }
             }
             }
             Spacer(Modifier.height(12.dp))
@@ -352,4 +348,17 @@ private fun clock(ms: Long): String {
     val m = (s % 3600) / 60
     val sec = s % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+}
+
+/** 921: one fact of the game being played: its icon, the number, what it is. */
+@Composable
+private fun PlayingFact(icon: androidx.compose.ui.graphics.vector.ImageVector, value: String, label: String) {
+    Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconBadge(icon, size = 36.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            FullText(value, color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
+            FullText(label, color = ShelfTheme.colors.textPrimary.copy(alpha = 0.78f), fontSize = 12.sp, lineHeight = 15.sp, maxLines = 1, reserve = false)
+        }
+    }
 }

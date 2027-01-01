@@ -153,7 +153,9 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit, given: com.shelf.lau
                 Spacer(Modifier.height(8.dp))
                 // Update 144: if / else instead of an early return out of the Column (that crashes this Compose compiler).
                 if (creds == null) {
-                    EmptyState("RomM isn't set up yet: Settings › Accounts › RomM (your server's address and a Client API token).", icon = androidx.compose.material.icons.Icons.Filled.CloudOff)
+                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { EmptyState("RomM isn't set up yet. It needs your server's address and a Client API token.", icon = androidx.compose.material.icons.Icons.Filled.CloudOff) {
+                        SettingsGoChip("Set up RomM", "Accounts", "RomM (download games from your RomM server)", Modifier.initialFocus(), onDismiss)
+                    } }
                 } else {
                     (message ?: error)?.let {
                         Text(it, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp,

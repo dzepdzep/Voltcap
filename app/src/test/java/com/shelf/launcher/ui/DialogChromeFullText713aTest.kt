@@ -24,6 +24,6 @@ class DialogChromeFullText713aTest {
         val s = source()
         assertTrue("text field value", Regex("""FullText\(\s*when \{\s*value\.isBlank\(\) -> "Press A to type"""").containsMatchIn(s))
         assertTrue("menu title", Regex("""FullText\(\s*title, color = ShelfTheme\.colors\.textPrimary, fontSize = 20\.sp""").containsMatchIn(s))
-        assertTrue("chip label", Regex("""FullText\(\s*label,\s*color = when \{\s*!enabled""").containsMatchIn(s))
+        assertTrue("chip label", Regex("""FullText\(\s*label,\s*color = ink,""").containsMatchIn(s))
     }
 }

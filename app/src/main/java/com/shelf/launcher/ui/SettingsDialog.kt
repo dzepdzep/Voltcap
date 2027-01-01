@@ -5592,13 +5592,14 @@ internal fun ProfileContent(
     stats: RaProfileStats,
     completion: Collection<RaCompletionEntry>,
     recent: List<RaRecentAchievement>,
-    onOpenGame: (Int) -> Unit = {}
+    onOpenGame: (Int) -> Unit = {},
+    /** 921: the button to Settings › Accounts while nothing is connected (Settings itself has the accounts beside it). */
+    connect: (@Composable () -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("ProfileContent")
     if (!connected && profile == null) {
         ShelfCard {
-            SectionLabel("Not connected")
-            MutedNote("Connect RetroAchievements under Accounts to see your profile, awards and unlocks here.")
+            EmptyState("Connect RetroAchievements under Accounts to see your profile, awards and unlocks here.", icon = Icons.Filled.EmojiEvents, action = connect)
         }
     } else {
 
@@ -5612,7 +5613,7 @@ internal fun ProfileContent(
                     modifier = Modifier.size(64.dp).clip(uiRounded(16.dp))
                 )
             } else {
-                Box(Modifier.size(64.dp).clip(uiRounded(16.dp)).background(ShelfTheme.accent.copy(alpha = 0.3f)))
+                IconBadge(Icons.Filled.Person, size = 64.dp) // (921: a figure, not an empty square)
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
@@ -5740,7 +5741,7 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
             .padding(12.dp)
     ) {
         FullText(value, color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, reserve = false)
-        Text(label, color = ShelfTheme.textMuted, fontSize = 11.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) { StatMark(label); Text(label, color = ShelfTheme.textMuted, fontSize = 11.sp) }
     }
 }
 

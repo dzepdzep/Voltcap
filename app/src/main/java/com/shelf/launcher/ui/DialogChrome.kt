@@ -40,6 +40,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
@@ -749,7 +750,11 @@ internal fun ConnectionCard(name: String, subtitle: String, connected: Boolean, 
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatusDot(connected)
+        // (921: what the account is for, its state as the dot on it - the dot alone was all a card had.)
+        Box {
+            IconBadge(accountIcon(name), size = 36.dp)
+            Box(Modifier.align(Alignment.BottomEnd)) { StatusDot(connected, 9.dp) }
+        }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             // (841, D710: 'RetroAchievement / s' at the largest text size - the name gives a step before a word breaks)
@@ -776,7 +781,8 @@ internal fun RowSubtitle(text: String, fontSize: androidx.compose.ui.unit.TextUn
 
 @Composable
 internal fun MenuRow(icon: ImageVector, title: String, subtitle: String? = null, destructive: Boolean = false, focusFirst: Boolean = false,
-    /** 820: the icon in a state's colour (the BIOS Manager's ready / missing). */ tint: Color? = null, onClick: () -> Unit) {
+    /** 820: the icon in a state's colour (the BIOS Manager's ready / missing). */ tint: Color? = null,
+    /** 921: the one that is on now: a tick at its end. */ chosen: Boolean = false, onClick: () -> Unit) {
     com.shelf.launcher.Breadcrumbs.mark("MenuRow")
     val red = Color(0xFFB5583C)
     val shape = uiRounded(16.dp)
@@ -814,6 +820,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String? = null,
                 RowSubtitle(subtitle, 12.sp, 16.sp)
             }
         }
+        if (chosen) { Spacer(Modifier.width(10.dp)); Icon(androidx.compose.material.icons.Icons.Filled.Check, "On", tint = ShelfTheme.accent, modifier = Modifier.size(22.dp)) }
     }
 }
 
@@ -980,7 +987,7 @@ internal fun SettingsGrid(
 }
 
 @Composable
-internal fun RadioLine(label: String, selected: Boolean, blurb: String? = null, onClick: () -> Unit) {
+internal fun RadioLine(label: String, selected: Boolean, blurb: String? = null, icon: ImageVector? = null, onClick: () -> Unit) {
     com.shelf.launcher.Breadcrumbs.mark("RadioLine")
     Row(
         Modifier
@@ -1002,6 +1009,7 @@ internal fun RadioLine(label: String, selected: Boolean, blurb: String? = null, 
             }
         }
         Spacer(Modifier.width(10.dp))
+        if (icon != null) { Icon(icon, null, tint = if (selected) ShelfTheme.accent else ShelfTheme.textMuted, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(10.dp)) }
         Column {
             Text(label, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             if (blurb != null) {
@@ -1014,7 +1022,8 @@ internal fun RadioLine(label: String, selected: Boolean, blurb: String? = null, 
 /** A pill button. [accent] fills it with the theme accent (the default,
  * for primary actions); otherwise it's a quiet translucent chip. */
 @Composable
-internal fun Chip(label: String, accent: Boolean = true, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Chip(label: String, accent: Boolean = true, enabled: Boolean = true, modifier: Modifier = Modifier,
+    /** 921: a small picture before the words. */ icon: ImageVector? = null, onClick: () -> Unit) {
     com.shelf.launcher.Breadcrumbs.mark("Chip")
     val volt = VoltUi.on
     Box(
@@ -1032,16 +1041,18 @@ internal fun Chip(label: String, accent: Boolean = true, enabled: Boolean = true
             .then(if (volt && !accent && enabled) Modifier.border(1.dp, VoltUi.hairline, uiRounded(50)) else Modifier)
             // (810, D454 - KONKR on 806: on an accent chip the Volt focus was the accent on the accent - the D-pad's place unseen)
             .shelfClickable(uiRounded(50), enabled = enabled, filled = accent && enabled) { onClick() }
-            .padding(horizontal = 16.dp, vertical = 9.dp)
-    ) {
+            .padding(start = if (icon != null) 12.dp else 16.dp, end = 16.dp, top = 9.dp, bottom = 9.dp)
+    ) { Row(verticalAlignment = Alignment.CenterVertically) {
+        val ink = when {
+            !enabled -> ShelfTheme.textMuted
+            accent -> onAccentColor()
+            else -> ShelfTheme.colors.textPrimary
+        }
+        if (icon != null) { Icon(icon, null, tint = if (accent || !enabled) ink else ShelfTheme.accent, modifier = Modifier.size(17.dp)); Spacer(Modifier.width(7.dp)) }
         // 713a (rule 11): a chip's label whole - readable size, then slide when its row leaves too little room.
         FullText(
             label,
-            color = when {
-                !enabled -> ShelfTheme.textMuted
-                accent -> onAccentColor()
-                else -> ShelfTheme.colors.textPrimary
-            },
+            color = ink,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             // (827: every chip as tall as the next - a ✓, ★ or ▶ comes from another font, whose taller line made that chip
@@ -1050,7 +1061,7 @@ internal fun Chip(label: String, accent: Boolean = true, enabled: Boolean = true
             style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeightStyle = CHIP_LINE),
             reserve = false
         )
-    }
+    } }
 }
 
 /** 827: exactly one line height whatever font a glyph falls back to, the letters in its middle ([Chip]). */
@@ -1180,7 +1191,8 @@ internal fun MutedNote(text: String) {
  * the icon in a soft disc, instead of one small line lost in the corner of an empty window; without one, the plain line it was.
  */
 @Composable
-internal fun EmptyState(text: String, icon: ImageVector? = null) {
+internal fun EmptyState(text: String, icon: ImageVector? = null,
+    /** 921: what to press to change that (a [SettingsGoChip], a chip), under the words. */ action: (@Composable () -> Unit)? = null) {
     com.shelf.launcher.Breadcrumbs.mark("EmptyState")
     if (icon != null) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1190,6 +1202,7 @@ internal fun EmptyState(text: String, icon: ImageVector? = null) {
             Spacer(Modifier.height(12.dp))
             Text(text, color = ShelfTheme.colors.textPrimary.copy(alpha = 0.86f), fontSize = 14.sp, lineHeight = 19.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))
+            action?.invoke()
         }
         return
     }

@@ -407,7 +407,7 @@ private fun SecondHomeSettings(
         Spacer(Modifier.height(8.dp))
         ChipFlow {
             com.shelf.launcher.data.SecondPage.values().filter { it.available() || appearance.secondPage == it }.forEach { p ->
-                Chip(p.label, accent = appearance.secondPage == p) { onAppearanceChange(appearance.copy(secondPage = p)) }
+                Chip(p.label, accent = appearance.secondPage == p, icon = secondPageIcon(p)) { onAppearanceChange(appearance.copy(secondPage = p)) }
             }
         }
     }

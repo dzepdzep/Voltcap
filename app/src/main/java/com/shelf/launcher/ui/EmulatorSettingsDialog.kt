@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Icon
@@ -85,7 +87,9 @@ internal fun EmulatorRows(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StatusDot(assigned != null)
+                // (921: the app's own icon; a plus while none is picked - a green or red dot said the same as the line under the name.)
+                if (config?.mode == LaunchMode.SYSTEM_CHOOSER) AppMark(null, Icons.Filled.Apps)
+                else AppMark(config?.packageName, if (assigned != null) Icons.Filled.VideogameAsset else Icons.Filled.Add)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(com.shelf.launcher.data.ConsoleNames.label(platform), color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

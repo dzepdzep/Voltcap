@@ -35,7 +35,10 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 @Composable
 internal fun GuideSecondScreenPage(game: Game?, state: GuideUiState?, onNeedGuide: (Game) -> Unit) {
     LaunchedEffect(game?.stableKey) { game?.let(onNeedGuide) }
-    if (game == null) { GuideNote("Pick a game to see its guide."); return }
+    if (game == null) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState("Pick a game to see its guide.", icon = androidx.compose.material.icons.Icons.Filled.MenuBook) }
+        return
+    }
     val st = state?.takeIf { it.gameKey == game.stableKey }
     val pos = st?.position
     when {

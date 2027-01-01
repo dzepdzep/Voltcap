@@ -51,10 +51,11 @@ fun SortDialog(
         RadioLine(
             label = "Use default",
             selected = override == null,
-            blurb = if (keepsOwnOrder) "Keeps its own order" else globalMode.label
+            blurb = if (keepsOwnOrder) "Keeps its own order" else globalMode.label,
+            icon = Icons.Filled.Sort
         ) { onUseDefault(); onDismiss() }
         SortMode.values().forEach { mode ->
-            RadioLine(label = mode.label, selected = override == mode) { onPick(mode); onDismiss() }
+            RadioLine(label = mode.label, selected = override == mode, icon = sortIcon(mode)) { onPick(mode); onDismiss() }
         }
         // Direction only where two modes are each other's reverse.
         if (active == SortMode.NAME || active == SortMode.NAME_DESC) {

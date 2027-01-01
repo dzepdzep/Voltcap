@@ -15,9 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VideogameAsset
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -118,8 +121,8 @@ fun EmulatorPickerDialog(
                         AppRow(
                             name = core.displayName,
                             subtitle = core.id,
-                            highlighted = false,
-                            isCurrent = existing?.coreExtraValue == corePath
+                            isCurrent = existing?.coreExtraValue == corePath,
+                            other = androidx.compose.material.icons.Icons.Filled.Memory
                         ) {
                             onSave(
                                 EmulatorConfig(
@@ -149,8 +152,8 @@ fun EmulatorPickerDialog(
                     AppRow(
                         name = app.name.ifBlank { EmulatorRegistry.displayNameFor(app.packageName) ?: app.packageName.orEmpty() },
                         subtitle = app.packageName.orEmpty(),
-                        highlighted = true,
-                        isCurrent = app.packageName == existing?.packageName
+                        isCurrent = app.packageName == existing?.packageName,
+                        packageName = app.packageName
                     ) { pick(app) }
                 }
             }
@@ -166,8 +169,8 @@ fun EmulatorPickerDialog(
                     AppRow(
                         name = app.name,
                         subtitle = app.packageName.orEmpty(),
-                        highlighted = false,
-                        isCurrent = app.packageName == existing?.packageName
+                        isCurrent = app.packageName == existing?.packageName,
+                        packageName = app.packageName
                     ) { pick(app) }
                 }
             }
@@ -246,8 +249,9 @@ fun EmulatorPickerDialog(
 private fun AppRow(
     name: String,
     subtitle: String,
-    highlighted: Boolean,
     isCurrent: Boolean,
+    packageName: String? = null,
+    other: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.VideogameAsset,
     onClick: () -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AppRow")
@@ -259,24 +263,15 @@ private fun AppRow(
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(
-                    when {
-                        isCurrent -> ShelfTheme.accent
-                        highlighted -> ShelfTheme.secondary
-                        else -> inkTint(0.2f)
-                    }
-                )
-        )
+        AppMark(packageName, other) // (921: its own icon - a grey or blue dot said nothing)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             FullText(subtitle, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
         }
         if (isCurrent) {
+            Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = ShelfTheme.accent, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(4.dp))
             Text("In use", color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }

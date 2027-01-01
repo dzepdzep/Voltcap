@@ -162,7 +162,9 @@ internal fun AchievementsHub(
     ) {
         if (!connected) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
+                EmptyState("Connect RetroAchievements to see your achievements from every game here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents) {
+                    SettingsGoChip("Connect RetroAchievements", "Accounts", "RetroAchievements", Modifier.initialFocus(), onDismiss)
+                }
             }
             return@ShelfDialog
         }
@@ -330,7 +332,7 @@ internal fun ProfileScreen(
         icon = Icons.Filled.Person, title = "Profile", subtitle = profile?.User,
         onDismiss = onDismiss, widthFraction = 0.92f, maxContentHeightFraction = 0.74f
     ) {
-        ProfileContent(connected, profile, stats, completion, recent, onOpenGame = onOpenGame)
+        ProfileContent(connected, profile, stats, completion, recent, onOpenGame = onOpenGame) { SettingsGoChip("Connect RetroAchievements", "Accounts", "RetroAchievements", Modifier.initialFocus(), onDismiss) }
         if (connected) RaWeeklyCard(onOpenGame)
         if (connected) RaFriendsCard()
         Spacer(Modifier.height(12.dp))
