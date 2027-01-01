@@ -47,8 +47,9 @@ internal object WindowLook {
         HomeLayout.ARCTIC -> Style.ARCTIC
         HomeLayout.CINEMA -> Style.CINEMA
         HomeLayout.TWIN_DESK, HomeLayout.TWIN_ICONS, HomeLayout.TWIN_SHOWCASE -> Style.DESK
-        HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.CRATE, HomeLayout.BOX,
-        HomeLayout.STORAGE, HomeLayout.COVERDETAILS, HomeLayout.SHOP -> Style.SHELF
+        // (845: the shop's tag, the cardboard, the record sleeve, the storage label, the disc station's silver and the shelf's wood are looks of
+        // their own, and their popups were the plain dark window: [LAYOUT] now. These three have no paper and keep the theme.)
+        HomeLayout.STACKS, HomeLayout.CASEFLOW, HomeLayout.COVERDETAILS -> Style.SHELF
         // (Layout Studio is the owner's own arrangement: it has no look to hand on)
         HomeLayout.CUSTOM -> Style.OWN
         else -> Style.LAYOUT
@@ -222,8 +223,11 @@ internal fun rememberWindowTokens(style: WindowLook.Style): ChannelWindowTokens?
     }
     // (838: any other layout - from its own game window's look; inside a window the look reads that window's colours, which settle)
     WindowLook.Style.LAYOUT -> {
-        val seed = layoutWindowSeed(MotionPrefs.layout)
-        androidx.compose.runtime.remember(seed) { layoutWindowTokens(seed) }
+        // (845, D643: in a window already, that window's own family - worked out again from its colours, Live tiles' frame came out pale round a dark panel)
+        LocalLayoutTokens.current ?: run {
+            val seed = layoutWindowSeed(MotionPrefs.layout)
+            androidx.compose.runtime.remember(seed) { layoutWindowTokens(seed) }
+        }
     }
     else -> null
 }
@@ -264,6 +268,9 @@ internal fun channelWindowColors(base: com.shelf.launcher.ui.theme.ShelfColors) 
     channelWindowTokens(base.accent, chanColorsFor(Features.ChanPalette.PALE, 0), true, true,
         Triple(base.background, base.surface, base.surfaceRaised), base.textPrimary, base.textMuted).colors
 
+/** 845: the colour family of the layout's window the content stands in; null outside one. */
+private val LocalLayoutTokens = androidx.compose.runtime.staticCompositionLocalOf<ChannelWindowTokens?> { null }
+
 @Composable
 internal fun WindowColors(style: WindowLook.Style, content: @Composable () -> Unit) {
     if (style == WindowLook.Style.OWN) { content(); return }
@@ -298,6 +305,7 @@ internal fun WindowColors(style: WindowLook.Style, content: @Composable () -> Un
     }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalWindowStyle provides style,
+        LocalLayoutTokens provides if (style == WindowLook.Style.LAYOUT) t else null,
         LocalOuterScheme provides (LocalOuterScheme.current ?: outer),
         com.shelf.launcher.ui.theme.LocalShelfColors provides c,
         com.shelf.launcher.ui.theme.LocalShelfColorsLive provides live,
@@ -307,7 +315,10 @@ internal fun WindowColors(style: WindowLook.Style, content: @Composable () -> Un
         val type = androidx.compose.material3.MaterialTheme.typography
         val mono = style == WindowLook.Style.LAYOUT && layoutWindowSeed(MotionPrefs.layout).mono
         val face = if (mono) androidx.compose.runtime.remember(type) { type.inMono() } else type
-        androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = face) { com.shelf.launcher.ui.theme.PlainTextLines(content) }
+        val plain = if (mono) LocalPlainFace.current ?: type.bodyLarge.fontFamily ?: androidx.compose.ui.text.font.FontFamily.Default else null
+        androidx.compose.runtime.CompositionLocalProvider(LocalPlainFace provides plain) {
+            androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = face) { com.shelf.launcher.ui.theme.PlainTextLines(content) }
+        }
     }
 }
 
@@ -344,6 +355,9 @@ internal fun winTint(alpha: Float): Color =
 @Composable
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun winInk(alpha: Float = 1f): Color = (if (LocalWindowStyle.current.colored) ShelfTheme.colors.textPrimary else Color.White).copy(alpha = alpha)
+
+/** 845: inside the window of a layout that writes in a typewriter face: the app's own face, for words too narrow a place for that one; null elsewhere. */
+internal val LocalPlainFace = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.text.font.FontFamily?> { null }
 
 /** 844 (D632): SMALL writing in the accent: deep enough to read on a coloured window's panels, their darker foot too; the accent itself everywhere else. */
 @Composable

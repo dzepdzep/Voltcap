@@ -150,8 +150,8 @@ private fun TwinButtons(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifier: M
                 val armed = confirm.armed == i
                 TwinTile(on, k, ctx.accent, edge = if (o.destructive) TWIN_RED else ctx.accent) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) TWIN_RED else k.ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
-                        o.sub?.let { WinFullText(it, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = if (o.destructive) TWIN_RED else k.ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                        o.sub?.let { OptionSub(it, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).background(TWIN_RED).padding(horizontal = 8.dp, vertical = 4.dp))
                     }

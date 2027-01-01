@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.ui.focus.focusProperties
 import android.content.Intent
 import android.provider.Settings
@@ -230,7 +231,7 @@ internal fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
         if (accessories.isEmpty()) {
-            EmptyState("No controllers or accessories connected.")
+            EmptyState("No controllers or accessories connected.", icon = androidx.compose.material.icons.Icons.Filled.SportsEsports)
         } else {
             accessories.forEachIndexed { i, a ->
                 if (i > 0) Spacer(Modifier.height(10.dp))

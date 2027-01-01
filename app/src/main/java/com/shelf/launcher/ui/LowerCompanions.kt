@@ -698,9 +698,7 @@ private fun CVault(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.weight(0.56f).fillMaxHeight().cPlate(look).padding(6.dp)) {
                 CCaption(if (saves.isEmpty()) "Saves" else if (saves.size == 1) "1 save" else "${saves.size} saves", look, Modifier.padding(horizontal = 8.dp))
-                if (saves.isEmpty()) Box(Modifier.fillMaxSize().padding(8.dp)) {
-                    LowerText(if (all.isEmpty()) "The Save vault hasn't read the saves yet. Open it once to see them here." else "No save for this game yet.", look.muted, 13f, look, lines = 3)
-                } else CList(saves.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
+                if (saves.isEmpty()) LowerNoSaves(if (all.isEmpty()) "The Save vault hasn't read the saves yet. Open it once to see them here." else "No save for this game yet.", look) else CList(saves.size, LOWER_ROW_DP.dp, Modifier.fillMaxWidth().weight(1f)) { n ->
                     saves[n].let { s ->
                         CRow(look, "lh-save-$n", "Save: ${s.title}", onClick = { c.actions.sync(g) }) { ink, look ->
                             Box(Modifier.weight(1f)) { LowerText(s.title.ifBlank { "Save" }, ink, 14f, look) }

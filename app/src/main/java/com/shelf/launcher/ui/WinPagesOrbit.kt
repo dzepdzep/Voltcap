@@ -260,7 +260,7 @@ private fun OrbitCommands(ctx: WinSceneCtx, live: Boolean, glow: Color, modifier
                         .background(if (on) Brush.horizontalGradient(listOf(Color.White, tone)) else Brush.horizontalGradient(listOf(tone.copy(alpha = 0.08f), Color.Transparent)), OdCut)
                         .border(if (on) 2.dp else 1.dp, if (on) Color.White.copy(alpha = 0.8f) else tone.copy(alpha = 0.35f), OdCut)
                         .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                        Text("▸", color = if (on) ink else tone, fontSize = 14.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                        OptionGlyph(o, if (on) ink else tone, 16.dp)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             WinFullText(o.label.uppercase(), color = ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold,

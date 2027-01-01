@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.MenuBook
 import android.content.Intent
 import android.net.Uri
 import android.view.InputDevice
@@ -277,7 +278,7 @@ internal fun GuideScreen(
                     state.error?.let { MutedNote(it); Spacer(Modifier.height(8.dp)) }
                     val texts = state.candidates.filter { it.kind == GuideCandidate.Kind.TEXT }
                     if (texts.isEmpty() && state.candidates.none { it.kind == GuideCandidate.Kind.EXTERNAL_LINK }) {
-                        EmptyState(GuideEmptyText)
+                        EmptyState(GuideEmptyText, icon = androidx.compose.material.icons.Icons.Filled.MenuBook)
                     } else if (texts.isNotEmpty()) {
                         SectionLabel("Pick a guide")
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

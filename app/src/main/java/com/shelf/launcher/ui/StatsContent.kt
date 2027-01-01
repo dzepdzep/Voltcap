@@ -219,8 +219,6 @@ private fun Tile(label: String, value: String, modifier: Modifier) {
             .background(ShelfTheme.colors.surfaceRaised)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
-        Text(label.uppercase(), color = ShelfTheme.textMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Spacer(Modifier.height(2.dp))
         // Long values ("12.5 h" is fine, anything wordier) get smaller instead
         // of being cut off — "under a minute" used to show as just "under a".
         FullText(
@@ -228,6 +226,9 @@ private fun Tile(label: String, value: String, modifier: Modifier) {
             fontSize = if (value.length > 7) 16.sp else 20.sp,
             fontWeight = FontWeight.Bold, maxLines = 2, reserve = false
         )
+        Spacer(Modifier.height(2.dp))
+        // (845: the number first, as on the Profile's tiles: a label on two lines pushed its number below the others)
+        FullText(label, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
     }
 }
 

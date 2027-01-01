@@ -260,9 +260,9 @@ private fun BoxService(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                     Column(Modifier.fillMaxWidth().boxStamp(on, accent, red = o.destructive)
                         .border(if (on) 2.dp else 1.dp, if (on) (if (o.destructive) BoxRed else accent) else BoxRule)
                         .padding(horizontal = 10.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label.uppercase(), color = ink, fontSize = 13.sp, maxLines = 2, fontFamily = BoxMono,
+                        OptionName(o, o.label.uppercase(), color = ink, fontSize = 13.sp, maxLines = 2, fontFamily = BoxMono,
                             fontWeight = FontWeight.Black, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = if (on) BoxPaper.copy(alpha = 0.85f) else BoxMuted, fontSize = 11.sp, maxLines = 2,
+                        o.sub?.let { OptionSub(it, color = if (on) BoxPaper.copy(alpha = 0.85f) else BoxMuted, fontSize = 11.sp, maxLines = 2,
                             fontFamily = BoxMono, lineHeight = 14.sp) }
                     }
                     if (armed) Text("VOID?  PRESS A AGAIN TO CONFIRM  ·  MOVE AWAY TO CANCEL", color = BoxRed, fontSize = 11.sp, fontFamily = BoxMono,

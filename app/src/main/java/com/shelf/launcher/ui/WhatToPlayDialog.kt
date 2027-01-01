@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -41,7 +42,7 @@ internal fun WhatToPlayDialog(
             Chip("Close", onClick = onDismiss)
         }
     ) {
-        if (picks.isEmpty()) EmptyState("Nothing to suggest here — everything is finished, dropped or mastered.")
+        if (picks.isEmpty()) EmptyState("Nothing to suggest here — everything is finished, dropped or mastered.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             picks.forEach { p ->
                 MenuRow(Icons.Filled.PlayArrow, gameDisplayName(p.game.name), p.reason) { onPick(p.game) }

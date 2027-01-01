@@ -260,7 +260,7 @@ internal fun SaveLookDialog(game: Game, icon: String?, state: SyncState, onDismi
         }
     ) {
         if (style == SaveVaultStyle.CLASSIC) {
-            MutedNote("The Classic squares have no object to colour: pick another style (Filters & look › Style).")
+            EmptyState("The Classic squares have no object to colour: pick another style (Filters & look › Style).", icon = androidx.compose.material.icons.Icons.Filled.Palette)
         } else {
         ChipFlow {
             Chip("This save", accent = !forConsole) { forConsole = false }

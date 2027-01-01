@@ -37,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
@@ -107,8 +108,10 @@ internal fun Modifier.voltSurface(
         Features.UiStyle.CARTRIDGE -> return cartridgeSurface(shape, base, alpha, edge, ShelfTheme.accent)
         else -> Unit
     }
-    val top = lerpColor(base, Color.White, 0.05f).copy(alpha = base.alpha * alpha)
-    val bottom = lerpColor(base, Color.Black, 0.18f).copy(alpha = base.alpha * alpha)
+    // (845: a pale panel is lit from above, hardly shaded below - as much black as a dark one takes made its foot a dirty grey.)
+    val pale = base.alpha > 0.9f && base.luminance() > 0.5f
+    val top = lerpColor(base, Color.White, if (pale) 0.3f else 0.05f).copy(alpha = base.alpha * alpha)
+    val bottom = lerpColor(base, Color.Black, if (pale) 0.05f else 0.18f).copy(alpha = base.alpha * alpha)
     // (Update 496: inside a Channel grid window the glass edge is drawn in its writing colour — a white hairline on a white card vanished.)
     val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL || LocalWindowStyle.current == WindowLook.Style.LAYOUT) winTint(0.09f) else VoltUi.hairline
     return this

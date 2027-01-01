@@ -250,7 +250,7 @@ internal fun CTile(look: LowerLook, id: String, icon: ImageVector, title: String
         val ink = if (lit) look.btnOnInk else look.ink
         // (844: on a plate in the accent, as large as the tile has room for beside its words)
         BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-            val side = minOf(46.dp, maxHeight)
+            val side = minOf(maxHeight * 0.62f, maxWidth * 0.62f).coerceIn(46.dp, 72.dp).coerceAtMost(maxHeight) // (845: a high tile, a larger sign)
             if (side >= 20.dp) LowerBadge(icon, look, lit, side)
         }
         if (value == null) LowerText(title, ink, 15f, look, lines = 2, bold = true)

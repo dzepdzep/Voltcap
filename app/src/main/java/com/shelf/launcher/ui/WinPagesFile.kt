@@ -270,9 +270,9 @@ private fun FileOptions(ctx: WinSceneCtx, live: Boolean, base: Color, modifier: 
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().fileSlot(on, base, red = o.destructive).padding(horizontal = 14.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label.uppercase(), color = ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 17.sp,
+                        OptionName(o, o.label.uppercase(), color = ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 17.sp,
                             style = if (on && !o.destructive) TextStyle() else FileOutline)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = ink.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("ERASE? PRESS A AGAIN TO CONFIRM  ·  MOVE AWAY TO CANCEL", color = Color.White, fontSize = 12.sp,
                         fontWeight = FontWeight.Black, lineHeight = 15.sp, style = FileOutline,

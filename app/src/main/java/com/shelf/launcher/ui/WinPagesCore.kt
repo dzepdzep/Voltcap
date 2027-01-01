@@ -247,8 +247,8 @@ private fun CoreControl(ctx: WinSceneCtx, live: Boolean, k: CoreInk, modifier: M
                     Row(Modifier.fillMaxWidth().background(if (on) hi else k.tile, CoreCutSmall)
                         .border(1.dp, if (on) hi else if (o.destructive) CoreAlarm.copy(alpha = 0.5f) else k.line, CoreCutSmall)
                         .padding(horizontal = 10.dp, vertical = 7.dp)) {
-                        Text("> ", color = if (on) k.onLit else if (o.destructive) CoreAlarm else k.glow, fontSize = 14.sp, lineHeight = 18.sp,
-                            fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                        OptionGlyph(o, if (on) k.onLit else if (o.destructive) CoreAlarm else k.glow, 17.dp)
+                        Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             WinFullText(o.label.uppercase(), color = if (on) k.onLit else if (o.destructive) CoreAlarm else k.ink, fontSize = 13.sp, maxLines = 2,
                                 lineHeight = 18.sp, fontFamily = FontFamily.Monospace, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)

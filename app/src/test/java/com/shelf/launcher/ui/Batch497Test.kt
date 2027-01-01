@@ -106,7 +106,7 @@ class Batch497Test {
         assertEquals(WindowLook.Style.ARCTIC, WindowLook.styleFor(HomeLayout.ARCTIC, true))
         assertEquals(WindowLook.Style.CINEMA, WindowLook.styleFor(HomeLayout.CINEMA, true))
         assertEquals(WindowLook.Style.DESK, WindowLook.styleFor(HomeLayout.TWIN_DESK, true))
-        assertEquals(WindowLook.Style.SHELF, WindowLook.styleFor(HomeLayout.DISCS, true))
+        assertEquals(WindowLook.Style.LAYOUT, WindowLook.styleFor(HomeLayout.DISCS, true)) // (845: its own silver)
         assertEquals(WindowLook.Style.SHELF, WindowLook.styleFor(HomeLayout.CASEFLOW, true))
         // Off (the default for everyone): every layout keeps the window it had.
         for (l in HomeLayout.values()) assertEquals(WindowLook.Style.OWN, WindowLook.styleFor(l, false))

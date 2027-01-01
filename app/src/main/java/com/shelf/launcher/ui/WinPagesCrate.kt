@@ -326,9 +326,9 @@ private fun CratePressingNotes(ctx: WinSceneCtx, live: Boolean, ink: Color, red:
                 // (682k, owner 18 Nov: the confirmation's last word touched the insert's edge at x1.0 - the row keeps a margin there.)
                 Row(Modifier.fillMaxWidth().background(if (on) ink.copy(alpha = 0.07f) else Color.Transparent).padding(top = 4.dp, bottom = 4.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    // The sticker: a printed round with its number (a warning mark for the ones that remove something).
+                    // The sticker: a printed round with the option's icon (922: a number, which said nothing).
                     Box(Modifier.size(22.dp).clip(CircleShape).background(if (o.destructive || on) red else ink.copy(alpha = 0.85f)), contentAlignment = Alignment.Center) {
-                        Text(if (o.destructive) "!" else "${i + 1}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                        OptionGlyph(o, Color.White, 14.dp)
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {

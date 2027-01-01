@@ -987,6 +987,12 @@ internal fun stylePlaytime(ms: Long?, played: Boolean = false): String {
     }
 }
 
+/** 836: "Played 9 h 5 min" / "Never played" on one line. */
+internal fun playedWords(ms: Long?, played: Boolean): String = stylePlaytime(ms, played).let { if (it == NEVER_PLAYED) it else "Played $it" }
+/** 836: a last-played day inside a line: "last today", "last yesterday" (dates stay as they are). */
+internal fun dayInLine(day: String): String = if (day == "Today" || day == "Yesterday") day.lowercase() else day
+private const val NEVER_PLAYED = "Never played"
+
 /** Width / height of a card for an artwork type (style homes). */
 internal fun styleAspect(type: CardArtType): Float = if (type == CardArtType.COVER && Features.spineLook.state.value) SPINE_ASPECT
     // Update 171: the Tile look in the other layouts too (Library panel and the rest): every cover a square tile.

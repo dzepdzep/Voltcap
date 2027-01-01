@@ -135,8 +135,8 @@ private fun BladeOptions(ctx: WinSceneCtx, live: Boolean, glow: Color, ink: Colo
                 val armed = confirm.armed == i
                 BladeRow(on, glow, edge = if (o.destructive) Color(0xFFFFD9D9) else Color.White, content = { c ->
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) BLADE_RED else c, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Normal, lineHeight = 18.sp)
-                        o.sub?.let { WinFullText(it, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = if (o.destructive) BLADE_RED else c, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Normal, lineHeight = 18.sp)
+                        o.sub?.let { OptionSub(it, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(BLADE_RED).padding(horizontal = 8.dp, vertical = 4.dp))
                     }

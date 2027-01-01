@@ -371,7 +371,7 @@ internal fun RecapAppsDialog(
         val apps = k?.filter { g -> byKey[g.key]?.sourceType == com.shelf.launcher.data.SourceType.APP || (byKey[g.key] == null && !g.key.contains('/') && g.key.contains('.') && !g.key.startsWith("steam:")) }
         when {
             apps == null -> MutedNote("Loading…")
-            apps.isEmpty() -> MutedNote("No apps were played in this stretch — only games, and those always count.")
+            apps.isEmpty() -> EmptyState("No apps were played in this stretch — only games, and those always count.", icon = androidx.compose.material.icons.Icons.Filled.Apps)
             else -> apps.forEach { g ->
                 val off = g.key in hidden
                 MenuRow(

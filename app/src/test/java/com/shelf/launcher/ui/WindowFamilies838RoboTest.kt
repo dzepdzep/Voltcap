@@ -132,7 +132,9 @@ internal class WindowFamilies838RoboTest {
     @Test fun theSeedAndTheSwitch() {
         // off: no layout changes a window; on: the families that existed stay, the rest get their own, Layout Studio none
         for (l in HomeLayout.entries) assertEquals("$l", WindowLook.Style.OWN, WindowLook.styleFor(l, false))
-        assertEquals(WindowLook.Style.CHANNEL, WindowLook.styleFor(HomeLayout.CHAN, true)); assertEquals(WindowLook.Style.SHELF, WindowLook.styleFor(HomeLayout.SHELF, true))
+        assertEquals(WindowLook.Style.CHANNEL, WindowLook.styleFor(HomeLayout.CHAN, true)); assertEquals(WindowLook.Style.SHELF, WindowLook.styleFor(HomeLayout.STACKS, true))
+        // (845: a layout with a paper of its own hands it to its popups)
+        for (l in listOf(HomeLayout.SHOP, HomeLayout.BOX, HomeLayout.CRATE, HomeLayout.STORAGE, HomeLayout.DISCS, HomeLayout.SHELF)) assertEquals("$l", WindowLook.Style.LAYOUT, WindowLook.styleFor(l, true))
         assertEquals(WindowLook.Style.LAYOUT, WindowLook.styleFor(HomeLayout.TV, true)); assertEquals(WindowLook.Style.LAYOUT, WindowLook.styleFor(HomeLayout.TERMINAL, true))
         assertEquals(1, HomeLayout.entries.count { WindowLook.styleFor(it, true) == WindowLook.Style.OWN })
         assertTrue("841: on unless you turned it off (the owner's decision)", Features.windowsFollowLayout.default)

@@ -250,9 +250,9 @@ private fun GalleryCurator(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, modif
                     Column(Modifier.fillMaxWidth().background(if (on) hi else k.card, GallerySlim)
                         .border(1.dp, if (on) hi else if (o.destructive) GalleryRed.copy(alpha = 0.5f) else k.hair, GallerySlim)
                         .padding(horizontal = 10.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) onHi else if (o.destructive) GalleryRed else k.ink, fontSize = 14.sp, maxLines = 2,
+                        OptionName(o, o.label, color = if (on) onHi else if (o.destructive) GalleryRed else k.ink, fontSize = 14.sp, maxLines = 2,
                             lineHeight = 18.sp, fontFamily = FontFamily.Serif, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal)
-                        o.sub?.let { WinFullText(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
+                        o.sub?.let { OptionSub(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                             fontFamily = FontFamily.Serif) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, lineHeight = 16.sp,

@@ -7594,6 +7594,94 @@
    "found": "2027-01-01 cloud, Dialogs844RoboTest on TERMINAL",
    "evidence": "Dialogs844RoboTest (fails before, passes after); ThorFixes843RoboTest in every layout",
    "fix": "844: onWindow lightens a tone that reads under 4.2 : 1 on the row; the ones that read stay as they are."
+  },
+  {
+   "id": "D637",
+   "title": "Large text: Night menu's Continue stood on the edge of its page, Rental shop's RENT & CONTINUE filled its key from edge to edge",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "Polish922RoboTest.nightsPageStaysClearOfItsKeys",
+   "fix": "WinScenes.kt (nightPageWidth), WinScenesConsole.kt."
+  },
+  {
+   "id": "D638",
+   "title": "Coverflow details' window: with More open the game's name was gone though there was room for it",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders",
+   "fix": "WinScenesStyled.kt: the name alone where its lines don't fit."
+  },
+  {
+   "id": "D640",
+   "title": "Rental shop, Cardboard box, Record crate, Storage boxes, Disc station, Game shelf: popups and Settings open in the plain dark window instead of the layout's look",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "WindowFamilies838RoboTest.theSeedAndTheSwitch (fails before); Dialogs844 on all six",
+   "fix": "WindowLook.styleFor: these six take the LAYOUT family."
+  },
+  {
+   "id": "D641",
+   "title": "The R1 panel kept the theme's plain window while every other window follows the layout; on a pale layout its small words were faint",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "R1Panel831RoboTest.thePanelReadsInEveryLayoutsWindow (3 : 1 in every layout)",
+   "fix": "NotificationsPanel.kt: WindowLook frame and colours as in DialogChrome; the small words in the window's ink; tile names in the plain face in the typewriter layouts."
+  },
+  {
+   "id": "D642",
+   "title": "Pale windows: a panel's foot was shaded with as much black as a dark one's, a dirty grey",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "popup renders before and after",
+   "fix": "VoltUi.voltSurface: a pale panel is lit from above and hardly shaded."
+  },
+  {
+   "id": "D643",
+   "title": "Live tiles: some windows (folder icon, guide, save questions) had a pale frame round a dark panel: the frame worked its colours out again from the window's own",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "R1Panel831RoboTest.thePanelReadsInEveryLayoutsWindow (Live tiles 1.2 : 1 before)",
+   "fix": "WindowLook.kt: one colour family per window (LocalLayoutTokens)."
+  },
+  {
+   "id": "D644",
+   "title": "Category screens: Archive's labels and the game count on pale looks were faint, System Blades' name at the right stood half behind the open blade",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "popup renders before and after",
+   "fix": "CategoryLooks.kt, PlatformBrowser.kt: as on claude/volt-iq-museum since 837."
+  },
+  {
+   "id": "D639",
+   "title": "Arcade's window: INSERT COIN blinked to nothing, so a still moment showed an empty line",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/sleepy-darwin-fo12qy (845), waits for the hardware check (HW-61 step 14)",
+   "found": "1 Jan 2027, cloud renders (853x480)",
+   "evidence": "window renders",
+   "fix": "WinScenesArcade.kt: it blinks between bright and dim."
   }
  ]
 }

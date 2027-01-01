@@ -103,7 +103,7 @@ internal fun AchievementsHub(
         maxContentHeightFraction = 0.74f
     ) {
         if (!connected) {
-            EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.")
+            EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
             return@ShelfDialog
         }
         ChipFlow {

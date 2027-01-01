@@ -255,8 +255,7 @@ private fun AirySettings(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                     Row(Modifier.fillMaxWidth().background(if (lit) tone else Color.White, AhPill)
                         .border(if (lit) 2.dp else 1.dp, if (lit) tone else AhLine, AhPill)
                         .padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(12.dp).clip(CircleShape).background(if (lit) ink else tone.copy(alpha = 0.25f))
-                            .border(1.dp, if (lit) ink else tone, CircleShape))
+                        OptionGlyph(o, if (lit) ink else tone, 17.dp)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                             WinFullText(o.label, color = ink, fontSize = 14.sp, maxLines = 2, lineHeight = 18.sp)

@@ -266,9 +266,9 @@ private fun CrossOptionRows(ctx: WinSceneCtx, live: Boolean, k: CrossInk, modifi
                     Column(Modifier.fillMaxWidth().background(if (on) hi else k.rest, CrossBand)
                         .border(1.dp, if (on) hi else if (o.destructive) CrossWarn.copy(alpha = 0.5f) else k.hair, CrossBand)
                         .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) onHi else if (o.destructive) CrossWarn else k.ink, fontSize = 14.sp, maxLines = 2,
+                        OptionName(o, o.label, color = if (on) onHi else if (o.destructive) CrossWarn else k.ink, fontSize = 14.sp, maxLines = 2,
                             lineHeight = 18.sp, fontWeight = if (on) FontWeight.Normal else FontWeight.Light)
-                        o.sub?.let { WinFullText(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.Black, fontSize = 12.sp, lineHeight = 16.sp,
                         fontWeight = FontWeight.SemiBold,

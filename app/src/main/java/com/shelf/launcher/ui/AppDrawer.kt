@@ -82,7 +82,7 @@ internal fun AppDrawer(
         scrollable = false
     ) {
         if (sorted.isEmpty()) {
-            EmptyState("No apps found yet — they appear once Voltcap has looked through the installed apps.")
+            EmptyState("No apps found yet — they appear once Voltcap has looked through the installed apps.", icon = androidx.compose.material.icons.Icons.Filled.Apps)
         } else {
             // (Update 237, #13: the grid sits on the active layout's panel — DrawerLook.kt; no panel on the plain layouts.)
             val look = drawerLook()

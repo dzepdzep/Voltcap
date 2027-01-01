@@ -135,9 +135,10 @@ class SettingsSheet827RoboTest {
         val font = System.getenv("VOLTCAP_SETTINGS_FONT")?.toFloat() ?: 1f
         org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-${if (w > h) "land" else "port"}-mdpi")
         org.robolectric.RuntimeEnvironment.setFontScale(font)
-        val dir = java.io.File("build/settings827/${w}x${h}_x$font").apply { mkdirs() }
+        val dir = java.io.File("build/settings827/${w}x${h}_x$font" + (System.getenv("VOLTCAP_SETTINGS_LAYOUT")?.let { "_$it" } ?: "")).apply { mkdirs() }
         val pages = sections.flatMap { s -> listOf<Pair<String, String?>>(s to null) + SettingsIndex.all.filter { it.section == s && it.subpage != null }.map { s to it.subpage }.distinct() }
         if (System.getenv("VOLTCAP_SETTINGS_OPEN") != null) SettingsIndex.all.mapNotNull { it.foldKey }.distinct().forEach { openFold(it) }
+        System.getenv("VOLTCAP_SETTINGS_LAYOUT")?.let { MotionPrefs.layout = com.shelf.launcher.data.HomeLayout.valueOf(it) } // (845: in the look of a home layout)
         show()
         frames(5)
         for ((k, p) in pages.withIndex()) {

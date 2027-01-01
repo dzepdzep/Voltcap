@@ -1,7 +1,14 @@
 package com.shelf.launcher.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -38,6 +45,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -116,3 +124,29 @@ internal fun LowerBadge(icon: ImageVector, look: LowerLook, lit: Boolean, side: 
         Icon(icon, null, tint = if (lit) look.btnOnInk else look.accent, modifier = Modifier.size(side * 0.58f))
     }
 }
+
+/** 845: no save to show: the slots a card has, free, and the words below them - it was one line of text in a large empty box. */
+@Composable
+internal fun LowerNoSaves(words: String, look: LowerLook) = BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp)) {
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+    val slots = lowerFreeSlots(maxWidth.value, maxHeight.value, 62f * scale)
+    Column(Modifier.fillMaxSize()) {
+        if (slots > 0) Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            repeat(slots) { i ->
+                val shape = RoundedCornerShape(look.corner.coerceIn(0.dp, 10.dp))
+                Box(
+                    Modifier.size(LOWER_SLOT.dp).clip(shape).background(look.ink.copy(alpha = if (i == 0) 0.10f else 0.05f)).border(1.dp, look.ink.copy(alpha = if (i == 0) 0.40f else 0.18f), shape),
+                    contentAlignment = Alignment.Center
+                ) { if (i == 0) Icon(Icons.Filled.Save, null, tint = look.accent, modifier = Modifier.size(30.dp)) }
+            }
+        }
+        LowerText(words, look.muted, 13f, look, lines = 3)
+    }
+}
+
+/** 845: one free slot, dp. */
+internal const val LOWER_SLOT = 58f
+
+/** 845 (pure): how many free slots stand beside each other over words of [wordsDp] - none where there is no room for them. */
+internal fun lowerFreeSlots(widthDp: Float, heightDp: Float, wordsDp: Float): Int =
+    if (heightDp - wordsDp < LOWER_SLOT + 8f) 0 else ((widthDp + 10f) / (LOWER_SLOT + 10f)).toInt().coerceIn(0, 3)

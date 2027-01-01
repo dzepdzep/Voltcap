@@ -231,9 +231,9 @@ private fun BubbleSettings(ctx: WinSceneCtx, live: Boolean, blue: Color, modifie
                     Column(Modifier.fillMaxWidth().clip(BhKey).background(BhFace)
                         .border(if (lit) 3.dp else 1.dp, if (lit) (if (o.destructive) BhWarn else blue) else BhLine, BhKey)
                         .padding(horizontal = 16.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (o.destructive) BhWarn else BhInk, fontSize = 13.sp, maxLines = 2, lineHeight = 17.sp,
+                        OptionName(o, o.label, color = if (o.destructive) BhWarn else BhInk, fontSize = 13.sp, maxLines = 2, lineHeight = 17.sp,
                             fontWeight = FontWeight.Bold)
-                        o.sub?.let { WinFullText(it, color = BhMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = BhMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to remove  ·  move away to cancel", color = Color.White, fontSize = 12.sp, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).background(BhWarn, BhBox).padding(horizontal = 14.dp, vertical = 6.dp))

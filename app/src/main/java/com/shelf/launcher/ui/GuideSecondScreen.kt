@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,14 +35,16 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 @Composable
 internal fun GuideSecondScreenPage(game: Game?, state: GuideUiState?, onNeedGuide: (Game) -> Unit) {
     LaunchedEffect(game?.stableKey) { game?.let(onNeedGuide) }
-    if (game == null) { GuideNote("Pick a game to see its guide."); return }
+    if (game == null) {
+        androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState("Pick a game to see its guide.", icon = androidx.compose.material.icons.Icons.Filled.MenuBook) }
+        return
+    }
     val st = state?.takeIf { it.gameKey == game.stableKey }
     val pos = st?.position
     when {
         st == null || (st.loading && pos == null) -> GuideNote("Loading guide…")
-        pos == null -> GuideNote(
-            if (st.error != null) st.error
-            else "No guide chosen for this game yet. Open Guide from the game's Start menu on the main screen to pick one."
+        pos == null -> if (st.error != null) GuideNote(st.error) else GameNothingYet(
+            game, LocalPageGameArt.current, "No guide yet", "Open Guide from the game's Start menu on the main screen to pick one.", androidx.compose.material.icons.Icons.Filled.MenuBook
         )
         else -> {
             val cur = pos.current
@@ -92,7 +95,7 @@ internal fun GuideSecondScreenPage(game: Game?, state: GuideUiState?, onNeedGuid
 
 @Composable
 private fun GuideNote(text: String) {
-    Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.Center) {
-        Text(text, color = ShelfTheme.textMuted, fontSize = 13.sp, lineHeight = 18.sp)
+    Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Text(text, color = ShelfTheme.textMuted, fontSize = 13.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

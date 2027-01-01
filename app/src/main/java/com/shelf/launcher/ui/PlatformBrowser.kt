@@ -490,7 +490,7 @@ private fun PlatformActionBar(tile: CategoryTile?, index: Int, total: Int, view:
         if (tile != null && Features.pbBarCount.value) {
             Text(
                 countText(tile), color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.10f)).padding(horizontal = 12.dp, vertical = 6.dp)
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xB8101216)).padding(horizontal = 12.dp, vertical = 6.dp) // (845: dark, to read on a light look too)
             )
             Spacer(Modifier.width(10.dp))
         }

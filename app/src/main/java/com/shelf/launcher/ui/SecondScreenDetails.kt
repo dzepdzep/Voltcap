@@ -73,6 +73,8 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                 // Blurred once (update 121), not on every redraw of the page over it.
                 BakedBlurImage(url, 16.dp, Modifier.fillMaxSize(), alpha = 0.55f)
             }
+            // (922: no picture at all - the console's own colour as on the Art page; a bare grey in a light theme, the words hard to read on it.)
+            if (info.heroUrl == null && info.wideUrl == null && info.coverUrl == null) MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.7f)))))
             BoxWithConstraints(Modifier.fillMaxSize().padding(14.dp)) {
                 val tall = maxHeight > maxWidth * 0.9f
@@ -149,7 +151,7 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                         when {
                             meta?.summary != null -> Text(meta.summary, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 17.sp)
                             info.metadataLoading -> Text("Loading the story…", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
-                            else -> Text("No description yet (details come from your details sources, Settings › Accounts).", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            else -> Text("No description yet (details come from your details sources, Settings › Accounts).", color = Color.White.copy(alpha = 0.78f), fontSize = 12.sp)
                         }
                         // Update 202: the game's manual, when it has one — opens in the reader on the main screen.
                         if (rememberHasManual(game)) {

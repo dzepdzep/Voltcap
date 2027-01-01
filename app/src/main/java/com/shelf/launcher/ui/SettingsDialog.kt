@@ -5371,7 +5371,7 @@ internal fun ProfileContent(
     if (!connected && profile == null) {
         ShelfCard {
             SectionLabel("Not connected")
-            MutedNote("Connect RetroAchievements under Accounts to see your profile, awards and unlocks here.")
+            EmptyState("Connect RetroAchievements under Accounts to see your profile, awards and unlocks here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
         }
     } else {
 

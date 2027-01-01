@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +53,7 @@ internal fun BackgroundWorkDialog(
                 if (state.raMatchTotal > 0) WorkRow("Matching achievements", state.raMatchDone, state.raMatchTotal,
                     "Which of your games have RetroAchievements sets.", null) else null
             )
-            if (jobs.isEmpty()) MutedNote("Nothing is running right now.")
+            if (jobs.isEmpty()) EmptyState("Nothing is running right now.", icon = androidx.compose.material.icons.Icons.Filled.CheckCircle)
             jobs.forEach { j ->
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {

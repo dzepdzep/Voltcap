@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -39,6 +40,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -414,13 +418,17 @@ fun SecondScreenHome(
                             if (back != null && back != SecondPage.MUSIC) onPage(back) else musicClosed = true
                         }
                     )
-                    } else MusicPage(nowPlaying, onPlayPause, onNext, onPrevious, onSeek) { bigPlayer = true }
+                    } else MusicPage(nowPlaying, onPlayPause, onNext, onPrevious, onSeek, allApps, launchFromDock) { bigPlayer = true }
                     SecondPage.LIBRARY -> if (gamesPage != null) gamesPage()
                         else ArtPage(info, nowPlaying, onPlayPause, onNext, onPrevious, onSeek, options) { bigPlayer = true }
                     SecondPage.WALKTHROUGH ->
-                        if (walkthroughContent != null) walkthroughContent(game) else Placeholder("Not available yet.")
+                        if (walkthroughContent != null) androidx.compose.runtime.CompositionLocalProvider(LocalPageGameArt provides (info.coverUrl ?: info.box2dUrl)) { walkthroughContent(game) } else Placeholder("Not available yet.")
                     SecondPage.PERFORMANCE ->
-                        if (performanceContent != null) performanceContent() else Placeholder("Not available yet.")
+                        if (performanceContent != null) rememberScrollState().let { sc -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                            val page = maxHeight // (922: the tiles fill the page, and it still scrolls)
+                            Box(Modifier.fillMaxSize().verticalScroll(sc)) { Box(Modifier.fillMaxWidth().heightIn(min = page), propagateMinConstraints = true) { performanceContent() } }
+                        } } // (883: "Why n/a?" opened is longer than the page)
+                        else Placeholder("Not available yet.")
                     SecondPage.WIDGETS, SecondPage.WALL, SecondPage.MAGNIFIER ->
                         if (extraPage != null) extraPage(page) else Placeholder("Not available yet.")
                 }
@@ -694,6 +702,41 @@ private fun NoGame() {
     }
 }
 
+/** 922: the cover of the game the second screen shows, for the pages that only get the game. */
+internal val LocalPageGameArt = androidx.compose.runtime.staticCompositionLocalOf<String?> { null }
+
+/**
+ * 922: a page of the game that has nothing for it yet (no clip, no guide): the game itself beside what is missing and how to get it -
+ * a small sign in the middle of an empty page before.
+ */
+@Composable
+internal fun GameNothingYet(game: Game, art: String?, title: String, text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val coverH = minOf(maxHeight * 0.62f, 220.dp)
+        val coverW = minOf(coverH, maxWidth * 0.34f)
+        Row(Modifier.widthIn(max = 620.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (art != null) {
+                SlotImage(rememberStyleArtRequest(art, trim = true), null, contentScale = ContentScale.Fit, modifier = Modifier.width(coverW).height(coverH))
+                Spacer(Modifier.width(20.dp))
+            } else if (ArtFallback.automatic()) {
+                NoArtCover(game, null, Modifier.width(coverW).height(minOf(coverH, coverW * 1.3f)).clip(uiRounded(12.dp)), lane = null, badge = false)
+                Spacer(Modifier.width(20.dp))
+            }
+            Column(Modifier.weight(1f, fill = false)) {
+                FullText(gameDisplayName(game.name), color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 2, reserve = false)
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(icon, size = 34.dp)
+                    Spacer(Modifier.width(10.dp))
+                    FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(text, color = ShelfTheme.colors.textPrimary.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 18.sp)
+            }
+        }
+    }
+}
+
 @Composable
 private fun Placeholder(text: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -860,7 +903,7 @@ private fun VideoPage(info: SecondHomeGame, withSound: Boolean) {
     if (game == null) {
         NoGame()
     } else if (url == null) {
-        Placeholder("No video clip for this game (clips come from ScreenScraper).")
+        GameNothingYet(game, info.coverUrl ?: info.box2dUrl ?: info.wideUrl, "No video yet", "Clips come from ScreenScraper, with the rest of this game's artwork.", Icons.Filled.Videocam)
     } else {
         Box(
             Modifier
@@ -881,12 +924,16 @@ private fun AchievementsPage(info: SecondHomeGame) {
     if (game == null) {
         NoGame()
     } else if (!game.hasAchievements) {
-        Placeholder("Not linked to RetroAchievements (Start › Achievement matching).")
+        GameNothingYet(game, info.coverUrl ?: info.box2dUrl ?: info.wideUrl, "Not linked yet", "Not linked to RetroAchievements (Start › Achievement matching).", Icons.Filled.EmojiEvents)
     } else {
         val list = info.achievements
         val earned = info.progress?.NumAchieved ?: if (game.raGameId == null) list.count { it.isUnlocked } else 0
         if (VoltUi.on && list.isNotEmpty()) {
             VoltAchievementBoard(game, earned, possible, info.award?.label, list)
+        } else if (possible <= 0 && list.isEmpty() && info.recentUnlocks.isEmpty()) {
+            // (882: nothing known yet: three small lines in a corner - one note in the middle, like the other pages.)
+            GameNothingYet(game, info.coverUrl ?: info.box2dUrl ?: info.wideUrl, "No progress yet",
+                "Progress shows once ${if (game.raGameId == null) "Steam" else "RetroAchievements"} has been checked for this game. Press Y on the main screen for the full list.", Icons.Filled.EmojiEvents)
         } else
         Column(Modifier.fillMaxSize().then(if (list.isEmpty()) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
             FullText(gameDisplayName(game.name), color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
@@ -1012,6 +1059,67 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
     }
 }
 
+/** 922 (pure): which of [apps] play music - Android says so itself, or the app is a known player; the first [most] by name. */
+internal fun musicAppsOf(apps: List<Game>, audio: Set<String>, most: Int = 4): List<Game> = apps.filter { a ->
+    val p = a.packageName ?: return@filter false
+    !com.shelf.launcher.data.BuiltinShortcuts.isBuiltin(p) && (p in audio || MUSIC_APPS.any { p.startsWith(it) })
+}.distinctBy { it.packageName }.sortedBy { it.name.lowercase() }.take(most)
+
+private val MUSIC_APPS = listOf("com.spotify.music", "com.google.android.apps.youtube.music", "com.apple.android.music", "com.aspiro.tidal", "deezer.android.app",
+    "com.soundcloud.android", "com.amazon.mp3", "com.bandcamp.android", "com.maxmpz.audioplayer", "org.videolan.vlc", "code.name.monkey.retromusic", "com.kapp.youtube")
+
+/** 922: nothing playing: a record at rest and your own music apps, one press each - a small note in the middle of an empty page before. */
+@Composable
+internal fun MusicNothingYet(apps: List<Game>, onApp: (Game) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val players by androidx.compose.runtime.produceState(emptyList<Game>(), apps) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val audio = if (android.os.Build.VERSION.SDK_INT < 26) emptySet() else apps.mapNotNull { it.packageName }.filterTo(HashSet()) { p ->
+                runCatching { context.packageManager.getApplicationInfo(p, 0).category == android.content.pm.ApplicationInfo.CATEGORY_AUDIO }.getOrDefault(false)
+            }
+            musicAppsOf(apps, audio)
+        }
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val disc = minOf(maxHeight * 0.66f, maxWidth * 0.34f, 240.dp)
+        Row(Modifier.widthIn(max = 640.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            RestingRecord(Modifier.size(disc))
+            Spacer(Modifier.width(24.dp))
+            Column(Modifier.weight(1f, fill = false)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Filled.MusicNote, size = 34.dp)
+                    Spacer(Modifier.width(10.dp))
+                    FullText("Nothing playing", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("Start music in any app and it shows up here.", color = ShelfTheme.colors.textPrimary.copy(alpha = 0.82f), fontSize = 13.sp, lineHeight = 18.sp)
+                if (players.isNotEmpty()) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { players.forEach { a -> DockSlot(a, onClick = { onApp(a) }, onLongClick = {}) } }
+                }
+            }
+        }
+    }
+}
+
+/** A record lying still, its label in the theme's colour. */
+@Composable
+private fun RestingRecord(modifier: Modifier) {
+    val accent = ShelfTheme.accent
+    androidx.compose.foundation.Canvas(modifier) {
+        val r = size.minDimension / 2f
+        drawCircle(Color.Black.copy(alpha = 0.22f), r * 0.98f, center.copy(y = center.y + r * 0.03f))
+        drawCircle(Color(0xFF15161A), r * 0.97f)
+        var g = 0.9f
+        while (g > 0.42f) { drawCircle(Color.White.copy(alpha = if (((g * 100).toInt() / 4) % 4 == 0) 0.02f else 0.06f), r * g, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx())); g -= 0.035f }
+        drawCircle(androidx.compose.ui.graphics.Brush.sweepGradient(0f to Color.Transparent, 0.1f to Color.White.copy(alpha = 0.12f), 0.2f to Color.Transparent, 0.6f to Color.Transparent,
+            0.7f to Color.White.copy(alpha = 0.10f), 0.8f to Color.Transparent, 1f to Color.Transparent), r * 0.95f)
+        drawCircle(accent, r * 0.36f)
+        drawCircle(Color.Black.copy(alpha = 0.18f), r * 0.29f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+        drawCircle(Color(0xFF0B0C0E), r * 0.05f)
+    }
+}
+
 @Composable
 private fun MusicPage(
     nowPlaying: NowPlaying?,
@@ -1019,10 +1127,12 @@ private fun MusicPage(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onSeek: (Long) -> Unit,
+    apps: List<Game> = emptyList(),
+    onApp: (Game) -> Unit = {},
     onOpenPlayer: () -> Unit = {}
 ) {
     if (nowPlaying == null) {
-        Placeholder("Nothing playing. Start music in any app and it shows up here.")
+        MusicNothingYet(apps, onApp)
     } else {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             MusicPlayer(nowPlaying, onPlayPause, onNext, onPrevious, onSeek, modifier = Modifier.tapOnly(onOpenPlayer), artBackdrop = false)

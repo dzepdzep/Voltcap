@@ -228,7 +228,12 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
         val aspect = styleAspect(c.type).coerceIn(0.13f, 1.8f)
         // The row you're in: cards about a third of the height (never wider than about a third of the width); the
         // other rows smaller, so the periods around it show too.
-        val bigH = minOf(maxHeight * 0.34f * k, maxHeight * 0.42f, maxWidth * 0.34f / aspect).coerceAtLeast(40.dp)
+        // (921: a category with one period - everything never played, one year - has no other rows to show: its row takes their room too,
+        // the lower half of the screen was empty. Always clear of its heading above and the name and the date under it.)
+        val words = with(androidx.compose.ui.platform.LocalDensity.current) { (if (compact) 64.sp else 84.sp).toDp() } + 14.dp
+        val usual = minOf(maxHeight * 0.34f * k, maxHeight * 0.42f, maxWidth * 0.34f / aspect)
+        val bigH = (if (rows.size == 1) maxOf(usual, minOf(maxHeight * 0.58f * k, (maxHeight - words - timelineFootRoom()) / ON_GROW, maxWidth * 0.34f / aspect))
+            else usual).coerceAtLeast(40.dp)
         val smallH = bigH * 0.62f
         val geo = HistoryGeo(
             bigW = bigH * aspect, bigH = bigH, smallW = smallH * aspect, smallH = smallH,
@@ -251,6 +256,24 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
         }
     }
 }
+
+/**
+ * 922: what the parts you (or a preset) placed at the foot of the screen take there: the one big row ends above them - New arrivals' cards ran
+ * under its News box. The same for every game, whatever the part says just now.
+ */
+@Composable
+private fun timelineFootRoom(): Dp = timelineFootRoom(androidx.compose.ui.platform.LocalDensity.current.fontScale)
+
+internal fun timelineFootRoom(fontScale: Float): Dp {
+    val text = fontScale.coerceAtLeast(1f)
+    return FOOT_PARTS.maxOf { (id, high) ->
+        val mine = HomeWidgets.overlayId(HomeLayout.TIMELINE, id)
+        val at = if (id !in Features.overlayPartsFor(HomeLayout.TIMELINE) || HomeWidgets.hidden(mine)) null else HomeWidgets.position(mine)
+        if (at == null || at.second < 0.6f) 0f else high * HomeWidgets.scale(mine) * text + 12f
+    }.dp
+}
+
+private val FOOT_PARTS = listOf(HomeWidgets.ACH to 142f, HomeWidgets.NEWS to 98f, HomeWidgets.DESC to 90f, HomeWidgets.PROGRESS to 50f, HomeWidgets.AWARD to 70f)
 
 /** One period: the time line and its dot in the gutter, the heading(s), and the row of games. */
 @Composable

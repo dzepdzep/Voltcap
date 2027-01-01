@@ -248,9 +248,9 @@ private fun LiveOptions(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifier: M
                     Column(Modifier.fillMaxWidth().background(if (on) hi else k.tile, RectangleShape)
                         .then(if (!on && o.destructive) Modifier.border(1.dp, LiveRed, RectangleShape) else Modifier)
                         .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) onHi else k.ink, fontSize = 15.sp, maxLines = 2,
+                        OptionName(o, o.label, color = if (on) onHi else k.ink, fontSize = 15.sp, maxLines = 2,
                             lineHeight = 19.sp, fontWeight = FontWeight.Light)
-                        o.sub?.let { WinFullText(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, lineHeight = 16.sp,
                         fontWeight = FontWeight.SemiBold,

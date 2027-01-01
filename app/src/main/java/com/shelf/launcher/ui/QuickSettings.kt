@@ -1283,12 +1283,14 @@ fun QuickSettingsCard(
                         .shelfClickable(uiRounded(50), enabled = !undoShown) { if (!on) { R1Pages.page = i; picked = null } }
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
-                    Text(name, color = if (on) ShelfTheme.accent else ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    // (845: in a layout's window the accent on its own tint was down to 1.8 : 1 - the window's ink there)
+                    val onInk = if (LocalWindowStyle.current.colored) ShelfTheme.colors.textPrimary else ShelfTheme.accent
+                    Text(name, color = if (on) onInk else ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(4.dp))
             }
             Spacer(Modifier.weight(1f))
-            Text("L1 / R1", color = ShelfTheme.textMuted.copy(alpha = 0.7f), fontSize = 11.sp)
+            Text("L1 / R1", color = if (LocalWindowStyle.current.colored) ShelfTheme.textMuted else ShelfTheme.textMuted.copy(alpha = 0.7f), fontSize = 11.sp)
         }
         if (undoShown) {
             // (Update 186: swipe it away sideways — or ✕ — when you don't need it.)
@@ -1601,6 +1603,8 @@ private fun QuickTile(
             val capStyle = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
             ))
+                // (845: in a typewriter layout's window the letters are too wide for a tile - "Battery saver" slid. The names alone stay in the plain face.)
+                .let { c -> LocalPlainFace.current?.let { c.copy(fontFamily = it) } ?: c }
             val capLh = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em)
             val spaced = label.trim().contains(' ') && !label.trim().contains('\n')
             // (Update 709a, rule 11: a caption with spaces wrapped to two lines and ended in "…" when that was not enough -
@@ -2180,7 +2184,7 @@ internal fun carouselApplies(layout: com.shelf.launcher.data.HomeLayout): Boolea
 private fun R1UndoPill(label: String, accent: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.clip(uiRounded(50))
-            .background(if (accent) ShelfTheme.accent else Color.White.copy(alpha = 0.08f))
+            .background(if (accent) ShelfTheme.accent else inkTint(0.08f))
             .shelfClickable(uiRounded(50)) { onClick() }
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {

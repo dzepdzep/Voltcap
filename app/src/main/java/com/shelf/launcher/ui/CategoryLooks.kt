@@ -466,10 +466,11 @@ internal fun BladesLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                         // at the right, behind, each one blade-edge further away.
                         val openX = (w.toPx() - openW.toPx()) / 2f + 30.dp.toPx()
                         translationX = when {
+                            // (837, D627: the right side as the left - its names were half behind the open blade; and no step where a
+                            // blade arrives at the left: the two halves of its way met 54 dp apart.)
                             r <= -1f -> openX - openW.toPx() + edge.toPx() * (1f + r) - 16.dp.toPx()
-                            r >= 1f -> openX + openW.toPx() - edge.toPx() + (r - 1f) * edge.toPx() + 16.dp.toPx()
-                            r < 0f -> openX + r * (openW.toPx() - edge.toPx() + 16.dp.toPx())
-                            else -> openX + r * (openW.toPx() - edge.toPx() + 16.dp.toPx())
+                            r >= 1f -> openX + openW.toPx() + (r - 1f) * edge.toPx() + 16.dp.toPx()
+                            else -> openX + r * (openW.toPx() + 16.dp.toPx())
                         }
                         translationY = top.toPx()
                         rotationY = (r * 14f).coerceIn(-26f, 26f)
@@ -871,7 +872,7 @@ internal fun WorldsLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
 @Composable
 internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
     val pos = rememberLookGlide(selected, animate)
-    val paper = Color(0xFFF0ECE3); val ink = Color(0xFF1B1A18); val faint = Color(0xFF8A8478); val plate = Color(0xFFE4DFD3)
+    val paper = Color(0xFFF0ECE3); val ink = Color(0xFF1B1A18); val faint = Color(0xFF6B6559); val plate = Color(0xFFE4DFD3)
     val titles = LocalTitleOptions.current
     BoxWithConstraints(Modifier.fillMaxSize().background(paper)) {
         val w = maxWidth

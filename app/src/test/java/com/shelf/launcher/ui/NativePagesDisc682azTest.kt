@@ -34,7 +34,7 @@ class NativePagesDisc682azTest {
         val pages = src("WinPagesDisc.kt")
         assertEquals("only Performance keeps the shared page", 1, pages.split("ctx.pageFor(").size - 1)
         assertTrue(pages.contains("confirm.press(i, o.destructive)"))
-        assertTrue(pages.contains("DiscKeyMark(o.destructive"))
+        assertTrue(pages.contains("OptionGlyph(o, if (on) k.onLit else if (o.destructive) DiscWarn")) // (845: the option's own icon)
         assertTrue("the page opens on the CD-text facts (the first stop), the notes below", pages.indexOf("\"CD-TEXT\"") in 1 until pages.indexOf("\"LINER NOTES\""))
     }
 

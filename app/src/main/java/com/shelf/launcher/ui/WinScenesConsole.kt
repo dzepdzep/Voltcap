@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,6 +94,10 @@ internal fun termFrame(k: Float): TermFrame {
 
 /** Update 346: Play in the magazine's burst — one "!" (the look's own word may already shout: "CONTINUE!"). */
 internal fun magBurstLabel(label: String): String = label.uppercase().let { if (it.endsWith("!")) it else "$it!" }
+
+/** 922: with large text a rental tag's keys carry the short word ("CONTINUE") - the long one broke into two cramped lines. */
+@Composable
+internal fun rentalShortWord(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
 
 /** Update 346: a rental tag's key — Play reads "RENT & PLAY", never "RENT & RENT & PLAY" when the look says it already. */
 internal fun rentalKeyLabel(label: String, primary: Boolean): String = label.uppercase().let { if (primary && !it.startsWith("RENT")) "RENT & $it" else it }
@@ -915,7 +920,9 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                 val tls = (if (pageLive) ctx.tools else kept.value.second).map { if (pageLive) it else it.inert() }
                 Column(Modifier.fillMaxSize()) {
                 if (pg == WinPage.MAIN) {
-                    Column(Modifier.weight(1f).then(fadeScroll()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // (922: the article itself under the callouts - the page's lower half was blank paper.)
+                    TopThenRest(Modifier.weight(1f).fillMaxWidth(), 10.dp, top = {
+                    Column(fadeScroll(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         btns.filter { it.primary }.forEach { a ->
                             SceneControl(a, Modifier) { on ->
                                 Box(Modifier.size(if (compact) 88.dp else 112.dp, if (compact) 42.dp else 60.dp), contentAlignment = Alignment.Center) {
@@ -947,7 +954,7 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                         val cd = androidx.compose.ui.platform.LocalDensity.current
                         val cStyle = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, fontFamily = st.head)
                         val longestPx = callouts.flatMap { it.label.uppercase().split(' ') }.maxOfOrNull { cm.measure(it, cStyle, softWrap = false, maxLines = 1).size.width } ?: 0
-                        val arrowPx = cm.measure("▸ ", cStyle, softWrap = false, maxLines = 1).size.width
+                        val arrowPx = with(cd) { 23.dp.roundToPx() }
                         val twoCols = magTwoColumns(constraints.maxWidth.toFloat(), longestPx.toFloat(), arrowPx.toFloat(), with(cd) { 8.dp.toPx() }, with(cd) { 20.dp.toPx() })
                         val half = if (twoCols) (callouts.size + 1) / 2 else callouts.size
                         // (Update 470: a gutter between the two columns — at font 1.3 a wrapped callout reached the next column's edge.)
@@ -966,7 +973,8 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                                             val ink = if (a.urgent) st.accent else st.ink
                                             Row(Modifier.heightIn(min = 26.dp).then(if (on) Modifier.border(2.dp, st.accent, androidx.compose.foundation.shape.RoundedCornerShape(50)) else Modifier)
                                                 .padding(horizontal = 10.dp, vertical = if (compact) 1.dp else 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Text("▸ ", color = ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = cs)
+                                                androidx.compose.material3.Icon(a.icon, null, tint = if (a.urgent) ink else st.accent, modifier = Modifier.size(if (compact) 15.dp else 17.dp)) // (922: what each does, was a small arrow)
+                                                Spacer(Modifier.width(6.dp))
                                                 WholeWordsText(a.label.uppercase(), color = ink, fontSize = cs, fontWeight = FontWeight.Bold, fontFamily = st.head)
                                             }
                                         }
@@ -976,6 +984,7 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                         }
                         }
                     }
+                    }, rest = { RestStory(ctx, st.ink.copy(alpha = 0.82f), 13.sp, 18.sp, Modifier.padding(end = 8.dp), family = androidx.compose.ui.text.font.FontFamily.Serif) })
                     Text(listOfNotNull(if (ctx.playtime == null && ctx.lastPlayed == null) "NOT PLAYED YET" else "PLAYED " + ctx.played.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null).joinToString("   "),
                         color = st.muted, fontFamily = st.head, fontSize = 10.sp, letterSpacing = 1.sp, maxLines = 2)
                 } else {
@@ -1128,7 +1137,8 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
                                     Spacer(Modifier.width(if (a.primary) 8.dp else 4.dp))
                                 }
                                 // (Update 346: the window's look already says "RENT & PLAY" — it read "RENT & RENT & PLAY".)
-                                val label = rentalKeyLabel(a.label, a.primary)
+                                // (922: with large text the short word - "RENT & / CONTINUE" filled the key from edge to edge)
+                                val label = rentalKeyLabel(a.label, a.primary).let { if (rentalShortWord()) it.removePrefix("RENT & ") else it }
                                 Text(label, color = if (on) onNeon else if (a.urgent) Color(0xFFFF8A3D) else yellow,
                                     // (822, D553, 4:3 x1.3: "RENT & / PLAY" in the theme's 24 sp lines filled its key edge to edge.)
                                     fontSize = if (a.primary) 15.sp else if (tight) 9.sp else 10.sp, lineHeight = if (a.primary) 17.sp else if (tight) 11.sp else 12.sp,
@@ -1299,7 +1309,9 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 }
             }
             Spacer(Modifier.width(16.dp))
-            Column(Modifier.width(termMenuW).fillMaxHeight().then(fadeScroll())) {
+            // (922: the cover under the commands, in the monitor's own two colours - the screen's lower half stood empty.)
+            TopThenRest(Modifier.width(termMenuW).fillMaxHeight(), 12.dp, rest = { TermCover(ctx, tc) }, top = {
+            Column(fadeScroll()) {
                 val rows = ctx.buttons.filter { !it.back } + (if (ctx.page == WinPage.MAIN) ctx.tools else emptyList()) + ctx.buttons.filter { it.back }
                 // (674e, owner brief 15 Nov - vertical menus: identical rows - a label that takes two lines makes every row that tall.)
                 UniformKeyColumn(rows, 0.dp, fill = true) { a ->
@@ -1317,10 +1329,27 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                     }
                 }
             }
+            })
         }
     }
 }
 
+
+/** 922: the game's cover as the monitor could show it: its ground and its light, whole, in the room under the commands (none under 72 dp). */
+@Composable
+private fun TermCover(ctx: WinSceneCtx, tc: TermColors) {
+    val url = ctx.cover ?: return
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(start = 4.dp, bottom = 2.dp), contentAlignment = Alignment.BottomStart) {
+        if (maxHeight < 72.dp) return@BoxWithConstraints
+        val shape = (CoverAspects.rawOf(url) ?: 1f).coerceIn(0.5f, 2f)
+        val high = minOf(maxHeight, 150.dp, maxWidth / shape)
+        val rows = 96
+        val pal = remember(tc.bg, tc.fg) { intArrayOf(tc.bg.toArgb(), androidx.compose.ui.graphics.lerp(tc.bg, tc.fg, 0.38f).toArgb(), androidx.compose.ui.graphics.lerp(tc.bg, tc.fg, 0.7f).toArgb(), tc.fg.toArgb()) }
+        val pic = rememberDithered(url, (rows * shape).toInt(), rows, pal) ?: return@BoxWithConstraints
+        androidx.compose.foundation.Image(pic, ctx.name, Modifier.size(high * shape, high).border(1.dp, tc.dim), contentScale = ContentScale.FillBounds,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+    }
+}
 
 /** 682ag (pure): Terminal's command menu width - its longest command ([need], every page's), 30 % of the row at least and
  *  45 % at most; the output column takes the rest. */

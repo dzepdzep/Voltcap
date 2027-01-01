@@ -250,9 +250,9 @@ private fun ShopCounter(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().background(if (on) k.neon else k.ink).padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label.uppercase(), color = if (on) k.onNeon else if (o.destructive) ShopOrange else k.paper, fontSize = 13.sp,
+                        OptionName(o, o.label.uppercase(), color = if (on) k.onNeon else if (o.destructive) ShopOrange else k.paper, fontSize = 13.sp,
                             maxLines = 2, lineHeight = 16.sp, fontWeight = FontWeight.Black)
-                        o.sub?.let { WinFullText(it, color = if (on) k.onNeon else k.paper.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 2, lineHeight = 13.sp) }
+                        o.sub?.let { OptionSub(it, color = if (on) k.onNeon else k.paper.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 2, lineHeight = 13.sp) }
                     }
                     if (armed) Text("PRESS A AGAIN TO REMOVE  ·  MOVE AWAY TO CANCEL", color = ShopOrange, fontSize = 11.sp, fontWeight = FontWeight.Black,
                         lineHeight = 14.sp, modifier = Modifier.fillMaxWidth().padding(top = 2.dp).background(k.ink).padding(horizontal = 10.dp, vertical = 5.dp))
@@ -271,7 +271,7 @@ internal fun ShopPageKey(a: WinAction, k: ShopInk, kh: Dp) {
             verticalAlignment = Alignment.CenterVertically) {
             Icon(a.icon, null, tint = if (on) k.onNeon else k.paper, modifier = Modifier.size(if (a.primary) 15.dp else 12.dp))
             Spacer(Modifier.width(if (a.primary) 7.dp else 4.dp))
-            Text(rentalKeyLabel(a.label, a.primary), color = if (on) k.onNeon else if (a.urgent) ShopOrange else k.paper,
+            Text(rentalKeyLabel(a.label, a.primary).let { if (rentalShortWord()) it.removePrefix("RENT & ") else it }, color = if (on) k.onNeon else if (a.urgent) ShopOrange else k.paper,
                 fontSize = if (a.primary) 14.sp else 11.sp, fontWeight = FontWeight.Black, maxLines = 2)
         }
     }

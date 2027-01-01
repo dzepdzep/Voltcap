@@ -253,8 +253,8 @@ private fun CaseSetup(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                     Column(Modifier.fillMaxWidth().background(fill, RoundedCornerShape(22.dp))
                         .border(if (on) 2.dp else 1.dp, when { on -> Color.White.copy(alpha = 0.7f); o.destructive -> CaseRed.copy(alpha = 0.7f); else -> CaseRim }, RoundedCornerShape(22.dp))
                         .padding(horizontal = 18.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        OptionName(o, o.label, color = ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
+                        o.sub?.let { OptionSub(it, color = ink.copy(alpha = 0.8f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to remove  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                         lineHeight = 15.sp, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)

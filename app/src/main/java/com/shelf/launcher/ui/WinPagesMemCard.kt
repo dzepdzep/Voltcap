@@ -251,9 +251,9 @@ private fun McCommands(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().mcGlow(on, red = o.destructive).padding(horizontal = 10.dp, vertical = 5.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (o.destructive && !on) MC_RED else MC_INK, fontSize = 15.sp, maxLines = 2,
+                        OptionName(o, o.label, color = if (o.destructive && !on) MC_RED else MC_INK, fontSize = 15.sp, maxLines = 2,
                             fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, lineHeight = 18.sp)
-                        o.sub?.let { WinFullText(it, color = MC_INK.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { OptionSub(it, color = MC_INK.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                         lineHeight = 16.sp, modifier = Modifier.fillMaxWidth().padding(top = 3.dp).clip(RoundedCornerShape(8.dp)).background(MC_RED)

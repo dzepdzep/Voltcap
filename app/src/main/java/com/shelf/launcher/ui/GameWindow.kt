@@ -2200,6 +2200,50 @@ private fun WinInfo(
     }
 }
 
+/**
+ * 868 (rule 11): the opening of a story in [lines] lines - as many whole sentences as fit, never "…" (it ended in the middle of a sentence: "to
+ * find out what …"). A first sentence longer than that runs on under a soft fade. The Details page - its button / a tap on the window - has it whole.
+ */
+@Composable
+internal fun StoryPreview(
+    story: String, most: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign? = null, family: androidx.compose.ui.text.font.FontFamily? = null,
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family)),
+    /** 870: the window opened before the story was known (WinSceneCtx.held): its room stays what the whole [lines] take, so nothing moves when it comes. */
+    keep: Boolean = false
+) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val room = constraints.maxWidth
+        // (893: only the lines the room has whole - its last one stood cut across under the window's edge; none fits: no story here)
+        val lines = if (!constraints.hasBoundedHeight || !style.lineHeight.isSp) most
+            else minOf(most, ((constraints.maxHeight + 1) / with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.toPx() }).toInt())
+        if (lines < 1) return@BoxWithConstraints
+        val (text, whole) = remember(story, lines, style, room) {
+            wholeSentences(story) { !measurer.measure(it, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow }
+        }
+        val kept = if (!keep) 0.dp else with(androidx.compose.ui.platform.LocalDensity.current) {
+            measurer.measure(story, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).size.height.toDp()
+        }
+        androidx.compose.material3.Text(
+            text, color = ink, style = style, maxLines = lines, textAlign = align,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Clip, // qa-ok: TRUNCATE (story preview under a fade; Details page shows it whole)
+            modifier = if (whole) Modifier.heightIn(min = kept) else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.15f)), startY = size.height - 18.dp.toPx(), endY = size.height),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }
+        )
+    }
+}
+
+/** 868 (pure): the longest opening of [story] in whole sentences that [fits], and whether there is one (else the story as it is, to fade out). */
+internal fun wholeSentences(story: String, fits: (String) -> Boolean): Pair<String, Boolean> {
+    val t = story.trim()
+    if (fits(t)) return t to true
+    val ends = Regex("[.!?][\"'”’)]?(?=\\s)").findAll(t).map { it.range.last + 1 }.toList()
+    return ends.lastOrNull { fits(t.substring(0, it)) }?.let { t.substring(0, it) to true } ?: (t to false)
+}
+
 /** A small round button in the window's style: the game's options, its achievements, its save sync (update 119). */
 @Composable
 private fun WinIconButton(look: WinLook, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, size: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {

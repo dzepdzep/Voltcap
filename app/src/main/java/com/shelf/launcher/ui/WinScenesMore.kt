@@ -781,6 +781,8 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                 // (675r, RP Nova x1.3 n675d: with More open the list had less than one whole row and drew none, but kept its
                 // weight - an empty band between the rule and PLAY. fill = false: a list that shows no row takes no room; the keys
                 // stand under the rule and the sleeve's own paper is left below them.)
+                // (922: the story under the track list, as a sleeve's back has it)
+                TopThenRest(Modifier.fillMaxWidth(), 10.dp, top = {
                 Column(Modifier.layout { m, c ->
                     val minRow = if (rowH > 0) rowH else guess
                     if (c.hasBoundedHeight && c.maxHeight < minRow) layout(c.minWidth, c.minHeight) {}
@@ -801,6 +803,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                         }
                     }
                 }
+                }, rest = { RestStory(ctx, ink.copy(alpha = 0.78f), 11.sp, 15.sp, family = FontFamily.Serif) })
             } else CratePage(ctx, pg, pageLive, paper, ink, red, Modifier.fillMaxSize())
             }
             // (682v: 4 dp on the sleeve's own pages - with the keys kept vertical there, the tracklist's second track was 2 px short)
@@ -1185,6 +1188,12 @@ internal fun IndexCard(ctx: WinSceneCtx) {
 
 // ───────────────────────────── Artwork library: the artwork grows into a gallery wall with its placard ─────────────────────────────
 
+/** 922 (pure): how wide the text beside a work [shape] wide-to-high stands on a sheet [w] x [h] dp: what the work leaves, 320 at most; 0 = no room (or no [story]). */
+internal fun galleryTextWidth(w: Float, h: Float, shape: Float, story: Boolean): Float {
+    val left = w - h * shape.coerceIn(0.4f, 3f) - 22f - 12f
+    return if (!story || left < 170f) 0f else minOf(left, 320f)
+}
+
 @Composable
 internal fun GalleryPlacard(ctx: WinSceneCtx) {
     val w = minOf(ctx.maxW, 720.dp)
@@ -1210,12 +1219,17 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
             if (ctx.page == WinPage.MAIN) {
                 val art = ctx.backdrop ?: ctx.wide ?: ctx.cover
                 // (Batch 523: the work in a frame of ITS shape - the mat hugs it instead of a whole picture floating in a wide mat.)
-                if (art != null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // (922: a square or tall work left half the wall a blank sheet - beside it, as in a gallery, hangs its text: the story.)
+                if (art != null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     var shape by remember(art) { mutableStateOf(CoverAspects.rawOf(art)) }
+                    val beside = galleryTextWidth(maxWidth.value, maxHeight.value, shape ?: 3f, !ctx.summary.isNullOrBlank())
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                     SlotImage(rememberStyleArtRequest(art), ctx.name,
-                        Modifier.then(shape?.let { Modifier.aspectRatio(it.coerceIn(0.4f, 3f), matchHeightConstraintsFirst = true) } ?: Modifier.fillMaxSize()),
+                        Modifier.weight(1f, fill = false).then(shape?.let { Modifier.aspectRatio(it.coerceIn(0.4f, 3f), matchHeightConstraintsFirst = true) } ?: Modifier.fillMaxSize()),
                         contentScale = ContentScale.Fit,
                         onSuccess = { st -> val sz = st.painter.intrinsicSize; if (sz.width > 0f && sz.height > 0f && sz.width.isFinite()) { CoverAspects.note(art, sz.width, sz.height); shape = sz.width / sz.height } })
+                    if (beside > 0f) RestStory(ctx, ink.copy(alpha = 0.85f), 13.sp, 19.sp, Modifier.padding(start = 22.dp).width(beside.dp), family = FontFamily.Serif)
+                    }
                 } else SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true) // (819: not an empty mat)
             } else {
                 // (741a, P2 class C: the gallery's own pages hang on the mat - Catalogue / Collection / Curator in the placard's serif
