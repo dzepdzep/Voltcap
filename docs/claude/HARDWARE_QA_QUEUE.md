@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-118 Update 921, icons and empty pages (LEVEL 1, QA app; in the build after qa-920) - OPEN
+### HW-118 Update 921, icons and empty pages (LEVEL 1, QA app; in qa-921-60c34f4) - OPEN
 1. Sort games, a game's Status, Emulators (and one emulator's picker), Edit Home > + Add and Elements: icons beside the words, nothing cut, the D-pad goes through every line as before. popclip on two of them.
 2. Achievements (every game), Profile, RomM and a Steam game's achievements while that account is NOT connected (never disconnect one for this): the button is lit when the page opens; A closes the page and opens that very setting (D972). B from there goes home, no second window behind.
 3. Recap, week, month and year: the empty one shows "Last ..."; A goes there, the pad still works as its line says (D973).
