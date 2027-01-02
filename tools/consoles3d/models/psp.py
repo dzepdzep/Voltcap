@@ -106,3 +106,18 @@ def pad(at=None):
         Part('sign', lambda x, y, z, cx=cx, w=w: np.maximum(np.minimum(np.maximum(np.abs(x - cx) - 0.9, np.abs(y + 31.5) - 0.13), np.maximum(np.abs(y + 31.5) - 0.9, np.abs(x - cx) - 0.13) if w else 9), np.abs(z - 0.35) - 0.06), (cx - 1.5, -33, 0), (cx + 1.5, -30, 0.7), 'pp_sign', 0.09, 24, at)
     for cx, cy, m in ((-80.6, -14.3, 'pp_amber'), (-77.4, -22.1, 'pp_green'), (80.4, -14.5, 'pp_green'), (77.2, -22.3, 'pp_amber')):
         Part('lamp', lambda x, y, z, cx=cx, cy=cy: length(x - cx, y - cy, (z + 0.1) * 2) - 0.55, (cx - 1, cy - 1, -1), (cx + 1, cy + 1, 1), m, 0.15, 24, at)
+    # Its signs, white print under the clear front; the three letters cut into the metal ring's middle behind.
+    W = '#c8ccd0'
+    Badge(art('i_ps', colour=W), (-57.5, 25.3, 2), (1, 0, 0), (0, 1, 0), 6.0, 'print', gloss=0.9, name='emblem', frame=at)
+    Badge(art('i_sony', colour=W), (61.0, 24.6, 2), (1, 0, 0), (0, 1, 0), 14.6, 'print', gloss=0.9, name='maker', frame=at)
+    Badge(art('i_psp', colour=W), (-3, -31.6, 2), (1, 0, 0), (0, 1, 0), 21, 'print', gloss=0.9, name='name', frame=at)
+    for t, cx, w in (('HOME', -48, 5.6), ('VOL', -29.8, 3.0), ('SELECT', 36.6, 5.8), ('START', 47.7, 5.2)): Badge(words(t, 'helv', W), (cx, -31.5, 2), (1, 0, 0), (0, 1, 0), w, 'print', gloss=0.9, name='word', frame=at)
+    Badge(words('POWER', 'helv', '#4fb7a0', 1.1), (73.0, -16.4, 2), (1, 0, 0), (0, 1, 0), 7.2, 'print', gloss=0.9, name='power', frame=at)
+    Badge(words('HOLD', 'helv', W, 1.1), (70.5, -23.0, 2), (1, 0, 0), (0, 1, 0), 5.8, 'print', gloss=0.9, name='hold', frame=at)
+    Badge(art('i_psp', colour='#b9bdc0'), (-2, 2, -28), (-1, 0, 0), (0, 1, 0), 37, 'print', gloss=0.7, name='backname', frame=at)
+    Badge(words('UMD', 'helv', '#b9bdc0', 1.2), (-29, 32.0, -28), (-1, 0, 0), (0, 1, 0), 8, 'print', gloss=0.6, name='umd', frame=at)
+    Badge(words('\u266a', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', W), (25.9, -31.5, 2), (1, 0, 0), (0, 1, 0), 1.5, 'print', gloss=0.9, name='note', frame=at)
+    Badge(drawn(lambda x, y: np.abs(rim(np.abs(x) - 0.9, np.abs(y) - 0.75, 0.5)) - 0.14, 2.4, 2.2, W), (18.4, -31.5, 2), (1, 0, 0), (0, 1, 0), 2.1, 'print', gloss=0.9, name='light', frame=at)
+
+
+def stand(): cradle(170, 74, 23)

@@ -55,13 +55,20 @@ def console():
     def eject(x, y, z):
         X = x - 84; Y = y - 13; tri = np.maximum(np.abs(X) * 0.75 + Y * 0.66 - 2.5, -Y - 0.6); bar = np.maximum(np.abs(X) - 3.0, np.abs(Y + 2.4) - 0.8)
         d = np.abs(np.minimum(tri, bar)) - 0.28; return np.maximum(d, np.abs(z - shelf(x, y)) - 0.35)
-    Part('eject', eject, (78, 6, 38), (90, 20, 46), 'p3_mark', 0.25, 90)
 
     def power(x, y, z):
         X = x - 140; Y = y - 13; q = length(X, Y); d = np.minimum(np.maximum(np.abs(q - 3.0) - 0.35, np.maximum(0, Y - np.abs(X) * 1.6)), np.maximum(np.abs(X) - 0.35, np.abs(Y - 2.4) - 2.0))
         return np.maximum(d, np.abs(z - shelf(x, y)) - 0.35)
-    Part('power', power, (134, 6, 38), (146, 20, 46), 'p3_mark', 0.25, 90)
     Part('lamp', lambda x, y, z: np.minimum(box(x, y, z, (128, 0.2, 34), (1.3, 1, 5), 0.2), box(x, y, z, (134, 0.2, 34), (1.3, 1, 5), 0.2)), (126, -1, 30), (136, 1.5, 38), 'p3_red', 0.25, 24)
+
+    # Its signs. The name across the back of the curve, to be read standing up on its side; the coloured emblem on the mirror; eject, power and the maker on the shelf.
+    def over(P, n):                                                                            # the name follows the curve: looked down at it along the curve's own slope
+        return P, np.repeat(np.array([[0.0, 0.0, -1.0]]), len(P), 0)
+    Badge(art('s_ps3', colour='#a9adb0'), (0, 138, 110), (0, -1, 0), (1, 0, 0), 152, 'print', gloss=0.6, name='name', reach=70, bend=over)
+    Badge(art('p_PS1'), (83, 20, 57.5), (1, 0, 0), (0, 0, 1), 10.5, 'print', gloss=0.9, name='emblem', reach=5)
+    Badge(eject_sign('#c9cdd0'), (84, 14, 41), (1, 0, 0), (0, 1, 0), 7, 'print', gloss=0.7, name='ejectsign')
+    Badge(beside(words('I/', 'helv', '#c9cdd0'), power_sign('#c9cdd0'), gap=0.1), (134, 14, 41), (1, 0, 0), (0, 1, 0), 12, 'print', gloss=0.7, name='powersign')
+    Badge(art('i_sony', colour='#b9bdc0'), (150, 18, 42), (0, -1, 0), (1, 0, 0), 16, 'print', gloss=0.7, name='maker')
 
     def base(x, y, z):
         a = np.maximum(box(x, y, z, (0, 156, 15), (286, 214, 30), 1.2), lens(y, z) * 0 + z - 29)

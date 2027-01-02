@@ -130,6 +130,7 @@ def spot(m, p): return (m @ np.array([*p, 1.0]))[:3]
 def way(m, d): return m[:3, :3] @ np.array(d, float)
 
 
+# [face]: degrees the plug is turned (0 from the front, 180 from behind), [mouth]: where its lead starts.
 # console, where, turn; controller, where, turn; camera (turn, up, farther), and the wire: from the pad, by way of (table points), into the port
 LAST = {}
 SETS = {
@@ -137,7 +138,7 @@ SETS = {
     'ps3': dict(console=('ps3_console', -10, 60, 18), pad=('dualshock3_pad', 70, -150, -12), cam=(0, 30, 1.0)),
     'xbox': dict(console=('xbox_console', 20, 75, 14), pad=('duke_pad', -120, -185, -16), cam=(4, 30, 1.0), plug='duke_plug', port=(-93.6, None, 22.5), out=((0, 40, -15), (0, 1, 0)), r=2.4, mt='dk_wire', via=[(-90, -95), (-30, -120), (-28, -150), (-60, -120)]),
     'dreamcast': dict(console=('dreamcast_console', -55, 60, -16), pad=('dreamcast_pad', 95, -115, 14), cam=(-6, 27, 1.0), plug='dreamcast_plug', port=(46, None, None), out=((0, -98, -15.5), (0, -1, 0)), r=2.3, mt='dc_wire', via=[(-35, -150), (-60, -215), (40, -228)]),
-    'psp': dict(console=('psp_pad', 0, 0, 0), pad=None, cam=(-20, 18, 1.0)),
+    'psp': dict(console=('psp_pad', 0, 0, 0), hand=(74, 23), stand='psp_stand', pad=None, cam=(-20, 18, 1.0)),
     'xboxseries_s': dict(console=('series_s_console', -60, 35, 42), pad=('series_s_pad', 85, -75, -14), cam=(-2, 26, 1.0)),
 }
 
@@ -147,7 +148,7 @@ def models():
     import importlib, sys; d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models')
     if d not in sys.path: sys.path.insert(0, d)
     for f in sorted(os.listdir(d)):
-        if f.endswith('.py'): importlib.import_module(f[:-3])
+        if f.endswith('.py'): SETS.update(getattr(importlib.import_module(f[:-3]), 'SETS', {}))
 
 
 def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
@@ -155,24 +156,21 @@ def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
     kit.clean(); models()
     s = SETS[key]; name, x, y, t = s['console']; kit.mat('stand', '#2a2b2e', 0.35, 0.02)
     c = load(folder, name, light_)
-    if key == 'psp':                                                                  # a handheld stands in a small wooden rest, leaning back
-        a = math.radians(66); p = points(c); base = kit.pose((0, 0, 0), 0, 66); q = p @ base[:3, :3].T; base[2, 3] = 9.0 - q[:, 2].min(); mc = put(c, x, y, t, base)
-        foot = (p @ mc[:3, :3].T + mc[:3, 3]); low = foot[foot[:, 2] < 12][:, 1]; y0 = low.min(); y1 = low.max()
-        m = wood('rest', 400, ('#3b2416', '#7a4f31'), False); block('rest', (-52, y0 - 1.0, 0), (52, y1 + 44, 8.8), m, 1.2); block('lip', (-52, y0 - 10, 0), (52, y0 - 1.1, 15), m, 2.2)
-        # The back support: a slab that follows the back of the handheld.
-        th = a; back = block('support', (-40, 0, 0), (40, 7, 58), m, 2.0); back.matrix_world = mathutils.Matrix(kit.pose((0, y1 + 2.5, 6), 0, -(90 - 66)).tolist())
+    if 'hand' in s:                                                                   # a handheld leans in its little stand
+        mc = put(c, x, y, t, kit.held(*s['hand'])); g = load(folder, s['stand'], light_); ms = put(g, x, y, t)
     else: mc = put(c, x, y, t)
     roots = [c]; LAST.clear(); LAST.update(places={s['console'][0]: mc}, wire=None)
+    if 'hand' in s: LAST['places'][s['stand']] = ms
     if s['pad']:
         name, x, y, t = s['pad']; p = load(folder, name, light_); mp = put(p, x, y, t, rest(p)); roots.append(p); LAST['places'][name] = mp
         if not apart(c, p, mc, mp): print('!! console and controller touch', key)
         if s.get('plug'):
             import duke, dreamcast
             g = load(folder, s['plug'], light_); px, py, pz = s['port']
-            if key == 'dreamcast': py = 8.5 * (px / 95) ** 2 + 1.0; pz = 29.5
-            else: py = float(_front(c, px, pz))
-            m = mc @ kit.pose((px, py, pz)); g.matrix_world = mathutils.Matrix(m.tolist()); LAST['places'][s['plug']] = m
-            e0 = spot(m, (0, -36, 0)); d0 = way(m, (0, -1, 0)); o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']; side = 1 if key == 'xbox' else -1
+            if key == 'dreamcast' and py is None: py = 8.5 * (px / 95) ** 2 + 1.0; pz = 29.5
+            elif py is None: py = float(_front(c, px, pz))
+            m = mc @ kit.pose((px, py, pz), s.get('face', 0)); g.matrix_world = mathutils.Matrix(m.tolist()); LAST['places'][s['plug']] = m
+            e0 = spot(m, (0, s.get('mouth', -36), 0)); d0 = way(m, (0, -1, 0)); o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']; side = 1 if key == 'xbox' else -1
             a = e0 + d0 * 26 + np.array([0, 0, -9]); b = e1 + d1 * 30; b[2] = max(r, b[2] * 0.35); pts = [e0, e0 + d0 * 8, a]
             pts += [np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; LAST['wire'] = (_line(pts, 72)[0], r, s['mt']); wire('wire', pts, r, s['mt'])
     return roots, mc

@@ -90,7 +90,20 @@ def console():
     for cx, cz, w0, h0 in BACK: Part('socket', lambda x, y, z, cx=cx, cz=cz, w0=w0, h0=h0: box(x, y, z, (cx, 193, cz), (w0 - 1.0, 3, h0 - 1.0), 0.6), (cx - 12, 190, cz - 9), (cx + 12, 196, cz + 9), 'dc_dark', 0.5, 24)
 
 
+    # Its signs: the badge on the lid, the maker let into the front slope, the two keys' names.
+    Badge(label(), (0, 97, 80), (1, 0, 0), (0, 1, 0), 31, 'print', gloss=0.5, name='badge', reach=40)
+    Badge(art('p_MasterSystem', (0.35, 0, 0.66, 0.42), '#8f9498'), (0, 1.2, 47), (1, 0, 0), (0, 0.75, 0.66), 16, 'sunk', 0.35, name='maker', reach=30)
+
+
 # ---------------------------------------------------------------- the controller
+def label():
+    """The badge: the orange-red swirl over the grey name, both in one fine outline."""
+    sw = art('p_Dreamcast', colour='#c8401a'); wd = art('b_Dreamcast', (0.215, 0, 1, 1), '#6d7377'); from PIL import Image
+    k = 900 / wd.shape[1]; W = Image.fromarray((wd * 255).astype(np.uint8)).resize((900, int(wd.shape[0] * k))); S = Image.fromarray((sw * 255).astype(np.uint8)).resize((470, int(470 * sw.shape[0] / sw.shape[1]))); im = Image.new('RGBA', (1060, S.height + W.height + 110)); im.paste(S, (300, 40)); im.paste(W, (80, S.height + 60)); a = np.asarray(im).astype(F) / 255
+    h, w = a.shape[:2]; X, Y = np.meshgrid(np.arange(w), np.arange(h)); cy = S.height + 60 + W.height / 2; d = union(length(X - 535, Y - 40 - S.height / 2) - S.height / 2 - 34, rim(np.abs(X - 530) - 515, np.abs(Y - cy) - W.height / 2 - 24, 60), 60); line = np.clip(4 - np.abs(d), 0, 1)[..., None]
+    c = a[..., 3:4]; out = a.copy(); out[..., :3] = a[..., :3] * c + (1 - c) * 0.62; out[..., 3:4] = np.maximum(c, line); return out
+
+
 
 HALF = [(0, 59.7), (-14, 58.2), (-27.6, 53.8), (-36, 49), (-44, 42.5), (-49.5, 35.2), (-54, 33.8), (-62, 32.4), (-70.5, 28.8), (-74.5, 20), (-77.4, 6), (-78.0, -7), (-76.7, -22), (-73.8, -40),
         (-69.2, -58), (-63.5, -78), (-58.8, -92.5), (-55.6, -101), (-52.8, -103), (-50.8, -99.5), (-48.6, -92), (-45.9, -84), (-43.2, -79.4), (-36, -77.2), (-22, -74.8), (0, -74)]
@@ -177,6 +190,7 @@ def pad(at=None, cable=True):
     Part('relief', relief, (-6, -102, -21), (6, -74, -10), 'dc_wire', 0.3, 320, at)
     if cable:
         tube('wire', [(0, -98, -15.5), (0.5, -108, -18), (8, -124, -32), (34, -138, -46), (78, -128, -47), (112, -84, -47), (120, -20, -47), (108, 50, -47), (96, 96, -47)], 2.3, 'dc_wire', 120, 14, None, at)
+    Badge(label(), (0, 47.5, 8), (1, 0, 0), (0, 1, 0), 21, 'print', gloss=0.5, name='badge', frame=at)
 
 
 def plug():

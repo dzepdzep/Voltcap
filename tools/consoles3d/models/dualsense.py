@@ -89,11 +89,8 @@ def pad(at=None):
         for i in range(5): a = cut(a, np.maximum(length(x - (i - 2) * 2.35, y - 13.0) - 0.62, face(x, y) - 2.5 - z), 0.1)
         for i in range(4): a = cut(a, np.maximum(length(x - (i - 1.5) * 2.35, y - 10.9) - 0.62, face(x, y) - 2.5 - z), 0.1)
         a = cut(a, np.maximum(pill(x, y, 0, -7.4, 8.3, 2.7), face(x, y) - 2 - z), 0.2)
-        a = cut(a, np.maximum(emblem(x, y) - 0.35, face(x, y) - 1.6 - z), 0.15)
         return cut(a, rod(x, y, z, (0, -24, -14), 2.3, 14, 1, 0.3), 0.3)
-    emblem = Flat([tuple(p) for p in rounded_poly([(-4.6, -3.2), (4.6, -3.2), (4.6, 3.2), (-4.6, 3.2)], 2.6)], 0.1, 4, 0.1)
     Part('black', black, (-74, -70, -48), (74, 24, 8), 'ds_black', 0.42, 3200, at)
-    Part('home', lambda x, y, z: rim(emblem(x, y), np.abs(z - face(x, y) + 1.0) - 1.1, 0.5), (-6, -5, -6), (6, 5, 2), 'ds_gloss', 0.35, 110, at)
     Part('mute', lambda x, y, z: rim(pill(x, y, 0, -7.4, 7.5, 1.9), np.abs(z - face(x, y) + 0.6) - 1.0, 0.4), (-6, -10, -7), (6, -4, 1), 'ds_grey', 0.3, 70, at)
 
     # The touch pad, and the light in the gap round it.
@@ -115,14 +112,7 @@ def pad(at=None):
         def button(x, y, z, st=st): u, v, w = st(x, y, z); return both(rod(u, v, w, (0, 0, -0.9), 5.45, 6.0, 2, 0.7), length(u, v, w - (1.6 - 14)) - 14, 0.5)
         Part('button', button, (cx - 7.5, cy - 7.5, top - 6), (cx + 7.5, cy + 7.5, top + 5), 'ds_key', 0.35, 240, at)
 
-        def sign(x, y, z, n=n, st=st):
-            X, Y, w = st(x, y, z)
-            if n == 0: d = np.abs(np.maximum(-Y - 1.9, np.abs(X) * 0.866 + Y * 0.5 - 1.75)) - 0.27
-            elif n == 1: d = np.maximum(np.minimum(np.abs(X - Y), np.abs(X + Y)) * 0.707 - 0.27, np.maximum(np.abs(X), np.abs(Y)) - 2.2)
-            elif n == 2: d = np.abs(np.maximum(np.abs(X), np.abs(Y)) - 2.1) - 0.27
-            else: d = np.abs(length(X, Y) - 2.5) - 0.27
-            return np.maximum(d, np.abs(w - (1.6 - 14) - np.sqrt(np.maximum(196 - X * X - Y * Y, 1))) - 0.1)
-        Part('sign', sign, (cx - 4.5, cy - 4.5, top - 1), (cx + 4.5, cy + 4.5, top + 4), 'ds_sign', 0.16, 110, at)
+        Badge(ps_sign((0, 1, 3, 2)[n], '#8d9298'), (cx, cy, top + 6), (1, 0, 0), (0, 1, 0), 6.8, 'print', gloss=0.85, name='sign', frame=at)
     for s in (-1, 1): Part('small', lambda x, y, z, s=s: rim(pill(x, y, s * 37.0, 38.2, 4.2, 6.9, s * 8), np.abs(z - face(x, y) + 0.5) - 1.5, 0.6), (s * 37 - 6, 32, -8), (s * 37 + 6, 44, 2), 'ds_white', 0.35, 110, at)
 
     sticks(at, wells, ys, 'ds_rubber', 'ds_gloss')
@@ -138,6 +128,11 @@ def pad(at=None):
             return both(both(np.maximum(y - reach, 28 - y), np.abs(z + 27) - 10.6, 3.2), np.abs(x - s * 47.5) - 11.0 + 2.8 * t * t, 3.6)
         Part('two', two, (s * 47.5 - 14, 26, -38), (s * 47.5 + 14, 60, -12), 'ds_black', 0.5, 420, at)
     Part('port', lambda x, y, z: rim(length(np.maximum(np.abs(x) - 3.0, 0), z + 12) - 1.5, np.abs(y - 42.0) - 6, 0.2), (-7, 34, -16), (7, 50, -8), 'ds_black', 0.35, 60, at)
+
+    # Its signs: the home key is the emblem itself; the mute key's crossed microphone, the small lines over Create and Options.
+    Badge(art('i_ps', colour='#0b0c0d'), (0, 0, 4), (1, 0, 0), (0, 1, 0), 9.4, 'plate', 0.5, gloss=0.9, name='emblem', frame=at)
+    mic = drawn(lambda x, y: np.minimum.reduce([length(x, np.maximum(np.abs(y - 0.55) - 0.45, 0)) - 0.42, np.maximum(np.abs(length(x, y - 0.25) - 0.85) - 0.13, y - 0.25), np.maximum(np.abs(x) - 0.13, np.abs(y + 0.95) - 0.35), np.maximum(np.abs(x + y * 0.8) * 0.78 - 0.13, np.abs(y) - 1.25)]), 2.6, 3.0, '#8b9094')
+    Badge(mic, (0, -11.4, 3), (1, 0, 0), (0, 1, 0), 2.2, 'print', gloss=0.5, name='mute', frame=at)
 
 
 def pill(x, y, cx, cy, w, h, turn=0.0):

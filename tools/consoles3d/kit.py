@@ -8,6 +8,7 @@ from the real outline with measured sections, parts melt into each other, seams 
 Console: x to the right, y to the back, z up, standing on z = 0. Controller: x to the right, y away from the player, z out of its face.
 """
 import math
+import os
 import numpy as np
 import bpy
 from scipy import ndimage
@@ -216,17 +217,32 @@ SIGNS = ('letter', 'mark', 'sign', 'ejectsign', 'keyring', 'guidering', 'lamp', 
 def fine(d): return np.full_like(np.asarray(d, F), 99) if MODE['plain'] else d
 
 
+def _carve(i): return PARTS[i].carved()
+
+
+def carve_all():
+    """Every waiting piece cut out of its field, four at a time."""
+    from multiprocessing import get_context
+    todo = [i for i, p in enumerate(PARTS) if isinstance(p, Part) and p.v is None]
+    todo.sort(key=lambda i: -np.prod((np.array(PARTS[i].hi, float) - PARTS[i].lo) / PARTS[i].step))
+    if not todo: return
+    with get_context('fork').Pool(min(4, len(todo))) as pool:
+        for i, (v, t) in zip(todo, pool.imap(_carve, todo, chunksize=1)): PARTS[i].v = v; PARTS[i].t = t
+
+
 class Part:
     """One piece of one material: its field, its fine mesh, and how many triangles it may have on a handheld."""
     def __init__(self, name, f, lo, hi, mat, step=0.8, light=800, at=None):
         if MODE['plain'] and name in SIGNS: return
         if MODE['plain']: step = min(step * 1.25, 1.0)
-        self.name = name; self.f = f; self.mat = mat; self.light = light
-        v, t = carve(f, lo, hi, step)
-        if len(t) == 0: raise ValueError(name + ' is empty')
-        v = polish(f, v.astype(np.float64))
-        self.v = v; self.t = t; self.at = at
+        self.name = name; self.f = f; self.mat = mat; self.light = light; self.lo = lo; self.hi = hi; self.step = step * (float(os.environ.get('STEP', 1)) if step > 0.25 else 1); self.v = self.t = None; self.at = at
         PARTS.append(self)
+
+    def carved(self):
+        try: v, t = carve(self.f, self.lo, self.hi, self.step)
+        except ValueError as e: raise ValueError(f'{self.name} {self.lo} {self.hi} step {self.step}: {e}')
+        if len(t) == 0: raise ValueError(self.name + ' is empty')
+        return polish(self.f, v.astype(np.float64)), t
 
     def object(self, tris=None):
         """As a Blender object: the whole mesh, or brought down to [tris] triangles with the field's own normals."""
@@ -244,6 +260,7 @@ class Part:
 
 
 def place(ob, at):
+    ob['frame'] = _key(at)
     """[at]: a 4 x 4 matrix (mm): a controller beside its console."""
     import mathutils
     ob.matrix_world = mathutils.Matrix(at.tolist())
@@ -418,7 +435,7 @@ def _trim(a, colour=None):
     return a
 
 
-FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/truetype/inter/Inter-Medium.ttf'}
+FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/opentype/inter/Inter-Medium.otf'}
 
 
 def words(text, font='helvb', colour='#ffffff', wide=1.0, space=0.0):
@@ -452,8 +469,18 @@ def power_sign(colour='#ffffff'):
     return drawn(f, 2.8, 2.8, colour)
 
 
+def ps_sign(n, colour, thick=0.2):
+    """The four face symbols (0 triangle, 1 cross, 2 circle, 3 square), line [thick] of half their size."""
+    def f(x, y):
+        if n == 0: return np.abs(np.maximum(-y - 0.62, np.abs(x) * 0.866 + y * 0.5 - 0.62)) - thick / 2
+        if n == 1: return np.maximum(np.minimum(np.abs(x - y), np.abs(x + y)) * 0.707 - thick / 2, np.maximum(np.abs(x), np.abs(y)) - 0.9)
+        if n == 2: return np.abs(length(x, y) - 0.98) - thick / 2
+        return np.abs(np.maximum(np.abs(x), np.abs(y)) - 0.84) - thick / 2
+    return drawn(f, 2.6, 2.9, colour)
+
+
 def eject_sign(colour='#ffffff'):
-    t = Flat([(0, 1.1), (1.0, -0.1), (-1.0, -0.1)], 0.02, 4, 0.02); return drawn(lambda x, y: np.minimum(t(x, y), np.maximum(np.abs(x) - 1.0, np.abs(y + 0.6) - 0.2)), 2.4, 2.4, colour)
+    return drawn(lambda x, y: np.minimum(np.maximum(-0.05 - y, np.abs(x) * 0.77 + y * 0.64 - 0.72), np.maximum(np.abs(x) - 1.0, np.abs(y + 0.6) - 0.2)), 2.4, 2.6, colour)
 
 
 def beside(*arts, gap=0.3, heights=None, align='middle'):
@@ -466,6 +493,15 @@ def beside(*arts, gap=0.3, heights=None, align='middle'):
 
 def shine(name):
     c, rough, grain, coat, metal, glow, clear = MATS[name]; return max(1 - rough, 0.93 * min(1, coat * 1.3) if coat else 0), metal, glow
+
+
+def _key(at): return '' if at is None else str(np.round(np.asarray(at, float), 3).tolist())
+
+
+def on_plate(a, colour, more=(0.45, 0.3), r=None):
+    """A sign on its own printed plate, one picture: [more]: how far the plate goes on beyond it (in heights of the sign), [r]: its corners (in heights, None: round ends)."""
+    h, w = a.shape[:2]; mx, my = int(more[0] * h), int(more[1] * h); H_, W_ = h + 2 * my, w + 2 * mx; rr = min(H_, W_) / 2 if r is None else r * h; Y, X = np.mgrid[0:H_, 0:W_].astype(F); d = rounded2(X + 0.5 - W_ / 2, Y + 0.5 - H_ / 2, W_, H_, rr)
+    out = np.zeros((H_, W_, 4), F); out[..., :3] = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)]) / 255; out[..., 3] = np.clip(0.5 - d, 0, 1); k = np.zeros((H_, W_, 1), F); k[my:my + h, mx:mx + w] = a[..., 3:4]; A = np.zeros((H_, W_, 3), F); A[my:my + h, mx:mx + w] = a[..., :3]; out[..., :3] = out[..., :3] * (1 - k) + A * k; return out
 
 
 class Badge:
@@ -481,7 +517,7 @@ class Badge:
         from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
         V = []; T = []; NO = []; own = []; k = 0
         for j, ob in enumerate(made):
-            if ob.get('badge'): continue
+            if ob.get('badge') or ob.get('frame', '') != _key(self.at): continue
             me = ob.data; me.calc_loop_triangles(); c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); q = np.empty(len(me.corner_normals) * 3); me.corner_normals.foreach_get('vector', q)
             lo = np.empty(len(t), np.int32); me.loop_triangles.foreach_get('loops', lo); V.append(c.reshape(-1, 3)); T.append(t.reshape(-1, 3) + k); k += len(me.vertices); NO.append(q.reshape(-1, 3)[lo].reshape(-1, 3, 3)); own += [j] * (len(t) // 3)
         V = np.concatenate(V).astype(F); T = np.concatenate(T).astype(np.int32); NO = np.concatenate(NO); own = np.array(own); sc = rs.EmbreeScene(); keep = TriangleMesh(sc, V, T); n = np.cross(self.r, self.u); P = self.o + U[:, None] * self.r + W[:, None] * self.u
@@ -534,7 +570,7 @@ def decal():
 
 def finish(light=False):
     """Every piece as an object, the logos last (they look for the surface under them)."""
-    made = []
+    carve_all(); made = []
     for i, p in enumerate(sorted(PARTS, key=lambda q: hasattr(q, 'late'))):
         if hasattr(p, 'late'): bpy.context.view_layer.update(); o = p.object(light, made)
         else: o = p.object(p.light if light and hasattr(p, 'light') else (1 if light else None))
@@ -553,3 +589,84 @@ def seat(field, cx, cy, top=12.0, low=-30.0, lean=1.0):
         return X * u[0] + Y * u[1] + Z * u[2], X * w[0] + Y * w[1] + Z * w[2], X * n[0] + Y * n[1] + Z * n[2]
     local.z = z0; local.n = n
     return local
+
+
+# ---------------------------------------------------------------- shorthands for the many consoles
+
+FACES = {'up': ((1, 0, 0), (0, 1, 0)), 'front': ((1, 0, 0), (0, 0, 1)), 'back': ((-1, 0, 0), (0, 0, 1)), 'right': ((0, 1, 0), (0, 0, 1)), 'left': ((0, -1, 0), (0, 0, 1)), 'down': ((-1, 0, 0), (0, 1, 0))}
+
+
+def put(a, at, wide, face='up', how='print', deep=0.3, turn=0.0, lean=0.0, **k):
+    """A sign on one of the six sides; [turn]: degrees round its own middle, [lean]: degrees its top tips backwards (a slanted panel)."""
+    r, u = (np.array(v, float) for v in FACES[face]); n = np.cross(r, u)
+    if lean: q = math.radians(lean); u = u * math.cos(q) - n * math.sin(q); n = np.cross(r, u)
+    if turn: q = math.radians(turn); r, u = r * math.cos(q) + u * math.sin(q), u * math.cos(q) - r * math.sin(q)
+    return Badge(a, at, r, u, wide, how, deep, **k)
+
+
+def block(name, c, s, mat, r=1.0, step=None, light=None, at=None):
+    m = max(1.0, r); return Part(name, lambda x, y, z: box(x, y, z, c, s, min(r, min(s) / 2 - 0.01)), [c[i] - s[i] / 2 - m for i in range(3)], [c[i] + s[i] / 2 + m for i in range(3)], mat, min(step or max(0.25, min(0.8, min(s) / 5)), max(0.2, min(s) * 0.6)), light or (60 if r > 0.6 else 12), at)
+
+
+def knob(name, c, r, h, mat, axis=2, e=0.5, step=None, light=100, at=None, dish=0.0):
+    """A round key: [dish] > 0 hollowed towards +axis (axis 2) by that much, < 0 domed."""
+    s = [r + 1.5] * 3; s[axis] = h / 2 + 1.5 + abs(dish)
+    def f(x, y, z):
+        a = rod(x, y, z, c, r, h, axis, e)
+        if dish > 0: R = (r * r + dish * dish) / (2 * dish); a = cut(a, length(x - c[0], y - c[1], z - c[2] - h / 2 - R + dish) - R, 0.25)
+        if dish < 0: q = -dish; R = (r * r + q * q) / (2 * q); a = both(a, length(x - c[0], y - c[1], z - c[2] - h / 2 + R) - R, 0.3)
+        return a
+    return Part(name, f, [c[i] - s[i] for i in range(3)], [c[i] + s[i] for i in range(3)], mat, step or max(0.22, min(0.6, r / 14)), light, at)
+
+
+mat('k_black', '#0c0d0e', 0.6); mat('k_steel', '#a7abaf', 0.35, 0, 0, 0.9); mat('k_gold', '#c9a24a', 0.35, 0, 0, 0.9); mat('k_red', '#c2231f', 0.4); mat('k_white', '#e6e6e2', 0.4); mat('k_yellow', '#e5b31c', 0.4); mat('k_rubber', '#17181a', 0.85); mat('k_blue', '#2b57b8', 0.4); mat('k_green', '#2d9a4b', 0.4); mat('k_deep', '#050506', 0.9)
+
+
+def socket(kind, x, z, y, out=1, mat='k_black', wide=12, tall=6):
+    """A connector on a back (out = 1) or front (out = -1) wall lying at [y]: rca:<colour>, din, svideo, mains, jack, slot (a dark opening [wide] x [tall] with its contact tongue), hdmi, usb, lan, av."""
+    k, _, col = kind.partition(':'); o = out
+    if k == 'rca':
+        knob('rca', (x, y + o * 1.2, z), 4.6, 2.6, 'k_' + col, 1, 0.4); knob('rcapin', (x, y + o * 3.4, z), 3.1, 7.0, 'k_steel', 1, 0.3, light=60); knob('rcahole', (x, y + o * 6.85, z), 1.4, 0.4, 'k_deep', 1, 0.1, light=30)
+    elif k in ('din', 'svideo'):
+        r = 7.5 if k == 'din' else 5.5; knob('dinring', (x, y + o * 0.6, z), r, 1.8, 'k_black', 1, 0.5); knob('dinin', (x, y + o * 1.45, z), r - 1.4, 0.3, 'k_steel' if k == 'svideo' else 'k_deep', 1, 0.1, light=40)
+        for i in range(5): a = math.radians(-30 + i * 60); knob('pins', (x + math.cos(a) * r * 0.5, y + o * 1.7, z + math.sin(a) * r * 0.5), 0.6, 0.3, 'k_gold' if k == 'din' else 'k_deep', 1, 0.05, 0.2, 12)
+    elif k == 'mains':
+        Part('mains', lambda X, Y, Z: cut(rim(length(np.maximum(np.abs(X - x) - 5.5, 0), Z - z) - 7.2, np.abs(Y - y) - 1.2, 0.5), rim(length(np.maximum(np.abs(X - x) - 4.2, 0), Z - z) - 4.6, np.abs(Y - y) - 5, 0.1), 0.3), (x - 15, y - 2.5, z - 9), (x + 15, y + 2.5, z + 9), 'k_black', 0.45, 160)
+        block('mainsin', (x, y - o * 0.5, z), (17.6, 0.6, 9.0), 'k_deep', 0.1)
+        for s in (-1, 1): knob('pins', (x + s * 4.2, y + o * 0.2, z), 1.2, 2.0, 'k_steel', 1, 0.3, 0.25, 30)
+    elif k == 'jack': knob('jack', (x, y + o * 0.5, z), 3.6, 1.4, 'k_steel' if col == 'steel' else 'k_black', 1, 0.3, light=60); knob('jackhole', (x, y + o * 1.15, z), 1.9, 0.3, 'k_deep', 1, 0.05, light=30)
+    elif k == 'lan': block('lan', (x, y, z), (15.5, 1.8, 13), 'k_steel' if not col else 'k_' + col, 0.4); block('lanin', (x, y + o * 0.85, z - 0.6), (12, 0.4, 8.6), 'k_deep', 0.1); block('lanin', (x, y + o * 0.85, z + 4.4), (5, 0.4, 3), 'k_deep', 0.1)
+    elif k in ('hdmi', 'usb', 'slot', 'av'):
+        w, t = {'hdmi': (15, 5.5), 'usb': (13.5, 6), 'slot': (wide, tall), 'av': (wide, tall)}[k]; m_ = 'k_steel' if k in ('hdmi', 'usb') else mat
+        Part('port', lambda X, Y, Z: cut(box(X, Y, Z, (x, y, z), (w, 1.8, t), 0.6), box(X, Y, Z, (x, y + o * 0.7, z), (w - 1.6, 1.6, t - 1.6), 0.3), 0.15), (x - w / 2 - 1, y - 2, z - t / 2 - 1), (x + w / 2 + 1, y + 2, z + t / 2 + 1), m_, 0.3, 90)
+        block('portin', (x, y + o * 0.0, z), (w - 1.4, 0.5, t - 1.4), 'k_deep', 0.1); block('tongue', (x, y + o * 0.5, z + (0.2 if k != 'usb' else 0.9)), (w - 4, 0.8, max(0.9, t * 0.22)), 'k_black' if not col else 'k_' + col, 0.15)
+
+
+def vents(x, y, z, at, step, wide, axis=0):
+    """A comb of slots across [axis], each [wide], every [step], counted from [at]."""
+    p = (x, y, z)[axis]; return np.abs((p - at + step / 2) % step - step / 2) - wide / 2
+
+
+mat('cradle', '#232326', 0.38, 0.02)
+
+
+def cradle(w, h, t, lean=66.0):
+    """A handheld's stand, leaning like it: a J of one bent plate on a flat foot. Its frame is the table's, its origin under the handheld's own origin. See held()."""
+    M = held(h, t, lean); R_ = M[:3, :3]; up = M[2, 3]
+    def f(x, y, z):
+        Y = R_[1, 1] * y + R_[2, 1] * (z - up); Z = R_[1, 2] * y + R_[2, 2] * (z - up); lo = -h / 2
+        back = rim(rounded2(x, Y - (lo + h * 0.22 - 2), w * 0.34, h * 0.56 + 8, 6), np.abs(Z + t + 2.6) - 2.0, 1.0)
+        lip = rim(rounded2(x, Z + (t - 3) / 2, w * 0.34, t + 10, 3), np.abs(Y - lo + 2.4) - 2.0, 1.0); nose = rim(rounded2(x, Y - lo - 0.4, w * 0.34, 9.4, 3), np.abs(Z - 2.9) - 1.6, 1.0)
+        d0 = -t * 0.35; foot = rim(rounded2(x, y - foot_y, w * 0.44, 62, 10), np.abs(z - 2.5) - 2.5, 1.2)
+        return union(union(union(back, lip, 2.0), nose, 2.0), foot, 5.0)
+    foot_y = float(R_[1, 1] * (-h / 2) + R_[1, 2] * (-t * 0.5)) + 6
+    return Part('cradle', f, (-w * 0.24, foot_y - 34, -1), (w * 0.24, foot_y + 60 + h * 0.3, up + h * 0.3), 'cradle', 0.5, 700)
+
+
+def rounded2(x, y, w, h, r):
+    qx = np.abs(x) - w / 2 + r; qy = np.abs(y) - h / 2 + r; return length(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def held(h, t, lean=66.0):
+    """Where a handheld of this height and thickness hangs over its stand's origin."""
+    M = pose((0, 0, 0), 0, lean); low = min(M[2, 1] * (-h / 2 - 4.4) + M[2, 2] * z for z in (-t - 4.6, 4.5)); M = M.copy(); M[2, 3] = 2.5 - low; return M

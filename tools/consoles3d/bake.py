@@ -14,8 +14,8 @@ kit.clean(); fine = []; light = []; frames = []
 for i, n in enumerate(names):
     off = np.array([700.0 * i, 0, 0])                                  # each piece bakes on its own spot of an empty table
     for l, keep in ((False, fine), (True, light)):
-        r = scene.load(folder, n, l, n + ('_l' if l else '_m')); base = scene.rest(r) if '_pad' in n and n != 'psp_pad' else np.eye(4)
-        if base[2, 3] == 0: base = base.copy(); base[2, 3] = -scene.points(r)[:, 2].min() + (40 if n == 'psp_pad' else 0)
+        r = scene.load(folder, n, l, n + ('_l' if l else '_m')); base = scene.rest(r) if '_pad' in n and n != 'psp_pad' else np.eye(4); hand = n == 'psp_pad' or n.endswith('_hand')
+        if base[2, 3] == 0: base = base.copy(); base[2, 3] = -scene.points(r)[:, 2].min() + (40 if hand else 0)
         if l: base = frames[i]                                        # the same place as the fine one
         else: frames.append(base)
         w = base.copy(); w[:3, 3] += off; r.matrix_world = kit.bpy.data.objects[r.name].matrix_world.__class__(w.tolist()); keep += [(i, o) for o in r.children]
