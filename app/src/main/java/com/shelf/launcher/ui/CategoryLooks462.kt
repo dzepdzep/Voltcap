@@ -121,6 +121,9 @@ internal fun <T> LookCrossfade(target: T, animate: Boolean, content: @Composable
 /** Where Cinema's art starts under the screen's header (its title and count chips), dp. */
 internal const val CINEMA_ART_TOP_DP = 60
 
+/** What Cinema's row of posters takes at the foot, the lit one's growth and a little air with it, dp (947). */
+internal const val CINEMA_ROW_DP = 184
+
 /** Cinema: the dark theatre — the lit category big as a title card, the others as a row of posters along the bottom. */
 @Composable
 internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
@@ -129,7 +132,11 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
     val t0 = tiles.getOrNull(selected) ?: return
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF0B0B0D))) {
         val w = maxWidth
-        val nameSp = if (bigPageText() && maxHeight < 420.dp) 26.sp else 34.sp // (915: two lines at large text pushed the facts under the posters)
+        // (947, D1030: under the status bar on a low screen the count and the year went behind the posters: the words keep the
+        // room above the row, and a name on two lines is smaller where that room is short.)
+        val cardH = minOf(maxHeight * 0.62f, maxHeight - CINEMA_ROW_DP.dp)
+        val tight = (bigPageText() && maxHeight < 420.dp) || cardH < 200.dp
+        val nameSp = if (tight) 26.sp else 34.sp // (915: two lines at large text pushed the facts under the posters)
         // The title card: the art on the right, faded into the dark, the name and count on the left.
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.62f).tapPick(selected, selected, onFocus, onPick)) {
             LookCrossfade(t0, animate) { t ->
@@ -143,10 +150,10 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                     }
                     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.39f to Color(0xFF0B0B0D), 0.56f to Color(0xFF0B0B0D).copy(alpha = 0.55f), 0.78f to Color.Transparent)))
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xFF0B0B0D))))
-                    Column(Modifier.align(Alignment.CenterStart).padding(start = 32.dp, top = 56.dp).width(w * 0.46f)) {
+                    Column(Modifier.align(Alignment.TopStart).height(cardH).padding(start = 32.dp, top = 56.dp).width(w * 0.46f), verticalArrangement = Arrangement.Center) {
                         FullText("CATEGORY", color = red, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        FullText(t.label, color = Color.White, fontSize = nameSp, fontWeight = FontWeight.Black, maxLines = 2)
-                        Spacer(Modifier.height(6.dp))
+                        FullText(t.label, color = Color.White, fontSize = nameSp, fontWeight = FontWeight.Black, maxLines = 2, lineHeight = if (tight) 30.sp else androidx.compose.ui.unit.TextUnit.Unspecified)
+                        Spacer(Modifier.height(if (tight) 2.dp else 6.dp))
                         FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 13.sp)
                     }
                 }

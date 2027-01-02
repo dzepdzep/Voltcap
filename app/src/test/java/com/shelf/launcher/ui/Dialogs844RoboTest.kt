@@ -268,6 +268,7 @@ internal class Dialogs844RoboTest(private val name: String, private val layoutNa
             Box(Modifier.fillMaxSize().background(com.shelf.launcher.ui.theme.ShelfTheme.colors.background), contentAlignment = Alignment.Center) { if (on.value) all.getValue(name)() } } }
         frames(if (draw) 90 else 20)
         if (draw && name == "SaveExplorerConnected") repeat(20) { Thread.sleep(100); frames(6) } // (its saves are made on a thread of their own)
+        if (draw && name.startsWith("Browser")) repeat(8) { Thread.sleep(60); frames(4) } // (947: the consoles' pictures are measured on a thread of their own)
         // 844 (D632): every popup takes the layout's window. White writing that was made for a dark one must not vanish in a pale one.
         val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: root.rootView
         val shot = hardwareShot(v)
