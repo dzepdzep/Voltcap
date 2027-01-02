@@ -448,7 +448,7 @@ def _trim(a, colour=None):
     return a
 
 
-FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/opentype/inter/Inter-Medium.otf', **{k: os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', v + '.ttf') for k, v in {'jost': 'jost-600', 'jostb': 'jost-700', 'jostl': 'jost-400', 'frank': 'libre-franklin-600', 'mich': 'michroma-400'}.items()}}
+FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/opentype/inter/Inter-Medium.otf', **{k: os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', v + '.ttf') for k, v in {'jost': 'jost-600', 'jostb': 'jost-700', 'jostl': 'jost-400', 'frank': 'libre-franklin-600', 'mich': 'michroma-400', 'marc': 'marcellus-400'}.items()}}
 
 
 def words(text, font='helvb', colour='#ffffff', wide=1.0, space=0.0):

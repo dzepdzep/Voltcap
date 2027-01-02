@@ -126,6 +126,17 @@ def _line(pts, n=240):
     u = np.cross(d, [0, 0, 1.0]); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-6)[:, None]; return c, u, np.cross(d, u)
 
 
+def coiled(c, turns, R, a=0.2, b=0.8, each=8):
+    """A curly lead: the middle line [c] wound round itself between [a] and [b] of its length, lying on the table."""
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); s /= s[-1]; t = np.unique(np.concatenate([np.linspace(0, a, 12), np.linspace(a, b, int(turns * each)), np.linspace(b, 1, 12)])); p = np.stack([np.interp(t, s, c[:, i]) for i in range(3)], 1); d = np.gradient(p, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]
+    u = np.cross(d, [0, 0, 1.0]); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-6)[:, None]; v = np.cross(u, d); k = np.clip(np.minimum(t - a, b - t) / (1.2 / turns), 0, 1); q = np.clip((t - a) / (b - a), 0, 1) * turns * 2 * np.pi; r = (R * k)[:, None]
+    return p + r * (np.sin(q)[:, None] * u - np.cos(q)[:, None] * v) + np.array([0, 0, 1.0]) * r
+
+
+def _frame(c):
+    d = np.gradient(c, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; u = np.cross(d, [0, 0, 1.0]); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-6)[:, None]; return c, u, np.cross(d, u)
+
+
 def spot(m, p): return (m @ np.array([*p, 1.0]))[:3]
 def way(m, d): return m[:3, :3] @ np.array(d, float)
 
@@ -176,7 +187,10 @@ def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
         if e0 is not None:
             o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']
             a = e0 + d0 * 26 + np.array([0, 0, -9]); b = e1 + d1 * 30; b[2] = max(r, b[2] * 0.35); pts = [e0, e0 + d0 * 8, a]
-            pts += [np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; LAST['wire'] = (_line(pts, 72)[0], r, s['mt']); wire('wire', pts, r, s['mt'])
+            pts += [spot(mc, q[1:]) if q[0] == 'c' else np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; c_ = _line(pts, 72)[0]
+            if s.get('coil'): c_ = coiled(_line(pts, 400)[0], *s['coil']); kit.Mesh('wire', *_frame(c_), r, 10, s['mt'], None).object()
+            else: wire('wire', pts, r, s['mt'])
+            LAST['wire'] = (c_, r, s['mt'])
     return roots, mc
 
 

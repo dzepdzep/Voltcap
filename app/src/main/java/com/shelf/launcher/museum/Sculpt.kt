@@ -50,7 +50,7 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
         }
         // The shadow of the whole set on the table, worked out with its real shape.
         Shapes.sheet(book.of(Look.BLEND, "$tex$SHADOW"), x - shadow / 2, y + 0.0012f, z - shadow / 2, shadow, 0f, 0f, 0f, 0f, shadow, 0f, 1f, 0f, 9f, 1f, 1f) { _, _, _ -> RoomLight.plain(Rgb(0f, 0f, 0f), 1f, 255) }
-        wire?.let { q -> val n = q.size / 3; val step = if (far) 3 else 1
+        wire?.let { q -> val n = q.size / 3; val step = if (far && n < 100) 3 else 1
             val pts = (0 until n step step).map { floatArrayOf(x + q[it * 3], y + q[it * 3 + 1], z + q[it * 3 + 2]) }
             Shapes.rod(book.of(Look.SOLID, "plain"), pts, thick, if (far) 5 else 8) { _, ny, _ -> light.at(x, y, z, 0f, ny, 0.3f, Rgb(0.045f, 0.045f, 0.05f), false) } }
     }
