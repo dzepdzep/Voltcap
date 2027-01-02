@@ -612,7 +612,8 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
                 // (object-fit: cover) — no dimmed copy or strips beside it; its file's flat strips trimmed (TrimMargins.kt).
                 if (url != null) {
                     val req = rememberStyleArtRequest(url, trim = url == f.cover)
-                    SlotImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
+                    // (946: a tall cover keeps its top, where its title is: cut in the middle the title was halved)
+                    SlotImage(req, g.name, contentScale = ContentScale.Crop, alignment = if (url == f.cover) Alignment.TopCenter else Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
                 }
                 else if (g.sourceType == SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                 // (829: the card's title bar has the name - the window shows the console, not the name again)

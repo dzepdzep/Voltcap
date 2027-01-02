@@ -13969,6 +13969,19 @@
     "app/build/companion838 before / after (CLOUD RENDER)"
    ],
    "fix": "LowerThumb draws the whole cover in its own shape in a square place; LowerThumb945RoboTest"
+  },
+  {
+   "id": "D1029",
+   "title": "Trading cards, Whole covers off: the title at the top of a tall cover is halved by the card's picture window",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in code (update 946), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/flip2_cards_std_bare.png (CLOUD RENDER)"
+   ],
+   "fix": "The window keeps the cover's top, as the other small places do (779)."
   }
  ]
 }

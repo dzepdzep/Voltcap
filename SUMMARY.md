@@ -1,3 +1,7 @@
+# Update 946 - Trading cards: the cover keeps its title (2 Jan 2027)
+With "Whole covers" off (the default: all games in a row the same size) the card's picture window shows a part of a tall cover. It was the middle part, so the title at the cover's top was halved (D1029); now it is the top part. Nothing changes size or place.
+- **Files:** `ui/StyleCardBinder`. Checked: every home drawn again at the Flip 2's size (CLOUD RENDER). **NOT TESTED:** on hardware (HW-134).
+
 # Update 945 - Twin spiral redrawn in a cartoon style; whole covers in the second screen's lists (2 Jan 2027)
 - **Twin spiral** (owner: "meant more like this style", with a picture of the card): now a bold cartoon whirl. Wavy-edged flat bands in night, deep blue, sky and mint turn into the middle, and two streams of fire with a yellow core and a dark outline curl in from outside. Our own shapes: none of the card's art, creatures, name or symbols. Dimmer towards the edges and on the brightest bands, so small names stay readable. The own accent and second colour still change it. New simple version for phones before Android 13.
 - **Second screen, lists** (Resume, Hero tiles, Arcade, Night, Rental shop, Timeline ...): the small picture beside a name was a square cut out of the cover, so a tall cover lost its top, where the title is (D1028). Now the whole cover in its own shape, in a place that stays square, so all names still start in one line. Terminal keeps its few-block pictures.
