@@ -39,11 +39,13 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
         for (r in 0 until h) { y.getPixels(row, 0, w, 0, r, w, 1); val at = r * w; for (c in 0 until w) all[at + c] = (all[at + c] and 0xFF0000) or (row[c] and 0xFF00) or -0x1000000 }
         y.recycle()
         // (Where it is exactly flat the app knows it from a picture of its own, kept without loss: the other two have squares beside strong edges, and glass shows each of them.)
-        val flat = picture("f", side)
-        for (r in 0 until h) { flat.getPixels(row, 0, w, 0, r, w, 1); val at = r * w; for (c in 0 until w) if ((row[c] and 0xFF) > 0xF0) all[at + c] = FLAT }
-        flat.recycle(); val g = picture("g", side); val k = w / g.width; val small = IntArray(g.width)
-        for (r in 0 until h) { if (r % k == 0) g.getPixels(small, 0, g.width, 0, r / k, g.width, 1); val at = r * w; for (c in 0 until w) all[at + c] = all[at + c] or (small[c / k] and 0xFF) }
-        g.recycle(); return Bitmap.createBitmap(all, w, h, Bitmap.Config.ARGB_8888)
+        // The shine of glass stands in the same picture (green), for the same reason; everything else has its own, half as fine.
+        val flat = picture("f", side); val g = picture("g", side); val k = w / g.width; val small = IntArray(g.width)
+        for (r in 0 until h) {
+            flat.getPixels(row, 0, w, 0, r, w, 1); if (r % k == 0) g.getPixels(small, 0, g.width, 0, r / k, g.width, 1); val at = r * w
+            for (c in 0 until w) { val shine = row[c] shr 8 and 0xFF; all[at + c] = (if ((row[c] and 0xFF) > 0xF0) FLAT else all[at + c]) or (if (shine in GLASS) shine else small[c / k] and 0xFF) }
+        }
+        flat.recycle(); g.recycle(); return Bitmap.createBitmap(all, w, h, Bitmap.Config.ARGB_8888)
     }
 
     private fun turned(yaw: Float, x: Float, y: Float, z: Float, k: Float): FloatArray { val c = kotlin.math.cos(yaw) * k; val s = kotlin.math.sin(yaw) * k; return floatArrayOf(c, 0f, -s, 0f, 0f, k, 0f, 0f, s, 0f, c, 0f, x, y, z, 1f) }
@@ -77,6 +79,8 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
     companion object {
         const val DIR = "museum/consoles3d"
         private const val FLAT = -0x1000000 or 0x808000
+        /** The shine glass has in the picture kept without loss (0 and full mean: not there). */
+        private val GLASS = 150..249
         /** The table's wood (tools/consoles3d/table.py). */
         const val TABLE = "table"
         /** Behind a picture's name: the shadow on the table. */

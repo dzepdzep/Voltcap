@@ -4,7 +4,7 @@ sticking out 12 mm) and the two product pictures, both looked at only. Not on an
 """
 from kit import *
 
-SETS = {'atomiswave': dict(console=('atomiswave_console', -40, 20, 20), pad=('atomiswave_cart', 148, -70, -24), cam=(-14, 34, 1.0))}
+SETS = {'atomiswave': dict(console=('atomiswave_console', -40, 20, 20), pad=('atomiswave_pad', 148, -70, -24), cam=(-14, 34, 1.0))}
 mat('aw_red', '#cf3a28', 0.36, 0.025, 0.1); mat('aw_deep', '#120605', 0.85); mat('aw_plate', '#9aa0a3', 0.34, 0.01, 0, 0.85); mat('aw_ports', '#b9b6a8', 0.4, 0.01, 0, 0.5); mat('aw_pcb', '#8a6a3c', 0.5, 0.02); mat('aw_gold', '#d2a655', 0.28, 0, 0, 0.9); mat('aw_grey', '#a6a6a2', 0.5, 0.02); mat('aw_badge', '#c9c9c4', 0.25, 0.0, 0.5, 0.35); mat('aw_black', '#141416', 0.5)
 H = 64.0; B = 7.3; D = 211.6; DARK = '#3a3c44'
 MARK = lambda: art('s_atomiswave', crop=(0, 0, 0.267, 1)); WORD = lambda c='#101012': art('s_atomiswave', crop=(0.267, 0, 0.968, 1), colour=c)

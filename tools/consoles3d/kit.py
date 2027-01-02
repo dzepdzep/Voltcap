@@ -273,6 +273,10 @@ class Part:
         for a in k: p = (t * np.array(a)[None, :, None]).sum(1).astype(F); far += (w * (np.abs(self.f(p[:, 0], p[:, 1], p[:, 2])) > tol)).sum()
         return far / max(w.sum() * len(k), 1e-9)
 
+    def ends(self, tol):
+        """How much of the sculpture itself lies off its own field: the plain ends where its box cuts it, always hidden inside something."""
+        w = self.v[self.t]; c = w.mean(1).astype(F); a = np.linalg.norm(np.cross(w[:, 1] - w[:, 0], w[:, 2] - w[:, 0]), axis=1); return float((a * (np.abs(self.f(c[:, 0], c[:, 1], c[:, 2])) > tol)).sum() / max(a.sum(), 1e-9))
+
     def thin(self, ob, want):
         """Brought down to about [want] triangles: more where that would bend its shape (a flat shell full of holes), fewer where nobody could tell."""
         size = float(np.linalg.norm(self.v.max(0) - self.v.min(0))); tol = min(max(size * 0.006, 0.1), 0.35)
@@ -291,6 +295,16 @@ class Part:
             if not ok(q, 0.45): break
             best = q; n = int(n * 0.65)
         if best is not None: ob.data = best
+        if self.off(ob.data, tol * 1.5) > 0.03 + self.ends(tol * 1.5):                        # (a wide flat plate may sink in like a tent: then by another way, which only ever keeps dots of the sculpture)
+            import meshoptimizer as mo
+            v = self.v.astype(np.float32); i = self.t.astype(np.uint32).ravel(); old = self.off(ob.data, tol * 1.5); n = want
+            while n < most * 2:
+                d = np.zeros_like(i); k = mo.simplify(d, i, v, target_index_count=n * 3, target_error=min(tol * 0.6, size) / float(np.ptp(v, axis=0).max())); q = bpy.data.meshes.new(self.name); use, j = np.unique(d[:k], return_inverse=True)
+                q.from_pydata(v[use].tolist(), [], j.reshape(-1, 3).tolist()); q.update(); far = self.off(q, tol * 1.5)
+                if far < old: ob.data = q; old = far
+                if far < 0.01 + self.ends(tol * 1.5): break
+                n = int(n * 1.6) + 1
+            print('  straightened', self.name, len(ob.data.polygons), 'triangles, %.1f%% off' % (old * 100), flush=True)
         if len(ob.data.polygons) > want * 1.5: print('  more', self.name, want, '->', len(ob.data.polygons), flush=True)
         return ob.data
 

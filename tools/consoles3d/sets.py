@@ -28,7 +28,7 @@ for key in sys.argv[4:]:
         q = (d['frames'][0] @ np.array(o.matrix_basis) @ np.c_[q.reshape(-1, 3), np.ones(len(q) // 3)].T).T[:, :3]; own = V[part == 0]; c = (own.max(0) + own.min(0)) / 2; c[2] = 0; q = (R[:3, :3] @ ((q - c) / 1000).T).T
         n = np.linalg.svd(q - q.mean(0), full_matrices=False)[2][2]; n = n * np.sign(n[1] * 0.5 + n[2]); right = np.array([1.0, 0, 0]); up = np.cross(n, right); a, b, out_ = q @ right, q @ up, q @ n
         m = right * (a.max() + a.min()) / 2 + up * (b.max() + b.min()) / 2 + n * out_.max(); e['screen'] = [round(float(x), 5) for x in (*m, *right, *up, np.ptp(a), np.ptp(b))]; print(key, 'screen', e['screen'])
-    looks = sorted(x[len(key) + 1:-7] for x in os.listdir(out) if x.startswith(key + '_') and x.endswith('_a.webp') and x != key + '_a.webp')
+    looks = sorted(x[len(key) + 1:-7] for x in os.listdir(out) if x.startswith(key + '_') and x.endswith('_a.webp') and x != key + '_a.webp' and not os.path.exists(os.path.join(out, x[:-7] + '.vcm')))       # (ps3_slim is a console, no colour of ps3)
     if looks: e['looks'] = looks
     all_[key] = e; print(key, e['size'], len(names), 'pieces', 'wired' if 'wire' in e else '')
 import fcntl
