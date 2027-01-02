@@ -386,3 +386,16 @@ def glyph(text, tall, font='DejaVuSans-Bold'):
             return ndimage.map_coordinates(d, [np.clip(v, 0, m.shape[0] - 1), np.clip(u, 0, m.shape[1] - 1)], order=1, mode='nearest').astype(F) + o.astype(F)
         _GLYPH[k] = at
     return _GLYPH[k]
+
+
+def seat(field, cx, cy, top=12.0, low=-30.0, lean=1.0):
+    """Stands a control square on a curved shell: gives a function (x, y, z) -> (u, v, w) whose origin lies on the shell at cx, cy and whose w is the shell's own normal."""
+    zs = np.arange(low, top, 0.04, dtype=F); v = field(np.full_like(zs, cx), np.full_like(zs, cy), zs); z0 = float(zs[v < 0][-1]); e = 1.6
+    def at(dx, dy, dz): return float(field(np.array([cx + dx], F), np.array([cy + dy], F), np.array([z0 + dz], F))[0])
+    n = np.array([at(e, 0, 0) - at(-e, 0, 0), at(0, e, 0) - at(0, -e, 0), at(0, 0, e) - at(0, 0, -e)]); n = n / np.linalg.norm(n); n = n * lean + np.array([0, 0, 1 - lean]); n = n / np.linalg.norm(n)
+    u = np.array([1.0, 0, 0]) - n * n[0]; u /= np.linalg.norm(u); w = np.cross(n, u)
+    def local(x, y, z):
+        X = x - cx; Y = y - cy; Z = z - z0
+        return X * u[0] + Y * u[1] + Z * u[2], X * w[0] + Y * w[1] + Z * w[2], X * n[0] + Y * n[1] + Z * n[2]
+    local.z = z0; local.n = n
+    return local

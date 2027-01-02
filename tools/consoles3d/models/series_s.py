@@ -82,14 +82,16 @@ def pad(at=None):
 
     def whole(x, y, z): return body(x, y, z - hump(x, y) * np.clip((z - body.middle(x, y)) / 8, 0, 1))
 
+    SEAT = {c: seat(whole, cx, cy, lean=0.5) for c, cx, cy, _ in KEYS}; GUIDE = seat(whole, 0, 40.6)
+
     def shell(x, y, z):
         a = whole(x, y, z); f = face(x, y)
         a = cut(a, np.maximum(tops(x, y) - 0.2, -20.5 - z), 0.4)
         for s in (-1, 1): a = cut(a, box(x, y, z, (s * 45, 52, -32), (26, 34, 26), 5.0), 1.0)
         for cx, cy in (LS, RS): a = cut(a, np.maximum(length(x - cx, y - cy) - 10.9, f - 15 - z), 1.4)
         a = cut(a, np.maximum(length(x - CROSS[0], y - CROSS[1]) - 12.5, f - 4 - z), 0.4)
-        for _, cx, cy, _ in KEYS: a = cut(a, np.maximum(length(x - cx, y - cy) - 5.75, f - 4 - z), 0.3)
-        a = cut(a, np.maximum(length(x, y - 40.6) - 6.5, f - 3 - z), 0.3)
+        for st in SEAT.values(): u, v, w = st(x, y, z); a = cut(a, np.maximum(length(u, v) - 5.75, np.abs(w) - 4.5), 0.3)
+        u, v, w = GUIDE(x, y, z); a = cut(a, np.maximum(length(u, v) - 6.5, np.abs(w) - 3.5), 0.3)
         for cx, cy, w0, h0 in SMALL: a = cut(a, np.maximum(pill(x, y, cx, cy, w0 + 0.7, h0 + 0.7), f - 2.5 - z), 0.25)
         # The line between front shell and the back.
         m = body.middle(x, y) - 1.5; a = cut(a, np.maximum(np.abs(z - m) - 0.3, -(body(x, y, z) + 0.8)), 0.25)
@@ -100,8 +102,9 @@ def pad(at=None):
         Part('bumper', lambda x, y, z, s=s: np.maximum(both(whole(x, y, z) + 0.15, top[s](x, y) + 0.25, 1.0), -18.5 - z), (min(s * 24, s * 66), 29, -20), (max(s * 24, s * 66), 57, -4), 'xs_black', 0.42, 620, at)
 
         def trigger(x, y, z, s=s):
-            t = np.clip((-20 - z) / 20, 0, 1); reach = 51.0 + 4.0 * np.sin(t * 2.6) - 7 * t * t - 0.022 * np.square(x - s * 43)
-            return both(rim(np.maximum(y - reach, 30 - y), np.abs(z + 30.5) - 10.6, 1.5), np.abs(x - s * 43.0) - 9.8, 3.0)
+            t = np.clip((-20 - z) / 21, 0, 1); X = (x - s * 43.0) / 11.0
+            reach = 50.4 + 3.8 * np.sin(t * 2.6) - 6 * t * t - 2.0 * X * X - 3.0 * X ** 4 - 0.12 * s * (x - s * 43)
+            return both(both(np.maximum(y - reach, 30 - y), np.abs(z + 30.5) - 10.6, 3.5), np.abs(x - s * 43.0) - 10.6 + 3.6 * t * t, 4.0)
         Part('trigger', trigger, (s * 44.5 - 13, 27, -43), (s * 44.5 + 13, 58, -18), 'xs_black', 0.45, 420, at)
     Part('port', lambda x, y, z: box(x, y, z, (0, 46.5, -15), (7.6, 3, 2.2), 1.0), (-6, 43, -18), (6, 50, -12), 'xs_deep', 0.35, 20, at)
 
@@ -112,15 +115,22 @@ def pad(at=None):
         return union(plate, rim(arms, np.maximum(z - up, f - 4 - z), 0.6), 0.3)
     Part('cross', cross, (CROSS[0] - 13, CROSS[1] - 13, -6), (CROSS[0] + 13, CROSS[1] + 13, 6), 'xs_dpad', 0.32, 760, at)
     for c, cx, cy, m in KEYS:
-        f = f0(cx, cy)
-        Part('button', lambda x, y, z, cx=cx, cy=cy, f=f: both(rod(x, y, z, (cx, cy, f - 0.4), 5.35, 8.0, 2, 0.8), length(x - cx, y - cy, z - (f + 3.4 - 14)) - 14, 0.6), (cx - 6.5, cy - 6.5, f - 5), (cx + 6.5, cy + 6.5, f + 5), 'xs_gloss', 0.3, 260, at)
+        st = SEAT[c]; f = st.z
 
-        def letter(x, y, z, c=c, cx=cx, cy=cy, f=f):
-            X = x - cx; Y = y - cy; return np.maximum(glyph(c, 5.6, 'DejaVuSans-Bold')(X, Y) + 0.1, np.abs(z - (f + 3.4 - 14) - np.sqrt(np.maximum(196 - X * X - Y * Y, 1))) - 0.08)
-        Part('letter', letter, (cx - 4.5, cy - 4.5, f + 1.5), (cx + 4.5, cy + 4.5, f + 4), m, 0.13, 140, at)
-    g = f0(0, 40.6)
-    Part('guide', lambda x, y, z: both(rod(x, y, z, (0, 40.6, g - 0.8), 6.2, 4.6, 2, 0.5), length(x, y - 40.6, z - (g + 1.5 - 30)) - 30, 0.4), (-7.5, 33, g - 4), (7.5, 48, g + 3), 'xs_gloss', 0.3, 260, at)
-    Part('guidering', lambda x, y, z: np.maximum(np.abs(length(x, y - 40.6) - 4.6) - 0.35, np.abs(z - (g + 1.5 - 30) - np.sqrt(np.maximum(900 - np.square(x) - np.square(y - 40.6), 1))) - 0.09), (-6, 35, g), (6, 47, g + 3), 'xs_lit', 0.14, 90, at)
+        def key(x, y, z, st=st):
+            u, v, w = st(x, y, z); return both(rod(u, v, w, (0, 0, -0.9), 5.35, 7.0, 2, 0.8), length(u, v, w - (2.9 - 14)) - 14, 0.6)
+        Part('button', key, (cx - 7, cy - 7, f - 6), (cx + 7, cy + 7, f + 5), 'xs_gloss', 0.3, 260, at)
+
+        def letter(x, y, z, c=c, st=st):
+            u, v, w = st(x, y, z); return np.maximum(glyph(c, 5.6, 'DejaVuSans-Bold')(u, v) + 0.1, np.abs(w - (2.9 - 14) - np.sqrt(np.maximum(196 - u * u - v * v, 1))) - 0.08)
+        Part('letter', letter, (cx - 5, cy - 5, f - 1), (cx + 5, cy + 5, f + 5), m, 0.13, 140, at)
+    g = GUIDE.z
+
+    def guide(x, y, z): u, v, w = GUIDE(x, y, z); return both(rod(u, v, w, (0, 0, -1.2), 6.2, 4.6, 2, 0.5), length(u, v, w - (1.1 - 30)) - 30, 0.4)
+    Part('guide', guide, (-7.5, 33, g - 5), (7.5, 48, g + 4), 'xs_gloss', 0.3, 260, at)
+
+    def ring_(x, y, z): u, v, w = GUIDE(x, y, z); return np.maximum(np.abs(length(u, v) - 4.6) - 0.35, np.abs(w - (1.1 - 30) - np.sqrt(np.maximum(900 - u * u - v * v, 1))) - 0.09)
+    Part('guidering', ring_, (-6, 35, g - 3), (6, 47, g + 4), 'xs_lit', 0.14, 90, at)
     for n, (cx, cy, w0, h0) in enumerate(SMALL):
         Part('small', lambda x, y, z, cx=cx, cy=cy, w0=w0, h0=h0: rim(pill(x, y, cx, cy, w0, h0), np.abs(z - face(x, y) + 0.4) - 1.4, 0.5), (cx - 6, cy - 5, -6), (cx + 6, cy + 5, 3), 'xs_black', 0.25, 110, at)
 
