@@ -70,7 +70,7 @@ internal fun AppDrawer(
     onClearContinue: ((String) -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AppDrawer")
-    val sorted = remember(apps) { apps.sortedBy { it.name.lowercase() } }
+    val sorted = remember(apps) { apps.sortedBy { com.shelf.launcher.data.NameText.fold(it.name) } }
     var menuFor by remember { mutableStateOf<Game?>(null) }
     ShelfDialog(
         icon = Icons.Filled.Apps,

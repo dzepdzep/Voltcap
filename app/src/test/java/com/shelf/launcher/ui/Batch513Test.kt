@@ -37,7 +37,7 @@ class Batch513Test {
         val h = src("ui/ShelfHome.kt")
         assertTrue(h.contains("fun focusPending(): Boolean = focusKeyNow != shownKey || lap != shownLap"))
         assertTrue(h.contains("if (i == c.focus && r == focusVRow) return focusPull()"))
-        assertTrue(h.contains("var room = makeRoom(i, r, c.focus, focusVRow, focusPull())"))
+        assertTrue(h.contains("var room = if (r != focusVRow) 0.dp else makeRoom(i, r, c.focus, focusVRow, focusPull())"))
         assertTrue(h.contains("pendingBack()?.let { pb -> if (seenKeys.add(pb.key)) add(pb) }"))
         assertTrue(h.contains("Pulled(idx, if (b == null) ({ focusPull() }) else ({ b.a.value })"))
         // Nothing in the drawing reads the raw pull for the focused game any more.

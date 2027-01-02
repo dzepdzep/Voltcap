@@ -1074,7 +1074,7 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
 internal fun musicAppsOf(apps: List<Game>, audio: Set<String>, most: Int = 4): List<Game> = apps.filter { a ->
     val p = a.packageName ?: return@filter false
     !com.shelf.launcher.data.BuiltinShortcuts.isBuiltin(p) && (p in audio || MUSIC_APPS.any { p.startsWith(it) })
-}.distinctBy { it.packageName }.sortedBy { it.name.lowercase() }.take(most)
+}.distinctBy { it.packageName }.sortedBy { com.shelf.launcher.data.NameText.fold(it.name) }.take(most)
 
 private val MUSIC_APPS = listOf("com.spotify.music", "com.google.android.apps.youtube.music", "com.apple.android.music", "com.aspiro.tidal", "deezer.android.app",
     "com.soundcloud.android", "com.amazon.mp3", "com.bandcamp.android", "com.maxmpz.audioplayer", "org.videolan.vlc", "code.name.monkey.retromusic", "com.kapp.youtube")
@@ -1292,11 +1292,11 @@ private fun MenuItem(text: String, onClick: () -> Unit) {
 internal fun SecondScreenAppPicker(apps: List<Game>, onPick: (Game) -> Unit, onClose: () -> Unit) {
     // (Update 193: Voltcap's own shortcuts first, under ★ in the letters.)
     val sorted = remember(apps) {
-        apps.sortedWith(compareBy<Game>({ !com.shelf.launcher.data.BuiltinShortcuts.isBuiltin(it.packageName) }, { it.name.lowercase() }))
+        apps.sortedWith(compareBy<Game>({ !com.shelf.launcher.data.BuiltinShortcuts.isBuiltin(it.packageName) }, { com.shelf.launcher.data.NameText.fold(it.name) }))
     }
     val pickerKeys = remember(sorted) { appKeys(sorted) }
     fun initial(g: Game): Char = if (com.shelf.launcher.data.BuiltinShortcuts.isBuiltin(g.packageName)) '★'
-        else g.name.trim().firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
+        else com.shelf.launcher.data.NameText.letter(g.name)
     val firstIndex = remember(sorted) {
         val map = LinkedHashMap<Char, Int>()
         sorted.forEachIndexed { i, g -> map.getOrPut(initial(g)) { i } }
@@ -1384,7 +1384,7 @@ private fun RoundIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
 /** All apps, as a grid over the second screen (not a popup: it stays on this screen). */
 @Composable
 private fun SecondScreenDrawer(apps: List<Game>, onLaunch: (Game) -> Unit, onClose: () -> Unit) {
-    val sorted = remember(apps) { apps.sortedBy { it.name.lowercase() } }
+    val sorted = remember(apps) { apps.sortedBy { com.shelf.launcher.data.NameText.fold(it.name) } }
     val drawerKeys = remember(sorted) { appKeys(sorted) }
     Column(
         Modifier

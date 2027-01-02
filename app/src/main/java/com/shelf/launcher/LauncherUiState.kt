@@ -154,7 +154,7 @@ const val RECOMPS_PLATFORM = "Recomps"
 /** Sort names are cleaned once per title, not on every comparison. */
 private val sortNameCache = java.util.concurrent.ConcurrentHashMap<String, String>()
 internal fun sortName(name: String): String =
-    sortNameCache.getOrPut(name) { com.shelf.launcher.ui.stripRegionTags(name).lowercase() }
+    sortNameCache.getOrPut(name) { com.shelf.launcher.data.NameText.fold(com.shelf.launcher.ui.stripRegionTags(name)) }
 
 
 enum class AchievementBadgeMode { PROGRESS, RECENT_UNLOCK }
@@ -468,18 +468,18 @@ data class LauncherUiState(
     private fun computeVisibleGames(): List<Game> {
         if (platformFilter == ANDROID_GAMES_PLATFORM) {
             return games.filter { isAndroidGame(it) }
-                .filter { searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true) }
+                .filter { searchQuery.isBlank() || com.shelf.launcher.data.NameText.has(it.name, searchQuery) }
                 .let { sortGames(it) }
         }
         if (platformFilter == RECOMPS_PLATFORM) {
             return games.filter { isRecomp(it) }
-                .filter { searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true) }
+                .filter { searchQuery.isBlank() || com.shelf.launcher.data.NameText.has(it.name, searchQuery) }
                 .let { sortGames(it) }
         }
         if (specialFilter == SpecialFilter.EMULATORS) {
             val emulators = emulatorPackages
             return games.filter { it.sourceType == SourceType.APP && it.packageName in emulators }
-                .filter { searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true) }
+                .filter { searchQuery.isBlank() || com.shelf.launcher.data.NameText.has(it.name, searchQuery) }
                 .let { sortGames(it) }
         }
         val library = games.filter { it.sourceType != SourceType.APP || isAppInLibrary(it) }.let { list ->
@@ -557,7 +557,7 @@ data class LauncherUiState(
             else -> library
         }
         val searched = byCategory.filter {
-            searchQuery.isBlank() || it.name.contains(searchQuery, ignoreCase = true)
+            searchQuery.isBlank() || com.shelf.launcher.data.NameText.has(it.name, searchQuery)
         }
         // Recently played / Most played keep their own order, unless
         // you picked a sort for that category yourself.
@@ -709,13 +709,11 @@ internal class IdentityMemo<V : Any>(private val max: Int) {
     }
 }
 
-/** The letter a game files under for quick jumps: A-Z, or '#' for the rest.
- * Leading "The " is ignored, so "The Legend of Zelda" is under L. */
-fun quickJumpLetter(name: String): Char {
-    val trimmed = name.trim().removePrefix("The ").removePrefix("the ")
-    val first = trimmed.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar() ?: return '#'
-    return if (first in 'A'..'Z') first else '#'
-}
+/**
+ * The letter a game files under for quick jumps: A-Z, or '#' for the rest - always the one it stands under in the list by name ([sortName]).
+ * 954: "The Legend of Zelda" filed under L but stood under T, so going through the letters went K, (down to T), and back up to M; ".hack" the same.
+ */
+fun quickJumpLetter(name: String): Char = com.shelf.launcher.data.NameText.letter(sortName(name))
 
 /** Whether an app shows its own icon instead of scraped art. */
 fun LauncherUiState.usesOwnIcon(game: Game): Boolean =

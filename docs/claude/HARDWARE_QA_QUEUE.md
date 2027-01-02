@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-141 Update 954, names and Game shelf (either handheld; LEVEL 1, QA app) - OPEN
+1. Search the library for a game with an accent in its name, typed without it (pokemon). It is found. If there is none, give a game in the QA app such a name by hand and put the old one back.
+2. L3, the letters: going right through them always moves down the list, "The ..." games are under T.
+3. Game shelf with the biggest console: single steps and a held direction, both ways. The case comes out and goes back as before, no case blinks. Frame numbers of a 10 second hold, beside those of an earlier build if there are any.
+4. (Thor) Record crate, a game without a story: the lower page shows its picture or its cartridge under the line; with a story the text has the room.
+
 ### HW-140 Update 952, small 3:2 screen (GT78 / KONKR if USB-connected, else Flip 2; LEVEL 1, QA app) - OPEN
 1. Settings > Home > Layouts: the presets "Spotlight · row & menu", "Green board", "Low icon bar" and "Card collector": no part lies over words, keys or the card.
 2. Cardboard box, a console with more than one box: the label is one line at the top, both arrows are whole and turn the box, the first cases' names can be read.

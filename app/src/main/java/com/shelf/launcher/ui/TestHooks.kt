@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
  * switches the layout, as R1 › Layout would (each layout keeps its own options). Nothing else is reachable through it.
  */
 internal object TestHooks {
+    /** 954: tests only - how many standing cases the Game shelf has composed (ShelfStep954RoboTest: a step makes none of the others again). */
+    @JvmField var standingMade = 0
     /** 829: tests only - the shared style-art size to use instead of the screen's (StyleArtRequests.styleArtPx); 0 = the screen's. */
     @Volatile var styleArtPx = 0
 

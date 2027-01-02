@@ -69,8 +69,8 @@ fun AppsLibraryDialog(
         scrollable = false
     ) {
         val apps = installedApps
-            .filter { it.packageName != null && (query.isBlank() || it.name.contains(query, ignoreCase = true)) }
-            .sortedBy { it.name.lowercase() }
+            .filter { it.packageName != null && (query.isBlank() || com.shelf.launcher.data.NameText.has(it.name, query)) }
+            .sortedBy { com.shelf.launcher.data.NameText.fold(it.name) }
         val listState = androidx.compose.foundation.lazy.rememberLazyListState() // (919: its lower edge fades, as in every popup)
         ClearOfFade { _ -> LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).sceneFadeEdges(listState, POPUP_FADE), listState) {
         item { ShelfCard {

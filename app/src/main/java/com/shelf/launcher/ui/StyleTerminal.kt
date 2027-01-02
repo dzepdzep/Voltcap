@@ -229,7 +229,8 @@ internal fun termFileName(name: String): String {
 
 /** The game's name as an old system's file name before it's cut: capitals and digits only, tags in brackets dropped. */
 internal fun termStem(name: String): String {
-    val clean = name.uppercase().replace(Regex("\\(.*?\\)|\\[.*?]"), "").replace(Regex("[^A-Z0-9 ]"), "").trim()
+    // (954: an accented letter is written as the plain one - "Ägäis" was filed as GIS.)
+    val clean = com.shelf.launcher.data.NameText.fold(name).uppercase().replace(Regex("\\(.*?\\)|\\[.*?]"), "").replace(Regex("[^A-Z0-9 ]"), "").trim()
     return clean.split(' ').filter { it.isNotBlank() }.joinToString("").ifEmpty { "GAME" }
 }
 

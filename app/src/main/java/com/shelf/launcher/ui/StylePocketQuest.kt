@@ -1025,8 +1025,8 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
     val reduced = pqReduced()
     var pick by remember(g.stableKey) { mutableIntStateOf(0) }
     val count = shots.size.coerceAtMost(4)
-    LaunchedEffect(g.stableKey, count, reduced) {
-        if (count < 2 || reduced) return@LaunchedEffect
+    LaunchedWhileActive(g.stableKey, count, reduced) { // (954: not behind a game or with the screen off)
+        if (count < 2 || reduced) return@LaunchedWhileActive
         while (true) {
             kotlinx.coroutines.delay(4200)
             if (!HomeIdle.calm) pick = (pick + 1) % count

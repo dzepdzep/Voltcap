@@ -1,6 +1,6 @@
 # The release after v0.7.2 - release notes and path (DRAFT, nothing merged, nothing published)
 
-Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 953, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
+Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 954, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
 without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release); the owner decides. When it is decided: this file becomes
 `RELEASE_<version>_NOTES.md` (tools/release/ci_release.py reads it from there), `versionName` / `versionCode` 84 in app/build.gradle.kts.
 
@@ -32,6 +32,7 @@ without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release)
 - **Recaps** for the week, month and year, and the **Save Vault**, look new.
 - **Smoother:** many layouts do far less work while you move, above all Case stacks, Voltcap row and the Hero carousel.
 - **Swipe through the games** in every layout.
+- **Search finds names with accents** typed without them (pokemon finds Pokémon), and such names stand with their letter in the list.
 - **Long names stay clear** of the achievements, music player and other parts you put beside them, and keep their size; the parts stand still from game to game.
 - **Whole covers,** never cut and without blurred copies behind them; names stay readable on light pictures and in light themes.
 

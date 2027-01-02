@@ -363,13 +363,20 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
         }
         /** Sprint 525: where the shelf draws slot [i] on shelf [r] right now, sideways (the room it makes for games out). */
         fun slotRoom(i: Int, r: Int): Dp {
-            var room = makeRoom(i, r, c.focus, focusVRow, focusPull())
+            // (954: a shelf nothing comes out of doesn't read the pull at all: its spines aren't placed again on every frame of it)
+            var room = if (r != focusVRow) 0.dp else makeRoom(i, r, c.focus, focusVRow, focusPull())
             // (Only the game you just left hands its room over to the one coming out; one from a press before just closes.)
             val last = backs.lastOrNull()
-            for (b in backs) room += makeRoom(i, r, indexOf[b.key] ?: -1, backVRow(b), b.a.value, closing = true, start = if (b === last) b.start else 0f)
+            for (b in backs) if (backVRow(b) == r) room += makeRoom(i, r, indexOf[b.key] ?: -1, backVRow(b), b.a.value, closing = true, start = if (b === last) b.start else 0f)
             pendingBack()?.let { pb -> room += makeRoom(i, r, indexOf[pb.key] ?: -1, backVRow(pb), pb.a.value, closing = true) }
             return room
         }
+
+        val moves = remember { ShelfMoves() }
+        // (made anew with every composition on purpose: they close over the game you're on now)
+        moves.out = @androidx.compose.runtime.DontMemoize { i, r -> pulled(i, r) }
+        moves.room = @androidx.compose.runtime.DontMemoize { i, r -> slotRoom(i, r) }
+        val tap = remember { { i: Int -> if (i == GridHome.focus) open() else select(i) } }
 
         // (Update 229, #94: the shelves end above the footer — a shelf more than fit stood half behind the game's name and
         // console there, its spines running through the text.)
@@ -422,64 +429,9 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
                     val s = plan.slots[i]
                     val g = games[i]
                     key(g.stableKey) {
-                        // Update 501: a standing spine shows the top of its case — the plastic running back toward the
-                        // middle of the view, lit at the front edge (drawCaseTop, as on Cover details' shelf). Drawn inside the
-                        // spine's own kept layer (made [cap] taller), so it moves and turns with the spine and costs nothing
-                        // per frame; the spine's place, size and picture are unchanged. Off with Spine depth Off.
-                        val cap = if (stand == Features.ShelfStand.SPINES) shelfCapHeight(s.h, plan.rowH) else 0.dp
-                        val vanish = areaW / 2 - (rowLeft + s.x)
-                        Box(
-                            Modifier
-                                .offset { IntOffset((rowLeft + s.x).roundToPx(), (lift + plan.rowH * 0.9f - s.h - cap).roundToPx()) }
-                                .size(s.w, s.h + cap)
-                                // Pulled out: it slides up out of its place; a spine then turns away as the front comes round,
-                                // a front / turned case hands over to the pulled-out one as that comes forward.
-                                .graphicsLayer {
-                                    val pv = pulled(i, r)
-                                    translationX = slotRoom(i, r).toPx()
-                                    // (Update 501: turned round the spine's own middle, not the taller layer's.)
-                                    if (cap > 0.dp) transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, (cap.toPx() + s.h.toPx() / 2f) / size.height)
-                                    if (pv > 0f) {
-                                        translationY = -s.h.toPx() * PULL_LIFT * shelfSlide(pv)
-                                        if (stand == Features.ShelfStand.SPINES) {
-                                            // (Batch 523: the box's spine face — turning with the front, beside it, never over it.)
-                                            // (With the 3D case on, the 3D case's own turn - the two coincide through the hand-over.)
-                                            val t = if (Shelf3D.on(g.stableKey)) shelfTurn3D(pv) else shelfTurn(pv)
-                                            rotationY = -SPINE_SIDE * 90f * t
-                                            cameraDistance = 14f * density
-                                            val frontW = s.h.toPx() * pulledAspect(g.platform, Features.shelfPulled.state.value == Features.ShelfPulled.SIDE)
-                                            translationX += shelfBoxFaces(t, s.w.toPx(), frontW).first
-                                            // (Shelf 3D work: while the 3D case has it, this spine - its picture, top and shading -
-                                            // stays whole under the 3D case fading in on top, and goes once that is whole:
-                                            // Shelf3D.shelfSpineAlpha / blendIn. Two half-faded layers let the dark show through.)
-                                            alpha = if (t >= 0.999f) 0f else if (Shelf3D.on(g.stableKey)) Shelf3D.shelfSpineAlpha(t, g.stableKey in Shelf3D.drawnWhole) else 1f
-                                            // (QA trace only, hardware QA 12 Nov: this spine's own frames of a pull, beside shelf3dframe.)
-                                            if (QaTrace.on && Shelf3D.enabled && pv < 1f) android.util.Log.e("VoltcapQA", "shelfspineframe ${g.stableKey} pv=${"%.3f".format(pv)} t=${"%.3f".format(t)} alpha=${"%.2f".format(alpha)} on=${Shelf3D.on(g.stableKey)}")
-                                        } else {
-                                            alpha = if (shelfTurn(pv) > 0f) 0f else 1f
-                                        }
-                                    }
-                                    // (0.6.15: every spine in its own kept layer — a bookcase of ~150 spines was drawn piece by
-                                    // piece (strip, corners, picture) on every frame of a move; now each is one picture.)
-                                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
-                                }
-                                .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
-                        ) {
-                            when (stand) {
-                                Features.ShelfStand.SPINES -> Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(s.h)) {
-                                    // (The top is drawn on the spine picture itself — SpineSlot — which can be narrower than its slot.)
-                                    androidx.compose.runtime.CompositionLocalProvider(
-                                        LocalCaseTopVanish provides CaseTop(with(androidx.compose.ui.platform.LocalDensity.current) { vanish.toPx() }, cardboardBoxConsole(g.platform)),
-                                        // (Shelf 3D work: the drawn spine's width / height, for the 3D case's thickness.)
-                                        LocalSpineDrawn provides (if (Shelf3D.enabled) ({ r: Float -> Shelf3D.drawnDepth[g.stableKey] = r }) else null)
-                                    ) {
-                                        Spine(c, g, Modifier.fillMaxSize())
-                                    }
-                                }
-                                Features.ShelfStand.FRONTS -> PulledCase(c, g, false, Modifier.fillMaxSize(), detail = 240)
-                                Features.ShelfStand.ANGLED -> AngledCase(c, g, Modifier.fillMaxSize())
-                            }
-                        }
+                        // (954: one skippable piece per spine. A step made all of them again - with a big library full shelves of them,
+                        // twice the work of a step with 100 games - though nothing on them changes: what moves is read in their layers, [moves].)
+                        StandingCase(g, c.cover(g), c.state.physicalMedia[g.stableKey], i, r, s, stand, plan, rowLeft, lift, areaW, moves, tap)
                     }
                 }
                 }
@@ -621,7 +573,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
                         }
                         .then(if (resting) Modifier.pointerInput(index) { detectTapGestures { open() } } else Modifier)
                 ) {
-                    PulledCase(c, g, side, Modifier.fillMaxSize())
+                    PulledCase(g, c.cover(g), c.state.physicalMedia[g.stableKey], side, Modifier.fillMaxSize())
                 }
             }
             // Update 112: one keyed list (by game) for the one going back and the one coming out, so the game you leave keeps
@@ -677,7 +629,7 @@ private const val ANGLE_FRONT_DEG = 55f
  * face going back from it (spine 35°, front 55°), like a box seen from its corner.
  */
 @Composable
-private fun AngledCase(c: StyleCtx, g: Game, modifier: Modifier) {
+private fun AngledCase(g: Game, cover: String?, scans: List<Pair<String, String>>?, modifier: Modifier) {
     BoxWithConstraints(modifier) {
         val h = maxHeight
         val frontW = h * pulledAspect(g.platform, false)
@@ -691,7 +643,7 @@ private fun AngledCase(c: StyleCtx, g: Game, modifier: Modifier) {
                 cameraDistance = 10f * density
                 flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
             }
-        ) { Spine(c, g, Modifier.fillMaxSize()) }
+        ) { GameSpine(g, scans, Modifier.fillMaxSize(), realFirst = true) }
         Box(
             Modifier.offset(x = spineShown).size(frontW, h).graphicsLayer {
                 transformOrigin = TransformOrigin(0f, 0.5f)
@@ -699,7 +651,7 @@ private fun AngledCase(c: StyleCtx, g: Game, modifier: Modifier) {
                 cameraDistance = 10f * density
                 flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
             }
-        ) { PulledCase(c, g, false, Modifier.fillMaxSize(), detail = 240) }
+        ) { PulledCase(g, cover, scans, false, Modifier.fillMaxSize(), detail = 240) }
     }
 }
 
@@ -869,9 +821,9 @@ private fun rememberShelfBob(): Pair<androidx.compose.runtime.State<Float>, andr
 
 /** The pulled-out game: its front in the console's cover frame (or the plain cover), or the 3D box turned to its side. */
 @Composable
-private fun PulledCase(c: StyleCtx, g: Game, side: Boolean, modifier: Modifier, detail: Int = 480) =
+private fun PulledCase(g: Game, cover: String?, scans: List<Pair<String, String>>?, side: Boolean, modifier: Modifier, detail: Int = 480) =
     // Update 151: the shelf waits for the case (a plain case shape meanwhile), never the cover first (waitForCase).
-    PulledOutCase(g, c.cover(g), c.state.physicalMedia[g.stableKey], side, modifier, detail, waitForCase = true)
+    PulledOutCase(g, cover, scans, side, modifier, detail, waitForCase = true)
 
 /** 919 (D969): how long the pulled-out case stands plain while the game's scans are still being looked up. */
 internal const val SCAN_WAIT_MS = 1200L
@@ -968,11 +920,83 @@ internal fun PulledOutCase(
     }
 }
 
-/** One spine: the console's real spine with the game's name running up it, or a plain one with the console's logo. */
+/**
+ * 954: how the shelf moves right now - how far slot i on shelf r is out, and the room it makes -, read by the spines only while
+ * they are placed and drawn ([StandingCase]), never while composing.
+ */
+@androidx.compose.runtime.Stable
+private class ShelfMoves {
+    var out by mutableStateOf<(Int, Int) -> Float>({ _, _ -> 0f })
+    var room by mutableStateOf<(Int, Int) -> Dp>({ _, _ -> 0.dp })
+    fun pulled(i: Int, r: Int): Float = out(i, r)
+    fun slotRoom(i: Int, r: Int): Dp = room(i, r)
+}
+
+/** One game standing on its shelf: its spine, its front or the turned case. It is given its own pictures only, so a step (or another game's art coming in) leaves it alone. */
 @Composable
-// (Update 348, Toni: "on the shelf the games should always use real spines if possible": here a game's real spine wins
-// even over one spine picked for every game or Matching spines — those still dress the games without one.)
-private fun Spine(c: StyleCtx, g: Game, modifier: Modifier) = GameSpine(g, c.state.physicalMedia[g.stableKey], modifier, realFirst = true)
+private fun StandingCase(g: Game, cover: String?, scans: List<Pair<String, String>>?, i: Int, r: Int, s: ShelfSlot, stand: Features.ShelfStand, plan: ShelfPlan, rowLeft: Dp, lift: Dp, areaW: Dp, moves: ShelfMoves, tap: (Int) -> Unit) {
+    androidx.compose.runtime.SideEffect { if (QaTrace.on) QaTrace.count("StandingCase"); TestHooks.standingMade++ }
+    // Update 501: a standing spine shows the top of its case — the plastic running back toward the
+    // middle of the view, lit at the front edge (drawCaseTop, as on Cover details' shelf). Drawn inside the
+    // spine's own kept layer (made [cap] taller), so it moves and turns with the spine and costs nothing
+    // per frame; the spine's place, size and picture are unchanged. Off with Spine depth Off.
+    val cap = if (stand == Features.ShelfStand.SPINES) shelfCapHeight(s.h, plan.rowH) else 0.dp
+    val vanish = areaW / 2 - (rowLeft + s.x)
+    Box(
+        Modifier
+            .offset { IntOffset((rowLeft + s.x).roundToPx(), (lift + plan.rowH * 0.9f - s.h - cap).roundToPx()) }
+            .size(s.w, s.h + cap)
+            // Pulled out: it slides up out of its place; a spine then turns away as the front comes round,
+            // a front / turned case hands over to the pulled-out one as that comes forward.
+            .graphicsLayer {
+                val pv = moves.pulled(i, r)
+                translationX = moves.slotRoom(i, r).toPx()
+                // (Update 501: turned round the spine's own middle, not the taller layer's.)
+                if (cap > 0.dp) transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, (cap.toPx() + s.h.toPx() / 2f) / size.height)
+                if (pv > 0f) {
+                    translationY = -s.h.toPx() * PULL_LIFT * shelfSlide(pv)
+                    if (stand == Features.ShelfStand.SPINES) {
+                        // (Batch 523: the box's spine face — turning with the front, beside it, never over it.)
+                        // (With the 3D case on, the 3D case's own turn - the two coincide through the hand-over.)
+                        val t = if (Shelf3D.on(g.stableKey)) shelfTurn3D(pv) else shelfTurn(pv)
+                        rotationY = -SPINE_SIDE * 90f * t
+                        cameraDistance = 14f * density
+                        val frontW = s.h.toPx() * pulledAspect(g.platform, Features.shelfPulled.state.value == Features.ShelfPulled.SIDE)
+                        translationX += shelfBoxFaces(t, s.w.toPx(), frontW).first
+                        // (Shelf 3D work: while the 3D case has it, this spine - its picture, top and shading -
+                        // stays whole under the 3D case fading in on top, and goes once that is whole:
+                        // Shelf3D.shelfSpineAlpha / blendIn. Two half-faded layers let the dark show through.)
+                        alpha = if (t >= 0.999f) 0f else if (Shelf3D.on(g.stableKey)) Shelf3D.shelfSpineAlpha(t, g.stableKey in Shelf3D.drawnWhole) else 1f
+                        // (QA trace only, hardware QA 12 Nov: this spine's own frames of a pull, beside shelf3dframe.)
+                        if (QaTrace.on && Shelf3D.enabled && pv < 1f) android.util.Log.e("VoltcapQA", "shelfspineframe ${g.stableKey} pv=${"%.3f".format(pv)} t=${"%.3f".format(t)} alpha=${"%.2f".format(alpha)} on=${Shelf3D.on(g.stableKey)}")
+                    } else {
+                        alpha = if (shelfTurn(pv) > 0f) 0f else 1f
+                    }
+                }
+                // (0.6.15: every spine in its own kept layer — a bookcase of ~150 spines was drawn piece by
+                // piece (strip, corners, picture) on every frame of a move; now each is one picture.)
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+            }
+            .pointerInput(i) { detectTapGestures { tap(i) } }
+    ) {
+        when (stand) {
+            Features.ShelfStand.SPINES -> Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(s.h)) {
+                // (The top is drawn on the spine picture itself — SpineSlot — which can be narrower than its slot.)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalCaseTopVanish provides CaseTop(with(androidx.compose.ui.platform.LocalDensity.current) { vanish.toPx() }, cardboardBoxConsole(g.platform)),
+                    // (Shelf 3D work: the drawn spine's width / height, for the 3D case's thickness.)
+                    LocalSpineDrawn provides (if (Shelf3D.enabled) ({ r: Float -> Shelf3D.drawnDepth[g.stableKey] = r }) else null)
+                ) {
+                    // (Update 348, Toni: "on the shelf the games should always use real spines if possible": here a game's real spine wins
+                    // even over one spine picked for every game or Matching spines — those still dress the games without one.)
+                    GameSpine(g, scans, Modifier.fillMaxSize(), realFirst = true)
+                }
+            }
+            Features.ShelfStand.FRONTS -> PulledCase(g, cover, scans, false, Modifier.fillMaxSize(), detail = 240)
+            Features.ShelfStand.ANGLED -> AngledCase(g, cover, scans, Modifier.fillMaxSize())
+        }
+    }
+}
 
 /**
  * A game as its spine (the bookcase, and update 113's Spines game look everywhere): [physical] is its scans (null:

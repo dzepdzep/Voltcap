@@ -72,7 +72,7 @@ fun EmulatorPickerDialog(
     val pm = androidx.compose.ui.platform.LocalContext.current.packageManager
     val (suggested, others) = remember(installedApps, suggestedPackages, query) {
         installedApps
-            .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
+            .filter { query.isBlank() || com.shelf.launcher.data.NameText.has(it.name, query) }
             // Update 144: a game or app that only shares a catalog emulator's package name (Genshin Impact) isn't suggested.
             .partition { app ->
                 val pkg = app.packageName

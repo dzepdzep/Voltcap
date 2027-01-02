@@ -53,7 +53,7 @@ internal class Dialogs844RoboTest(private val name: String, private val layoutNa
         private val steam = Game("Forts", "Steam", 3, SourceType.ROM, steamAppId = 410900)
         private fun app(i: Int, n: String) = Game(n, "App", i, SourceType.APP, packageName = "com.example.app$i")
         private val apps = listOf("RetroArch", "Dolphin Emulator", "Files", "Settings", "Moonlight Game Streaming", "Browser", "Music", "Calendar", "PPSSPP - PSP emulator", "Camera", "Clock", "Photos").mapIndexed { i, n -> app(i, n) }
-        private val games = listOf(g, g2, steam) + (1..18).map { i -> Game("Sample Game $i", listOf("PS1", "SNES", "GBA", "PSP", "N64")[i % 5], i, SourceType.ROM, romPath = "/r/$i.bin") }
+        private val games = listOf(g, g2, steam) + (1..(System.getenv("VOLTCAP_DIALOGS_GAMES")?.toInt() ?: 18)).map { i -> Game("Sample Game $i", listOf("PS1", "SNES", "GBA", "PSP", "N64")[i % 5], i, SourceType.ROM, romPath = "/r/$i.bin") }
         private val tiles get() = listOf(CategoryTile("ALL", "All games", "21 games", (1..5).map { "art://c$it" }, 210, count = 21, favorites = 3)) +
             listOf("PS1" to "PlayStation", "SNES" to "Super Nintendo", "GBA" to "Game Boy Advance", "PSP" to "PlayStation Portable", "N64" to "Nintendo 64", "PS2" to "PlayStation 2", "Steam" to "Steam").mapIndexed { i, (k, n) ->
                 CategoryTile("p:$k", n, "${i + 1} games", (1..4).map { "art://$k$it" }, i * 45, slides = listOf("art://s$k"), count = i + 1, platform = k, lastPlayedCover = "art://$k", lastPlayedTitle = "Sample Game $i", lastPlayedArt = "art://w$k", coverSlides = (1..6).map { "art://$k$it" }) }
@@ -261,12 +261,14 @@ internal class Dialogs844RoboTest(private val name: String, private val layoutNa
         compose.mainClock.autoAdvance = false
         val on = androidx.compose.runtime.mutableStateOf(true)
         lateinit var root: android.view.View
+        val t0 = java.lang.management.ManagementFactory.getThreadMXBean().currentThreadCpuTime
         val theme = System.getenv("VOLTCAP_DIALOGS_THEME")?.let { n -> com.shelf.launcher.ui.theme.AppTheme.entries.first { it.name == n } } // 883: e.g. LOBBY, the light one
         MotionPrefs.layout = HomeLayout.valueOf(layoutName) // 844: the home layout the popups follow
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = theme ?: com.shelf.launcher.ui.theme.AppTheme.EMBER) {
             root = androidx.compose.ui.platform.LocalView.current
             Box(Modifier.fillMaxSize().background(com.shelf.launcher.ui.theme.ShelfTheme.colors.background), contentAlignment = Alignment.Center) { if (on.value) all.getValue(name)() } } }
         frames(if (draw) 90 else 20)
+        if (System.getenv("VOLTCAP_DIALOGS_GAMES") != null) println("954 $name with ${games.size} games: ${(java.lang.management.ManagementFactory.getThreadMXBean().currentThreadCpuTime - t0) / 1_000_000} ms") // (954: does it open slower with a big library?)
         if (draw && name == "SaveExplorerConnected") repeat(20) { Thread.sleep(100); frames(6) } // (its saves are made on a thread of their own)
         if (draw && name.startsWith("Browser")) repeat(8) { Thread.sleep(60); frames(4) } // (947: the consoles' pictures are measured on a thread of their own)
         // 844 (D632): every popup takes the layout's window. White writing that was made for a dark one must not vanish in a pale one.

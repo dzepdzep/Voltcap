@@ -218,7 +218,7 @@ internal fun SaveExplorerDialog(
         val list = shown.map { c ->
             c.game to (c.status ?: GameSyncStatus(state = SyncState.PENDING, updatedAt = c.lastSaved))
         }
-        if (byName) list.sortedBy { stripRegionTags(it.first.name).lowercase() }
+        if (byName) list.sortedBy { com.shelf.launcher.sortName(it.first.name) }
         else list.sortedByDescending { recency(it) }
     }
     // Consoles, the one played most recently first (A–Z with Y).

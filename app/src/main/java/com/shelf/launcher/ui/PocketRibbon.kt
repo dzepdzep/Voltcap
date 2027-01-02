@@ -124,10 +124,10 @@ private fun PocketRibbonTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
     val source = Features.ribbonTop.state.value
     // The picture: the game's art, the album playing, your photo, or the game's screenshots one after another.
     val shots = g?.let { c.state.screenshots[it.stableKey] }.orEmpty()
-    val slideIndex by produceState(0, g?.stableKey, source, shots.size) {
-        value = 0
+    var slideIndex by remember(g?.stableKey, source, shots.size) { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedWhileActive(g?.stableKey, source, shots.size) { // (954: not behind a game or with the screen off)
         if (source == Features.RibbonTop.SLIDES && shots.size > 1 && Features.ribbonSlides.value) {
-            while (true) { kotlinx.coroutines.delay(5000); value = (value + 1) % shots.size }
+            while (true) { kotlinx.coroutines.delay(5000); slideIndex = (slideIndex + 1) % shots.size }
         }
     }
     // (Update 229, #03: at a track change the first news often had no cover yet — the game's picture flashed before the

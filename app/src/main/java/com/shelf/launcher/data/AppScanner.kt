@@ -55,7 +55,7 @@ object AppScanner {
                 )
             }
             .distinctBy { it.packageName }
-            .sortedBy { it.name.lowercase() }
+            .sortedBy { NameText.fold(it.name) }
             .toList()
     }
 

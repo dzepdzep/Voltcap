@@ -66,7 +66,8 @@ internal class WholeHome894RoboTest {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
     }
-    private val names = listOf("Aaa · The Extraordinarily Long Chronicle of the Forgotten Lighthouse Keeper and the Seven Clockwork Islands", "Abd · Adventure", "Adi · SuperUltraMegaCompoundWord",
+    /** 954: VOLTCAP_WHOLENAMES=script: names with marks over and under the letters, and in other scripts (the test machine has no Japanese font: boxes there). */
+    private val names = if (System.getenv("VOLTCAP_WHOLENAMES") != null) listOf("Čudesna Šetnja: Žuti Đavo i Ćuprija", "Ägäis Übergröße", "Ścieżka Łowcy", "Ведьмак 3: Дикая Охота", "Ṻǻḉ Ȃǧĵ Ỗ") else listOf("Aaa · The Extraordinarily Long Chronicle of the Forgotten Lighthouse Keeper and the Seven Clockwork Islands", "Abd · Adventure", "Adi · SuperUltraMegaCompoundWord",
         "Castlevania: Symphony of the Night", "Chrono Trigger")
 
     private fun isGame(t: String) = t in names || t.startsWith("Row Game")
@@ -126,8 +127,8 @@ internal class WholeHome894RoboTest {
                         val o = c.findRootCoordinates()
                         val a = o.localPositionOf(c, androidx.compose.ui.geometry.Offset((0 until r.lineCount).minOf { r.getLineLeft(it) }, r.getLineTop(0)))
                         val b = o.localPositionOf(c, androidx.compose.ui.geometry.Offset((0 until r.lineCount).maxOf { r.getLineRight(it) }, r.getLineBottom(r.lineCount - 1)))
-                        var vis = Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y)).intersect(Rect(0f, 0f, 790f, 444f))
-                        if (maxOf(a.x, b.x) > 792f) cutAtEdge += t
+                        var vis = Rect(minOf(a.x, b.x), minOf(a.y, b.y), maxOf(a.x, b.x), maxOf(a.y, b.y)).intersect(Rect(0f, 0f, view!!.width.toFloat(), view!!.height.toFloat()))
+                        if (maxOf(a.x, b.x) > view!!.width + 2f) cutAtEdge += t
                         // (a name that slides: only what shows in its own place)
                         n.layoutInfo.getModifierInfo().forEach { m -> if (m.coordinates.isAttached) vis = vis.intersect(m.coordinates.boundsInRoot()) }
                         var q = n.layoutInfo.parentInfo

@@ -123,8 +123,8 @@ object WebRemote {
             path == "/key" && q["k"] in KEYS -> { onKey?.invoke(q["k"]!!); "text/plain" to "ok" }
             path == "/launch" && q["id"] != null -> { onLaunch?.invoke(q["id"]!!); "text/plain" to "ok" }
             path == "/games" -> {
-                val term = q["q"].orEmpty().lowercase()
-                val list = games().filter { term.isBlank() || it.second.lowercase().contains(term) }.take(60)
+                val term = q["q"].orEmpty()
+                val list = games().filter { term.isBlank() || NameText.has(it.second, term) }.take(60)
                 "application/json" to list.joinToString(",", "[", "]") { (k, n, p) ->
                     "{\"id\":${json(k)},\"name\":${json(n)},\"console\":${json(p)}}"
                 }

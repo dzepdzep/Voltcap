@@ -688,7 +688,7 @@ internal fun CGallery(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** 838 (pure): the tab a name files under - its first letter, '#' for anything else. */
-internal fun lowerLetterOf(name: String): Char = name.trim().firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: '#'
+internal fun lowerLetterOf(name: String): Char = com.shelf.launcher.quickJumpLetter(name) // (954: one rule on both screens)
 
 /** 838 (pure): where each tab's first game is in [names] (the list as it is sorted now - the first one found, whatever the order). */
 internal fun lowerLetters(names: List<String>): Map<Char, Int> {
@@ -708,7 +708,7 @@ internal fun lowerTabRows(roomH: Float, gap: Float): Int = ((roomH + gap) / (32f
  */
 internal fun lowerUnderLetter(names: List<String>, focus: Int, n: Int): List<Int> {
     if (focus !in names.indices || n <= 0) return emptyList()
-    val order = names.indices.sortedWith(compareBy({ LOWER_TABS.indexOf(lowerLetterOf(names[it])) }, { names[it].trim().lowercase() }))
+    val order = names.indices.sortedWith(compareBy({ LOWER_TABS.indexOf(lowerLetterOf(names[it])) }, { com.shelf.launcher.sortName(names[it]) }))
     val from = order.indexOfFirst { lowerLetterOf(names[it]) == lowerLetterOf(names[focus]) }
     val start = maxOf(from, order.indexOf(focus) - n + 1).coerceAtMost((order.size - n).coerceAtLeast(0))
     return order.subList(start, minOf(start + n, order.size))

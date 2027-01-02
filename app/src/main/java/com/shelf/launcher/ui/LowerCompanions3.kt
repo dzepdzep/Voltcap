@@ -278,7 +278,17 @@ internal fun CSleeve(c: StyleCtx, g: Game, look: LowerLook, tall: Boolean) {
             Column(Modifier.weight(0.46f).fillMaxHeight()) {
                 CCaption("Sleeve notes", look)
                 Spacer(Modifier.height(4.dp))
-                LowerRead(lowerBackText(c.state.metadata[g.stableKey]), look, Modifier.fillMaxWidth().weight(1f))
+                val meta = c.state.metadata[g.stableKey]
+                if (!meta?.summary.isNullOrBlank()) LowerRead(lowerBackText(meta), look, Modifier.fillMaxWidth().weight(1f))
+                else {
+                    // (954: one line over half an empty page - the game's pictures, or what is in its box, take that room)
+                    LowerRead(lowerBackText(meta), look, Modifier.fillMaxWidth())
+                    val pictures = rememberLowerPictures(c, g)
+                    var at by remember(g.stableKey) { androidx.compose.runtime.mutableIntStateOf(0) }
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
+                        if (maxHeight >= 96.dp) LowerPicture(c, g, look, Modifier.fillMaxWidth().height(minOf(maxHeight, maxWidth * 1.05f)), at, pictures) { at = (at + 1) % pictures.size.coerceAtLeast(1) }
+                    }
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(0.54f).fillMaxHeight().cPlate(look).padding(6.dp)) {

@@ -113,7 +113,7 @@ fun ShortcutsPanel(
             // Voltcap's own screens first (achievements, stats, Spotify…), then the installed apps.
             val builtins = com.shelf.launcher.data.BuiltinShortcuts.all.filter { it.id != "voltcap:museum" || com.shelf.launcher.data.Features.museum.state.value }.mapNotNull { com.shelf.launcher.data.BuiltinShortcuts.game(it.id) }
             val candidates = (builtins + installedApps)
-                .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
+                .filter { query.isBlank() || com.shelf.launcher.data.NameText.has(it.name, query) }
                 .filterNot { it.packageName in pinned }
             if (candidates.isEmpty()) {
                 EmptyState("Nothing matches.")

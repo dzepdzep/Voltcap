@@ -14268,6 +14268,50 @@
    "found": "2 Jan 2027, parts' places checked against each layout's own keys at the Thor's size (clash.txt, CLOUD RENDER)",
    "evidence": "960x540: award 782,456-943,513 over Previous / Pause / Next; 236 dp above it free. At 640 dp width, without the right column, they lay on Quick access.",
    "fix": "The right column reports the room it leaves (PartSpots.dashFree); the parts stand there. None without the column."
+  },
+  {
+   "id": "D1055",
+   "title": "Names with accents: not found by the search, sorted behind Z and filed under #",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 954), not on hardware yet",
+   "found": "2 Jan 2027, read in the code, then shown by a test",
+   "evidence": "'pokemon' did not find 'Pok\u00e9mon'; '\u014ckami' stood after 'Zelda II' and under '#'. Terminal filed '\u00c4g\u00e4is \u00dcbergr\u00f6\u00dfe' as GISBER~1.",
+   "fix": "One rule for a name, data/NameText.kt (fold, letter, has), used by the order, the letter jumps and every search. NameText954Test."
+  },
+  {
+   "id": "D1056",
+   "title": "Quick jump: 'The ...' is counted under its second word but stands under T",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 954), not on hardware yet",
+   "found": "2 Jan 2027, read in the code, then shown by a test",
+   "evidence": "'The Legend of Zelda' filed under L (lower tabs: T), listed between Tetris and Theme Park: the letters' first games were not in the list's order.",
+   "fix": "quickJumpLetter and lowerLetterOf take the first letter of the name the list is sorted by. NameText954Test.theLettersGoDownTheList."
+  },
+  {
+   "id": "D1057",
+   "title": "Game shelf: every step composes all standing cases again",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 954), not on hardware yet",
+   "found": "2 Jan 2027, measured (Robolectric, cloud CPU): 300 and 3,000 games",
+   "evidence": "A step made every one of the 53 to 60 standing cases on the screen again, twice. About 23.7 ms of CPU per step, now about 15.5 ms (cloud machine).",
+   "fix": "StandingCase is its own skippable composable and the moving values are read where they are drawn. ShelfStep954RoboTest; 108 frames old against new the same."
+  },
+  {
+   "id": "D1058",
+   "title": "Second screen, Record crate: half the page empty for a game without a story",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 954), not on hardware yet",
+   "found": "2 Jan 2027, all 47 lower pages for a bare game looked through (CLOUD RENDER)",
+   "evidence": "One line 'No story on file' over an empty half page.",
+   "fix": "The game's pictures or what is in its box stand under the line (CSleeve). Companion838RoboTest."
   }
  ]
 }
