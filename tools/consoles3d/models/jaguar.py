@@ -6,7 +6,7 @@ Atari-Jaguar-Console-Back; the pad straight from Atari-Jaguar-Controller-Flat (a
 from kit import *
 import sg, atari
 
-SETS = {'jaguar': dict(console=('jaguar_console', 50, 60, -12), pad=('jaguar_pad', -100, -70, 12), cam=(2, 36, 1.0), plug='jaguar_plug', port=(-22, 6.5, 12.5), out=((0, 66, -9), (0, 1, 0)), r=2.5, mt='jg_wire', via=[(-60, 30), (-30, -60), (10, -110)])}
+SETS = {'jaguar': dict(console=('jaguar_console', 50, 60, -12), pad=('jaguar_pad', -100, -70, 12), cam=(2, 36, 1.0), plug='jaguar_plug', port=(-22, 6.5, 12.5), out=((0, 66, -9), (0, 1, 0)), r=2.5, mt='jg_wire', via=[(18, -12), (-25, 18), (-75, 42)])}
 mat('jg_body', '#2b2d30', 0.44, 0.06); mat('jg_low', '#232528', 0.5, 0.06); mat('jg_smooth', '#303236', 0.36, 0.015); mat('jg_deep', '#08080a', 0.85); mat('jg_red', '#d2301c', 0.24, 0.01, 0.35); mat('jg_key', '#4b4e52', 0.36, 0.01); mat('jg_black', '#17181a', 0.32, 0.01, 0.1); mat('jg_wire', '#161617', 0.5); mat('jg_pcb', '#2c5a40', 0.4)
 U = lambda v: (236 - v) * 1.05
 

@@ -180,6 +180,9 @@ class ConsoleModel internal constructor(val w: Float, val h: Float, val d: Float
             out += Triple(left[0], left[1], left[2]); return out
         }
 
+        /** 958: one that has only its sculpted version. */
+        internal fun of(s: Sculpt) = ConsoleModel(s.w * 1000, s.h * 1000, s.d * 1000, false, 0f, emptyList(), null, sculpt = s)
+
         internal fun read(o: org.json.JSONObject, pad: Boolean = false, sculpt: Sculpt? = null): ConsoleModel {
             val s = o.getJSONArray("size"); val ps = o.getJSONArray("parts")
             fun floats(a: org.json.JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
@@ -212,6 +215,7 @@ object ConsoleModels {
     fun of(platform: String, assets: android.content.res.AssetManager): ConsoleModel? {
         val n = of[platform] ?: return null
         val a = all ?: runCatching { org.json.JSONObject(assets.open("museum/consoles.json").bufferedReader().use { it.readText() }) }.getOrNull()?.also { all = it } ?: return null
-        return a.optJSONObject(n)?.let { ConsoleModel.read(it, sculpt = if (sculpted) Sculpt.of(n, assets) else null) }
+        val s = if (sculpted) Sculpt.of(n, assets) else null
+        return a.optJSONObject(n)?.let { ConsoleModel.read(it, sculpt = s) } ?: s?.let { ConsoleModel.of(it) }
     }
 }

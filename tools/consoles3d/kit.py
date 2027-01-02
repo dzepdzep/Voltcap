@@ -209,6 +209,13 @@ def carve(f, lo, hi, step=0.8, block=6):
     return v + lo, t
 
 
+def weld(v, t, near=2e-3):
+    """A flat side lying exactly on the grid leaves triangles without any size, and those hold up every later simplifying: their corners become one."""
+    _, first, to = np.unique(np.round(v / near).astype(np.int64), axis=0, return_index=True, return_inverse=True); t = to.ravel()[t]
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])]
+    _, one, n = np.unique(np.sort(t, axis=1), axis=0, return_index=True, return_counts=True); return v[first], t[np.sort(one[n == 1])]
+
+
 PARTS = []
 MODE = {'plain': False}                       # plain: the handheld's shapes, without pinholes, hairlines and printed signs (those are baked into its pictures)
 SIGNS = ('letter', 'mark', 'sign', 'ejectsign', 'keyring', 'guidering', 'lamp', 'line', 'pins')
@@ -252,22 +259,53 @@ class Part:
         PARTS.append(self)
 
     def carved(self):
-        try: v, t = carve(self.f, self.lo, self.hi, self.step)
-        except ValueError as e: raise ValueError(f'{self.name} {self.lo} {self.hi} step {self.step}: {e}')
+        for k in (1, 0.5, 0.25):                                       # (something thinner than the grid is looked for with a finer one)
+            try: v, t = carve(self.f, self.lo, self.hi, self.step * k); break
+            except ValueError as e:
+                if k == 0.25: raise ValueError(f'{self.name} {self.lo} {self.hi} step {self.step}: {e}')
         if len(t) == 0: raise ValueError(self.name + ' is empty')
-        return polish(self.f, v.astype(np.float64)), t
+        return weld(polish(self.f, v.astype(np.float64)), t)
+
+    def off(self, me, tol):
+        """How much of a light mesh's surface lies more than [tol] away from the sculpture itself."""
+        co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); me.calc_loop_triangles(); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); t = co[t.reshape(-1, 3)]
+        w = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1); far = 0.0; k = [(a, b, 1 - a - b) for a in np.linspace(0.06, 0.88, 6) for b in np.linspace(0.06, 0.88, 6) if a + b < 0.96]
+        for a in k: p = (t * np.array(a)[None, :, None]).sum(1).astype(F); far += (w * (np.abs(self.f(p[:, 0], p[:, 1], p[:, 2])) > tol)).sum()
+        return far / max(w.sum() * len(k), 1e-9)
+
+    def thin(self, ob, want):
+        """Brought down to about [want] triangles: more where that would bend its shape (a flat shell full of holes), fewer where nobody could tell."""
+        size = float(np.linalg.norm(self.v.max(0) - self.v.min(0))); tol = min(max(size * 0.006, 0.1), 0.35)
+        def cut(n):
+            m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1.0, n / len(ob.data.loop_triangles or ob.data.polygons)); m.use_collapse_triangulate = True; new = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); ob.modifiers.clear(); return new
+        most = want * 14
+        if len(self.t) > most * 1.3: ob.data = cut(most)
+        best = None; least = self.off(ob.data, tol); ok = lambda q, k=1.0: self.off(q, tol * k) < least + 0.012
+        n = want
+        while n < most:
+            q = cut(n)
+            if ok(q): best = q; break
+            n = int(n * 1.45) + 1
+        while best is not None and n > 24:                              # (fewer, as long as it stays much closer than it has to)
+            q = cut(int(n * 0.65))
+            if not ok(q, 0.45): break
+            best = q; n = int(n * 0.65)
+        if best is not None: ob.data = best
+        if len(ob.data.polygons) > want * 1.5: print('  more', self.name, want, '->', len(ob.data.polygons), flush=True)
+        return ob.data
 
     def object(self, tris=None):
         """As a Blender object: the whole mesh, or brought down to [tris] triangles with the field's own normals."""
         me = bpy.data.meshes.new(self.name); me.from_pydata(self.v.tolist(), [], self.t.tolist()); me.update()
         ob = bpy.data.objects.new(self.name, me); bpy.context.collection.objects.link(ob)
-        if tris and len(self.t) > tris:
-            m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = tris / len(self.t); m.use_collapse_triangulate = True
-            dg = bpy.context.evaluated_depsgraph_get(); new = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); ob.data = new; me = new
+        if tris and len(self.t) > tris: me = self.thin(ob, tris)
         n = len(me.vertices); co = np.empty(n * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         g = slope(self.f, co, 0.25 if tris else 0.1); g /= np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
         me.shade_smooth(); me.normals_split_custom_set_from_vertices(g.tolist())
         if self.at is not None: place(ob, self.at)
+        if self.mat in COATS and not tris:
+            for k, v in (('Col', COATS[self.mat](co, g)), ('Kin', np.repeat(np.array([shine(self.mat)]), n, 0))): a = me.attributes.new(k, 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', v.astype(F).ravel())
+            ob.data.materials.append(decal()); ob['mat'] = self.mat; return ob
         ob.data.materials.append(material(self.mat)); ob['mat'] = self.mat
         return ob
 
@@ -299,6 +337,45 @@ MATS = {
 def mat(name, colour, rough=0.45, grain=0.0, coat=0.0, metal=0.0, glow=0.0, clear=0.0):
     MATS[name] = (colour, rough, grain, coat, metal, glow, clear)
     return name
+
+
+# Another official colour of the same machine: LOOK=<name> while it is built. A model says what changes (materials by name, inks by theirs).
+LOOK = os.environ.get('LOOK', ''); INKS = {}; COATS = {}
+
+
+def wear(looks):
+    """[looks]: {name: {material: '#colour' | ('#colour', rough, ...) | ('clear', edge, deep) | ('two', front, back, z), ink name: '#colour'}}. Gives back ink(name, usual)."""
+    for k, v in looks.get(LOOK, {}).items():
+        if k not in MATS: INKS[k] = v; continue
+        old = MATS[k]
+        if isinstance(v, str): MATS[k] = (v, *old[1:])
+        elif v[0] == 'clear': MATS[k] = (v[2], 0.16, 0, 0.7, 0, 0, 0); COATS[k] = lambda p, n, v=v: inside(p, n, v[1], v[2])
+        elif v[0] == 'two': MATS[k] = (v[1], *old[1:]); COATS[k] = lambda p, n, v=v: np.where(p[:, 2:3] > v[3], lin(v[1])[None], lin(v[2])[None])
+        else: MATS[k] = (*v, *old[len(v):])
+    if LOOK and LOOK not in looks: raise SystemExit(f'no look {LOOK}')
+    return lambda name, usual: INKS.get(name, usual)
+
+
+def inside(p, n, edge, deep):
+    """A see-through shell: bright at its rim and where you look along it, smoky over what lies inside: two or three boards with a few chips and lines, ribs along the wall, screw posts (a fixed throw of the dice,
+    the same on every build)."""
+    m = np.abs(n); ax = m.argmax(1); uv = np.where((ax == 2)[:, None], p[:, [0, 1]], np.where((ax == 1)[:, None], p[:, [0, 2]], p[:, [1, 2]])).astype(F); up = n[np.arange(len(n)), ax] > 0; tone = np.full(len(p), 0.7, F)
+    def soft(d, s=0.3): return np.clip(0.5 - d / s, 0, 1)
+    def rect(q, c, s, r): a = np.abs(q - c) - np.asarray(s) / 2 + r; return np.hypot(np.maximum(a[:, 0], 0), np.maximum(a[:, 1], 0)) + np.minimum(a.max(1), 0) - r
+    for side in range(6):
+        w = np.nonzero((ax == side // 2) & (up == bool(side % 2)))[0]
+        if not len(w): continue
+        q = uv[w]; r = np.random.default_rng(11 + side); lo = q.min(0); hi = q.max(0); size = hi - lo; mid = (lo + hi) / 2; d = rect(q, mid, size, 5.0); t = 0.62 + 0.10 * np.sin(q[:, 0] / 23 + side) * np.cos(q[:, 1] / 17)
+        if size.min() > 30:
+            for i in range(3):                                          # the boards, with what sits on them
+                s = size * r.uniform([0.28, 0.34], [0.46, 0.62]); c = lo + s / 2 + 5 + r.random(2) * np.maximum(size - s - 10, 0); b = soft(rect(q, c, s, 1.5), 0.5); t = t * (1 - b) + b * (0.40 + 0.05 * i)
+                for j in range(int(s[0] * s[1] / 160)): k = r.uniform(1.6, 7.5) * np.array([1, r.uniform(0.5, 1.0)])[::r.choice([1, -1])]; z = c + (r.random(2) - 0.5) * np.maximum(s - k - 3, 0); a = soft(rect(q, z, k, 0.3), 0.2); t = t * (1 - a) + a * r.choice([0.17, 0.24, 0.30, 0.62], p=[0.35, 0.3, 0.2, 0.15])
+                for j in range(int(s[0] * s[1] / 130)): v = int(r.integers(2)); k = np.full(2, 0.28); k[v] = r.uniform(4, 15); z = c + (r.random(2) - 0.5) * np.maximum(s - k - 3, 0); a = soft(rect(q, z, k, 0.1), 0.2) * 0.35; t = t * (1 - a) + a * 0.75
+            for sx in (-1, 1):
+                for sy in (-1, 1): h = np.hypot(q[:, 0] - mid[0] - sx * (size[0] / 2 - 6.5), q[:, 1] - mid[1] - sy * (size[1] / 2 - 6.5)); a = soft(np.abs(h - 2.3) - 0.4) * 0.8; t = t * (1 - a) + a * 1.5; a = soft(h - 1.1); t = t * (1 - a) + a * 0.18
+            a = soft(np.abs(d + 3.4) - 0.35, 0.4) * 0.55; t = t * (1 - a) + a * 1.35
+        t = t * (1 + 1.1 * np.exp(-np.maximum(-d, 0) / 1.7)); tone[w] = t
+    e = np.clip((1 - m.max(1)) * 2.4, 0, 1)[:, None]; e = np.maximum(e, 0.25 * (ax != 2)[:, None]); return lin(deep)[None] * tone[:, None] * (1 - e) + lin(edge)[None] * e
 
 
 def lin(c):
@@ -555,6 +632,8 @@ class Badge:
         if sm > 0.5: B = np.stack([ndimage.gaussian_filter(B[..., k], sm) for k in range(4)], -1)
         S = np.stack([ndimage.map_coordinates(B[..., k], [py, px], order=1, mode='constant') for k in range(4)], -1); cov = S[:, 3]; col = S[:, :3] / np.maximum(cov, 1e-4)[:, None]; col = np.where(col <= 0.04045, col / 12.92, ((col + 0.055) / 1.055) ** 2.4)
         names = [ob['mat'] for ob in made]; und = np.array([[*lin(MATS[m][0]), *shine(m)] if m in MATS else [0.1] * 3 + [0.5, 0, 0] for m in names] + [[0.1, 0.1, 0.1, 0.5, 0, 0]])[own]
+        for j, m in enumerate(names):
+            if m in COATS and (own == j).any(): und[own == j, :3] = COATS[m](Q[own == j], N[own == j])
         if self.how == 'plate': cov2 = ndimage.binary_fill_holes((cov.reshape(sh) > 0.5)).astype(F).ravel()
         g = und[:, 3] if self.gloss is None else np.full(len(Q), self.gloss); own_ = np.column_stack([col, g, np.full(len(Q), self.metal), np.full(len(Q), self.glow)])
         if self.body == 'same': own_[:, :3] = und[:, :3]

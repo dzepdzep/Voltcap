@@ -6,7 +6,7 @@ Camera solved from Atari-7800-Console-Set (Evan-Amos, public domain) together wi
 from kit import *
 import sg, atari
 
-SETS = {'atari7800': dict(console=('atari7800_console', 22, 60, -14), pad=('atari7800_pad', -120, -95, -28), cam=(2, 34, 1.0), plug='atari2600_plug', port=(-41, 14.0, 7.6), out=((-11, 76, -12), (0, 1, 0)), r=2.3, mt='a7_wire', via=[(-150, 30), (-205, 5), (-190, -120), (-60, -130)])}
+SETS = {'atari7800': dict(console=('atari7800_console', 22, 60, -14), pad=('atari7800_pad', -120, -95, -28), cam=(2, 34, 1.0), plug='atari2600_plug', port=(-41, 14.0, 7.6), out=((-11, 76, -12), (0, 1, 0)), r=2.3, mt='a7_wire', via=[(20, -55), (-15, -105), (-50, -60), (-58, -5)])}
 mat('a7_body', '#202022', 0.5, 0.10); mat('a7_metal', '#c6c7c9', 0.32, 0.03, 0, 0.85); mat('a7_gloss', '#151517', 0.18, 0.01, 0.5); mat('a7_deep', '#070708', 0.85); mat('a7_low', '#1a1a1c', 0.52, 0.07); mat('a7_wire', '#151516', 0.5); mat('a7_orange', '#ee4a20', 0.3, 0.02, 0.2); mat('a7_pin', '#6c6e70', 0.45); mat('a7_green', '#2d6e5a', 0.5); mat('a7_cop', '#b48a72', 0.35, 0.02, 0, 0.8)
 mat('a7_knob', '#1b1b1d', 0.36, 0.03)
 T = (76 - 37.0) / 206; C = math.cos(math.atan(T)); N = math.sin(math.atan(T)); LA = math.degrees(math.atan(T)); DEEP = 28.0

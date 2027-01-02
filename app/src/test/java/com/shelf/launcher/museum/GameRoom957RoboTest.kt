@@ -95,8 +95,9 @@ class GameRoom957RoboTest {
         val room = Room(0, RoomKind.ENTRANCE, "", Rect(-2.35f, -2.5f, 2.35f, 2.5f), 2.75f, emptyList(), emptyList(), null)
         val light = RoomLight(room, Rgb(0.24f, 0.23f, 0.23f), Rgb(0.44f, 0.40f, 0.36f), listOf(Spot(0f, 2.6f, 1.0f, 0f, 0.4f, 0f, Rgb(1f, 0.9f, 0.78f), 2.1f, 34f, 20f)))
         // (The sculpted ones twice: as they are, and the simple one before them, seen from several sides.)
-        for ((k, now) in all.keys().asSequence().toList().flatMap { k -> if (Sculpt.of(k, assets) != null) listOf(k to true, k to false) else listOf(k to false) }) {
-            val sc = if (now) Sculpt.of(k, assets) else null; val c = ConsoleModel.read(all.getJSONObject(k), sculpt = sc); val b = MeshBook()
+        val only = System.getenv("VOLTCAP_SETS")?.split(',')
+        for ((k, now) in (all.keys().asSequence().toList() + Sculpt.names(assets)).distinct().filter { only == null || it in only }.flatMap { k -> if (Sculpt.of(k, assets) != null) if (all.has(k)) listOf(k to true, k to false) else listOf(k to true) else listOf(k to false) }) {
+            val sc = if (now) Sculpt.of(k, assets) else null; val c = all.optJSONObject(k)?.let { ConsoleModel.read(it, sculpt = sc) } ?: ConsoleModel.of(sc!!); val b = MeshBook()
             Shapes.slab(b.of(Look.SOLID, Sculpt.TABLE), -0.56f, 0.37f, -0.30f, 0.56f, 0.40f, 0.30f, 0.008f) { x, y, z, a, e, f -> light.at(x, y, z, a, e, f, Rgb(1f, 1f, 1f), true) }
             c.build(b, light, 0f, 0.40f, 0f, true)
             val ms = b.build().map { m -> val f = "m${n++}"; File(dir, "$f.v").writeBytes(ByteArray(m.corners.capacity()).also { a -> m.corners.position(0); m.corners.get(a); m.corners.position(0) })

@@ -22,4 +22,6 @@ for key in sys.argv[4:]:
     sh = 1 - (1 - A / K) ** 1.15 * (1 - 0.42 * B / 24); sh = ndimage.gaussian_filter(sh.reshape(n, n), 0.8); fade = np.clip((w_ / 2 - np.maximum(np.abs(X), np.abs(Z))) / 0.05, 0, 1); im = np.zeros((n, n, 4), np.uint8); im[..., 3] = np.clip(sh * fade * 235, 0, 255); Image.fromarray(im).save(os.path.join(out, key + '_s.webp'), lossless=True, exact=True); e['shadow'] = round(float(w_), 4)
     if L['wire']: p, r, mt = L['wire']; w = (R[:3, :3] @ (np.asarray(p) / 1000).T).T - mid; e['wire'] = [round(float(a), 4) for a in w.ravel()]; e['thick'] = r / 1000; e['colour'] = kit.MATS[mt][0]
     all_[key] = e; print(key, e['size'], len(names), 'pieces', 'wired' if 'wire' in e else '')
-json.dump(all_, open(f, 'w'), separators=(',', ':'))
+import fcntl
+with open(os.path.join(bake, 'sets.lock'), 'w') as lock:                # (two of these may run side by side: each puts in its own sets only)
+    fcntl.flock(lock, fcntl.LOCK_EX); now = json.load(open(f)) if os.path.exists(f) else {}; now.update({k: all_[k] for k in sys.argv[4:]}); json.dump(now, open(f, 'w'), separators=(',', ':'))

@@ -69,18 +69,23 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
         const val SHADOW = "~"
         fun table(assets: AssetManager): Map<String, Bitmap> = runCatching { assets.open("$DIR/table.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull()?.let { mapOf(TABLE to it) } ?: emptyMap()
         private var sets: org.json.JSONObject? = null
+        private fun sets(assets: AssetManager) = sets ?: org.json.JSONObject(assets.open("$DIR/sets.json").bufferedReader().use { it.readText() }).also { sets = it }
+        internal fun names(assets: AssetManager): List<String> = runCatching { sets(assets).keys().asSequence().toList() }.getOrDefault(emptyList())
 
         /** Null: this one hasn't been sculpted (yet). */
         fun of(name: String, assets: AssetManager): Sculpt? = runCatching {
-            val s = sets ?: org.json.JSONObject(assets.open("$DIR/sets.json").bufferedReader().use { it.readText() }).also { sets = it }
-            val e = s.optJSONObject(name) ?: return null; fun floats(a: org.json.JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
-            val b = ByteBuffer.wrap(assets.open("$DIR/$name.vcm").use { it.readBytes() }).order(ByteOrder.LITTLE_ENDIAN)
-            check(b.int == 0x314D4356) { "not a model" }; b.short; val n = b.short.toInt()
+            val e = sets(assets).optJSONObject(name) ?: return null; fun floats(a: org.json.JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
+            val all = assets.open("$DIR/$name.vcm").use { it.readBytes() }; val b = ByteBuffer.wrap(all).order(ByteOrder.LITTLE_ENDIAN)
+            check(b.int == 0x324D4356) { "not a model" }; b.short; val n = b.short.toInt()
+            // (Each column as the steps from one corner to the next, all low bytes before all high ones: pack.py.)
+            fun column(count: Int, wide: Int): IntArray { val at = b.position(); var v = 0; b.position(at + count * wide)
+                return IntArray(count) { i -> v += (all[at + i].toInt() and 0xFF) or (if (wide == 2) (all[at + count + i].toInt() and 0xFF) shl 8 else 0); v = v and (if (wide == 2) 0xFFFF else 0xFF); v } }
             val parts = List(n) {
-                val far = b.get().toInt() == 1; val piece = b.get().toInt(); val corners = b.short.toInt() and 0xFFFF; val index = b.int; val w = b.float; val h = b.float; val d = b.float
+                val far = b.get().toInt() == 1; val piece = b.get().toInt(); val corners = b.short.toInt() and 0xFFFF; val index = b.int; val s = FloatArray(3) { b.float }; val lo = FloatArray(3) { b.float }
+                val p = Array(3) { column(corners, 2) }; val u = Array(2) { column(corners, 2) }; val d = Array(3) { column(corners, 1) }; val t = column(index, 2)
                 val out = ByteBuffer.allocateDirect(corners * Mesh.STRIDE).order(ByteOrder.nativeOrder())
-                repeat(corners) { repeat(3) { out.putFloat(b.float) }; repeat(2) { out.putFloat((b.short.toInt() and 0xFFFF) / 65535f) }; repeat(3) { out.put((b.get() + 128).coerceIn(0, 255).toByte()) }; b.get(); out.put(-1) }
-                out.position(0); Part(far, piece, out, ShortArray(index) { b.short }, w, h, d)
+                for (i in 0 until corners) { for (k in 0..2) out.putFloat(lo[k] + p[k][i] / 65535f * s[k]); for (k in 0..1) out.putFloat(u[k][i] / 65535f); for (k in 0..2) out.put((d[k][i].toByte() + 128).coerceIn(0, 255).toByte()); out.put(-1) }
+                out.position(0); Part(far, piece, out, ShortArray(index) { t[it].toShort() }, s[0], s[1], s[2])
             }
             val size = floats(e.getJSONArray("size")); val pl = e.getJSONArray("places")
             Sculpt(name, parts, List(pl.length()) { floats(pl.getJSONArray(it)) }, size[0], size[1], size[2], e.optJSONArray("wire")?.let { floats(it) }, e.optDouble("thick", 0.0).toFloat(), e.optDouble("shadow", 0.5).toFloat(), assets)

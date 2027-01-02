@@ -7,65 +7,68 @@ from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 from multiprocessing import get_context
 folder, out, key = sys.argv[1:4]; names = [a for a in sys.argv[4:] if '_' in a]; size = int(next((a for a in sys.argv[4:] if a.isdigit()), 2048)); t0 = time.time()
-SAMPLES = int(os.environ.get('SAMPLES', 48)); os.makedirs(out, exist_ok=True)
+LOOK = os.environ.get('LOOK', ''); SAMPLES = int(os.environ.get('SAMPLES', 48)); os.makedirs(out, exist_ok=True)
 def say(*a): print(key, *a, '%.0f s' % (time.time() - t0), flush=True)
 scene.models()
 kit.clean(); fine = []; light = []; frames = []
 for i, n in enumerate(names):
     off = np.array([700.0 * i, 0, 0])                                  # each piece bakes on its own spot of an empty table
-    for l, keep in ((False, fine), (True, light)):
+    for l, keep in ((False, fine),) if LOOK else ((False, fine), (True, light)):
         r = scene.load(folder, n, l, n + ('_l' if l else '_m')); base = scene.rest(r) if '_pad' in n and n != 'psp_pad' else np.eye(4); hand = n == 'psp_pad' or n.endswith('_hand')
         if base[2, 3] == 0: base = base.copy(); base[2, 3] = -scene.points(r)[:, 2].min() + (40 if hand else 0)
         if l: base = frames[i]                                        # the same place as the fine one
         else: frames.append(base)
         w = base.copy(); w[:3, 3] += off; r.matrix_world = kit.bpy.data.objects[r.name].matrix_world.__class__(w.tolist()); keep += [(i, o) for o in r.children]
 bpy.context.view_layer.update()
-# One mesh out of all light ones, in world millimetres.
-V = []; N = []; T = []; PART = []; ZOOM = []; at = 0
-for i, o in light:
-    me = o.data; me.calc_loop_triangles(); m = np.array(o.matrix_world); n = len(me.loop_triangles)
-    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
-    li = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get('vertices', li); cn = np.empty(len(me.loops) * 3); me.corner_normals.foreach_get('vector', cn); cn = cn.reshape(-1, 3)
-    lo = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get('loops', lo); vn = np.zeros((len(co), 3)); vn[li] = cn[lo]; vn = vn @ m[:3, :3].T
-    V.append(co); N.append(vn); T.append(li.reshape(-1, 3) + at); PART += [i] * n; at += len(co); ZOOM.append(np.full(len(co), float(o.get('zoom', 1.0))))
-V = np.concatenate(V); N = np.concatenate(N); T = np.concatenate(T); PART = np.array(PART); ZOOM = np.concatenate(ZOOM); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
-a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1) > 1e-7; T = T[a]; PART = PART[a]
-# What nobody can ever see (the inside of the shell) gets no triangles and no room on the sheet: 72 looks outwards from each triangle, none of them free.
-sc0 = rs.EmbreeScene(); m0 = TriangleMesh(sc0, V.astype(np.float32), T.astype(np.int32)); k = np.arange(72) + 0.5; z = 1 - k / 72 * 0.97; r = np.sqrt(1 - z * z); g = k * 2.399963; fan = np.stack([r * np.cos(g), r * np.sin(g), z], 1)
-C = V[T].mean(1); nn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); nn /= np.linalg.norm(nn, axis=1)[:, None]; seen = np.zeros(len(T), bool)
-def span(n): t = np.cross(n, np.where(np.abs(n[:, :1]) < 0.8, [[1.0, 0, 0]], [[0, 1.0, 0]])); t /= np.linalg.norm(t, axis=1)[:, None]; return t, np.cross(n, t)
-t1, t2 = span(nn)
-# (The table under it counts as well: nobody looks at the soles. Big triangles are asked at more places: a gap may show only a corner of them.)
-m9 = TriangleMesh(sc0, np.array([[-5e3, -5e3, -0.4], [5e3, -5e3, -0.4], [5e3, 5e3, -0.4], [-5e3, 5e3, -0.4]], np.float32), np.array([[0, 1, 2], [0, 2, 3]], np.int32)); side = np.linalg.norm(V[T[:, 1]] - V[T[:, 0]], axis=1).clip(1) * 1.0
-side = np.maximum(side, np.linalg.norm(V[T[:, 2]] - V[T[:, 0]], axis=1))
-for cells, which in ((3, np.arange(len(T))), (9, np.nonzero(side > 6)[0]), (24, np.nonzero(side > 40)[0])):
-    for i in range(cells):
-        for j in range(cells - i):
-            w_ = np.array([i + 1 / 3, j + 1 / 3]) / cells; go = which[~seen[which]]
-            if not len(go): break
-            p = V[T[go, 0]] * (1 - w_.sum()) + V[T[go, 1]] * w_[0] + V[T[go, 2]] * w_[1]
-            for q in fan: seen[go] |= sc0.run((p + nn[go] * 0.06).astype(np.float32), (t1[go] * q[0] + t2[go] * q[1] + nn[go] * q[2]).astype(np.float32), query='OCCLUDED') < 0
-say('hidden', int((~seen).sum()), 'of', len(T)); T = T[seen]; PART = PART[seen]
-# Directions of its own: every corner takes the mean of the faces round it that do not turn away more than 40 degrees, so a hard edge stays hard and the finer directions always fit on the sheet.
-from scipy.spatial import cKDTree
-fa = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); fu = fa / np.maximum(np.linalg.norm(fa, axis=1), 1e-12)[:, None]
-ids = np.unique(np.round(V / 0.002).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); cv = ids[T].ravel(); cf = np.repeat(np.arange(len(T)), 3); o_ = np.argsort(cv, kind='stable'); starts = np.searchsorted(cv[o_], np.arange(ids.max() + 2))
-CN = np.zeros((len(T) * 3, 3))
-for a_ in range(3):
-    e1 = V[T[:, (a_ + 1) % 3]] - V[T[:, a_]]; e2 = V[T[:, (a_ + 2) % 3]] - V[T[:, a_]]; ang = np.arccos(np.clip((e1 * e2).sum(1) / np.maximum(np.linalg.norm(e1, axis=1) * np.linalg.norm(e2, axis=1), 1e-9), -1, 1)); CN[np.arange(len(T)) * 3 + a_, 0] = ang
-ANG = CN[:, 0].copy()
-for k_ in range(len(starts) - 1):
-    c_ = o_[starts[k_]:starts[k_ + 1]]
-    if len(c_): g_ = fu[cf[c_]]; m_ = (g_ @ g_.T) > 0.766; CN[c_] = (m_ * (ANG[c_] * np.linalg.norm(fa[cf[c_]], axis=1) ** 0.5)[None]) @ g_
-CN /= np.maximum(np.linalg.norm(CN, axis=1), 1e-9)[:, None]; q_ = np.hstack([T.ravel()[:, None], np.round(CN * 50).astype(np.int64)]); _, first, inv = np.unique(q_, axis=0, return_index=True, return_inverse=True)
-V = V[T.ravel()[first]]; ZOOM = ZOOM[T.ravel()[first]]; N = CN[first]; T = inv.reshape(-1, 3)
-# The controller is what you look at closest: one and a half times as fine as the console; logos three times.
-zoom = ZOOM.copy(); zoom[np.unique(T[PART == 1])] *= 1.5
-atlas = xatlas.Atlas(); atlas.add_mesh((V * zoom[:, None]).astype(np.float32), T.astype(np.uint32), N.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 4; co.max_cost = 24.0; co.normal_deviation_weight = 1.2; co.roundness_weight = 0.02; co.straightness_weight = 3.0; co.normal_seam_weight = 1.0
-po = xatlas.PackOptions(); po.resolution = size; po.padding = 5; po.bilinear = True; po.bruteForce = False
-atlas.generate(co, po); vm, T2, UV = atlas[0]; V = V[vm]; N = N[vm]; T2 = T2.astype(np.int64); part = np.zeros(len(V), int); part[T2.ravel()] = np.repeat(PART, 3)
-wide = atlas.width; tall = atlas.height; say('light', len(T2), 'triangles', len(V), 'corners', 'sheet', wide, tall, 'used %.0f%%' % (atlas.utilization * 100 if np.isscalar(atlas.utilization) else 0))
-UV = UV * np.array([1.0, 1.0])
+if LOOK:                                                             # only the paint: shape, sheet and light are those of the set itself
+    raw = np.load(os.path.join(out, key + '_raw.npz')); V, N, UV, T2, part = (raw[k] for k in ('V', 'N', 'UV', 'T', 'part')); tall, wide = raw['shade'].shape
+else:
+    # One mesh out of all light ones, in world millimetres.
+    V = []; N = []; T = []; PART = []; ZOOM = []; at = 0
+    for i, o in light:
+        me = o.data; me.calc_loop_triangles(); m = np.array(o.matrix_world); n = len(me.loop_triangles)
+        co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        li = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get('vertices', li); cn = np.empty(len(me.loops) * 3); me.corner_normals.foreach_get('vector', cn); cn = cn.reshape(-1, 3)
+        lo = np.empty(n * 3, np.int32); me.loop_triangles.foreach_get('loops', lo); vn = np.zeros((len(co), 3)); vn[li] = cn[lo]; vn = vn @ m[:3, :3].T
+        V.append(co); N.append(vn); T.append(li.reshape(-1, 3) + at); PART += [i] * n; at += len(co); ZOOM.append(np.full(len(co), float(o.get('zoom', 1.0))))
+    V = np.concatenate(V); N = np.concatenate(N); T = np.concatenate(T); PART = np.array(PART); ZOOM = np.concatenate(ZOOM); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
+    a = np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1) > 1e-7; T = T[a]; PART = PART[a]
+    # What nobody can ever see (the inside of the shell) gets no triangles and no room on the sheet: 72 looks outwards from each triangle, none of them free.
+    sc0 = rs.EmbreeScene(); m0 = TriangleMesh(sc0, V.astype(np.float32), T.astype(np.int32)); k = np.arange(72) + 0.5; z = 1 - k / 72 * 0.97; r = np.sqrt(1 - z * z); g = k * 2.399963; fan = np.stack([r * np.cos(g), r * np.sin(g), z], 1)
+    C = V[T].mean(1); nn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); nn /= np.linalg.norm(nn, axis=1)[:, None]; seen = np.zeros(len(T), bool)
+    def span(n): t = np.cross(n, np.where(np.abs(n[:, :1]) < 0.8, [[1.0, 0, 0]], [[0, 1.0, 0]])); t /= np.linalg.norm(t, axis=1)[:, None]; return t, np.cross(n, t)
+    t1, t2 = span(nn)
+    # (The table under it counts as well: nobody looks at the soles. Big triangles are asked at more places: a gap may show only a corner of them.)
+    m9 = TriangleMesh(sc0, np.array([[-5e3, -5e3, -0.4], [5e3, -5e3, -0.4], [5e3, 5e3, -0.4], [-5e3, 5e3, -0.4]], np.float32), np.array([[0, 1, 2], [0, 2, 3]], np.int32)); side = np.linalg.norm(V[T[:, 1]] - V[T[:, 0]], axis=1).clip(1) * 1.0
+    side = np.maximum(side, np.linalg.norm(V[T[:, 2]] - V[T[:, 0]], axis=1))
+    for cells, which in ((3, np.arange(len(T))), (9, np.nonzero(side > 6)[0]), (24, np.nonzero(side > 40)[0])):
+        for i in range(cells):
+            for j in range(cells - i):
+                w_ = np.array([i + 1 / 3, j + 1 / 3]) / cells; go = which[~seen[which]]
+                if not len(go): break
+                p = V[T[go, 0]] * (1 - w_.sum()) + V[T[go, 1]] * w_[0] + V[T[go, 2]] * w_[1]
+                for q in fan: seen[go] |= sc0.run((p + nn[go] * 0.06).astype(np.float32), (t1[go] * q[0] + t2[go] * q[1] + nn[go] * q[2]).astype(np.float32), query='OCCLUDED') < 0
+    say('hidden', int((~seen).sum()), 'of', len(T)); T = T[seen]; PART = PART[seen]
+    # Directions of its own: every corner takes the mean of the faces round it that do not turn away more than 40 degrees, so a hard edge stays hard and the finer directions always fit on the sheet.
+    from scipy.spatial import cKDTree
+    fa = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); fu = fa / np.maximum(np.linalg.norm(fa, axis=1), 1e-12)[:, None]
+    ids = np.unique(np.round(V / 0.002).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); cv = ids[T].ravel(); cf = np.repeat(np.arange(len(T)), 3); o_ = np.argsort(cv, kind='stable'); starts = np.searchsorted(cv[o_], np.arange(ids.max() + 2))
+    CN = np.zeros((len(T) * 3, 3))
+    for a_ in range(3):
+        e1 = V[T[:, (a_ + 1) % 3]] - V[T[:, a_]]; e2 = V[T[:, (a_ + 2) % 3]] - V[T[:, a_]]; ang = np.arccos(np.clip((e1 * e2).sum(1) / np.maximum(np.linalg.norm(e1, axis=1) * np.linalg.norm(e2, axis=1), 1e-9), -1, 1)); CN[np.arange(len(T)) * 3 + a_, 0] = ang
+    ANG = CN[:, 0].copy()
+    for k_ in range(len(starts) - 1):
+        c_ = o_[starts[k_]:starts[k_ + 1]]
+        if len(c_): g_ = fu[cf[c_]]; m_ = (g_ @ g_.T) > 0.766; CN[c_] = (m_ * (ANG[c_] * np.linalg.norm(fa[cf[c_]], axis=1) ** 0.5)[None]) @ g_
+    CN /= np.maximum(np.linalg.norm(CN, axis=1), 1e-9)[:, None]; q_ = np.hstack([T.ravel()[:, None], np.round(CN * 50).astype(np.int64)]); _, first, inv = np.unique(q_, axis=0, return_index=True, return_inverse=True)
+    V = V[T.ravel()[first]]; ZOOM = ZOOM[T.ravel()[first]]; N = CN[first]; T = inv.reshape(-1, 3)
+    # The controller is what you look at closest: one and a half times as fine as the console; logos three times.
+    zoom = ZOOM.copy(); zoom[np.unique(T[PART == 1])] *= 1.5
+    atlas = xatlas.Atlas(); atlas.add_mesh((V * zoom[:, None]).astype(np.float32), T.astype(np.uint32), N.astype(np.float32)); co = xatlas.ChartOptions(); co.max_iterations = 4; co.max_cost = 24.0; co.normal_deviation_weight = 1.2; co.roundness_weight = 0.02; co.straightness_weight = 3.0; co.normal_seam_weight = 1.0
+    po = xatlas.PackOptions(); po.resolution = size; po.padding = 5; po.bilinear = True; po.bruteForce = False
+    atlas.generate(co, po); vm, T2, UV = atlas[0]; V = V[vm]; N = N[vm]; T2 = T2.astype(np.int64); part = np.zeros(len(V), int); part[T2.ravel()] = np.repeat(PART, 3)
+    wide = atlas.width; tall = atlas.height; say('light', len(T2), 'triangles', len(V), 'corners', 'sheet', wide, tall, 'used %.0f%%' % (atlas.utilization * 100 if np.isscalar(atlas.utilization) else 0))
+    UV = UV * np.array([1.0, 1.0])
 if os.environ.get('PLAN'): np.savez(os.path.join(out, key + '_plan.npz'), UV=UV, T=T2, part=part, V=V); say('planned', atlas.chart_count, 'charts'); sys.exit()
 # ---- the fine sculpture: one big list of triangles with, at every corner, its direction, colour and shine
 fv = []; ft = []; fn = []; fc = []; at = 0
@@ -92,14 +95,24 @@ def spread(W, H):
         for g, o in ((near, -1), (q, part[a])):
             if g.any(): w = np.stack([1 - uu - vv, uu, vv], -1)[g]; P[y0:y1, x0:x1][g] = w @ V[[a, b, c]]; M[y0:y1, x0:x1][g] = w @ N[[a, b, c]]; own[y0:y1, x0:x1][g] = o
     return P, M
+TREE = None
 def look(P, M):
     """From the light mesh straight onto the fine one: place, direction, colour and shine there."""
     k = np.linalg.norm(M, axis=-1) > 0.1; n = M[k]; n = n / np.linalg.norm(n, axis=1)[:, None]; p = P[k]; out_ = 1.3; r = sc1.run((p + n * out_).astype(np.float32), -n.astype(np.float32), dists=None, output=1); hit = (r['primID'] >= 0) & (r['tfar'] < 4.5); i = np.where(hit, r['primID'], 0); u = r['u'][:, None]; v = r['v'][:, None]; t = ft[i]
+    lost = np.nonzero(~hit)[0]                                          # (what the look straight down missed takes the nearest dot of the sculpture that faces the same way)
+    if len(lost):
+        global TREE
+        if TREE is None: TREE = cKDTree(fv)
+        d, j = TREE.query(p[lost], k=10, workers=4); w = (fn[j] * n[lost][:, None]).sum(-1) > 0.2; d = np.where(w, d, 1e3); a_ = d.argmin(1); near = d[np.arange(len(lost)), a_] < 9; lost = lost[near]; j = j[np.arange(len(j)), a_][near]
+        print(key, 'missed %.2f%%, still %.2f%%' % (100 * (~hit).mean(), 100 * ((~hit).sum() - len(lost)) / len(hit)), flush=True)
     def mix(a): return a[t[:, 0]] * (1 - u - v) + a[t[:, 1]] * u + a[t[:, 2]] * v
-    nn = mix(fn); nn /= np.maximum(np.linalg.norm(nn, axis=1), 1e-6)[:, None]; bad = ~hit | ((nn * n).sum(1) < -0.2); nn[bad] = n[bad]; q = np.where(hit[:, None], p + n * (out_ - r['tfar'][:, None]), p); return k, q.astype(np.float32), nn.astype(np.float32), np.where(hit[:, None], mix(fc), 0.02).astype(np.float32), n.astype(np.float32)
+    nn = mix(fn); nn /= np.maximum(np.linalg.norm(nn, axis=1), 1e-6)[:, None]; bad = ~hit | ((nn * n).sum(1) < -0.2); nn[bad] = n[bad]; q = np.where(hit[:, None], p + n * (out_ - r['tfar'][:, None]), p); col = np.where(hit[:, None], mix(fc), 0.02)
+    if len(lost): nn[lost] = fn[j] / np.maximum(np.linalg.norm(fn[j], axis=1), 1e-6)[:, None]; col[lost] = fc[j]; q[lost] = fv[j]
+    return k, q.astype(np.float32), nn.astype(np.float32), col.astype(np.float32), n.astype(np.float32)
 P, M = spread(wide, tall); known, q, n, c, flatn = look(P, M); say('looked', known.sum())
 def full(v): a = np.zeros((tall, wide, v.shape[1]), np.float32); a[known] = v; return a
 nor = full(n); own_ = full(c); flat = full(flatn)
+if LOOK: np.savez(os.path.join(out, key + '_look.npz'), base=own_[..., :3], kind=own_[..., 3:6]); say('painted', LOOK); sys.exit()
 # ---- the light, at half the fineness: open sky (brighter above), one large warm lamp, and a little light thrown back by what stands in the way
 hw = wide // 2; hh = tall // 2; P2, M2 = spread(hw, hh); k2, q2, n2, c2, _ = look(P2, M2)
 RAYS = int(os.environ.get('RAYS', 96)); LAMP = 24; rng = np.random.default_rng(4)

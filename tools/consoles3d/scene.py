@@ -126,6 +126,11 @@ def _line(pts, n=240):
     u = np.cross(d, [0, 0, 1.0]); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-6)[:, None]; return c, u, np.cross(d, u)
 
 
+def lying(c, r):
+    """A lead lies on the table, never in it: a dip of the curve becomes a stretch that rests."""
+    c = c.copy(); z = np.maximum(c[:, 2], r); w = np.pad(z, 2, mode='edge'); soft = (w[:-4] + 2 * w[1:-3] + 3 * w[2:-2] + 2 * w[3:-1] + w[4:]) / 9; z[2:-2] = np.maximum(soft, r)[2:-2]; c[:, 2] = z; return c
+
+
 def coiled(c, turns, R, a=0.2, b=0.8, each=8):
     """A curly lead: the middle line [c] wound round itself between [a] and [b] of its length, lying on the table."""
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); s /= s[-1]; t = np.unique(np.concatenate([np.linspace(0, a, 12), np.linspace(a, b, int(turns * each)), np.linspace(b, 1, 12)])); p = np.stack([np.interp(t, s, c[:, i]) for i in range(3)], 1); d = np.gradient(p, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]
@@ -142,7 +147,7 @@ def way(m, d): return m[:3, :3] @ np.array(d, float)
 
 
 # [face]: degrees the plug is turned (0 from the front, 180 from behind), [mouth]: where its lead starts.
-# console, where, turn; controller, where, turn; camera (turn, up, farther), and the wire: from the pad, by way of (table points), into the port
+# console, where, turn; controller, where, turn; camera (turn, up, farther), and the wire: from the port, by way of (table points), to the pad
 LAST = {}
 SETS = {
     'ps5': dict(console=('ps5_console', -75, 30, 26), pad=('dualsense_pad', 95, -70, -14), cam=(-4, 27, 1.0)),
@@ -187,9 +192,9 @@ def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
         if e0 is not None:
             o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']
             a = e0 + d0 * 26 + np.array([0, 0, -9]); b = e1 + d1 * 30; b[2] = max(r, b[2] * 0.35); pts = [e0, e0 + d0 * 8, a]
-            pts += [spot(mc, q[1:]) if q[0] == 'c' else np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; c_ = _line(pts, 72)[0]
+            pts += [spot(mc, q[1:]) if q[0] == 'c' else np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; c_ = lying(_line(pts, 72)[0], r)
             if s.get('coil'): c_ = coiled(_line(pts, 400)[0], *s['coil']); kit.Mesh('wire', *_frame(c_), r, 10, s['mt'], None).object()
-            else: wire('wire', pts, r, s['mt'])
+            else: kit.Mesh('wire', *_frame(lying(_line(pts)[0], r)), r, 14, s['mt'], None).object()
             LAST['wire'] = (c_, r, s['mt'])
     return roots, mc
 

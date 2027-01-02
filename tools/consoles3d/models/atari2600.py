@@ -6,7 +6,7 @@ from kit import *
 import sg
 import atari
 
-SETS = {'atari2600': dict(console=('atari2600_console', -45, 75, 18), pad=('atari2600_pad', 95, -110, -18), cam=(-4, 36, 1.0), plug='atari2600_plug', port=(85, 214, 83.5), out=((-20, 50, -24), (0, 0.7, 0.7)), r=2.6, mt='at_wire', back=True, via=[(150, 40), (190, 190), (130, 250)])}
+SETS = {'atari2600': dict(console=('atari2600_console', -45, 75, 18), pad=('atari2600_pad', 95, -110, -18), cam=(-4, 36, 1.0), plug='atari2600_plug', port=(85, 214, 83.5), out=((-20, 50, -24), (0, 0.7, 0.7)), r=2.6, mt='at_wire', back=True, via=[(130, 250), (190, 190), (160, 40)])}
 mat('at_body', '#1f1f20', 0.50, 0.13); mat('at_tray', '#242425', 0.50, 0.14); mat('at_plate', '#1a1a1b', 0.44, 0.03); mat('at_deep', '#070708', 0.85); mat('at_steel', '#b9babd', 0.26, 0.01, 0, 0.9); mat('at_wood', '#5b3a22', 0.5, 0.02); mat('at_wire', '#171718', 0.5); mat('at_soft', '#161617', 0.42, 0.02); mat('at_red', '#e8432a', 0.34, 0.02, 0.2); mat('at_stick', '#1a1a1b', 0.36, 0.04)
 OR = (236, 138, 66, 255); RD = (196, 62, 72, 255); IV = (238, 236, 228, 255)
 KP = (89 - 53.1) / (179.4 - 135.1); CP = math.cos(math.atan(KP)); SP = math.sin(math.atan(KP)); LP = math.degrees(math.atan(KP)); KD = 14.0 / 119.3

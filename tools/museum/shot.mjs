@@ -7,7 +7,7 @@ const server = http.createServer((q, r) => { const f = path.join(dir, path.basen
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const p = await b.newPage(); p.on('console', m => console.log(m.text())); p.on('pageerror', e => console.log('ERR', e.message))
 await p.goto(`http://127.0.0.1:${server.address().port}/`)
-const views = await p.evaluate(async () => {
+const views = await p.evaluate(async only => {
   const s = window.s = await (await fetch('scene.json')).json(), c = document.getElementById('c'), g = window.g = c.getContext('webgl', { antialias: true, preserveDrawingBuffer: true })
   const an = g.getExtension('EXT_texture_filter_anisotropic')
   const prog = (v, f) => { const q = g.createProgram(); for (const [t, x] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, x); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(h)); g.attachShader(q, h) } ['aAt', 'aTex', 'aTone'].forEach((n, i) => g.bindAttribLocation(q, i, n)); g.linkProgram(q); if (!g.getProgramParameter(q, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(q)); return q }
@@ -15,7 +15,8 @@ const views = await p.evaluate(async () => {
   const pic = async (f, again) => { const i = await createImageBitmap(await (await fetch(f)).blob(), { premultiplyAlpha: 'premultiply' }); const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, i); const two = !(i.width & i.width - 1) && !(i.height & i.height - 1); const w = again && two ? g.REPEAT : g.CLAMP_TO_EDGE; g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, w); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, w); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, two ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); if (two) { g.generateMipmap(g.TEXTURE_2D); if (an && s.mirror) g.texParameterf(g.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4) } return t }
   const mesh = async m => { const v = await (await fetch(m.f + '.v')).arrayBuffer(), i = await (await fetch(m.f + '.i')).arrayBuffer(); const a = g.createBuffer(), e = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, a); g.bufferData(g.ARRAY_BUFFER, v, g.STATIC_DRAW); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, e); g.bufferData(g.ELEMENT_ARRAY_BUFFER, i, g.STATIC_DRAW); return { ...m, a, e, n: i.byteLength / 2 } }
   window.mats = {}; await Promise.all(Object.entries(s.mats).map(async ([k, f]) => mats[k] = await pic(f, !['glass', 'voltface', 'shade'].includes(k))))
-  window.rooms = await Promise.all(s.rooms.map(async r => { const pics = {}; await Promise.all(Object.entries(r.pics).map(async ([k, f]) => pics[k] = await pic(f, false))); return { pics, meshes: await Promise.all(r.meshes.map(mesh)) } }))
+  const need = new Set(s.views.filter(v => !only?.length || only.includes(v.name)).flatMap(v => v.rooms)) // (only what is asked for: all consoles at once are too much)
+  window.rooms = await Promise.all(s.rooms.map(async (r, i) => { if (!need.has(i)) return null; const pics = {}; await Promise.all(Object.entries(r.pics).map(async ([k, f]) => pics[k] = await pic(f, false))); return { pics, meshes: await Promise.all(r.meshes.map(mesh)) } }))
   window.walker = await Promise.all(s.walker.map(mesh))
   window.times = (a, b) => Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].reduce((q, k) => q + a[k * 4 + i % 4] * b[(i >> 2) * 4 + k], 0))
   window.shot = (v, h) => {
@@ -30,7 +31,7 @@ const views = await p.evaluate(async () => {
     return c.toDataURL('image/png')
   }
   return s.views
-})
+}, only)
 fs.mkdirSync(path.join(dir, 'shots'), { recursive: true })
 for (const v of views) if (!only?.length || only.includes(v.name)) fs.writeFileSync(path.join(dir, 'shots', v.name + '.png'), Buffer.from((await p.evaluate(([v, h]) => shot(v, h), [v, H])).split(',')[1], 'base64'))
 await b.close(); server.close()
