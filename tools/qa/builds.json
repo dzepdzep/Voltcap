@@ -2651,6 +2651,17 @@
    "base_commit": "claude/volt-iq-museum faf74831",
    "tree_hash": "a7dcce3e4a5108242b96d447a168549d8c3d08b7",
    "note": "long names keep their places on homes, popups and the second screen (940 to 943), Twin spiral background (944, 945), whole covers in the lower lists (945), Trading cards' titles (946): HW-133, HW-134; rollbacks qa-939-7db16a4, qa-932-7eebdff, qa-847-f453166; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-953-44da309",
+   "apk_sha256": "c3b7dd7dc0412d6d068d3ca345ef7da9c3bd51385d07dfa08097b0ebbbc9988c",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53252485395)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum 44da3095",
+   "tree_hash": "ab4f145938dba3725f87adbbada7e55b20b8d150",
+   "note": "Updates 940 to 953 on top of qa-939. Full check green on both machines. Not on hardware yet."
   }
  ]
 }
