@@ -1258,7 +1258,7 @@ private fun scaleAcross(src: android.graphics.Bitmap, aspect: Float): android.gr
  * whole; only a scan wider than the side is cut — in the middle, as before (GameCube scans carry slivers of the back and
  * front beside the spine).
  */
-private fun spineWhole(src: android.graphics.Bitmap, aspect: Float): android.graphics.Bitmap {
+internal fun spineWhole(src: android.graphics.Bitmap, aspect: Float): android.graphics.Bitmap {
     val cur = src.width.toFloat() / src.height.coerceAtLeast(1)
     if (aspect <= 0f || kotlin.math.abs(cur / aspect - 1f) < 0.02f) return src
     return when {

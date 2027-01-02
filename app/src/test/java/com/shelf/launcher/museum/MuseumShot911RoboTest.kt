@@ -24,8 +24,8 @@ import java.io.File
 @Config(sdk = [34])
 class MuseumShot911RoboTest {
     private val names = listOf(
-        "Star Garden" to "Game Boy Advance", "The Lantern Keeper's Very Long Journey Home" to "Super Nintendo", "Ridge Runner 2" to "PlayStation", "Moss & Moon" to "Game Boy Color",
-        "Paper Harbor" to "Nintendo DS", "Copper City" to "Mega Drive", "Nightglass" to "Steam", "Tide Tactics" to "PlayStation 2", "Little Comet" to "NES", "Hollow Orchard" to "Steam", "Kite Kingdom" to "Nintendo 64"
+        "Star Garden" to "Game Boy Advance", "The Lantern Keeper's Very Long Journey Home" to "SNES/Super Famicom", "Ridge Runner 2" to "PlayStation", "Moss & Moon" to "Game Boy Color",
+        "Paper Harbor" to "Nintendo DS", "Copper City" to "Genesis/Mega Drive", "Nightglass" to "Steam", "Tide Tactics" to "PlayStation 2", "Little Comet" to "NES/Famicom", "Hollow Orchard" to "Steam", "Kite Kingdom" to "Nintendo 64"
     )
 
     private fun cover(i: Int): Bitmap {
@@ -61,9 +61,15 @@ class MuseumShot911RoboTest {
         val ex = shown(n) + wings(); val plan = MuseumPlan.of(ex)
         val out = System.getenv("VOLTCAP_MUSEUM")?.let { File("build/museum911").apply { mkdirs() } }
         val covers = ex.mapIndexed { i, e -> e.key to if (i % 7 == 4) Cover(Bitmap.createScaledBitmap(cover(i), 96, 96, true), true) else Cover(cover(i), false) }.toMap().filterKeys { it != "ra:4" } + consoles
+        // 957 (owner, 2 Jan 2027: "instead of those basic trophies something more fitting"): the mastered game itself under the glass.
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val stands = ex.filter { it.kind == RoomKind.MASTERY }.associate { e ->
+            e.key to com.shelf.launcher.ui.MuseumCases.standing(app, e, kotlinx.coroutines.runBlocking { com.shelf.launcher.ui.MuseumCases.side(app, null, e.title, com.shelf.launcher.ui.MuseumCases.platformOf(e.console) ?: e.console, true) })
+        }
+        assertTrue("every mastery has its case and its side", stands.values.all { it.case != null && it.spine != null })
         for (style in MuseumStyle.values()) for (full in listOf(true, false)) {
             if (out == null && (style != MuseumStyle.MIDNIGHT || full)) continue
-            val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, "" to emptyList(), covers) }
+            val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, "" to emptyList(), covers, stands) }
             val mats = MuseumPack.materials(style, full)
             packs.forEach { p -> p.meshes.forEach { m -> assertTrue("${m.tex} has no picture", m.tex in p.pictures || m.tex in mats) } }
             assertEquals(ex.size, packs.sumOf { p -> p.pictures.keys.count { it.startsWith("plaque:") } })
@@ -71,6 +77,8 @@ class MuseumShot911RoboTest {
             val dated = packs.flatMap { it.pictures.keys }.filter { it.startsWith("date:") }.toSet()
             assertEquals(ex.filter { it.kind == RoomKind.MASTERY || it.kind == RoomKind.FINISHED && it.at > 0 }.map { "date:${it.key}" }.toSet(), dated)
             assertEquals("each is in its frame", dated, packs.flatMap { it.meshes }.map { it.tex }.filter { it.startsWith("date:") }.toSet())
+            // (The side of a case shows only where the case stands: a game with its cover.)
+            assertEquals(ex.filter { it.kind == RoomKind.MASTERY && (covers[it.key]?.small != true || stands[it.key]?.console == null) }.map { "side:${it.key}" }.toSet(), packs.flatMap { it.meshes }.map { it.tex }.filter { it.startsWith("side:") }.toSet())
             if (out != null) write(File(out, "${style.name}_${if (full) "full" else "light"}").apply { mkdirs() }, plan, packs, mats, style, full)
         }
         // Nothing mastered: an honest empty hall.
@@ -109,6 +117,11 @@ class MuseumShot911RoboTest {
         plan.slots.getOrNull(1)?.let { s -> view("card", 1.778f) { goTo(s, true); asideTo = 0.46f * 0.92f; go(90) }; view("card43", 1.333f) { goTo(s, true); asideTo = 0.6f * 0.92f; go(90) } }
         plan.slots.getOrNull(1)?.let { s -> view("at2", 1.778f) { goTo(s, true) } }
         plan.slots.getOrNull(4)?.let { s -> view("at5", 1.778f) { goTo(s, true); drag(0.5f, 0f); go(1) } }
+        // (957: a step to the side and nearer, for what stands beside each of them.)
+        plan.slots.filter { it.exhibit.kind == RoomKind.MASTERY }.take(8).forEachIndexed { i, t ->
+            val c = Camera(t.sideX + t.nx * 1.0f - t.nz * 0.1f, 1.5f, t.sideZ + t.nz * 1.0f + t.nx * 0.1f, kotlin.math.atan2(-t.nx, t.nz) + 0.1f, -0.28f, 42f, 1f, 0f)
+            views.append(""",{"name":"stand$i","aspect":1,"see":[${c.see.joinToString()}],"look":[${c.look.joinToString()}],"eye":[${c.x},${c.y},${c.z}],"rooms":[${t.room}],"me":null}""")
+        }
         view("third", 1.778f) { jump(1); third = true; walkY = 0.8f; go(110) }
         view("end", 1.778f) { jump(plan.rooms.last { it.kind == RoomKind.MASTERY }.id); walkY = 1f; go(110) }
         // 955: the wings.

@@ -5,7 +5,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** What [MuseumRooms] has to know about a picture before it can frame it. */
-class Hung(val slot: Slot, /** width / height of the cover; 0 = no picture. */ val aspect: Float, /** Only the small RetroAchievements icon: hung smaller, in a wide mat. */ val small: Boolean)
+class Hung(val slot: Slot, /** width / height of the cover; 0 = no picture. */ val aspect: Float, /** Only the small RetroAchievements icon: hung smaller, in a wide mat. */ val small: Boolean, /** 957: the game itself, for under the glass. */ val standing: Standing? = null)
 
 /** 911: builds one room: walls, floor, ceiling, lamps, doors and what is on show in it. Pure geometry, no drawing. */
 class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, private val full: Boolean, private val volt: Boolean) {
@@ -189,8 +189,29 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         // The plinth and the trophy under glass.
         val top = 0.98f; val half = 0.2f
         plinth(book, light, s.sideX, s.sideZ, half, top)
-        stands(s.exhibit.kind, book, s.sideX, top, s.sideZ, 0.36f, light, s.nx, s.nz)
+        if (s.exhibit.kind != RoomKind.MASTERY || !itself(book, light, hung, s.sideX, top, s.sideZ)) stands(s.exhibit.kind, book, s.sideX, top, s.sideZ, 0.36f, light, s.nx, s.nz)
         glass(book, s.sideX, top, s.sideZ, 0.17f, 0.46f)
+    }
+
+    /** 957: the mastered game itself on a gold foot: its case, a little larger than life and turned so its side shows, or its console in small. False = neither is known. */
+    private fun itself(book: MeshBook, light: RoomLight, hung: Hung, x: Float, y: Float, z: Float): Boolean {
+        val s = hung.slot; val st = hung.standing ?: return false
+        // (Only RetroAchievements' little icon: blown up over a case it is a blur, so its console stands there.)
+        val g = st.case?.takeIf { !hung.small || st.console == null }; if (g == null && st.console == null) return false
+        val gold = book.of(Look.METAL, "gold"); val round = if (full) 32 else 16; val foot = 0.052f
+        Shapes.lathe(gold, x, y, z, floatArrayOf(0.135f, 0f, 0.135f, 0.012f, 0.122f, 0.018f, 0.118f, 0.036f, 0.126f, 0.042f, 0.126f, foot, 0f, foot), round) { _, _, _, nx, ny, nz -> RoomLight.way(nx, ny, nz, 1.05f) }
+        if (g == null) { st.console!!.mini(book, light, x, y + foot, z, s.nx, s.nz, 0.25f, 0.30f, full); return true }
+        val k = minOf(0.305f / (g.hMm / 1000f), 0.245f / (g.wMm / 1000f)); val tall = g.hMm / 1000f * k
+        val yaw = kotlin.math.atan2(s.nx, s.nz) + 0.42f; val cy = cos(yaw); val sy = sin(yaw); val lean = 0.10f; val cl = cos(lean); val sl = sin(lean)
+        fun put(a: Float, b: Float, c: Float): FloatArray { val u = b * k + tall / 2; val b1 = u * cl; val c1 = c * k - u * sl + tall / 2 * sl; return floatArrayOf(x + a * k * cy + c1 * sy, y + foot + 0.004f + b1, z - a * k * sy + c1 * cy) }
+        // The cover cut to the case's own shape.
+        val own = hung.aspect.takeIf { it > 0f } ?: 0.75f; val want = g.wMm / g.hMm
+        GameCase.build(book, g, "art:${s.exhibit.key}", st.spine?.let { "side:${s.exhibit.key}" }, null, if (own > want) want / own to 1f else 1f to own / want, ::put)
+        // Two gold pins hold it in front, a rod behind.
+        val t = g.tMm / 1000f * k
+        for (a in floatArrayOf(-0.3f, 0.3f)) { val q = put(a * g.wMm / 1000f, 0f, g.tMm / 2000f + 0.004f / k); Shapes.lathe(gold, q[0], y + foot, q[2], floatArrayOf(0.005f, 0f, 0.005f, 0.022f, 0f, 0.027f), 8) { _, _, _, nx, ny, nz -> RoomLight.way(nx, ny, nz, 1f) } }
+        val b = put(0f, 0f, -g.tMm / 2000f - 0.02f / k); Shapes.rod(gold, listOf(floatArrayOf(b[0] - sy * t * 0.2f, y + foot, b[2] - cy * t * 0.2f), floatArrayOf(b[0], y + foot + tall * 0.62f, b[2])), 0.005f, 6) { nx, ny, nz -> RoomLight.way(nx, ny, nz, 0.9f) }
+        return true
     }
 
     private fun plinth(book: MeshBook, light: RoomLight, x: Float, z: Float, half: Float, top: Float) {

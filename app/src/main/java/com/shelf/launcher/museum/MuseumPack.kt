@@ -8,12 +8,15 @@ class RoomPack(val room: Int, val meshes: List<Mesh>, val pictures: Map<String, 
 /** A picture for a frame; [small] = only RetroAchievements' little icon. */
 class Cover(val picture: Bitmap, val small: Boolean)
 
+/** 957 (owner: "instead of those basic trophies, something more fitting"): the mastered game itself, its case with its cover, or without one the console it is played on. */
+class Standing(val case: Boxed?, val spine: Bitmap?, val console: ConsoleModel?)
+
 /** 911: puts a room together: its pieces, plaques, signs and covers. Runs beside the screen's thread. */
 object MuseumPack {
     fun materials(style: MuseumStyle, full: Boolean): Map<String, Bitmap> =
         listOf("plain", "wall", style.floorTex, "gold", "silver", "navy", "ink", "shade", "glass", "voltface", "leaf", "beam").distinct().mapNotNull { n -> MuseumArt.material(n, full)?.let { n to it } }.toMap()
 
-    fun room(plan: MuseumPlan, room: Room, style: MuseumStyle, full: Boolean, volt: Boolean, nothing: Pair<String, List<String>>, covers: Map<String, Cover>): RoomPack {
+    fun room(plan: MuseumPlan, room: Room, style: MuseumStyle, full: Boolean, volt: Boolean, nothing: Pair<String, List<String>>, covers: Map<String, Cover>, standing: Map<String, Standing> = emptyMap()): RoomPack {
         val pics = HashMap<String, Bitmap>()
         val hung = room.slots.map { s ->
             val c = covers[s.exhibit.key]
@@ -21,7 +24,8 @@ object MuseumPack {
             pics["art:${s.exhibit.key}"] = MuseumArt.square(own, if (c?.small == true) 128 else if (full) 512 else 256)
             pics["plaque:${s.exhibit.key}"] = MuseumArt.plaque(s.exhibit, full)
             s.exhibit.engraved?.let { (words, day) -> pics["date:${s.exhibit.key}"] = MuseumArt.engraved(words, day, full) }
-            Hung(s, own.width.toFloat() / own.height, c?.small == true)
+            val st = standing[s.exhibit.key]; st?.spine?.let { pics["side:${s.exhibit.key}"] = it }
+            Hung(s, own.width.toFloat() / own.height, c?.small == true, st)
         }
         plan.doors.forEach { d -> d.other(room.id)?.let { o -> pics["sign:${room.id}:$o"] = MuseumArt.sign(plan.rooms[o].name, MuseumContent.under(plan.rooms[o]), style.letters, full) } }
         val exhibits = plan.slots.map { it.exhibit }

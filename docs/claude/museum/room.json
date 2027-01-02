@@ -1,0 +1,1714 @@
+{
+ "units": "mm",
+ "axes": "origin = front-left-bottom corner of the outer size; x right, y up, z away from the viewer; small negative z = stands proud of the front",
+ "kinds": "box; taperbox = box whose back face is 'taper' times its front face, centred, bottom flat; bulge = box with a curved front; cylinder = round across w and h, axis along z",
+ "trademarks": "photos show makers' names; leave them off the models",
+ "tvs": [
+  {
+   "id": "wood_crt",
+   "label": "1970s-80s wood colour CRT, 26 inch (66 cm)",
+   "years": "about 1970-1985",
+   "outer_mm": {
+    "w": 760,
+    "h": 520,
+    "d": 460
+   },
+   "screen_mm": {
+    "w": 518,
+    "h": 390,
+    "diag": 618,
+    "aspect": "4:3",
+    "surface": "bulging glass, rounded corners (corner radius about 45, bulge about 25: estimate)"
+   },
+   "sources": [
+    {
+     "url": "https://www.radiomuseum.org/r/grundig_super_color_6011a.html",
+     "says": "wooden case, 66 cm, 760 x 520 x 460",
+     "read": "page opened"
+    },
+    {
+     "url": "https://radiomuseum.org/r/philips_savoy_color_26_a26k201_ch.html",
+     "says": "wooden case, 66 cm tube A66-140X, 740 x 520 x 460",
+     "read": "page opened"
+    },
+    {
+     "url": "https://frank.pocnet.net/other/Philips/elcoma/Philips_ElectronTubes_8_1977-05.pdf",
+     "says": "tube A66-500X (same 66 cm size): useful screen min 617.8 diagonal, 518 x 390",
+     "read": "page opened"
+    }
+   ],
+   "confidence": "good (outer size from one table set, screen from a same-size tube)",
+   "parts": [
+    {
+     "kind": "box",
+     "name": "wood shell",
+     "x": 0,
+     "y": 15,
+     "z": 20,
+     "w": 760,
+     "h": 505,
+     "d": 300,
+     "hex": "#6B4526"
+    },
+    {
+     "kind": "taperbox",
+     "name": "rear tube cover",
+     "x": 110,
+     "y": 60,
+     "z": 320,
+     "w": 540,
+     "h": 400,
+     "d": 140,
+     "hex": "#2B2320",
+     "taper": 0.75
+    },
+    {
+     "kind": "box",
+     "name": "front wood rim",
+     "x": 0,
+     "y": 15,
+     "z": 0,
+     "w": 760,
+     "h": 505,
+     "d": 20,
+     "hex": "#7C5230"
+    },
+    {
+     "kind": "box",
+     "name": "dark front plate",
+     "x": 18,
+     "y": 33,
+     "z": -2,
+     "w": 724,
+     "h": 469,
+     "d": 4,
+     "hex": "#1E1A17"
+    },
+    {
+     "kind": "bulge",
+     "name": "screen",
+     "x": 36,
+     "y": 74,
+     "z": -8,
+     "w": 518,
+     "h": 390,
+     "d": 12,
+     "hex": "#3A4240",
+     "is_screen": true,
+     "bulge": 25,
+     "corner": 45
+    },
+    {
+     "kind": "box",
+     "name": "control panel",
+     "x": 580,
+     "y": 50,
+     "z": -5,
+     "w": 145,
+     "h": 436,
+     "d": 6,
+     "hex": "#2C2622"
+    },
+    {
+     "kind": "box",
+     "name": "speaker grille",
+     "x": 592,
+     "y": 62,
+     "z": -8,
+     "w": 121,
+     "h": 200,
+     "d": 4,
+     "hex": "#4A4038"
+    },
+    {
+     "kind": "box",
+     "name": "6 channel keys",
+     "x": 592,
+     "y": 395,
+     "z": -12,
+     "w": 121,
+     "h": 26,
+     "d": 8,
+     "hex": "#C9C2B2"
+    },
+    {
+     "kind": "cylinder",
+     "name": "volume knob",
+     "x": 600,
+     "y": 320,
+     "z": -20,
+     "w": 36,
+     "h": 36,
+     "d": 16,
+     "hex": "#B8AE98"
+    },
+    {
+     "kind": "cylinder",
+     "name": "colour knob",
+     "x": 665,
+     "y": 320,
+     "z": -20,
+     "w": 36,
+     "h": 36,
+     "d": 16,
+     "hex": "#B8AE98"
+    },
+    {
+     "kind": "box",
+     "name": "left foot",
+     "x": 60,
+     "y": 0,
+     "z": 60,
+     "w": 60,
+     "h": 15,
+     "d": 220,
+     "hex": "#1A1614"
+    },
+    {
+     "kind": "box",
+     "name": "right foot",
+     "x": 640,
+     "y": 0,
+     "z": 60,
+     "w": 60,
+     "h": 15,
+     "d": 220,
+     "hex": "#1A1614"
+    }
+   ],
+   "photos": [
+    {
+     "file": "t1i.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:PALcolor708.jpg",
+     "author": "Daniel Rohde. 411fan at de.wikipedia",
+     "licence": "Public domain",
+     "viewed": true,
+     "shows": "wood colour set, front: screen left, control strip right"
+    },
+    {
+     "file": "t1f.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Grundig_Colour_TV_%2826693830146%29.jpg",
+     "author": "BxHxTxCx (using album)",
+     "licence": "CC BY-SA 2.0",
+     "viewed": true,
+     "shows": "late 1970s set, front: key row, grille, rounded glass"
+    },
+    {
+     "file": "t1d.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:T%C3%A9l%C3%A9viseur_couleur_Sony_Trinitron_%2826347154180%29.jpg",
+     "author": "Frédéric BISSON from Rouen, France",
+     "licence": "CC BY 2.0",
+     "viewed": true,
+     "shows": "1970s portable, three-quarter view (21 inch class or less)"
+    },
+    {
+     "file": "t1b.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:70s_gaming_room_in_Computerspielemuseum%2C_Berlin.jpg",
+     "author": "Sergey Galyonkin",
+     "licence": "CC BY-SA 2.0",
+     "viewed": true,
+     "shows": "1970s museum living room with a small wood set on a wall unit"
+    }
+   ],
+   "parts_basis": "part positions and colours: estimate, read by eye off the listed photos and scaled to the sourced outer and screen size"
+  },
+  {
+   "id": "black_crt_21",
+   "label": "1990s black CRT, 21 inch",
+   "years": "about 1988-2000",
+   "outer_mm": {
+    "w": 513,
+    "h": 475,
+    "d": 475
+   },
+   "screen_mm": {
+    "w": 404,
+    "h": 303,
+    "diag": 505,
+    "aspect": "4:3",
+    "surface": "slightly bulging (bulge about 15: estimate)"
+   },
+   "sources": [
+    {
+     "url": "https://crtdatabase.com/crts/sony/sony-kv-21-t1-r",
+     "says": "1996, plastic, tube 51JHX61X, 513 x 475 x 475",
+     "read": "page opened"
+    },
+    {
+     "url": "https://ftp.mirrorservice.org/sites/www.bitsavers.org/components/philips/_dataBooks/1986_T08_Philips_Colour_TV_Picture_Tubes_and_Colour_Data_Graphic_Display_Tube_Assemblies.pdf",
+     "says": "51 cm tube: useful screen min 404.4 x 303.3",
+     "read": "page opened"
+    }
+   ],
+   "confidence": "good (screen from another maker's tube of the same 51 cm size)",
+   "parts": [
+    {
+     "kind": "box",
+     "name": "front frame",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 513,
+     "h": 475,
+     "d": 90,
+     "hex": "#1F2023"
+    },
+    {
+     "kind": "taperbox",
+     "name": "rear shell",
+     "x": 20,
+     "y": 15,
+     "z": 90,
+     "w": 473,
+     "h": 430,
+     "d": 385,
+     "hex": "#18191B",
+     "taper": 0.6
+    },
+    {
+     "kind": "box",
+     "name": "screen recess",
+     "x": 44,
+     "y": 104,
+     "z": -2,
+     "w": 425,
+     "h": 323,
+     "d": 3,
+     "hex": "#0B0C0D"
+    },
+    {
+     "kind": "bulge",
+     "name": "screen",
+     "x": 54,
+     "y": 114,
+     "z": -6,
+     "w": 404,
+     "h": 303,
+     "d": 8,
+     "hex": "#2A302F",
+     "is_screen": true,
+     "bulge": 15,
+     "corner": 18
+    },
+    {
+     "kind": "box",
+     "name": "lower panel",
+     "x": 20,
+     "y": 14,
+     "z": -4,
+     "w": 473,
+     "h": 70,
+     "d": 5,
+     "hex": "#26272B"
+    },
+    {
+     "kind": "box",
+     "name": "speaker slots left",
+     "x": 34,
+     "y": 24,
+     "z": -6,
+     "w": 120,
+     "h": 46,
+     "d": 3,
+     "hex": "#121315"
+    },
+    {
+     "kind": "box",
+     "name": "button row",
+     "x": 300,
+     "y": 40,
+     "z": -7,
+     "w": 110,
+     "h": 10,
+     "d": 4,
+     "hex": "#3A3C41"
+    },
+    {
+     "kind": "box",
+     "name": "power button",
+     "x": 440,
+     "y": 34,
+     "z": -8,
+     "w": 30,
+     "h": 20,
+     "d": 5,
+     "hex": "#3A3C41"
+    },
+    {
+     "kind": "box",
+     "name": "standby light",
+     "x": 424,
+     "y": 42,
+     "z": -7,
+     "w": 6,
+     "h": 6,
+     "d": 3,
+     "hex": "#D02A1E"
+    }
+   ],
+   "photos": [
+    {
+     "file": "t1e.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:19%22_Sylvania_CRT_television_with_Logitech_Harmony_remote.jpg",
+     "author": "Norfolk757man",
+     "licence": "CC BY-SA 4.0",
+     "viewed": true,
+     "shows": "black 19 inch set, front"
+    },
+    {
+     "file": "t2d.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:14inch_Alba_CRT_TV.jpg",
+     "author": "RTG",
+     "licence": "Public domain",
+     "viewed": true,
+     "shows": "14 inch set, three-quarter: how the rear shell steps and tapers"
+    },
+    {
+     "file": "t2a.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:1990s_Television_Set.jpg",
+     "author": "ProtoKiwi",
+     "licence": "CC BY 4.0",
+     "viewed": true,
+     "shows": "black set on its stand with a recorder, whole-set proportions"
+    }
+   ],
+   "parts_basis": "part positions and colours: estimate, read by eye off the listed photos and scaled to the sourced outer and screen size"
+  },
+  {
+   "id": "black_crt_29",
+   "label": "1990s black CRT, 29 inch",
+   "years": "about 1990-2000",
+   "outer_mm": {
+    "w": 802,
+    "h": 550,
+    "d": 525
+   },
+   "screen_mm": {
+    "w": 544,
+    "h": 408,
+    "diag": 680,
+    "aspect": "4:3",
+    "surface": "slightly bulging (bulge about 18: estimate)"
+   },
+   "sources": [
+    {
+     "url": "https://archive.org/download/manual_KV29E1D_SM_SONY/KV29E1D_SM_SONY_text.pdf",
+     "says": "service manual: approx. 802 x 550 x 525; 72 cm tube, approx. 68 cm picture",
+     "read": "page opened"
+    },
+    {
+     "url": "https://ftp.mirrorservice.org/sites/www.bitsavers.org/components/philips/_dataBooks/1986_T08_Philips_Colour_TV_Picture_Tubes_and_Colour_Data_Graphic_Display_Tube_Assemblies.pdf",
+     "says": "cross-check: a 66 cm visible tube is min 534.5 x 406",
+     "read": "page opened"
+    }
+   ],
+   "confidence": "good outer; screen w and h computed from the 68 cm diagonal at 4:3",
+   "parts": [
+    {
+     "kind": "box",
+     "name": "front frame",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 802,
+     "h": 550,
+     "d": 100,
+     "hex": "#1C1D20"
+    },
+    {
+     "kind": "taperbox",
+     "name": "rear shell",
+     "x": 60,
+     "y": 15,
+     "z": 100,
+     "w": 682,
+     "h": 500,
+     "d": 425,
+     "hex": "#151618",
+     "taper": 0.6
+    },
+    {
+     "kind": "box",
+     "name": "screen recess",
+     "x": 117,
+     "y": 84,
+     "z": -2,
+     "w": 568,
+     "h": 432,
+     "d": 3,
+     "hex": "#0A0B0C"
+    },
+    {
+     "kind": "bulge",
+     "name": "screen",
+     "x": 129,
+     "y": 96,
+     "z": -6,
+     "w": 544,
+     "h": 408,
+     "d": 8,
+     "hex": "#2A302F",
+     "is_screen": true,
+     "bulge": 18,
+     "corner": 20
+    },
+    {
+     "kind": "box",
+     "name": "speaker left",
+     "x": 14,
+     "y": 60,
+     "z": -5,
+     "w": 88,
+     "h": 450,
+     "d": 5,
+     "hex": "#111214"
+    },
+    {
+     "kind": "box",
+     "name": "speaker right",
+     "x": 700,
+     "y": 60,
+     "z": -5,
+     "w": 88,
+     "h": 450,
+     "d": 5,
+     "hex": "#111214"
+    },
+    {
+     "kind": "box",
+     "name": "lower flap",
+     "x": 250,
+     "y": 22,
+     "z": -5,
+     "w": 300,
+     "h": 34,
+     "d": 5,
+     "hex": "#26272B"
+    },
+    {
+     "kind": "box",
+     "name": "power button",
+     "x": 700,
+     "y": 26,
+     "z": -7,
+     "w": 34,
+     "h": 18,
+     "d": 6,
+     "hex": "#3A3C41"
+    },
+    {
+     "kind": "box",
+     "name": "standby light",
+     "x": 676,
+     "y": 32,
+     "z": -6,
+     "w": 6,
+     "h": 6,
+     "d": 4,
+     "hex": "#D02A1E"
+    }
+   ],
+   "photos": [
+    {
+     "file": "t2e.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Philips_Black_Line.jpg",
+     "author": "Blackcat",
+     "licence": "CC BY-SA 4.0",
+     "viewed": true,
+     "shows": "1999 black set, front, side columns"
+    },
+    {
+     "file": "t2c.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sony_KV-32S42.jpg",
+     "author": "Maury Markowitz",
+     "licence": "CC BY-SA 3.0  / GFDL",
+     "viewed": true,
+     "shows": "large dark grey set (bigger than 29 inch), front"
+    }
+   ],
+   "parts_basis": "part positions and colours: estimate, read by eye off the listed photos and scaled to the sourced outer and screen size"
+  },
+  {
+   "id": "silver_flat_crt_29",
+   "label": "early 2000s silver flat-tube CRT, 29 inch",
+   "years": "about 1999-2006",
+   "outer_mm": {
+    "w": 771,
+    "h": 585,
+    "d": 506
+   },
+   "screen_mm": {
+    "w": 543,
+    "h": 407,
+    "diag": 679,
+    "aspect": "4:3",
+    "surface": "flat glass"
+   },
+   "sources": [
+    {
+     "url": "https://www.manualsdir.com/manuals/2237/sony-kv-29fx64k.html?page=20",
+     "says": "flat tube, approx. 771 x 585 x 506",
+     "read": "page opened"
+    },
+    {
+     "url": "https://www.manualsdir.com/manuals/1628/sony-kv-29ls35k.html?page=20",
+     "says": "flat tube, approx. 771 x 592 x 553",
+     "read": "page opened"
+    },
+    {
+     "url": "https://www.sony.com.au/electronics/support/televisions-projectors/kv-sw292m31/specifications",
+     "says": "silver set 780 x 583 x 523",
+     "read": "search-engine extract only (site refuses automated reading)"
+    },
+    {
+     "url": "https://www.sony.fr/electronics/support/televisions-projectors/kv-29cs60/specifications",
+     "says": "29 inch class: visible diagonal 67.9 cm",
+     "read": "search-engine extract only (site refuses automated reading)"
+    }
+   ],
+   "confidence": "good outer; screen w and h computed from the 67.9 cm diagonal of a sister set",
+   "parts": [
+    {
+     "kind": "box",
+     "name": "front frame",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 771,
+     "h": 585,
+     "d": 85,
+     "hex": "#B9BCC0"
+    },
+    {
+     "kind": "taperbox",
+     "name": "rear shell",
+     "x": 45,
+     "y": 20,
+     "z": 85,
+     "w": 681,
+     "h": 530,
+     "d": 421,
+     "hex": "#8E9196",
+     "taper": 0.6
+    },
+    {
+     "kind": "box",
+     "name": "black screen rim",
+     "x": 98,
+     "y": 112,
+     "z": -2,
+     "w": 575,
+     "h": 439,
+     "d": 3,
+     "hex": "#101113"
+    },
+    {
+     "kind": "box",
+     "name": "screen",
+     "x": 114,
+     "y": 128,
+     "z": -4,
+     "w": 543,
+     "h": 407,
+     "d": 3,
+     "hex": "#23282A",
+     "is_screen": true
+    },
+    {
+     "kind": "box",
+     "name": "speaker column left",
+     "x": 6,
+     "y": 70,
+     "z": -6,
+     "w": 76,
+     "h": 495,
+     "d": 6,
+     "hex": "#A3A6AB"
+    },
+    {
+     "kind": "box",
+     "name": "speaker column right",
+     "x": 689,
+     "y": 70,
+     "z": -6,
+     "w": 76,
+     "h": 495,
+     "d": 6,
+     "hex": "#A3A6AB"
+    },
+    {
+     "kind": "box",
+     "name": "lower flap",
+     "x": 230,
+     "y": 34,
+     "z": -5,
+     "w": 311,
+     "h": 40,
+     "d": 5,
+     "hex": "#C8CBCE"
+    },
+    {
+     "kind": "box",
+     "name": "power button",
+     "x": 600,
+     "y": 42,
+     "z": -7,
+     "w": 26,
+     "h": 20,
+     "d": 6,
+     "hex": "#8E9196"
+    },
+    {
+     "kind": "box",
+     "name": "standby light",
+     "x": 584,
+     "y": 48,
+     "z": -6,
+     "w": 6,
+     "h": 6,
+     "d": 4,
+     "hex": "#D02A1E"
+    },
+    {
+     "kind": "box",
+     "name": "base strip",
+     "x": 60,
+     "y": 0,
+     "z": -8,
+     "w": 651,
+     "h": 18,
+     "d": 60,
+     "hex": "#8E9196"
+    }
+   ],
+   "photos": [
+    {
+     "file": "t3b.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sony_KV-27FV300_-_01.jpg",
+     "author": "rhosoi",
+     "licence": "CC BY 2.0",
+     "viewed": true,
+     "shows": "silver flat set, front, speaker columns"
+    },
+    {
+     "file": "t2b.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sony_Television_Set.JPG",
+     "author": "Benutzer:Stilfehler",
+     "licence": "Public domain",
+     "viewed": true,
+     "shows": "silver flat set, three-quarter: depth and base"
+    },
+    {
+     "file": "t3a.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sony_KV-XA29_20160419a.jpg",
+     "author": "Kenming Wang",
+     "licence": "CC BY-SA 2.0",
+     "viewed": true,
+     "shows": "29 inch flat set, side view: slope and vents of the rear shell"
+    },
+    {
+     "file": "t3c.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2002_TECO_TC2959CM.jpg",
+     "author": "Solomon203",
+     "licence": "CC BY-SA 3.0  / GFDL",
+     "viewed": true,
+     "shows": "2002 29 inch set, front"
+    }
+   ],
+   "parts_basis": "part positions and colours: estimate, read by eye off the listed photos and scaled to the sourced outer and screen size"
+  },
+  {
+   "id": "lcd_32",
+   "label": "about 2008 flat LCD, 32 inch",
+   "years": "about 2005-2013",
+   "outer_mm": {
+    "w": 794,
+    "h": 577,
+    "d": 242
+   },
+   "screen_mm": {
+    "w": 698,
+    "h": 392,
+    "diag": 800,
+    "aspect": "16:9",
+    "surface": "flat"
+   },
+   "sources": [
+    {
+     "url": "https://www.sony.com.au/electronics/support/televisions-projectors-lcd-tvs/kdl-32v4000/specifications",
+     "says": "794 x 577 x 242 with stand, 794 x 540 x 99 without",
+     "read": "search-engine extract only (site refuses automated reading)"
+    },
+    {
+     "url": "https://unisystem.com/product/displays-lcd-tft/p320xvn01-0-auo-32-1366x768-lcd-tft-display",
+     "says": "32 inch 1366 x 768 panel, active area 697.685 x 392.256",
+     "read": "search-engine extract only (site refuses automated reading)"
+    }
+   ],
+   "confidence": "fair (outer and panel size read in search extracts that agree with each other, pages not opened; panel is the class standard, not proved for this set)",
+   "parts": [
+    {
+     "kind": "box",
+     "name": "panel frame",
+     "x": 0,
+     "y": 37,
+     "z": 70,
+     "w": 794,
+     "h": 540,
+     "d": 55,
+     "hex": "#0E0F11"
+    },
+    {
+     "kind": "box",
+     "name": "rear bulge",
+     "x": 110,
+     "y": 90,
+     "z": 125,
+     "w": 574,
+     "h": 400,
+     "d": 44,
+     "hex": "#17181A"
+    },
+    {
+     "kind": "box",
+     "name": "screen",
+     "x": 48,
+     "y": 137,
+     "z": 68,
+     "w": 698,
+     "h": 392,
+     "d": 2,
+     "hex": "#15181B",
+     "is_screen": true
+    },
+    {
+     "kind": "box",
+     "name": "lower trim",
+     "x": 0,
+     "y": 37,
+     "z": 66,
+     "w": 794,
+     "h": 22,
+     "d": 6,
+     "hex": "#2A2C30"
+    },
+    {
+     "kind": "box",
+     "name": "speaker slot",
+     "x": 150,
+     "y": 66,
+     "z": 67,
+     "w": 494,
+     "h": 10,
+     "d": 3,
+     "hex": "#050506"
+    },
+    {
+     "kind": "box",
+     "name": "neck",
+     "x": 347,
+     "y": 14,
+     "z": 90,
+     "w": 100,
+     "h": 60,
+     "d": 40,
+     "hex": "#0B0C0D"
+    },
+    {
+     "kind": "box",
+     "name": "foot (use an oval plate if cheap)",
+     "x": 194,
+     "y": 0,
+     "z": 0,
+     "w": 407,
+     "h": 14,
+     "d": 240,
+     "hex": "#101113"
+    },
+    {
+     "kind": "box",
+     "name": "standby light",
+     "x": 690,
+     "y": 46,
+     "z": 64,
+     "w": 5,
+     "h": 5,
+     "d": 3,
+     "hex": "#2FBF4A"
+    }
+   ],
+   "photos": [
+    {
+     "file": "t4b.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Panasonic_TX-32LXD70F.jpg",
+     "author": "Vogler",
+     "licence": "CC BY-SA 4.0",
+     "viewed": true,
+     "shows": "32 inch 2007 set, front: thick frame, silver strip, oval foot"
+    },
+    {
+     "file": "t4a.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sony_Bravia_S-4100_series_20080612.jpg",
+     "author": "Onetwo1 at en.wikipedia",
+     "licence": "CC BY-SA 3.0  / GFDL",
+     "viewed": true,
+     "shows": "2008 set, front"
+    },
+    {
+     "file": "t4c.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sony_KDL-40V2500_20061107.jpg",
+     "author": "Nate Grigg",
+     "licence": "CC BY 2.0",
+     "viewed": true,
+     "shows": "2006-07 set, three-quarter"
+    }
+   ],
+   "parts_basis": "part positions and colours: estimate, read by eye off the listed photos and scaled to the sourced outer and screen size"
+  },
+  {
+   "id": "thin_55",
+   "label": "present thin 16:9 TV, 55 inch",
+   "years": "about 2014 to now",
+   "outer_mm": {
+    "w": 1222,
+    "h": 757,
+    "d": 230
+   },
+   "screen_mm": {
+    "w": 1210,
+    "h": 680,
+    "diag": 1388,
+    "aspect": "16:9",
+    "surface": "flat"
+   },
+   "sources": [
+    {
+     "url": "https://www.lg.com/uk/tvs-soundbars/oled/oled55c34la/",
+     "says": "1222 x 703 x 45.1 without stand",
+     "read": "search-engine extract only (site refuses automated reading)"
+    },
+    {
+     "url": "https://www.lg.com/sg/tvs-soundbars/oled/oled55c4psa/",
+     "says": "1222 x 757 x 230 with stand; stand 470 x 230",
+     "read": "search-engine extract only (site refuses automated reading)"
+    },
+    {
+     "url": "https://www.data-modul.com/sites/default/files/2022-06/DMM_specification_LW550JUX-HMA1_Rev.1.1.pdf",
+     "says": "55 inch OLED panel, display area 1209.6 x 680.4",
+     "read": "search-engine extract only (site refuses automated reading)"
+    }
+   ],
+   "confidence": "good (maker's numbers, seen in search extracts; panel area from a same-size panel)",
+   "parts": [
+    {
+     "kind": "box",
+     "name": "thin panel",
+     "x": 0,
+     "y": 54,
+     "z": 100,
+     "w": 1222,
+     "h": 703,
+     "d": 10,
+     "hex": "#0A0A0B"
+    },
+    {
+     "kind": "box",
+     "name": "electronics hump",
+     "x": 150,
+     "y": 70,
+     "z": 110,
+     "w": 922,
+     "h": 330,
+     "d": 35,
+     "hex": "#1A1B1D"
+    },
+    {
+     "kind": "box",
+     "name": "screen",
+     "x": 6,
+     "y": 66,
+     "z": 98,
+     "w": 1210,
+     "h": 680,
+     "d": 2,
+     "hex": "#0D1013",
+     "is_screen": true
+    },
+    {
+     "kind": "box",
+     "name": "lower lip",
+     "x": 0,
+     "y": 54,
+     "z": 97,
+     "w": 1222,
+     "h": 10,
+     "d": 3,
+     "hex": "#2B2D30"
+    },
+    {
+     "kind": "box",
+     "name": "neck",
+     "x": 501,
+     "y": 10,
+     "z": 105,
+     "w": 220,
+     "h": 90,
+     "d": 35,
+     "hex": "#1E2023"
+    },
+    {
+     "kind": "box",
+     "name": "foot plate",
+     "x": 376,
+     "y": 0,
+     "z": 0,
+     "w": 470,
+     "h": 10,
+     "d": 230,
+     "hex": "#3A3D41"
+    }
+   ],
+   "photos": [
+    {
+     "file": "t5d.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:OnePlus_TV_U1S.jpg",
+     "author": "PhotoPicker13",
+     "licence": "CC BY-SA 4.0",
+     "viewed": true,
+     "shows": "large thin set on a low cabinet, front: almost no frame"
+    },
+    {
+     "file": "t5e.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:FFalcon_TV.jpg",
+     "author": "Leoyiphs",
+     "licence": "CC BY-SA 4.0",
+     "viewed": true,
+     "shows": "55 inch 2019 set, three-quarter: thinness, two splayed feet"
+    },
+    {
+     "file": "t5f.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Best_LED_TV_2020.jpg",
+     "author": "TanmoyMisra",
+     "licence": "CC BY-SA 4.0",
+     "viewed": true,
+     "shows": "present set on a small stand in a living room"
+    }
+   ],
+   "parts_basis": "part positions and colours: estimate, read by eye off the listed photos and scaled to the sourced outer and screen size"
+  }
+ ],
+ "tv_for_console": [
+  {
+   "tv": "wood_crt",
+   "launch_years": "1972-1985",
+   "consoles": [
+    "Odyssey 1972",
+    "Atari 2600 1977",
+    "Intellivision 1979",
+    "ColecoVision 1982",
+    "Famicom 1983 / NES 1985",
+    "SG-1000 1983",
+    "Master System 1985-86"
+   ]
+  },
+  {
+   "tv": "black_crt_21",
+   "launch_years": "1986-1994",
+   "consoles": [
+    "NES in Europe",
+    "PC Engine 1987",
+    "Mega Drive / Genesis 1988-89",
+    "Super Famicom / SNES 1990-91",
+    "Neo Geo 1990",
+    "Mega CD / Sega CD 1991",
+    "3DO 1993",
+    "Jaguar 1993"
+   ]
+  },
+  {
+   "tv": "black_crt_29",
+   "launch_years": "1994-1999",
+   "consoles": [
+    "Saturn 1994-95",
+    "PlayStation 1994-95",
+    "Nintendo 64 1996",
+    "Dreamcast 1998-99"
+   ]
+  },
+  {
+   "tv": "silver_flat_crt_29",
+   "launch_years": "2000-2005",
+   "consoles": [
+    "PlayStation 2 2000",
+    "GameCube 2001",
+    "Xbox 2001"
+   ]
+  },
+  {
+   "tv": "lcd_32",
+   "launch_years": "2005-2013",
+   "consoles": [
+    "Xbox 360 2005",
+    "PlayStation 3 2006",
+    "Wii 2006",
+    "Wii U 2012"
+   ]
+  },
+  {
+   "tv": "thin_55",
+   "launch_years": "2013 to now",
+   "consoles": [
+    "PlayStation 4 2013",
+    "Xbox One 2013",
+    "Switch 2017",
+    "PlayStation 5 / Xbox Series 2020",
+    "Switch 2 2025"
+   ]
+  }
+ ],
+ "tv_for_console_note": "launch years from general knowledge, not looked up here: estimate; the pairing is a design choice. Handhelds have no TV: show them on a small stand, or use the TV of their year",
+ "case_axes": "w and h = front face as the title reads, d = thickness (spine)",
+ "cases": [
+  {
+   "system": "NES",
+   "type": "card box (US/EU), upright",
+   "w": 128,
+   "h": 180,
+   "d": 23,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-magnetic-protector-nintendo-64-and-snes-eu-us/",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": "PACSAM protector 127 x 180 x 23.8"
+  },
+  {
+   "system": "SNES",
+   "type": "card box US/PAL, lying picture",
+   "w": 181,
+   "h": 127,
+   "d": 32,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/",
+    "https://shop.retroshell.com/product/retroshell-magnetic-protector-nintendo-64-and-snes-eu-us/"
+   ],
+   "confidence": "fair",
+   "note": "size of the protector, so the box is up to about 2 mm smaller; same protector sold for N64"
+  },
+  {
+   "system": "Super Famicom / Japanese N64",
+   "type": "card box, upright",
+   "w": 105,
+   "h": 190,
+   "d": 32,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-magnetic-protector-japanese-nintendo-64/"
+   ],
+   "confidence": "weak",
+   "note": "estimate; only bound found: fits inside 140 x 195 x 35"
+  },
+  {
+   "system": "Nintendo 64",
+   "type": "card box US/PAL, lying picture",
+   "w": 178,
+   "h": 125,
+   "d": 30,
+   "sources": [
+    "https://github.com/loociano/videogame-box-size-database",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": "GitHub list 178 x 125 x 30 (PAL); protector 181 x 127 x 32"
+  },
+  {
+   "system": "Game Boy",
+   "type": "card box US",
+   "w": 127,
+   "h": 127,
+   "d": 28,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-game-boy-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://github.com/loociano/videogame-box-size-database",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "sources say 125 x 125 x 25, 126 x 126 x 23 (protector) and 130 x 130 x 30; PAL 129 x 129 x 24"
+  },
+  {
+   "system": "Game Boy Color",
+   "type": "card box US/EU",
+   "w": 125,
+   "h": 125,
+   "d": 25,
+   "sources": [
+    "https://github.com/loociano/videogame-box-size-database"
+   ],
+   "confidence": "fair",
+   "note": "Japan 98 x 126 x 21 (RetroShell)"
+  },
+  {
+   "system": "Game Boy Advance",
+   "type": "card box US/EU",
+   "w": 127,
+   "h": 127,
+   "d": 25,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-playstation-one-ps1-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://github.com/loociano/videogame-box-size-database",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "good",
+   "note": "GitHub list 125 x 125 x 25"
+  },
+  {
+   "system": "Nintendo DS",
+   "type": "plastic case US/JP",
+   "w": 135,
+   "h": 122,
+   "d": 15,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "fair",
+   "note": "Europe 20 thick"
+  },
+  {
+   "system": "Nintendo 3DS",
+   "type": "plastic case",
+   "w": 135,
+   "h": 122,
+   "d": 12,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case"
+   ],
+   "confidence": "fair",
+   "note": "New 3DS Europe 14 thick"
+  },
+  {
+   "system": "Nintendo Switch",
+   "type": "plastic case",
+   "w": 104,
+   "h": 170,
+   "d": 10,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "good",
+   "note": "second source 105 x 170"
+  },
+  {
+   "system": "Switch 2",
+   "type": "plastic case",
+   "w": 104,
+   "h": 170,
+   "d": 10,
+   "sources": [],
+   "confidence": "weak",
+   "note": "estimate: assumed like Switch"
+  },
+  {
+   "system": "GameCube",
+   "type": "plastic case US/PAL",
+   "w": 135,
+   "h": 190,
+   "d": 14,
+   "sources": [
+    "https://github.com/loociano/videogame-box-size-database",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "good",
+   "note": "Japan 107 x 149 x 17 (Wikipedia, GitHub), which way up not checked"
+  },
+  {
+   "system": "Wii",
+   "type": "plastic case, white",
+   "w": 135,
+   "h": 190,
+   "d": 14,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/"
+   ],
+   "confidence": "good",
+   "note": "RetroShell 137 x 191 x 15"
+  },
+  {
+   "system": "Wii U",
+   "type": "plastic case, blue",
+   "w": 135,
+   "h": 190,
+   "d": 14,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/"
+   ],
+   "confidence": "good",
+   "note": "RetroShell 137 x 191 x 15"
+  },
+  {
+   "system": "PlayStation",
+   "type": "CD jewel case US/JP",
+   "w": 142,
+   "h": 125,
+   "d": 10,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": "Wikipedia 9.9 thick for the CD size; protector 142 x 124.7 x 10"
+  },
+  {
+   "system": "PlayStation",
+   "type": "double jewel case / PAL thick",
+   "w": 143,
+   "h": 125,
+   "d": 25,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-playstation-one-ps1-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good for the 25 mm double",
+   "note": "the single PAL case is thinner: 18 thick per https://en.wikipedia.org/wiki/Optical_disc_packaging"
+  },
+  {
+   "system": "PlayStation",
+   "type": "US long box 1995-96",
+   "w": 145,
+   "h": 208,
+   "d": 22,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/",
+    "https://stoneagegamer.com/box-protector-for-playstation-long-box.html"
+   ],
+   "confidence": "weak",
+   "note": "protector size, no box measured; another seller's protector 147 x 210 x 25; real box probably 140-143 x 205 x 20 (estimate)"
+  },
+  {
+   "system": "PlayStation 2",
+   "type": "plastic case",
+   "w": 137,
+   "h": 191,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": "PACSAM 136 x 190 x 14.5"
+  },
+  {
+   "system": "PSP",
+   "type": "plastic case",
+   "w": 104,
+   "h": 175,
+   "d": 14,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "weak",
+   "note": "sources disagree: 99 x 168 x 14 and 110 x 180; this value is the middle, estimate"
+  },
+  {
+   "system": "PS Vita",
+   "type": "plastic case",
+   "w": 105,
+   "h": 135,
+   "d": 12,
+   "sources": [
+    "https://en.wikipedia.org/wiki/Keep_case",
+    "https://www.coolshop.dk/produkt/AF34YT/"
+   ],
+   "confidence": "good",
+   "note": ""
+  },
+  {
+   "system": "PlayStation 3",
+   "type": "plastic case",
+   "w": 137,
+   "h": 172,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "good",
+   "note": "others 135 x 171.5 to 175"
+  },
+  {
+   "system": "PlayStation 4",
+   "type": "plastic case",
+   "w": 137,
+   "h": 172,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "fair",
+   "note": "thickness in everyday use looks nearer 13-14: estimate"
+  },
+  {
+   "system": "PlayStation 5",
+   "type": "plastic case",
+   "w": 137,
+   "h": 172,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.trevortylerlee.com/posts/39-video-game-case-dimensions/"
+   ],
+   "confidence": "fair",
+   "note": "as PS4"
+  },
+  {
+   "system": "Xbox",
+   "type": "plastic case, green",
+   "w": 137,
+   "h": 191,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": ""
+  },
+  {
+   "system": "Xbox 360",
+   "type": "plastic case, green",
+   "w": 137,
+   "h": 191,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/",
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": ""
+  },
+  {
+   "system": "Xbox One / Series",
+   "type": "plastic case, green",
+   "w": 137,
+   "h": 172,
+   "d": 15,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dvd-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/"
+   ],
+   "confidence": "good",
+   "note": "opens from the other side: spine on the right (Wikipedia: 'left handed case')"
+  },
+  {
+   "system": "Genesis / Mega Drive",
+   "type": "plastic clamshell",
+   "w": 128,
+   "h": 179,
+   "d": 26,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "protector size, so up to about 2 mm smaller"
+  },
+  {
+   "system": "Genesis / Mega Drive",
+   "type": "card box (later US)",
+   "w": 128,
+   "h": 179,
+   "d": 24,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "weak",
+   "note": "thickness estimate; no source separates card from clamshell"
+  },
+  {
+   "system": "Master System",
+   "type": "plastic clamshell",
+   "w": 128,
+   "h": 179,
+   "d": 26,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "weak",
+   "note": "same protector sold for it"
+  },
+  {
+   "system": "Game Gear",
+   "type": "card box",
+   "w": 113,
+   "h": 160,
+   "d": 25,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "protector size"
+  },
+  {
+   "system": "Sega CD / Saturn",
+   "type": "US long case",
+   "w": 145,
+   "h": 208,
+   "d": 22,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "weak",
+   "note": "protector size, sold for Sega CD, Saturn and PS1 long box; Japanese Saturn = CD jewel case"
+  },
+  {
+   "system": "Dreamcast",
+   "type": "CD jewel case US/JP",
+   "w": 142,
+   "h": 125,
+   "d": 10,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "good",
+   "note": ""
+  },
+  {
+   "system": "Dreamcast",
+   "type": "PAL case",
+   "w": 143,
+   "h": 126,
+   "d": 21,
+   "sources": [
+    "https://shop.retroshell.com/product/retroshell-dreamcast-standard-magnetic-uv-hard-acrylic-game-case-premium-protection-cover/"
+   ],
+   "confidence": "good",
+   "note": ""
+  },
+  {
+   "system": "PC Engine",
+   "type": "HuCard in CD jewel case / CD",
+   "w": 142,
+   "h": 125,
+   "d": 10,
+   "sources": [
+    "https://www.bitmapbooks.com/blogs/news/slim-pickings-a-brief-history-of-gaming-card-carts",
+    "https://en.wikipedia.org/wiki/Keep_case"
+   ],
+   "confidence": "fair",
+   "note": "source says 'packaged within a CD case'; size is the CD case"
+  },
+  {
+   "system": "TurboGrafx-16 (US)",
+   "type": "card box",
+   "w": 151,
+   "h": 178,
+   "d": 16,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "protector size; page prints 15.55 cm, its inch value 0.61 gives 15.5 mm; which side is up not checked"
+  },
+  {
+   "system": "Atari 2600",
+   "type": "card box",
+   "w": 140,
+   "h": 194,
+   "d": 23,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "protector size"
+  },
+  {
+   "system": "3DO",
+   "type": "US long box",
+   "w": 139,
+   "h": 266,
+   "d": 26,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "protector size"
+  },
+  {
+   "system": "SNES big box",
+   "type": "e.g. mouse or guide sets",
+   "w": 224,
+   "h": 275,
+   "d": 58,
+   "sources": [
+    "https://www.pacsam.ca/en/retro-game-box-protectors/"
+   ],
+   "confidence": "fair",
+   "note": "the tallest thing a shelf has to take; protector size"
+  }
+ ],
+ "furniture": {
+  "note": "usable depth and clear height are estimates unless a source says so",
+  "items": [
+   {
+    "name": "narrow media shelf",
+    "w": 200,
+    "h": 2020,
+    "d": 170,
+    "source": "https://www.ikea.com/de/en/p/gnedby-shelving-unit-white-40277143",
+    "read": "page opened",
+    "holds": "maker: 180 CDs or 88 DVDs",
+    "derived": "88 DVD cases = about 11 per shelf on 8 shelves, so about 250 mm from shelf to shelf (calculated)"
+   },
+   {
+    "name": "general bookcase",
+    "w": 400,
+    "h": 2020,
+    "d": 280,
+    "source": "https://www.ikea.com/gb/en/p/-50263838",
+    "read": "page opened",
+    "note": "also 800 wide: https://www.ikea.gr/en/products/billy-bookcase-80x28x202-cm/10508932/ (search extract)"
+   },
+   {
+    "name": "low TV cabinet, large",
+    "w": 1800,
+    "h": 390,
+    "d": 420,
+    "source": "https://www.ikea.com/se/en/p/besta-tv-bench-black-brown-lappviken-light-grey-s19328427",
+    "read": "search-engine extract only (site refuses automated reading)",
+    "note": "deep enough for LCD and thin sets; a 460-525 deep CRT needs its own"
+   },
+   {
+    "name": "low TV bench, small",
+    "w": 900,
+    "h": 450,
+    "d": 260,
+    "source": "https://www.ikea.com/de/en/p/lack-tv-bench-white-00450088",
+    "read": "search-engine extract only (site refuses automated reading)"
+   },
+   {
+    "name": "CRT cabinet for the room",
+    "w": 1100,
+    "h": 450,
+    "d": 550,
+    "source": null,
+    "note": "estimate: 525 mm deep CRT plus a little; console in front needs 300 more, or stands beside the TV on a 1600 wide top"
+   }
+  ],
+  "recommended_bay": {
+   "w": 900,
+   "h": 2000,
+   "d": 200,
+   "board": 20,
+   "bottom_shelf_y": 350,
+   "note": "design proposal, not a measured product"
+  },
+  "clear_height_mm": {
+   "dvd_size_191": "215",
+   "cartridge_box_180": "205",
+   "bluray_172": "195",
+   "cd_jewel_125": "150",
+   "square_box_127": "150",
+   "long_box_208": "235",
+   "note": "estimate: case height plus about 25 mm for fingers"
+  },
+  "cases_per_900mm_shelf_spines_out": {
+   "dvd_15mm": 56,
+   "cd_10mm": 84,
+   "switch_10mm": 84,
+   "nes_23mm": 36,
+   "snes_32mm": 26,
+   "note": "calculated, 860 mm usable"
+  },
+  "exhibition_heights": {
+   "label_centre_mm": 1370,
+   "label_range_mm": [
+    1220,
+    1675
+   ],
+   "seated_eye_mm": [
+    1090,
+    1295
+   ],
+   "case_top_max_mm": 915,
+   "one_way_aisle_mm": 915,
+   "two_way_aisle_mm": 1525,
+   "label_light_lux": [
+    100,
+    300
+   ],
+   "source": "https://www.sifacilities.si.edu/sites/default/files/Files/Accessibility/accessible-exhibition-design1.pdf",
+   "read": "page opened"
+  }
+ },
+ "place_photos": [
+  {
+   "file": "p1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:80s_gaming_room_in_Computerspielemuseum%2C_Berlin.jpg",
+   "author": "Sergiy Galyonkin",
+   "licence": "CC BY-SA 4.0",
+   "viewed": true,
+   "shows": "1980s bedroom: one lamp, one lit TV, dim rest"
+  },
+  {
+   "file": "p4.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Nostalgia_Box_-_Museum_Space.jpg",
+   "author": "MrSpaceCowboy",
+   "licence": "CC BY-SA 4.0",
+   "viewed": true,
+   "shows": "white wall shelves lit from inside, dark floor, spot rails, original boxes on top"
+  },
+  {
+   "file": "p7.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nostalgia_Box-_Console_Museum_Space_%28West_Perth_Location%29.jpg",
+   "author": "Nostalgiabox",
+   "licence": "CC BY-SA 4.0",
+   "viewed": true,
+   "shows": "two lit glass levels at waist to chest height, boxes above"
+  },
+  {
+   "file": "p2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_Potato_in_Akihabara_%284066552234%29.jpg",
+   "author": "JoshBerglund19 from United States",
+   "licence": "CC BY 2.0",
+   "viewed": true,
+   "shows": "shop: glass case as an island, hanging signs with lamps, spines on wall racks"
+  },
+  {
+   "file": "p8.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_Potato_in_Akihabara_%284066556528%29.jpg",
+   "author": "JoshBerglund19 from United States",
+   "licence": "CC BY 2.0",
+   "viewed": true,
+   "shows": "shop: four running TVs above shelves of consoles, hand-written cards"
+  },
+  {
+   "file": "p5.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:VIGAMUS_Gallery_1.jpg",
+   "author": "Barbiere1138",
+   "licence": "CC BY-SA 3.0",
+   "viewed": true,
+   "shows": "museum bench: console in front of its own screen"
+  },
+  {
+   "file": "p6.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_Potato_%2812767876374%29.jpg",
+   "author": "Antonio Tajuelo from España",
+   "licence": "CC BY 2.0",
+   "viewed": true,
+   "shows": "handhelds in front of their boxes, tilted to the viewer"
+  }
+ ],
+ "reference_only_photos_not_used": [
+  "t1a",
+  "t1c",
+  "t1g",
+  "t1h",
+  "t2g",
+  "t5a",
+  "t5b",
+  "t5c"
+ ]
+}

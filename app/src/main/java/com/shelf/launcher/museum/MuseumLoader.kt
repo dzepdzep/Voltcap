@@ -24,7 +24,9 @@ class MuseumLoader(
     private val nothing: Pair<String, List<String>>,
     /** The picture of an exhibit, [near] = only what is on the handheld. */
     private val picture: suspend (Exhibit, near: Boolean) -> Cover?,
-    private val send: (Any) -> Unit
+    private val send: (Any) -> Unit,
+    /** 957: what stands under the glass beside a mastery; [near] as above. */
+    private val standing: suspend (Exhibit, near: Boolean) -> Standing? = { _, _ -> null }
 ) {
     /** Room to: made with everything (false = seen from far off only, through two doors: small pictures). */
     private val have = HashMap<Int, Boolean>()
@@ -45,7 +47,7 @@ class MuseumLoader(
                 val missing = plan.rooms[id].slots.filter { it.exhibit.key !in got }
                 if (missing.isNotEmpty()) {
                     val more = read(id, false, missing.map { it.exhibit })
-                    if (more.isNotEmpty()) { covers[id] = got + more; make(id) }
+                    if (more.isNotEmpty()) { covers[id] = got + more; make(id, near = false) }
                 }
             }
         }
@@ -55,8 +57,9 @@ class MuseumLoader(
         what.map { e -> async(Dispatchers.IO) { picture(e, near)?.let { e.key to it } } }.awaitAll().filterNotNull().toMap()
     }
 
-    private suspend fun make(id: Int, far: Map<String, Cover>? = null) {
-        val pack = withContext(Dispatchers.Default) { MuseumPack.room(plan, plan.rooms[id], style, full && far == null, volt, nothing, far ?: covers[id].orEmpty()) }
+    private suspend fun make(id: Int, far: Map<String, Cover>? = null, near: Boolean = true) {
+        val stands = coroutineScope { plan.rooms[id].slots.map { it.exhibit }.filter { it.kind == RoomKind.MASTERY }.map { e -> async(Dispatchers.Default) { standing(e, near)?.let { e.key to it } } }.awaitAll().filterNotNull().toMap() }
+        val pack = withContext(Dispatchers.Default) { MuseumPack.room(plan, plan.rooms[id], style, full && far == null, volt, nothing, far ?: covers[id].orEmpty(), stands) }
         have[id] = far == null
         send(pack)
     }

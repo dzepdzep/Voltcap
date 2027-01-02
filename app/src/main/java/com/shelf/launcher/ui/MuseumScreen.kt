@@ -328,11 +328,11 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
             onDispose { owner.lifecycle.removeObserver(o); surface.stop() }
         }
         LaunchedEffect(plan, lost) {
-            MuseumLoader(plan, style, full, volt, show.nothing, { e, near -> show.picture(e)?.let { MuseumLoader.load(context, it, near, full) } }) { m ->
+            MuseumLoader(plan, style, full, volt, show.nothing, { e, near -> show.picture(e)?.let { MuseumLoader.load(context, it, near, full) } }, { m ->
                 @Suppress("UNCHECKED_CAST")
                 when (m) { is RoomPack -> renderer.room(m); is Set<*> -> renderer.drop(m as Set<Int>); is Map<*, *> -> renderer.materials(m as Map<String, android.graphics.Bitmap>) }
                 surface.wake()
-            }.run(snapshotFlow { here })
+            }, { e, near -> MuseumCases.standing(context, e, MuseumCases.side(context, e.game, gameDisplayName(e.title), e.game?.platform ?: MuseumCases.platformOf(e.console) ?: e.console, near)) }).run(snapshotFlow { here })
         }
         if (TestHooks.museum.intValue > 0) LaunchedEffect(renderer) {
             // QA: a line every two seconds; `drawn` must not grow while nothing moves.
