@@ -1254,6 +1254,9 @@ object Features {
     /** Volt in the museum: on its stand, and as you when you look from behind. */
     val museumVolt = BoolPref("museum_volt", true)
     val museumThird = BoolPref("museum_third", false)
+    /** 958: the handheld on the museum's table where Voltcap's sculpted ones don't include the one it runs on (Handheld's name; empty = none), and the colour it wears. */
+    val museumHeld = StringPref("museum_held", "")
+    val museumColours = StringPref("museum_colours", "")
     /** The same exhibits as a plain list, without the rooms. */
     val museumList = BoolPref("museum_list", false)
     /** 900: Settings shows every setting (off: the ones most people use, the rest named at each page's foot - SettingsLevel). */

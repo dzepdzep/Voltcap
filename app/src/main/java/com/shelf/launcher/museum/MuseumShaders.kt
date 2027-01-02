@@ -66,7 +66,7 @@ float lamp(vec3 r, vec3 k, vec3 u, vec3 w, vec2 half_, float soft) {
 }
 void main() {
   vec3 a = texture2D(uTex, vTex).rgb; vec3 f = texture2D(uFine, vTex).rgb; float g = f.z;
-  vec3 n0 = normalize(vNor); vec3 t = normalize(cross(vec3(0.3098, 0.9353, -0.1699), n0)); vec2 d = (f.xy - 0.50196) * 1.6;
+  vec3 n0 = normalize(vNor); vec3 t = normalize(cross(vec3(0.3098, 0.9353, -0.1699), n0)); vec2 d = (f.xy - 0.50196) * 1.6; d -= clamp(d, -0.014, 0.014);
   vec3 n = normalize(uTurn * (n0 + t * d.x + cross(n0, t) * d.y)); vec3 v = normalize(vTo); float nv = clamp(dot(n, v), 0.03, 1.0); vec3 r = 2.0 * nv * n - v;
   float rough = 1.0 - g; float soft = 0.05 + rough * 1.1;
   vec3 e = mix(vec3(0.13, 0.085, 0.055), vec3(0.20, 0.18, 0.165), smoothstep(-0.20 - rough, 0.10 + rough, r.y));
@@ -113,6 +113,11 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
         reach = if (front <= 0.05f) kotlin.math.PI.toFloat() else kotlin.math.atan2(half * aspect * (1f + kotlin.math.abs(aside)), front)
     }
 
+    /** How much of the world the picture shows [far] metres away, and how far its middle is from straight ahead there (a card on the right: [aim]). */
+    fun high(far: Float) = 2f * half * far
+    fun broad(far: Float) = 2f * half * aspect * far
+    fun aim(far: Float, axis: Int) = look[axis * 4] * shift * half * aspect * far
+
     /** Can you look through this door? What lies behind you, or round a corner, isn't drawn at all. */
     fun through(d: Door): Boolean {
         val w = MuseumPlan.DOOR_W / 2; val t = MuseumPlan.WALL
@@ -151,6 +156,13 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
         return x + way(0) * t to z + way(2) * t
     }
 
+    /** 958: is the table with your handheld under this finger? From in front of it only. */
+    fun table(u: Float, v: Float): Boolean {
+        val t = MuseumPlan.TABLE; if (z < t.z1) return false
+        val a = onScreen(t.x0, 0.1f, t.z1) ?: return false; val b = onScreen(t.x1, MuseumPlan.TABLE_H + 0.3f, t.z1) ?: return false
+        return u in a.first..b.first && v in a.second..b.second
+    }
+
     /** The exhibit under a finger ([u], [v] in -1..1, up is +), in this room, nearest first. */
     fun pick(room: Room, u: Float, v: Float): Slot? = room.slots.filter { s ->
         // (Its front has to look this way: a picture on your own side of the wall isn't touched.)
@@ -185,7 +197,7 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
         /** The eye for a walker: through their own eyes, or from behind and above Volt, never outside the walls. */
         fun of(w: MuseumWalk, aspect: Float): Camera {
             val b = w.behind
-            if (b <= 0f) return Camera(w.x, MuseumWalk.EYE, w.z, w.yaw, w.pitch, WIDE, aspect, w.aside)
+            if (b <= 0f) return Camera(w.x, MuseumWalk.EYE - w.low * MuseumWalk.BOW, w.z, w.yaw, w.pitch, WIDE, aspect, w.aside)
             val back = 3.1f * b
             var d = 0f
             val sx = -kotlin.math.sin(w.yaw); val sz = kotlin.math.cos(w.yaw)

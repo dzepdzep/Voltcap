@@ -9,12 +9,14 @@ from multiprocessing import get_context
 folder, out, key = sys.argv[1:4]; names = [a for a in sys.argv[4:] if '_' in a]; size = int(next((a for a in sys.argv[4:] if a.isdigit()), 2048)); t0 = time.time()
 LOOK = os.environ.get('LOOK', ''); SAMPLES = int(os.environ.get('SAMPLES', 48)); os.makedirs(out, exist_ok=True)
 def say(*a): print(key, *a, '%.0f s' % (time.time() - t0), flush=True)
+from scipy.spatial import cKDTree
+def up_(n): return n == 'psp_pad' or n.endswith('_hand') or (n == names[0] and any(x.endswith('_stand') for x in names))      # held up by a stand
 scene.models()
 kit.clean(); fine = []; light = []; frames = []
 for i, n in enumerate(names):
     off = np.array([700.0 * i, 0, 0])                                  # each piece bakes on its own spot of an empty table
     for l, keep in ((False, fine),) if LOOK else ((False, fine), (True, light)):
-        r = scene.load(folder, n, l, n + ('_l' if l else '_m')); base = scene.rest(r) if '_pad' in n and n != 'psp_pad' else np.eye(4); hand = n == 'psp_pad' or n.endswith('_hand')
+        r = scene.load(folder, n, l, n + ('_l' if l else '_m')); base = scene.rest(r) if '_pad' in n and n != 'psp_pad' else np.eye(4); hand = up_(n)
         if base[2, 3] == 0: base = base.copy(); base[2, 3] = -scene.points(r)[:, 2].min() + (40 if hand else 0)
         if l: base = frames[i]                                        # the same place as the fine one
         else: frames.append(base)
@@ -39,7 +41,8 @@ else:
     def span(n): t = np.cross(n, np.where(np.abs(n[:, :1]) < 0.8, [[1.0, 0, 0]], [[0, 1.0, 0]])); t /= np.linalg.norm(t, axis=1)[:, None]; return t, np.cross(n, t)
     t1, t2 = span(nn)
     # (The table under it counts as well: nobody looks at the soles. Big triangles are asked at more places: a gap may show only a corner of them.)
-    m9 = TriangleMesh(sc0, np.array([[-5e3, -5e3, -0.4], [5e3, -5e3, -0.4], [5e3, 5e3, -0.4], [-5e3, 5e3, -0.4]], np.float32), np.array([[0, 1, 2], [0, 2, 3]], np.int32)); side = np.linalg.norm(V[T[:, 1]] - V[T[:, 0]], axis=1).clip(1) * 1.0
+    # (Not under what is held up by a stand: everybody sees its back.)
+    m9 = [TriangleMesh(sc0, np.array([[700 * i + x, y, -0.4] for x, y in ((-350, -2e3), (350, -2e3), (350, 2e3), (-350, 2e3))], np.float32), np.array([[0, 1, 2], [0, 2, 3]], np.int32)) for i, n in enumerate(names) if not up_(n)]; side = np.linalg.norm(V[T[:, 1]] - V[T[:, 0]], axis=1).clip(1) * 1.0
     side = np.maximum(side, np.linalg.norm(V[T[:, 2]] - V[T[:, 0]], axis=1))
     for cells, which in ((3, np.arange(len(T))), (9, np.nonzero(side > 6)[0]), (24, np.nonzero(side > 40)[0])):
         for i in range(cells):
@@ -50,7 +53,6 @@ else:
                 for q in fan: seen[go] |= sc0.run((p + nn[go] * 0.06).astype(np.float32), (t1[go] * q[0] + t2[go] * q[1] + nn[go] * q[2]).astype(np.float32), query='OCCLUDED') < 0
     say('hidden', int((~seen).sum()), 'of', len(T)); T = T[seen]; PART = PART[seen]
     # Directions of its own: every corner takes the mean of the faces round it that do not turn away more than 40 degrees, so a hard edge stays hard and the finer directions always fit on the sheet.
-    from scipy.spatial import cKDTree
     fa = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); fu = fa / np.maximum(np.linalg.norm(fa, axis=1), 1e-12)[:, None]
     ids = np.unique(np.round(V / 0.002).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); cv = ids[T].ravel(); cf = np.repeat(np.arange(len(T)), 3); o_ = np.argsort(cv, kind='stable'); starts = np.searchsorted(cv[o_], np.arange(ids.max() + 2))
     CN = np.zeros((len(T) * 3, 3))
@@ -59,7 +61,7 @@ else:
     ANG = CN[:, 0].copy()
     for k_ in range(len(starts) - 1):
         c_ = o_[starts[k_]:starts[k_ + 1]]
-        if len(c_): g_ = fu[cf[c_]]; m_ = (g_ @ g_.T) > 0.766; CN[c_] = (m_ * (ANG[c_] * np.linalg.norm(fa[cf[c_]], axis=1) ** 0.5)[None]) @ g_
+        if len(c_): g_ = fu[cf[c_]]; m_ = (g_ @ g_.T) > 0.766; CN[c_] = (m_ * (ANG[c_] * np.linalg.norm(fa[cf[c_]], axis=1))[None]) @ g_
     CN /= np.maximum(np.linalg.norm(CN, axis=1), 1e-9)[:, None]; q_ = np.hstack([T.ravel()[:, None], np.round(CN * 50).astype(np.int64)]); _, first, inv = np.unique(q_, axis=0, return_index=True, return_inverse=True)
     V = V[T.ravel()[first]]; ZOOM = ZOOM[T.ravel()[first]]; N = CN[first]; T = inv.reshape(-1, 3)
     # The controller is what you look at closest: one and a half times as fine as the console; logos three times.
@@ -82,8 +84,8 @@ for i, o in fine:
     fv.append(c.astype(np.float32)); ft.append(li.reshape(-1, 3) + at); fn.append(vn); fc.append(k); at += len(c)
 fv = np.concatenate(fv); ft = np.concatenate(ft).astype(np.int32); fn = np.concatenate(fn); fc = np.concatenate(fc); sc1 = rs.EmbreeScene(); m1 = TriangleMesh(sc1, fv, ft); sc1.run(np.zeros((1, 3), np.float32), np.ones((1, 3), np.float32)); say('fine', len(ft), 'triangles')
 # ---- where every dot of the sheet lies on the light mesh
-def spread(W, H):
-    P = np.zeros((H, W, 3), np.float32); M = np.zeros((H, W, 3), np.float32); own = np.full((H, W), -1, np.int16); U = UV * [W, H] - 0.5
+def spread(W, H, dx_=0.0, dy_=0.0):
+    P = np.zeros((H, W, 3), np.float32); M = np.zeros((H, W, 3), np.float32); own = np.full((H, W), -1, np.int16); U = UV * [W, H] - 0.5 - [dx_, dy_]
     for s, (a, b, c) in enumerate(T2):
         p = U[[a, b, c]]; x0, y0 = np.floor(p.min(0)).astype(int) - 2; x1, y1 = np.ceil(p.max(0)).astype(int) + 3; x0 = max(x0, 0); y0 = max(y0, 0); x1 = min(x1, W); y1 = min(y1, H)
         m = p[1:] - p[0]; e = m[0, 0] * m[1, 1] - m[1, 0] * m[0, 1]
@@ -112,6 +114,11 @@ def look(P, M):
 P, M = spread(wide, tall); known, q, n, c, flatn = look(P, M); say('looked', known.sum())
 def full(v): a = np.zeros((tall, wide, v.shape[1]), np.float32); a[known] = v; return a
 nor = full(n); own_ = full(c); flat = full(flatn)
+# (Every dot is the mean of four looks within it: a seam or a letter thinner than a dot stays an even line instead of a row of dashes.)
+sum_ = np.zeros((tall, wide, 9), np.float32); many = np.zeros((tall, wide, 1), np.float32)
+for dx_, dy_ in ((-0.25, -0.125), (0.125, -0.25), (0.25, 0.125), (-0.125, 0.25)):
+    k4, _, n4, c4, _ = look(*spread(wide, tall, dx_, dy_)); sum_[k4] += np.hstack([n4, c4]); many[k4] += 1
+k4 = known & (many[..., 0] > 0); sum_ /= np.maximum(many, 1); own_[k4] = sum_[k4][:, 3:]; l_ = np.linalg.norm(sum_[..., :3], axis=-1); k4 &= l_ > 0.2; nor[k4] = sum_[k4][:, :3] / l_[k4][:, None]; del sum_, many; say('four looks')
 if LOOK: np.savez(os.path.join(out, key + '_look.npz'), base=own_[..., :3], kind=own_[..., 3:6]); say('painted', LOOK); sys.exit()
 # ---- the light, at half the fineness: open sky (brighter above), one large warm lamp, and a little light thrown back by what stands in the way
 hw = wide // 2; hh = tall // 2; P2, M2 = spread(hw, hh); k2, q2, n2, c2, _ = look(P2, M2)

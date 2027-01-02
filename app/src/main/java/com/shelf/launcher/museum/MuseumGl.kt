@@ -26,12 +26,14 @@ interface MuseumNews {
     fun lost()
     /** This handheld can't draw it: the list is shown instead. */
     fun broken(why: String)
+    /** 958: the handheld you picked up is at your eyes: its screen is the whole picture. */
+    fun picked() {}
 }
 
 /**
  * 911: draws the museum with OpenGL ES 2.0: only the rooms you can see from where you stand (up to two doors on), nothing while nothing moves.
  */
-class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumStyle, private val full: Boolean, private val volt: Boolean, private val news: MuseumNews) : GLSurfaceView.Renderer {
+class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumStyle, private val full: Boolean, private val volt: Boolean, private val news: MuseumNews, /** 958: your handheld on its table. */ private val stand: HandheldStand? = null) : GLSurfaceView.Renderer {
     private class Piece(val look: Look, val tex: String, val corners: Int, val index: Int, val count: Int, val place: FloatArray? = null)
     private class Loaded(val pieces: List<Piece>, val pictures: Map<String, Int>)
 
@@ -42,6 +44,12 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val rooms = HashMap<Int, Loaded>()
     private var materials = mapOf<String, Int>()
+    private class Held(val model: HandheldModel, val near: List<Piece>, val far: List<Piece>, val pictures: Map<String, Int>)
+    private var held: Held? = null
+    private class Home(val picture: Bitmap)
+    private class Away
+    private var home = 0
+    private var pickedTold = false
     private var walker: List<List<Piece>> = emptyList()
     private var lit = 0; private var metal = 0; private var model = 0
     private var aspect = 1.78f
@@ -62,10 +70,15 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     fun materials(p: Map<String, Bitmap>) { coming += Materials(p) }
     fun room(p: RoomPack) { coming += p }
     fun drop(r: Set<Int>) { coming += Gone(r) }
+    fun handheld(p: HandheldPack) { coming += p }
+    /** The picture of Voltcap's home, for their screens. */
+    fun home(b: Bitmap) { coming += Home(b) }
+    /** Nobody is near the entrance hall: the handhelds' pictures go. */
+    fun handheldAway() { coming += Away() }
     val waiting: Boolean get() = coming.isNotEmpty()
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        rooms.clear(); materials = emptyMap(); walker = emptyList(); told = null
+        rooms.clear(); materials = emptyMap(); walker = emptyList(); told = null; held = null; home = 0
         try {
             lit = program(MuseumShaders.LIT_V, MuseumShaders.LIT_F); metal = program(MuseumShaders.METAL_V, MuseumShaders.METAL_F); model = program(MuseumShaders.MODEL_V, MuseumShaders.MODEL_F)
         } catch (t: Throwable) { main.post { news.broken(t.message ?: "shader") }; return }
@@ -91,7 +104,9 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         // One room's worth of uploads per picture, so walking on never stumbles over it.
         val took = coming.poll()?.also(::take) != null
         val moved = walk.step(dt)
-        moving = moved || took || coming.isNotEmpty()
+        val stirs = stand?.step(dt) == true
+        moving = moved || took || stirs || coming.isNotEmpty()
+        if (stand != null) { if (!stand.taken) pickedTold = false else if (stand.way >= 1f && !pickedTold) { pickedTold = true; main.post { news.picked() } } }
         val f = style.fog
         GLES20.glClearColor(f.r, f.g, f.b, 1f)
         GLES20.glDepthMask(true)
@@ -117,6 +132,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
             } else shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.FLOOR) draw(p, r, cam, Camera.NONE, 0f) } }
             shown.forEach { r -> r.pieces.forEach { p -> if (p.look <= Look.METAL) draw(p, r, cam, Camera.NONE, 0f) } }
             me?.forEach { draw(it, null, cam, myPlace!!, 0f) }
+            if (rooms[0].let { it != null && it in shown }) handheld(cam)
             GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA); GLES20.glDepthMask(false)
             shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.BLEND) draw(p, r, cam, Camera.NONE, 0f) } }
             GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE)
@@ -132,7 +148,26 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         when (m) {
             is Materials -> { GLES20.glDeleteTextures(materials.size, materials.values.toIntArray(), 0); materials = m.pics.mapValues { picture(it.value, it.key != "glass" && it.key != "voltface" && it.key != "shade") } }
             is RoomPack -> { free(rooms.remove(m.room)); rooms[m.room] = Loaded(m.meshes.map(::upload), m.pictures.mapValues { picture(it.value, false) }) }
+            is HandheldPack -> { free(held); held = Held(m.model, m.model.near.map(::upload), m.model.far.map(::upload), m.pictures.mapValues { picture(it.value, false) }) }
+            is Home -> { if (home != 0) GLES20.glDeleteTextures(1, intArrayOf(home), 0); home = picture(m.picture, false) }
+            is Away -> { free(held); held = null }
             is Gone -> m.rooms.forEach { free(rooms.remove(it)) }
+        }
+    }
+
+    private fun free(h: Held?) {
+        if (h == null) return
+        GLES20.glDeleteTextures(h.pictures.size, h.pictures.values.toIntArray(), 0)
+        val b = (h.near + h.far).flatMap { listOf(it.corners, it.index) }.toIntArray(); GLES20.glDeleteBuffers(b.size, b, 0)
+    }
+
+    private fun handheld(cam: Camera) {
+        val s = stand ?: return; val h = held ?: return
+        val close = (full || s.open) && kotlin.math.hypot(cam.x, cam.z - MuseumPlan.TABLE_Z) < 2.6f
+        (if (close) h.near else h.far).forEachIndexed { k, p ->
+            // (The last one is the picture on its screen; it goes with the handheld itself.)
+            val shown = p.look == Look.SOLID
+            if (!shown || home != 0) draw(p, null, cam, s.place(if (shown) 0 else k, h.model, cam), 0f, h.pictures)
         }
     }
 
@@ -142,9 +177,9 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         val b = l.pieces.flatMap { listOf(it.corners, it.index) }.toIntArray(); GLES20.glDeleteBuffers(b.size, b, 0)
     }
 
-    private fun draw(p: Piece, room: Loaded?, cam: Camera, under: FloatArray, floor: Float) {
+    private fun draw(p: Piece, room: Loaded?, cam: Camera, under: FloatArray, floor: Float, own: Map<String, Int>? = null) {
         val place = p.place?.let { Camera.times(under, it) } ?: under
-        val tex = room?.pictures?.get(p.tex) ?: materials[p.tex] ?: return
+        val tex = own?.get(p.tex) ?: room?.pictures?.get(p.tex) ?: materials[p.tex] ?: home.takeIf { it != 0 && p.tex == HandheldModel.HOME } ?: return
         val pr = when (p.look) { Look.METAL -> metal; Look.MODEL -> model; else -> lit }
         GLES20.glUseProgram(pr)
         fun at(n: String) = GLES20.glGetUniformLocation(pr, n).also { }
@@ -160,7 +195,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         GLES20.glUniform1i(u[8], 0)
         if (p.look == Look.MODEL) {
             GLES20.glUniform1i(u[9], 1); GLES20.glUniformMatrix3fv(u[10], 1, false, upright(place), 0)
-            GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, room?.pictures?.get(p.tex + Mesh.FINE) ?: return)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, own?.get(p.tex + Mesh.FINE) ?: room?.pictures?.get(p.tex + Mesh.FINE) ?: return)
         }
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, p.corners); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, p.index)

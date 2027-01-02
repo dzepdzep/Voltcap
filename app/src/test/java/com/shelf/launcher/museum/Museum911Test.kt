@@ -132,10 +132,10 @@ class Museum911Test {
         pad.key(android.view.KeyEvent.KEYCODE_DPAD_UP, false, false) { asked += it }; assertEquals(0f, w.walkY, 0.001f)
         pad.sticks(0f, 0f, 0f, 0f, -1f, 0f, 0f); assertTrue(w.lookX < -0.5f); pad.release()
         // One question per press, Leave on letting go; volume keys stay Android's.
-        listOf(android.view.KeyEvent.KEYCODE_BUTTON_A, android.view.KeyEvent.KEYCODE_BUTTON_R1, android.view.KeyEvent.KEYCODE_BUTTON_X, android.view.KeyEvent.KEYCODE_BUTTON_B).forEach { k ->
+        listOf(android.view.KeyEvent.KEYCODE_BUTTON_A, android.view.KeyEvent.KEYCODE_BUTTON_R1, android.view.KeyEvent.KEYCODE_BUTTON_X, android.view.KeyEvent.KEYCODE_BUTTON_START, android.view.KeyEvent.KEYCODE_BUTTON_B).forEach { k ->
             pad.key(k, true, true) { asked += it }; pad.key(k, true, false) { asked += it }; pad.key(k, false, false) { asked += it }
         }
-        assertEquals(listOf(MuseumAct.LOOK, MuseumAct.NEXT, MuseumAct.MAP, MuseumAct.LEAVE), asked)
+        assertEquals(listOf(MuseumAct.LOOK, MuseumAct.NEXT, MuseumAct.MAP, MuseumAct.MENU, MuseumAct.LEAVE), asked)
         assertTrue(!pad.key(android.view.KeyEvent.KEYCODE_VOLUME_UP, true, true) { asked += it })
     }
 

@@ -34,7 +34,7 @@ class MuseumPage911RoboTest {
     private val on = mutableStateOf(true)
     private val done = ArrayList<String>()
 
-    @Before fun clean() { MuseumPlace.walk = null; Features.museumList.value = false; Features.museumThird.value = false }
+    @Before fun clean() { MuseumPlace.walk = null; Features.museumList.value = false; Features.museumThird.value = false; Features.museumHeld.value = ""; Features.museumColours.value = "" }
     @After fun back() { clean() }
 
     private fun game(i: Int) = Game(name = "Game $i", platform = "SNES", hue = 0, sourceType = SourceType.ROM, romPath = "/roms/$i.sfc", raGameId = i)
@@ -174,5 +174,47 @@ class MuseumPage911RoboTest {
         org.robolectric.Shadows.shadowOf(am).setMemoryClass(256)
         ram(16); assertTrue(!com.shelf.launcher.device.MemoryBudget.littleRam(c))
         ram(4); assertTrue(com.shelf.launcher.device.MemoryBudget.littleRam(c))
+    }
+
+    private fun shot(name: String) { val out = System.getenv("VOLTCAP_MUSEUM") ?: return; val v = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888); compose.runOnUiThread { v.draw(android.graphics.Canvas(b)) }
+        java.io.File("build/museum958").apply { mkdirs() }.let { d -> java.io.File(d, "$name.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }; assertTrue(out.isNotEmpty()) }
+
+    /** 958 (owner, 2 Jan 2027: back to the home screen "also via like pressing start and simply pressing go back"). */
+    @Test fun startIsTheSmallMenuWithTheWayBackFirst() {
+        open()
+        press(KeyEvent.KEYCODE_BUTTON_START); assertTrue(lit(), lit().startsWith("Go back")); shot("menu")
+        press(KeyEvent.KEYCODE_BUTTON_START); assertTrue("Start again closes it", on.value && !sees("Go back"))
+        press(KeyEvent.KEYCODE_BUTTON_START); press(KeyEvent.KEYCODE_BUTTON_B); assertTrue("B too, and you stay", on.value && !sees("Go back"))
+        press(KeyEvent.KEYCODE_BUTTON_START); press(KeyEvent.KEYCODE_DPAD_CENTER); assertEquals(listOf("left"), done)
+    }
+
+    @Test fun startWorksInThePlainListToo() {
+        Features.museumList.value = true; open()
+        press(KeyEvent.KEYCODE_BUTTON_START); assertTrue(lit(), lit().startsWith("Go back")); assertTrue("no table without the rooms", !sees("Yours, in the entrance hall"))
+        press(KeyEvent.KEYCODE_DPAD_CENTER); assertEquals(listOf("left"), done)
+    }
+
+    /** 958 (owner: "only the user owned console should be there", with a way to change its colour): yours in the middle, and picking it up is the way back. */
+    @Test fun pickingUpYourHandheldGoesBack() {
+        Features.museumHeld.value = "THOR" // (this test's own device is none of them)
+        open()
+        press(KeyEvent.KEYCODE_BUTTON_START); press(KeyEvent.KEYCODE_DPAD_DOWN, 10); assertTrue(lit(), lit().startsWith("AYN Thor")); press(KeyEvent.KEYCODE_DPAD_CENTER, 150)
+        assertTrue("before the table", sees("AYN Thor") && sees("Rainbow")); assertTrue(lit(), lit().startsWith("Pick it up")); shot("table")
+        press(KeyEvent.KEYCODE_DPAD_RIGHT, 10); assertTrue("the next colour", sees("Black")); press(KeyEvent.KEYCODE_DPAD_LEFT, 10); assertTrue(sees("Rainbow")); press(KeyEvent.KEYCODE_DPAD_LEFT, 10); assertTrue("the first one stays", sees("Rainbow"))
+        press(KeyEvent.KEYCODE_BUTTON_R1, 10); press(KeyEvent.KEYCODE_DPAD_DOWN, 10); assertTrue(sees("White")); assertEquals("THOR=thor/white", Features.museumColours.value)
+        press(KeyEvent.KEYCODE_BUTTON_B); assertTrue("B steps back, not out", on.value && !sees("Pick it up:"))
+        assertTrue("the table says what it is for", sees("Pick it up to go back")); press(KeyEvent.KEYCODE_BUTTON_A); assertTrue(lit(), lit().startsWith("Pick it up")); assertTrue(sees("White"))
+        press(KeyEvent.KEYCODE_DPAD_CENTER, 4); assertTrue("on its way: no second press, no way out", !sees("Step back")); press(KeyEvent.KEYCODE_BUTTON_B, 4); assertTrue(on.value && done.isEmpty())
+        frames(140); assertEquals(listOf("left"), done)
+        compose.runOnUiThread { on.value = true }; frames(30); assertEquals("back in by the door", 2.8f, MuseumPlace.walk!!.z, 0.05f)
+    }
+
+    @Test fun anotherMakeHasNoTableUntilYouPickOne() {
+        open()
+        press(KeyEvent.KEYCODE_BUTTON_START); assertTrue(!sees("Yours, in the entrance hall")); press(KeyEvent.KEYCODE_DPAD_DOWN, 10); press(KeyEvent.KEYCODE_DPAD_DOWN, 10); press(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue("the look page says so", sees("isn't in the museum yet")); shot("look")
+        Features.museumHeld.value = "CLASSIC"; frames(20); assertTrue(sees("Colour: Classic 6")); shot("look2")
+        press(KeyEvent.KEYCODE_BUTTON_B); press(KeyEvent.KEYCODE_BUTTON_START); assertTrue(sees("Retroid Pocket Classic"))
     }
 }

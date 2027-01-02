@@ -16,7 +16,7 @@ object MuseumPack {
     fun materials(style: MuseumStyle, full: Boolean): Map<String, Bitmap> =
         listOf("plain", "wall", style.floorTex, "gold", "silver", "navy", "ink", "shade", "glass", "voltface", "leaf", "beam").distinct().mapNotNull { n -> MuseumArt.material(n, full)?.let { n to it } }.toMap()
 
-    fun room(plan: MuseumPlan, room: Room, style: MuseumStyle, full: Boolean, volt: Boolean, nothing: Pair<String, List<String>>, covers: Map<String, Cover>, standing: Map<String, Standing> = emptyMap()): RoomPack {
+    fun room(plan: MuseumPlan, room: Room, style: MuseumStyle, full: Boolean, volt: Boolean, nothing: Pair<String, List<String>>, covers: Map<String, Cover>, standing: Map<String, Standing> = emptyMap(), /** 958: the wood of the handhelds' table. */ table: Bitmap? = null): RoomPack {
         val pics = HashMap<String, Bitmap>()
         val hung = room.slots.map { s ->
             val c = covers[s.exhibit.key]
@@ -45,6 +45,8 @@ object MuseumPack {
                 ), style.letters, soft, full
             )
             pics["wall:left"] = left
+            plan.held?.let { h -> pics["handheld"] = MuseumArt.sign(h.full, "Pick it up to go back to Voltcap", if (style == MuseumStyle.MARBLE) 0xFF4A4438 else style.letters, full, h = 256) }
+            table?.let { pics[Sculpt.TABLE] = it }
             if (exhibits.none { it.kind == RoomKind.CONSOLES }) pics["wall:west"] = MuseumArt.wallText("Here opens", "Your Consoles", listOf("As soon as there are games in Voltcap, their consoles hang behind this wall."), style.letters, soft, full)
             if (exhibits.none { it.kind == RoomKind.PLAYED || it.kind == RoomKind.FINISHED }) pics["wall:east"] = MuseumArt.wallText("Here opens", "Most Played", listOf("Play a game for an hour, or finish one, and a room opens behind this wall."), style.letters, soft, full)
             pics["wall:right"] = MuseumArt.wallText(
@@ -52,7 +54,7 @@ object MuseumPack {
                 listOf("Walk with the left stick, look around with the right one.", "L1 and R1 take you from picture to picture, X shows the map."), style.letters, soft, full
             )
         }
-        return RoomPack(room.id, MuseumRooms(plan, style, full, volt).build(room, hung), pics)
+        return RoomPack(room.id, MuseumRooms(plan, style, full, volt).build(room, hung).filter { it.tex != Sculpt.TABLE || table != null }, pics)
     }
 
     fun mastered(n: Int) = if (n == 1) "1 game mastered" else "$n games mastered"

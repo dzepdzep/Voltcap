@@ -58,7 +58,7 @@ class MuseumShot911RoboTest {
 
     @Test fun roomsAreWhole() {
         val n = System.getenv("VOLTCAP_MUSEUM_GAMES")?.toInt() ?: 11
-        val ex = shown(n) + wings(); val plan = MuseumPlan.of(ex)
+        val ex = shown(n) + wings(); val plan = MuseumPlan.of(ex, Handheld.values().first { it.name == (System.getenv("VOLTCAP_HELD") ?: "THOR") })
         val out = System.getenv("VOLTCAP_MUSEUM")?.let { File("build/museum911").apply { mkdirs() } }
         val covers = ex.mapIndexed { i, e -> e.key to if (i % 7 == 4) Cover(Bitmap.createScaledBitmap(cover(i), 96, 96, true), true) else Cover(cover(i), false) }.toMap().filterKeys { it != "ra:4" } + consoles
         // 957 (owner, 2 Jan 2027: "instead of those basic trophies something more fitting"): the mastered game itself under the glass.
@@ -69,7 +69,7 @@ class MuseumShot911RoboTest {
         assertTrue("every mastery has its case and its side", stands.values.all { it.case != null && it.spine != null })
         for (style in MuseumStyle.values()) for (full in listOf(true, false)) {
             if (out == null && (style != MuseumStyle.MIDNIGHT || full)) continue
-            val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, "" to emptyList(), covers, stands) }
+            val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, "" to emptyList(), covers, stands, Sculpt.table(app.assets)[Sculpt.TABLE]) }
             val mats = MuseumPack.materials(style, full)
             packs.forEach { p -> p.meshes.forEach { m -> assertTrue("${m.tex} has no picture", m.tex in p.pictures || m.tex in mats) } }
             assertEquals(ex.size, packs.sumOf { p -> p.pictures.keys.count { it.startsWith("plaque:") } })
@@ -97,7 +97,7 @@ class MuseumShot911RoboTest {
             return """{"look":"${m.look}","tex":"${m.tex}","f":"$f"${m.place?.let { ",\"place\":[${it.joinToString()}]" } ?: ""}}"""
         }
         val q = { s: String -> org.json.JSONObject.quote(s) }
-        val views = StringBuilder()
+        val views = StringBuilder(); val more = ArrayList<String>()
         fun view(name: String, aspect: Float, set: MuseumWalk.() -> Unit) {
             val w = MuseumWalk(plan); w.set()
             val c = Camera.of(w, aspect)
@@ -108,6 +108,19 @@ class MuseumShot911RoboTest {
         fun MuseumWalk.go(steps: Int) { repeat(steps) { step(1f / 60f) } }
         view("enter", 1.778f) { }
         view("enter43", 1.333f) { }
+        // 958: your handheld on its table: from the door, before it, picked up half way, and its screen at the eyes.
+        val assets = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().assets; val look = System.getenv("VOLTCAP_COLOUR")?.toIntOrNull() ?: 0
+        fun table(name: String, aspect: Float, way: Float, w: MuseumWalk) {
+            val cam = Camera.of(w, aspect); val s = HandheldStand(); val p = Handhelds.read(plan.held!!.colours[look], assets, 1024, aspect) ?: return
+            s.open = w.lowTo > 0f; repeat(90) { s.step(1f / 60f) }; s.taken = way > 0f; while (s.way < way) s.step(1f / 60f)
+            val ms = p.model.near.mapIndexed { k, m -> mesh(Mesh(m.look, m.tex, m.corners, m.index, s.place(if (m.look == Look.SOLID) 0 else k, p.model, cam))) }
+            val at = packs.size + more.size; more += "{\"meshes\":[${ms.joinToString()}],\"pics\":{${(p.pictures.entries.map { e -> e.key to e.value } + (HandheldModel.HOME to cover(1))).joinToString { q(it.first) + ":\"" + pic(it.second) + "\"" }}}}"
+            views.append(""",{"name":"$name","aspect":$aspect,"see":[${cam.see.joinToString()}],"look":[${cam.look.joinToString()}],"eye":[${cam.x},${cam.y},${cam.z}],"rooms":[${(cam.rooms(plan, 0) + at).joinToString()}],"me":null}""")
+        }
+        if (full && dir.name != "EMPTY_full") {
+            fun at(low: Float) = MuseumWalk(plan).apply { goTo(plan.table!!, true); lowTo = low; go(90) }
+table("hands-door", 1.778f, 0f, MuseumWalk(plan)); table("hands", 1.778f, 0f, at(1f)); table("hands43", 1.333f, 0f, at(1f)); table("hands-half", 1.778f, 0.5f, at(1f)); table("hands-most", 1.778f, 0.85f, at(1f)); table("hands-there", 1.778f, 1f, at(1f))
+        }
         view("back", 1.778f) { drag(2.9f, 0f); go(1) }
         view("left", 1.778f) { walkY = 1f; go(75); walkY = 0f; go(30); drag(-1.57f, 0f); go(1) }
         view("right", 1.778f) { walkY = 1f; go(75); walkY = 0f; go(30); drag(1.57f, 0f); go(1) }
@@ -136,7 +149,7 @@ class MuseumShot911RoboTest {
         File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},"modelV":${q(MuseumShaders.MODEL_V)},"modelF":${q(MuseumShaders.MODEL_F)},
 "fog":[${MuseumShaders.FOG_NEAR},${MuseumShaders.FOG_FAR}],"mist":[${style.fog.r},${style.fog.g},${style.fog.b}],"mirror":${if (full) style.mirror else 0f},
 "mats":{${mats.entries.joinToString { "\"${it.key}\":\"${pic(it.value)}\"" }}},"walker":[${MuseumPack.walker()[1].joinToString { mesh(it) }}],
-"rooms":[${packs.joinToString { p -> "{\"meshes\":[${p.meshes.joinToString { mesh(it) }}],\"pics\":{${p.pictures.entries.joinToString { q(it.key) + ":\"" + pic(it.value) + "\"" }}}}" }}],"views":[$views]}""")
+"rooms":[${(packs.map { p -> "{\"meshes\":[${p.meshes.joinToString { mesh(it) }}],\"pics\":{${p.pictures.entries.joinToString { q(it.key) + ":\"" + pic(it.value) + "\"" }}}}" } + more).joinToString()}],"views":[$views]}""")
         println("MUSEUM ${dir.name}: " + packs.joinToString { p -> "room ${p.room}: ${p.meshes.sumOf { it.index.size / 3 }} triangles, ${p.meshes.size} draws, ${p.meshes.sumOf { it.corners.capacity() } / 1024} KB corners, ${p.pictures.values.sumOf { it.byteCount } / 1024} KB pictures" })
     }
 }

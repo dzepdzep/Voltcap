@@ -352,7 +352,7 @@ def wear(looks):
         elif v[0] == 'clear': MATS[k] = (v[2], 0.16, 0, 0.7, 0, 0, 0); COATS[k] = lambda p, n, v=v: inside(p, n, v[1], v[2])
         elif v[0] == 'two': MATS[k] = (v[1], *old[1:]); COATS[k] = lambda p, n, v=v: np.where(p[:, 2:3] > v[3], lin(v[1])[None], lin(v[2])[None])
         else: MATS[k] = (*v, *old[len(v):])
-    if LOOK and LOOK not in looks: raise SystemExit(f'no look {LOOK}')
+    # (Another model's colour: this one stays as it is. build.py stops when the model it builds has no such colour.)
     return lambda name, usual: INKS.get(name, usual)
 
 

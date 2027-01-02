@@ -412,6 +412,7 @@ internal object SettingsIndex {
         E("Volt in the museum", "Achievements", null, "ach_museum", "Volt Museum"),
         E("Look from behind Volt", "Achievements", null, "ach_museum", "Volt Museum"),
         E("Plain list instead of rooms", "Achievements", null, "ach_museum", "Volt Museum"),
+        E("Your handheld and its colour in the museum", "Achievements", null, "ach_museum", "Volt Museum"),
         E("How it is drawn", "Achievements", null, "ach_museum", "Volt Museum"),
         E("On the cards", "Achievements", "Achievements on cards & pop-ups", "On the cards", "On the cards"),
         E("Shimmer look", "Achievements", "Achievements on cards & pop-ups", "On the cards", "On the cards"),

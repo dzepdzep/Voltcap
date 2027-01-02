@@ -26,7 +26,9 @@ class MuseumLoader(
     private val picture: suspend (Exhibit, near: Boolean) -> Cover?,
     private val send: (Any) -> Unit,
     /** 957: what stands under the glass beside a mastery; [near] as above. */
-    private val standing: suspend (Exhibit, near: Boolean) -> Standing? = { _, _ -> null }
+    private val standing: suspend (Exhibit, near: Boolean) -> Standing? = { _, _ -> null },
+    /** 958: the wood of the handhelds' table. */
+    private val table: Bitmap? = null
 ) {
     /** Room to: made with everything (false = seen from far off only, through two doors: small pictures). */
     private val have = HashMap<Int, Boolean>()
@@ -59,7 +61,7 @@ class MuseumLoader(
 
     private suspend fun make(id: Int, far: Map<String, Cover>? = null, near: Boolean = true) {
         val stands = coroutineScope { plan.rooms[id].slots.map { it.exhibit }.filter { it.kind == RoomKind.MASTERY }.map { e -> async(Dispatchers.Default) { standing(e, near)?.let { e.key to it } } }.awaitAll().filterNotNull().toMap() }
-        val pack = withContext(Dispatchers.Default) { MuseumPack.room(plan, plan.rooms[id], style, full && far == null, volt, nothing, far ?: covers[id].orEmpty(), stands) }
+        val pack = withContext(Dispatchers.Default) { MuseumPack.room(plan, plan.rooms[id], style, full && far == null, volt, nothing, far ?: covers[id].orEmpty(), stands, table) }
         have[id] = far == null
         send(pack)
     }

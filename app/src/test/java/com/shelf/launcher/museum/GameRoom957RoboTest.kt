@@ -106,7 +106,10 @@ class GameRoom957RoboTest {
             val far = if (c.stand) 0.42f else 0.42f + maxOf(c.w, c.h) / 1000f * 0.9f; val name = if (now || Sculpt.of(k, assets) == null) k else "$k-before"
             fun view(n: String, turn: Float, up: Float, r: Float) { val cam = Camera(r * sin(turn) * cos(up), 0.40f + (sc?.h ?: (c.h / 1000f)) * 0.42f + r * sin(up), r * cos(turn) * cos(up), -turn, -up, 46f, 1.5f)
                 views += """{"name":"$n","aspect":1.5,"see":[${cam.see.joinToString()}],"look":[${cam.look.joinToString()}],"eye":[${cam.x},${cam.y},${cam.z}],"rooms":[${rooms.size}],"me":null}""" }
-            val r = sc?.let { maxOf(it.w, it.d * 0.9f, it.h * 1.15f) * 0.95f + 0.16f } ?: far; view(name, 0.25f, 0.50f, r)
+            // (So far away that no corner of it is cut off.)
+            fun fits(turn: Float, up: Float, r: Float): Boolean { val cam = Camera(r * sin(turn) * cos(up), 0.40f + sc!!.h * 0.42f + r * sin(up), r * cos(turn) * cos(up), -turn, -up, 46f, 1.5f)
+                return listOf(-1f, 1f).all { x -> listOf(0f, 1f).all { y -> listOf(-1f, 1f).all { z -> cam.onScreen(x * sc.w / 2, 0.40f + y * sc.h, z * sc.d / 2)?.let { (u, v) -> kotlin.math.abs(u) < 0.95f && kotlin.math.abs(v) < 0.95f } ?: false } } } }
+            val r = if (sc == null) far else generateSequence(0.16f) { it + 0.02f }.first { r -> fits(0.25f, 0.50f, r) && fits(2.7f, 0.5f, r) }; view(name, 0.25f, 0.50f, r)
             if (sc != null) { view("$k-left", -0.75f, 0.42f, r); view("$k-right", 0.95f, 0.38f, r); view("$k-back", 2.7f, 0.5f, r); view("$k-top", 0.05f, 1.2f, r); view("$k-near", 0.1f, 0.42f, r * 0.62f) }
             rooms += "{\"meshes\":[${ms.joinToString()}],\"pics\":{${sc?.pictures(2048)?.entries?.joinToString { q(it.key) + ":\"" + pic(it.value) + "\"" } ?: ""}}}"
         }

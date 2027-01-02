@@ -30,6 +30,10 @@ class MuseumWalk(plan: MuseumPlan) {
     @Volatile var asideTo = 0f
     var aside = 0f; private set
 
+    /** 958: you bow a little to your handheld on its table: [lowTo] is where it goes (0 or 1), [low] where it is. */
+    @Volatile var lowTo = 0f
+    var low = 0f; private set
+
     // The controls, -1..1: forward / sideways, and turning.
     @Volatile var walkX = 0f
     @Volatile var walkY = 0f
@@ -44,6 +48,7 @@ class MuseumWalk(plan: MuseumPlan) {
     private var vz = 0f
     private var turn = 0f
     private var tilt = 0f
+    private var against = 0f
 
     private class Glide(val px: FloatArray, val pz: FloatArray, val len: FloatArray, val yaw0: Float, val yaw1: Float, val pitch0: Float, val pitch1: Float, val time: Float) { var t = 0f }
     @Volatile private var glide: Glide? = null
@@ -73,15 +78,26 @@ class MuseumWalk(plan: MuseumPlan) {
         glideTo = s
         val from = plan.roomAt(x, z)?.id ?: 0
         val door = plan.between(from, s.room)
-        if (at || (from != s.room && door == null)) { put(s.standX to s.standZ, s.yaw); return }
+        if (at || (from != s.room && door == null)) { put(s.standX to s.standZ, s.yaw); if (s === plan.table) pitch = BOWED; return }
         val px = arrayListOf(x); val pz = arrayListOf(z)
         if (from != s.room) door?.at(0f, MuseumPlan.WALL / 2)?.let { px += it.first; pz += it.second }
         px += s.standX; pz += s.standZ
+        // (958: round the table in the middle, never through it.)
+        for (k in px.lastIndex downTo 1) round(px[k - 1], pz[k - 1], px[k], pz[k]).let { v -> px.addAll(k, v.map { it.first }); pz.addAll(k, v.map { it.second }) }
         val len = FloatArray(px.size)
         for (i in 1 until px.size) len[i] = len[i - 1] + hypot(px[i] - px[i - 1], pz[i] - pz[i - 1])
         val to = yaw + wrap(s.yaw - yaw)
-        glide = Glide(px.toFloatArray(), pz.toFloatArray(), len, yaw, to, pitch, 0f, (0.55f + len.last() * 0.16f).coerceAtMost(2.4f))
+        glide = Glide(px.toFloatArray(), pz.toFloatArray(), len, yaw, to, pitch, if (s === plan.table) BOWED else 0f, (0.55f + len.last() * 0.16f).coerceAtMost(2.4f))
         vx = 0f; vz = 0f
+    }
+
+    /** Where to go round the table on the way from one place to another: past its two corners on the nearer side; empty = it isn't in the way. */
+    private fun round(ax: Float, az: Float, bx: Float, bz: Float): List<Pair<Float, Float>> {
+        if (plan.table == null) return emptyList()
+        val r = MuseumPlan.TABLE.grown(RADIUS * 0.8f)
+        if ((0..60).none { val t = it / 60f; r.has(ax + (bx - ax) * t, az + (bz - az) * t) }) return emptyList()
+        val x = ax + (bx - ax) * (if (abs(bz - az) > 0.01f) ((r.cz - az) / (bz - az)).coerceIn(0f, 1f) else 0.5f); val side = if (x < 0f) r.x0 - 0.12f else r.x1 + 0.12f
+        return listOf(side to r.z1, side to r.z0).let { if (bz > az) it.reversed() else it }
     }
 
     /** 917: walks to a place on the floor (a tap on it), as far as nothing is in the way; you keep looking where you look. False = there is nowhere to go. */
@@ -101,6 +117,8 @@ class MuseumWalk(plan: MuseumPlan) {
     fun facing(): Slot? {
         val room = plan.roomAt(x, z) ?: return null
         val fx = sin(yaw); val fz = -cos(yaw)
+        // (958: the table with the handhelds, from nearer than a picture on the wall: it isn't one of the exhibits.)
+        if (room.id == 0) plan.table?.let { t -> val dx = t.x - x; val dz = t.z - z; val d = hypot(dx, dz); if (z > t.z && d in 0.3f..2.1f && (dx * fx + dz * fz) / d > 0.8f) return t }
         var best: Slot? = null; var score = 0.62f
         for (s in room.slots) {
             val dx = s.x - x; val dz = s.z - z
@@ -113,7 +131,7 @@ class MuseumWalk(plan: MuseumPlan) {
     }
 
     /** Are you right before [s], where its plaque is read? (From behind Volt it is too far away.) */
-    fun near(s: Slot?): Boolean = s != null && !third && hypot(x - s.standX, z - s.standZ) < 0.7f
+    fun near(s: Slot?): Boolean = s != null && !third && s !== plan.table && hypot(x - s.standX, z - s.standZ) < 0.7f
 
     /** The next / previous exhibit from the one you're at (or the nearest). */
     fun neighbour(d: Int): Slot? {
@@ -134,6 +152,8 @@ class MuseumWalk(plan: MuseumPlan) {
         behind = if (turning) behind + (b - behind) * (1f - exp(-d * 7f)) else b
         val shifting = abs(aside - asideTo) > 0.002f
         aside = if (shifting) aside + (asideTo - aside) * (1f - exp(-d * 9f)) else asideTo
+        val bowing = abs(low - lowTo) > 0.002f
+        low = if (bowing) low + (lowTo - low) * (1f - exp(-d * 6f)) else lowTo
         val (dy, dp) = synchronized(this) { (dragYaw to dragPitch).also { dragYaw = 0f; dragPitch = 0f } }
         // (Worn sticks never rest at 0: what the dead spot swallows neither stops a glide nor asks for pictures.)
         val pushing = abs(curve(walkX)) + abs(curve(walkY)) + abs(curve(lookX)) + abs(curve(lookY)) > 0f
@@ -177,9 +197,13 @@ class MuseumWalk(plan: MuseumPlan) {
             val nx = x + vx * d / parts; if (free(nx, z)) x = nx else vx = 0f
             val nz = z + vz * d / parts; if (free(x, nz)) z = nz else vz = 0f
         }
+        // (958: keep walking against the table in the middle and you go round it, as anyone would, on the nearer side.)
+        val stuck = plan.table != null && abs(wz) > 1.2f && z == oz && abs(x) < MuseumPlan.TABLE_W / 2 + RADIUS && abs(z - MuseumPlan.TABLE_Z) < 1f
+        against = if (stuck) against + d else 0f
+        if (against > 0.35f) { val side = (if (x < 0f) -1.7f else 1.7f) * d; if (free(x + side, z)) { x += side } }
         speed = if (d > 0f) hypot(x - ox, z - oz) / d else 0f
         face(x - ox, z - oz, d)
-        return turning || shifting || pushing || speed > 0.001f || abs(turn) + abs(tilt) > 0f || dy != 0f || dp != 0f
+        return turning || shifting || bowing || pushing || speed > 0.001f || abs(turn) + abs(tilt) > 0f || dy != 0f || dp != 0f
     }
 
     private fun face(dx: Float, dz: Float, d: Float) {
@@ -201,6 +225,9 @@ class MuseumWalk(plan: MuseumPlan) {
     companion object {
         const val RADIUS = 0.36f
         const val EYE = 1.62f
+        /** 958: how far you bow to the table with the handhelds. */
+        const val BOW = 0.26f
+        const val BOWED = -0.47f
 
         fun wrap(a: Float): Float { var r = a % (2 * PI).toFloat(); if (r > PI) r -= (2 * PI).toFloat(); if (r < -PI) r += (2 * PI).toFloat(); return r }
 

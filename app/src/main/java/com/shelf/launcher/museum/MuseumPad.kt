@@ -4,7 +4,7 @@ import android.view.KeyEvent
 import kotlin.math.abs
 
 /** What a button in the museum asks for. */
-enum class MuseumAct { LOOK, BEFORE, NEXT, MAP, VIEW, LEAVE }
+enum class MuseumAct { LOOK, BEFORE, NEXT, MAP, VIEW, LEAVE, /** 958: Start: the small menu with the way back to Voltcap. */ MENU }
 
 /**
  * 911: the controller while you walk: left stick (or the D-pad) walks, the right stick looks around, a trigger held walks faster. Only sets
@@ -32,7 +32,8 @@ class MuseumPad(private val walk: MuseumWalk) {
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE -> MuseumAct.LOOK
             KeyEvent.KEYCODE_BUTTON_L1 -> MuseumAct.BEFORE
             KeyEvent.KEYCODE_BUTTON_R1 -> MuseumAct.NEXT
-            KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> MuseumAct.MAP
+            KeyEvent.KEYCODE_BUTTON_X -> MuseumAct.MAP
+            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_MENU -> MuseumAct.MENU
             KeyEvent.KEYCODE_BUTTON_Y -> MuseumAct.VIEW
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> MuseumAct.LEAVE
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,

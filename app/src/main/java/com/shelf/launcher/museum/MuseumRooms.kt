@@ -114,6 +114,8 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             val f = room.floor
             out += Spot(MuseumPlan.VOLT_X, h - 0.3f, MuseumPlan.VOLT_Z + 1.4f, MuseumPlan.VOLT_X, 0.8f, MuseumPlan.VOLT_Z, style.lamp, style.power, 28f, 20f)
             out += Spot(MuseumPlan.DESK_X, h - 0.3f, MuseumPlan.VOLT_Z + 1.4f, MuseumPlan.DESK_X, 0.7f, MuseumPlan.VOLT_Z, style.lamp, style.power * 0.8f, 30f, 22f)
+            // (958: on the table with the handhelds.)
+            if (plan.held != null) out += Spot(0f, h - 0.3f, MuseumPlan.TABLE_Z + 1.5f, 0f, 0.8f, MuseumPlan.TABLE_Z, style.lamp, style.power * 0.9f, 32f, 24f)
             out += Spot(0f, h - 0.3f, 1.2f, 0f, 0f, 0.6f, style.lamp, style.power * 0.55f, 46f, 40f)
             // (955: on the side walls' words, or beside the way into a wing and on its name.)
             listOf(f.x0 to 1f, f.x1 to -1f).forEach { (x, n) ->
@@ -368,6 +370,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         Shapes.lathe(gold, vx, 0f, z, floatArrayOf(0.545f, 0.40f, 0.555f, 0.415f, 0.545f, 0.43f), 40) { _, _, _, nx, ny, nz -> RoomLight.way(nx, ny, nz, 1f) }
         if (volt) voltBody(book, vx, 0.52f, z, 1.15f) else trophy(book, vx, 0.52f, z, 0.95f, light, along = true)
         desk(book, light, MuseumPlan.DESK_X, z)
+        if (plan.held != null) table(book, light)
         listOf(-4.55f, 4.55f).forEach { x -> listOf(-3.55f, 3.55f).forEach { pz -> plant(book, light, x, pz) } }
         // The big closed doors you came in by.
         val zz = f.z1
@@ -379,6 +382,19 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             Shapes.rod(gold, listOf(floatArrayOf(s * 0.10f, 1.75f, zz - 0.17f), floatArrayOf(s * 0.101f, 1.4f, zz - 0.18f), floatArrayOf(s * 0.10f, 1.05f, zz - 0.17f)), 0.02f, 8) { nx, ny, nz -> RoomLight.way(nx, ny, nz, 1f) }
         }
         shiny(gold, light, -1.52f, 0f, zz - 0.09f, -1.45f, 3.37f, zz); shiny(gold, light, 1.45f, 0f, zz - 0.09f, 1.52f, 3.37f, zz); shiny(gold, light, -1.45f, 3.3f, zz - 0.09f, 1.45f, 3.37f, zz)
+    }
+
+    /** 958: the table in the middle with your real handheld on it (it is drawn on its own: [HandheldStand]). */
+    private fun table(book: MeshBook, light: RoomLight) {
+        val t = MuseumPlan.TABLE; val solid = book.of(Look.SOLID, "plain"); val gold = book.of(Look.METAL, "gold"); val h = MuseumPlan.TABLE_H
+        val body = if (style == MuseumStyle.MARBLE) Rgb(0.93f, 0.91f, 0.86f) else if (style == MuseumStyle.WOOD) Rgb(0.34f, 0.24f, 0.16f) else style.trim * 1.9f
+        val top = if (style == MuseumStyle.MARBLE) Rgb(0.46f, 0.33f, 0.22f) else Rgb(0.52f, 0.37f, 0.25f)
+        shade(book, t.cx, t.cz, 0.88f, 0.62f)
+        box(solid, light, t.x0 + 0.10f, 0f, t.z0 + 0.08f, t.x1 - 0.10f, 0.08f, t.z1 - 0.08f, style.trim * 0.8f, step = 0.3f)
+        box(solid, light, t.x0 + 0.06f, 0.08f, t.z0 + 0.05f, t.x1 - 0.06f, h - 0.06f, t.z1 - 0.05f, body, step = 0.2f)
+        shiny(gold, light, t.x0 + 0.05f, h - 0.075f, t.z0 + 0.04f, t.x1 - 0.05f, h - 0.055f, t.z1 - 0.04f)
+        Shapes.slab(book.of(Look.SOLID, if (style == MuseumStyle.MARBLE) "plain" else Sculpt.TABLE), t.x0, h - 0.055f, t.z0, t.x1, h, t.z1, 0.012f) { x, y, z, nx, ny, nz -> light.at(x, y, z, nx, ny, nz, if (style == MuseumStyle.MARBLE) top else Rgb(1f, 1f, 1f), false) }
+        letters(book, "handheld", t.cx, 0.56f, t.z1 - 0.038f, 0f, 1f, 0.94f, 0.235f)
     }
 
     /** A cone of light in the air from a lamp towards its picture. */

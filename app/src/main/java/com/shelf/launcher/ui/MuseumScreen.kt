@@ -82,6 +82,10 @@ import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.museum.Camera
 import com.shelf.launcher.museum.Exhibit
+import com.shelf.launcher.museum.Handheld
+import com.shelf.launcher.museum.HandheldColour
+import com.shelf.launcher.museum.HandheldStand
+import com.shelf.launcher.museum.Handhelds
 import com.shelf.launcher.museum.MuseumAct
 import com.shelf.launcher.museum.MuseumContent
 import com.shelf.launcher.museum.MuseumLoader
@@ -99,6 +103,7 @@ import com.shelf.launcher.museum.RoomPack
 import com.shelf.launcher.museum.Slot
 import com.shelf.launcher.ui.theme.Ds
 import com.shelf.launcher.ui.theme.ShelfTheme
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlin.math.hypot
 
@@ -148,6 +153,10 @@ internal sealed interface MuseumSheet {
     class Card(val exhibit: Exhibit, /** opened from the list: B goes back there */ val fromList: Boolean) : MuseumSheet
     /** [tab]: 0 rooms, 1 exhibits, 2 how it looks. */
     data class Guide(val tab: Int) : MuseumSheet
+    /** 958: at the table with your handheld. */
+    data object Yours : MuseumSheet
+    /** 958: Start: the small menu. */
+    data object Menu : MuseumSheet
 }
 
 /** Where you were, for coming back after a game (half an hour, then you come in by the door again). */
@@ -176,7 +185,7 @@ internal fun MuseumScreen(
 internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumStageFor?, startSheet: MuseumSheet?) {
     com.shelf.launcher.Breadcrumbs.mark("MuseumPage")
     val sounds = LocalUiSounds.current
-    val plan = remember(show.exhibits.map { Triple(it.key, it.at, it.amount) }) { MuseumPlan.of(show.exhibits) }
+    val plan = remember(show.exhibits.map { Triple(it.key, it.at, it.amount) }, Features.museumHeld.state.value) { MuseumPlan.of(show.exhibits, Handheld.mine(Features.museumHeld.value, Handhelds.device)) }
     val walk = remember {
         val old = MuseumPlace.walk?.takeIf { android.os.SystemClock.elapsedRealtime() - MuseumPlace.leftAt < 30 * 60_000L }
         (old ?: MuseumWalk(plan)).also { MuseumPlace.walk = it }
@@ -195,8 +204,13 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     var sheet by remember { mutableStateOf(startSheet) }
     var hints by remember { mutableStateOf(true) }
     val wake = remember { arrayOf({}) }
+    // 958 (owner: "only the user owned console should be there"): your own handheld in the middle.
+    val stand = remember { HandheldStand() }
+    var taken by remember { mutableStateOf(false) }
+    stand.open = sheet is MuseumSheet.Yours
+    walk.lowTo = if (sheet is MuseumSheet.Yours) 1f else 0f
     val volt = Features.museumVolt.state.value
-    walk.third = volt && Features.museumThird.state.value
+    walk.third = volt && Features.museumThird.state.value && sheet !is MuseumSheet.Yours
     LaunchedEffect(walk.third) { wake[0]() }
 
     fun open(s: MuseumSheet?) { if (s != null && sheet == null) sounds?.play(UiSound.OPEN); pad.release(); sheet = s }
@@ -205,14 +219,24 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
         sounds?.play(UiSound.BACK)
         val s = sheet
         when {
+            taken -> {}
             s is MuseumSheet.Card && (s.fromList || listNow()) -> sheet = MuseumSheet.Guide(1)
+            s is MuseumSheet.Menu -> open(null)
             listNow() || s == null -> leave()
             else -> open(null)
         }
     }
+    fun toTable() { planNow.table?.let { walk.goTo(it); open(MuseumSheet.Yours); wake[0]() } }
+    fun paint(c: HandheldColour) { val h = planNow.held ?: return; val kept = Features.museumColours.value; if (!taken && c != Handheld.colour(h, kept)) { sounds?.play(UiSound.MOVE); Features.museumColours.value = Handheld.keep(h, c, kept) } }
+    fun nextColour(step: Int) { val h = planNow.held ?: return; h.colours.getOrNull(h.colours.indexOf(Handheld.colour(h, Features.museumColours.value)) + step)?.let { paint(it) } }
+    fun pickUp() {
+        if (taken) return
+        sounds?.play(UiSound.SELECT); taken = true; stand.taken = true; wake[0]()
+    }
     fun act(a: MuseumAct) {
         when (a) {
-            MuseumAct.LOOK -> facing?.let { near(it.exhibit, false); open(MuseumSheet.Card(it.exhibit, false)) }
+            MuseumAct.MENU -> open(MuseumSheet.Menu)
+            MuseumAct.LOOK -> if (facing != null && facing === planNow.table) toTable() else facing?.let { near(it.exhibit, false); open(MuseumSheet.Card(it.exhibit, false)) }
             MuseumAct.BEFORE, MuseumAct.NEXT -> walk.neighbour(if (a == MuseumAct.NEXT) 1 else -1)?.let { sounds?.play(UiSound.MOVE); walk.goTo(it) }
             MuseumAct.MAP -> open(MuseumSheet.Guide(0))
             MuseumAct.VIEW -> if (Features.museumVolt.state.value) Features.museumThird.toggle()
@@ -222,12 +246,15 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
     }
     LaunchedEffect(Unit) { sounds?.play(UiSound.OPEN) }
     if (TestHooks.museum.intValue > 0) LaunchedEffect(sheet) {
-        android.util.Log.e("VoltcapQA", "museum sheet=" + when (val s = sheet) { is MuseumSheet.Card -> "card"; is MuseumSheet.Guide -> "guide${s.tab}"; null -> "none" } + " exhibits=${show.exhibits.size} list=$asList")
+        android.util.Log.e("VoltcapQA", "museum sheet=" + when (val s = sheet) { is MuseumSheet.Card -> "card"; is MuseumSheet.Guide -> "guide${s.tab}"; MuseumSheet.Yours -> "handheld"; MuseumSheet.Menu -> "menu"; null -> "none" } + " exhibits=${show.exhibits.size} list=$asList")
     }
     // The first lines about the buttons go once you have found your way.
     LaunchedEffect(Unit) { snapshotFlow { room to facing }.collect { if (room > 0 && facing != null) { kotlinx.coroutines.delay(9_000); hints = false } } }
-    DisposableEffect(Unit) { onDispose { pad.release(); walk.asideTo = 0f; MuseumPlace.leftAt = android.os.SystemClock.elapsedRealtime() } }
-    MuseumInput(walking = sheet == null && !asList, pad = pad, wake = { wake[0]() }, onBack = { back() }, onAct = { act(it) }, onTab = { step ->
+    DisposableEffect(Unit) { onDispose { pad.release(); walk.asideTo = 0f; MuseumPlace.leftAt = android.os.SystemClock.elapsedRealtime(); walk.lowTo = 0f } }
+    // (Should the drawing not answer: you are back all the same.)
+    if (taken) LaunchedEffect(Unit) { kotlinx.coroutines.delay((HandheldStand.TAKE * 1000).toLong() + 900L); walk.enter(); leave() }
+    MuseumInput(walking = sheet == null && !asList, pad = pad, wake = { wake[0]() }, onBack = { back() }, onAct = { act(it) }, onMenu = { if (sheet is MuseumSheet.Menu) back() else if (!taken) open(MuseumSheet.Menu) }, onTab = { step ->
+        if (sheet is MuseumSheet.Yours) nextColour(step)
         val g = sheet ?: if (asList) MuseumSheet.Guide(1) else null
         if (g is MuseumSheet.Guide) sheet = MuseumSheet.Guide(if (asList) (if (g.tab == 2) 1 else 2) else (g.tab + step).mod(3))
     })
@@ -240,10 +267,11 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
             walk.asideTo = if (sheet is MuseumSheet.Card) share * 0.92f else 0f
             LaunchedEffect(sheet) { wake[0]() }
             val at = { r: Int, s: Slot?, n: Boolean -> room = r; facing = s; close = n }
-            if (stage != null) stage(walk, at) else OnceWindowShows { MuseumStage(show, plan, walk, wake, at, { broken = true }) }
+            if (stage != null) stage(walk, at) else OnceWindowShows { MuseumStage(show, plan, walk, wake, at, { broken = true }, stand) { walk.enter(); leave() } }
             if (sheet == null) {
                 MuseumTouch(walk, pad, { wake[0]() }) { u, v, aspect ->
                     val r = plan.roomAt(walk.x, walk.z)
+                    if (r?.id == 0 && plan.table != null && Camera.of(walk, aspect).table(u, v)) { toTable(); return@MuseumTouch }
                     val s = r?.let { Camera.of(walk, aspect).pick(it, u, v) }
                     if (s != null) { if (s === facing) act(MuseumAct.LOOK) else { walk.goTo(s); wake[0]() } }
                     // (917: a tap on the floor walks there.)
@@ -251,9 +279,15 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
                 }
                 MuseumHud(plan, room, facing, close, hints, volt, ::act)
             }
+            if (sheet is MuseumSheet.Yours) {
+                plan.held?.let { h -> HandheldTable(
+                    h, Handheld.colour(h, Features.museumColours.state.value), taken, onStep = ::nextColour, onColour = ::paint, onTake = ::pickUp, onBack = ::back,
+                    onTap = { u, v, aspect -> if (stand.model?.let { HandheldStand.under(Camera.of(walk, aspect), it, u, v) } == true) pickUp() }
+                ) }
+            }
         }
-        val s = sheet ?: if (asList) MuseumSheet.Guide(1) else null
-        if (s != null) Box(
+        val s = (sheet ?: if (asList) MuseumSheet.Guide(1) else null).let { if (it is MuseumSheet.Menu && asList) MuseumSheet.Guide(1) else it }
+        if (s is MuseumSheet.Card || s is MuseumSheet.Guide) Box(
             Modifier.align(Alignment.CenterEnd).fillMaxHeight().then(if (asList) Modifier.fillMaxWidth() else Modifier.width((maxWidth * share).coerceAtMost(520.dp)))
                 .background(ShelfTheme.colors.surface)
         ) {
@@ -264,13 +298,16 @@ internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumSt
                     onRoom = { walk.jump(it); open(null); wake[0]() },
                     onExhibit = { near(it, true); sheet = MuseumSheet.Card(it, true) }, onBack = ::back
                 )
+                else -> {}
             }
         }
+        if (sheet is MuseumSheet.Menu) MuseumMenu(!asList, plan.held, onLeave = { leave() }, onHandheld = { toTable() }, onMap = { sheet = if (asList) null else MuseumSheet.Guide(0) }, onLook = { sheet = MuseumSheet.Guide(2) }, onBack = ::back)
     }
 }
 
 /** (Its own class: inside an object made on the spot, a call to the page's own `at` would have called itself for ever.) */
-internal class MuseumTold(private val onAt: (Int, Slot?, Boolean) -> Unit, private val onReady: () -> Unit, private val onLost: () -> Unit, private val onBroken: (String) -> Unit) : MuseumNews {
+internal class MuseumTold(private val onAt: (Int, Slot?, Boolean) -> Unit, private val onReady: () -> Unit, private val onLost: () -> Unit, private val onBroken: (String) -> Unit, private val onPicked: () -> Unit = {}) : MuseumNews {
+    override fun picked() = onPicked()
     override fun at(room: Int, facing: Slot?, near: Boolean) = onAt(room, facing, near)
     override fun ready() = onReady()
     override fun lost() = onLost()
@@ -300,7 +337,7 @@ internal fun museumFull(context: android.content.Context): Boolean =
 
 /** The drawn rooms: one surface, made anew when what it is made of changes; asleep while nothing moves or another page is in front. */
 @Composable
-private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wake: Array<() -> Unit>, onAt: (Int, Slot?, Boolean) -> Unit, onBroken: () -> Unit) {
+private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wake: Array<() -> Unit>, onAt: (Int, Slot?, Boolean) -> Unit, onBroken: () -> Unit, stand: HandheldStand, onPicked: () -> Unit) {
     val context = LocalContext.current
     val style = Features.museumStyle.state.value
     val volt = Features.museumVolt.state.value
@@ -313,11 +350,12 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
     var lost by remember { mutableIntStateOf(0) }
     val at by rememberUpdatedState(onAt)
     val broke by rememberUpdatedState(onBroken)
+    val picked by rememberUpdatedState(onPicked)
     key(style, volt, full, quality) {
         var ready by remember { mutableStateOf(false) }
         var here by remember { mutableIntStateOf(plan.roomAt(walk.x, walk.z)?.id ?: 0) }
         val renderer = remember {
-            MuseumRenderer(walk, style, full, volt, MuseumTold({ r, s, n -> here = r; at(r, s, n) }, { ready = true }, { lost++ }, { why -> com.shelf.launcher.Breadcrumbs.mark("museum: $why"); broke() }))
+            MuseumRenderer(walk, style, full, volt, MuseumTold({ r, s, n -> here = r; at(r, s, n) }, { ready = true }, { lost++ }, { why -> com.shelf.launcher.Breadcrumbs.mark("museum: $why"); broke() }, { picked() }), stand)
         }
         val surface = remember { MuseumSurface(context, renderer, full, quality == Features.MuseumQuality.AUTO) }
         DisposableEffect(surface) { wake[0] = surface::wake; onDispose { wake[0] = {} } }
@@ -332,7 +370,17 @@ private fun MuseumStage(show: MuseumShow, plan: MuseumPlan, walk: MuseumWalk, wa
                 @Suppress("UNCHECKED_CAST")
                 when (m) { is RoomPack -> renderer.room(m); is Set<*> -> renderer.drop(m as Set<Int>); is Map<*, *> -> renderer.materials(m as Map<String, android.graphics.Bitmap>) }
                 surface.wake()
-            }, { e, near -> MuseumCases.standing(context, e, MuseumCases.side(context, e.game, gameDisplayName(e.title), e.game?.platform ?: MuseumCases.platformOf(e.console) ?: e.console, near)) }).run(snapshotFlow { here })
+            }, { e, near -> MuseumCases.standing(context, e, MuseumCases.side(context, e.game, gameDisplayName(e.title), e.game?.platform ?: MuseumCases.platformOf(e.console) ?: e.console, near)) }, com.shelf.launcher.museum.Sculpt.table(context.assets)[com.shelf.launcher.museum.Sculpt.TABLE]).run(snapshotFlow { here })
+        }
+        // 958: your handheld in the colour you gave it: there while you are in the entrance hall or next door. A new colour comes in one picture, the old one stays until then.
+        LaunchedEffect(plan, lost) {
+            val h = plan.held ?: run { renderer.handheldAway(); return@LaunchedEffect }
+            val home = homePicture(context.findActivity()); home?.let { renderer.home(it); surface.wake() }
+            val wide = home?.let { it.width.toFloat() / it.height }; var have: HandheldColour? = null
+            snapshotFlow { (here == 0 || 0 in plan.next(here)) to Handheld.colour(h, Features.museumColours.state.value) }.collectLatest { (close, c) ->
+                if (!close) { if (have != null) { have = null; renderer.handheldAway() }; return@collectLatest }
+                if (have != c) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Handhelds.read(c, context.assets, if (full) 2048 else 1024, wide) }?.let { stand.model = it.model; renderer.handheld(it); have = c; surface.wake() }
+            }
         }
         if (TestHooks.museum.intValue > 0) LaunchedEffect(renderer) {
             // QA: a line every two seconds; `drawn` must not grow while nothing moves.
@@ -353,12 +401,13 @@ private fun ink(style: MuseumStyle) = if (style.fog.r > 0.5f) Color(0xFF2B2417) 
 
 /** The controller, taken where the page's own window gets it. On a card or the guide only B stays here; the rest moves through the buttons. */
 @Composable
-private fun MuseumInput(walking: Boolean, pad: MuseumPad, wake: () -> Unit, onBack: () -> Unit, onAct: (MuseumAct) -> Unit, onTab: (Int) -> Unit) {
+private fun MuseumInput(walking: Boolean, pad: MuseumPad, wake: () -> Unit, onBack: () -> Unit, onAct: (MuseumAct) -> Unit, onMenu: () -> Unit, onTab: (Int) -> Unit) {
     val view = LocalView.current
     val walks by rememberUpdatedState(walking)
     val back by rememberUpdatedState(onBack)
     val act by rememberUpdatedState(onAct)
     val turn by rememberUpdatedState(onTab)
+    val menu by rememberUpdatedState(onMenu)
     val front = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(front) { if (!front) pad.release() }
     DisposableEffect(view, pad) {
@@ -374,6 +423,8 @@ private fun MuseumInput(walking: Boolean, pad: MuseumPad, wake: () -> Unit, onBa
                     if (down) { if (event.repeatCount == 0) began = event.keyCode } else if (began == event.keyCode && !event.isCanceled) { began = 0; back() }
                     return true
                 }
+                // (958: Start is the small menu everywhere in the museum, with the way back first.)
+                if (event.keyCode == KeyEvent.KEYCODE_BUTTON_START || event.keyCode == KeyEvent.KEYCODE_MENU) { if (down && event.repeatCount == 0) menu(); return true }
                 if (walks) {
                     KeyInput.lastWasKey = true
                     val took = pad.key(event.keyCode, down, event.repeatCount == 0) { act(it) }
@@ -458,7 +509,16 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, close: Boolean
         }
         // (In the corner, and only its button right before a picture: its plaque says the name and the day, and this stood on it.)
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            facing?.let { s ->
+            if (facing != null && facing === plan.table) Row(
+                Modifier.widthIn(max = 460.dp).clip(uiRounded(18.dp)).background(back).fingerOnly().shelfClickable(uiRounded(18.dp)) { act(MuseumAct.LOOK) }.padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                GlyphPill("A"); Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f, fill = false)) {
+                    FullText(plan.held?.full.orEmpty(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, reserve = false)
+                    FullText("Pick it up to go back to Voltcap", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, reserve = false)
+                }
+            } else facing?.let { s ->
                 Row(
                     Modifier.widthIn(max = 460.dp).clip(uiRounded(18.dp)).background(back).fingerOnly()
                         .shelfClickable(uiRounded(18.dp)) { act(MuseumAct.LOOK) }.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -475,7 +535,7 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, close: Boolean
             }
             // (920: not right before a picture, as its name: it stood on the plaque's last line - AYN Thor, qa-918.)
             if (hints && !close) {
-                val keys = listOf("L" to "Walk", "R" to "Look around", "L1 R1" to "Next exhibit", "X" to "Map") + (if (volt) listOf("Y" to "From behind") else emptyList()) + listOf("B" to "Leave")
+                val keys = listOf("L" to "Walk", "R" to "Look around", "L1 R1" to "Next exhibit", "X" to "Map") + (if (volt) listOf("Y" to "From behind") else emptyList()) + listOf("Start" to "Menu", "B" to "Leave")
                 Box(Modifier.align(Alignment.CenterHorizontally).clip(uiRounded(16.dp)).background(back).padding(horizontal = 12.dp, vertical = 6.dp)) { MuseumKeys(keys) }
             }
         }
@@ -673,6 +733,7 @@ internal fun MuseumLook(first: Boolean = false) {
             Box(if (first && i == 0) Modifier.initialFocus() else Modifier) { RadioLine(s.label, Features.museumStyle.state.value == s, s.line) { Features.museumStyle.value = s } }
         }
     }
+    YourHandheldCard()
     ShelfCard {
         SwitchRow(Icons.Filled.EmojiEmotions, "Volt in the museum", "On its stand in the entrance hall, and as you when you look from behind", Features.museumVolt.state.value, { Features.museumVolt.value = it })
         Spacer(Modifier.height(8.dp))

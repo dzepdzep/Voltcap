@@ -12,10 +12,10 @@ class Rect(val x0: Float, val z0: Float, val x1: Float, val z1: Float) {
 }
 
 /** Where an exhibit hangs: the middle of its picture on the wall and which way it looks ([nx], [nz] into the room). */
-class Slot(val exhibit: Exhibit, val room: Int, val x: Float, val z: Float, val nx: Float, val nz: Float) {
+class Slot(val exhibit: Exhibit, val room: Int, val x: Float, val z: Float, val nx: Float, val nz: Float, private val off: Float = MuseumPlan.STAND) {
     /** The spot to stand on and the way to look at it. */
-    val standX get() = x + nx * MuseumPlan.STAND
-    val standZ get() = z + nz * MuseumPlan.STAND
+    val standX get() = x + nx * off
+    val standZ get() = z + nz * off
     val yaw: Float get() = atan2(-nx, nz)
     /** The plinth with its trophy stands to the right of the picture (seen from the front). */
     val sideX get() = x + nx * 0.36f + nz * MuseumPlan.PLINTH_OFF
@@ -65,8 +65,11 @@ class Room(
  * 911: the museum's rooms, worked out from what there is to show. Rooms are modules of the same kind: more masteries make more rooms, never
  * a bigger one, so what has to be in memory stays the same.
  */
-class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
+class MuseumPlan(val rooms: List<Room>, val doors: List<Door>, /** 958: the handheld on the table in the entrance hall: yours; null = there is no table. */ val held: Handheld? = null) {
     val slots: List<Slot> = rooms.flatMap { it.slots }
+
+    /** 958: before your handheld in the middle of the entrance hall (not an exhibit: L1 / R1 don't stop there, and no list counts it). */
+    val table: Slot? = held?.let { Slot(Exhibit("handheld", it.full, "", 0L, 0, 0, null, null, RoomKind.ENTRANCE, "Pick it up to go back"), 0, 0f, TABLE_Z, 0f, 1f, 0.8f) }
 
     fun roomAt(x: Float, z: Float): Room? = rooms.firstOrNull { it.floor.has(x, z) } ?: rooms.minByOrNull { r -> maxOf(maxOf(r.floor.z0 - z, z - r.floor.z1), maxOf(r.floor.x0 - x, x - r.floor.x1)) }
 
@@ -93,15 +96,21 @@ class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
         const val VOLT_X = -2.75f
         const val VOLT_Z = -1.9f
         const val DESK_X = 2.75f
+        /** 958: the table with your handheld: in the middle, between Volt and the desk, clear of the ways to the sides. */
+        const val TABLE_Z = -1.15f
+        const val TABLE_W = 1.1f
+        const val TABLE_D = 0.56f
+        const val TABLE_H = 0.94f
+        val TABLE = Rect(-TABLE_W / 2, TABLE_Z - TABLE_D / 2, TABLE_W / 2, TABLE_Z + TABLE_D / 2)
         /** Bays on each side of a room. */
         const val BAYS = 4
         const val PER_ROOM = BAYS * 2
 
-        fun of(exhibits: List<Exhibit>): MuseumPlan {
+        fun of(exhibits: List<Exhibit>, held: Handheld? = null): MuseumPlan {
             val rooms = ArrayList<Room>()
             val doors = ArrayList<Door>()
             val hall = Rect(-5.2f, -4.2f, 5.2f, 4.2f)
-            rooms += Room(0, RoomKind.ENTRANCE, "Entrance hall", hall, 4.8f, emptyList(), listOf(Rect(VOLT_X - 0.62f, VOLT_Z - 0.62f, VOLT_X + 0.62f, VOLT_Z + 0.62f), Rect(DESK_X - 1.0f, VOLT_Z - 0.34f, DESK_X + 1.0f, VOLT_Z + 0.34f)) +
+            rooms += Room(0, RoomKind.ENTRANCE, "Entrance hall", hall, 4.8f, emptyList(), listOf(Rect(VOLT_X - 0.62f, VOLT_Z - 0.62f, VOLT_X + 0.62f, VOLT_Z + 0.62f), Rect(DESK_X - 1.0f, VOLT_Z - 0.34f, DESK_X + 1.0f, VOLT_Z + 0.34f)) + listOfNotNull(TABLE.takeIf { held != null }) +
                 listOf(-4.55f, 4.55f).flatMap { x -> listOf(-3.55f, 3.55f).map { z -> Rect(x - 0.32f, z - 0.32f, x + 0.32f, z + 0.32f) } }, null)
             // The halls of mastery to the north, always: what you did with every achievement is the museum's heart.
             row(exhibits.filter { it.kind == RoomKind.MASTERY }.chunked(PER_ROOM).ifEmpty { listOf(emptyList()) }.map { RoomKind.MASTERY to it }, hall.z0, null, rooms, doors)
@@ -109,7 +118,7 @@ class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
             fun wing(vararg kinds: RoomKind) = kinds.flatMap { k -> exhibits.filter { it.kind == k }.chunked(PER_ROOM).map { k to it } }
             row(wing(RoomKind.PLAYED, RoomKind.FINISHED), hall.z0, Turn.EAST, rooms, doors)
             row(wing(RoomKind.CONSOLES), hall.z0, Turn.WEST, rooms, doors)
-            return MuseumPlan(rooms, doors)
+            return MuseumPlan(rooms, doors, held)
         }
 
         /** Rooms one behind the other, the first one's door in the entrance hall. */

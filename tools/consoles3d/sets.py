@@ -4,6 +4,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path
 import numpy as np, kit, scene
 blend, bake, out = sys.argv[1:4]; f = os.path.join(out, 'sets.json'); all_ = json.load(open(f)) if os.path.exists(f) else {}
 R = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]]); S = np.diag([0.001, 0.001, 0.001, 1.0])
+SCREEN = {'thor': 'upper', 'flip2': 'screen', 'portal': 'glass', 'android': 'screen', 'rpc': 'screen', 'rpc4': 'screen', 'nova': 'screen', 'kpa': 'screen'}
 for key in sys.argv[4:]:
     d = np.load(os.path.join(bake, key + '_raw.npz')); V = d['V']; part = d['part']; names = [str(n) for n in d['names']]; scene.stage(blend, key, light_=True); L = scene.LAST; places = []; P = []; TT = []; at = 0
     for i, n in enumerate(names):
@@ -21,6 +22,14 @@ for key in sys.argv[4:]:
         to = np.array([-0.42 + ((i % 6 + 0.5) / 6 - 0.5) * 0.62, 0.86 - ((i // 6 + 0.5) / 4 - 0.5) * 0.3, 0.38 - ((i // 6 + 0.5) / 4 - 0.5) * 0.42]) - O; B += sc.run(O, to.astype(np.float32), dists=np.ones(n * n, np.float32), query='OCCLUDED') >= 0
     sh = 1 - (1 - A / K) ** 1.15 * (1 - 0.42 * B / 24); sh = ndimage.gaussian_filter(sh.reshape(n, n), 0.8); fade = np.clip((w_ / 2 - np.maximum(np.abs(X), np.abs(Z))) / 0.05, 0, 1); im = np.zeros((n, n, 4), np.uint8); im[..., 3] = np.clip(sh * fade * 235, 0, 255); Image.fromarray(im).save(os.path.join(out, key + '_s.webp'), lossless=True, exact=True); e['shadow'] = round(float(w_), 4)
     if L['wire']: p, r, mt = L['wire']; w = (R[:3, :3] @ (np.asarray(p) / 1000).T).T - mid; e['wire'] = [round(float(a), 4) for a in w.ravel()]; e['thick'] = r / 1000; e['colour'] = kit.MATS[mt][0]
+    # A handheld's screen, in its first piece's own metres: middle, right, up, width, height. (The museum shows Voltcap on it, and you go back through it.)
+    if key in SCREEN:
+        r = scene.load(blend, names[0], True, 'screen'); o = next(o for o in r.children if o.name.split('.')[0].endswith('_' + SCREEN[key])); q = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', q)
+        q = (d['frames'][0] @ np.array(o.matrix_basis) @ np.c_[q.reshape(-1, 3), np.ones(len(q) // 3)].T).T[:, :3]; own = V[part == 0]; c = (own.max(0) + own.min(0)) / 2; c[2] = 0; q = (R[:3, :3] @ ((q - c) / 1000).T).T
+        n = np.linalg.svd(q - q.mean(0), full_matrices=False)[2][2]; n = n * np.sign(n[1] * 0.5 + n[2]); right = np.array([1.0, 0, 0]); up = np.cross(n, right); a, b, out_ = q @ right, q @ up, q @ n
+        m = right * (a.max() + a.min()) / 2 + up * (b.max() + b.min()) / 2 + n * out_.max(); e['screen'] = [round(float(x), 5) for x in (*m, *right, *up, np.ptp(a), np.ptp(b))]; print(key, 'screen', e['screen'])
+    looks = sorted(x[len(key) + 1:-7] for x in os.listdir(out) if x.startswith(key + '_') and x.endswith('_a.webp') and x != key + '_a.webp')
+    if looks: e['looks'] = looks
     all_[key] = e; print(key, e['size'], len(names), 'pieces', 'wired' if 'wire' in e else '')
 import fcntl
 with open(os.path.join(bake, 'sets.lock'), 'w') as lock:                # (two of these may run side by side: each puts in its own sets only)

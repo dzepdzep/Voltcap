@@ -15,6 +15,8 @@ def frame(n):
 nor = d['nor']; ok = known & (np.linalg.norm(nor, axis=2) > 0.5); nor = nor / np.maximum(np.linalg.norm(nor, axis=2), 1e-6)[..., None]
 n0 = room(flat); n1 = room(nor); t, b = frame(n0); up = np.maximum((n1 * n0).sum(-1), 0.15)
 du = np.where(ok, (n1 * t).sum(-1) / up, 0); dv = np.where(ok, (n1 * b).sum(-1) / up, 0); l = np.maximum(np.hypot(du, dv) / RANGE, 1); du /= l; dv /= l
+# (Flat is exactly flat: next to nothing would only give the picture's compression something to make squares of on the glass.)
+q_ = np.hypot(du, dv) < 0.010; du[q_] = 0; dv[q_] = 0
 LOOK = os.environ.get('LOOK', ''); new = np.load(os.path.join(src, key + '_look.npz')) if LOOK else d
 base = new['base']; base = base + 0.021 * np.exp(-base / 0.035); kind = new['kind']; light = d['light']
 metal = kind[..., 1:2]; glow = kind[..., 2:3]; shade = np.clip(d['shade'], 0, 1)

@@ -11,14 +11,16 @@ import java.nio.ByteOrder
  * docs/claude/museum/consoles3d.md). assets/museum/consoles3d: [key].vcm the shapes (near and far version), pictures with the light, the fine surface and the shadow on the table, and sets.json:
  * how the pieces stand on the table and how the lead runs. Real size, with the real signs.
  */
-class Sculpt private constructor(val key: String, private val parts: List<Part>, private val places: List<FloatArray>, val w: Float, val h: Float, val d: Float, private val wire: FloatArray?, private val thick: Float, private val shadow: Float, private val assets: AssetManager) {
+class Sculpt private constructor(val key: String, private val parts: List<Part>, private val places: List<FloatArray>, val w: Float, val h: Float, val d: Float, private val wire: FloatArray?, private val thick: Float, private val shadow: Float, private val assets: AssetManager,
+    /** Its colour when it isn't the one it was sculpted in, and for a handheld where its screen is. */ private val look: String? = null, private val screen: FloatArray? = null) {
     private class Part(val far: Boolean, val piece: Int, val corners: ByteBuffer, val index: ShortArray, val w: Float, val h: Float, val d: Float)
 
-    val tex get() = "c3d:$key"
+    val tex = "c3d:$key" + (look?.let { "/$it" } ?: "")
     fun triangles(far: Boolean) = parts.filter { it.far == far }.sumOf { it.index.size / 3 }
 
     private fun picture(f: String, side: Int): Bitmap {
-        val path = "$DIR/${key}_$f.webp"; val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        // (Another colour has its own paint and its own shine; the shape of the surface is the same.)
+        val path = "$DIR/$key" + (if (look != null && (f == "a" || f == "g")) "_$look" else "") + "_$f.webp"; val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         assets.open(path).use { BitmapFactory.decodeStream(it, null, o) }
         var n = 1; while (o.outWidth / n > side) n *= 2
         return assets.open(path).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = n; inScaled = false }) } ?: error(path)
@@ -55,6 +57,13 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
             Shapes.rod(book.of(Look.SOLID, "plain"), pts, thick, if (far) 5 else 8) { _, ny, _ -> light.at(x, y, z, 0f, ny, 0.3f, Rgb(0.045f, 0.045f, 0.05f), false) } }
     }
 
+    /** 958: a handheld for the stand in the entrance hall, near and far; [home] = how wide the picture for its screen is to its height (null: the screen stays dark). */
+    fun handheld(home: Float?): HandheldModel? {
+        val s = screen ?: return null; val on = home?.let { HandheldModel.shown(s, it) }
+        fun all(far: Boolean) = parts.filter { it.far == far && it.piece < places.size }.sortedBy { it.piece }.map { Mesh(Look.MODEL, tex, it.corners, it.index) } + listOfNotNull(on)
+        return HandheldModel(tex, all(false), all(true), places, w, h, s)
+    }
+
     /** The console alone in miniature, [wide] metres at its widest. */
     fun mini(book: MeshBook, x: Float, y: Float, z: Float, nx: Float, nz: Float, wide: Float, tall: Float) {
         val p = parts.first { it.far && it.piece == 0 }; val k = minOf(wide / maxOf(p.w, p.d), tall / p.h)
@@ -73,8 +82,8 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
         internal fun names(assets: AssetManager): List<String> = runCatching { sets(assets).keys().asSequence().toList() }.getOrDefault(emptyList())
 
         /** Null: this one hasn't been sculpted (yet). */
-        fun of(name: String, assets: AssetManager): Sculpt? = runCatching {
-            val e = sets(assets).optJSONObject(name) ?: return null; fun floats(a: org.json.JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
+        fun of(name: String, assets: AssetManager, look: String? = null): Sculpt? = runCatching {
+            val e = sets(assets).optJSONObject(name) ?: return null; if (look != null && look !in (e.optJSONArray("looks")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList())) return null; fun floats(a: org.json.JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
             val all = assets.open("$DIR/$name.vcm").use { it.readBytes() }; val b = ByteBuffer.wrap(all).order(ByteOrder.LITTLE_ENDIAN)
             check(b.int == 0x324D4356) { "not a model" }; b.short; val n = b.short.toInt()
             // (Each column as the steps from one corner to the next, all low bytes before all high ones: pack.py.)
@@ -88,7 +97,7 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
                 out.position(0); Part(far, piece, out, ShortArray(index) { t[it].toShort() }, s[0], s[1], s[2])
             }
             val size = floats(e.getJSONArray("size")); val pl = e.getJSONArray("places")
-            Sculpt(name, parts, List(pl.length()) { floats(pl.getJSONArray(it)) }, size[0], size[1], size[2], e.optJSONArray("wire")?.let { floats(it) }, e.optDouble("thick", 0.0).toFloat(), e.optDouble("shadow", 0.5).toFloat(), assets)
+            Sculpt(name, parts, List(pl.length()) { floats(pl.getJSONArray(it)) }, size[0], size[1], size[2], e.optJSONArray("wire")?.let { floats(it) }, e.optDouble("thick", 0.0).toFloat(), e.optDouble("shadow", 0.5).toFloat(), assets, look, e.optJSONArray("screen")?.let { floats(it) })
         }.getOrNull()
     }
 }

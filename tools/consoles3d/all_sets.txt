@@ -1,0 +1,60 @@
+thor thor:console | black white purple
+flip2 flip2:console | black us ice
+portal portal:hand portal:stand | black white
+rpc rpc:hand rpc:stand | sg
+nova nova:hand nova:stand | black gc crystal watermelon purple ice
+kpa kpa:hand kpa:stand | coral grey peach ice
+rpc4 rpc:four rpc:stand | retro berry yellow teal kiwi purple
+android odin2:hand odin2:stand | black white blue purple
+pc ibmpc:console ibmpc:keys ibmpc:plug
+ps3 ps3:console dualshock3:pad
+psx psx:console psx:pad psx:plug
+ps5 ps5:console dualsense:pad
+dreamcast dreamcast:console dreamcast:pad dreamcast:plug
+ps2 ps2:console ps2:pad ps2:plug
+ps2_slim ps2_slim:console ps2:pad ps2:plug
+ps3_slim ps3_slim:console dualshock3:pad
+ps4 ps4:console ps4:pad
+xboxseries_s series_s:console series_s:pad
+xboxseries_x series_x:console series_x:pad
+xboxone xboxone:console xboxone:pad
+xbox360 xbox360:console xbox360:pad
+nes nes:console nes:pad nes:plug
+famicom famicom:console famicom:pad nin:grommet
+snes snes:console snes:pad snes:plug
+snesna snesna:console snesna:pad snes:plug
+n64 n64:console n64:pad n64:plug
+gamecube gamecube:console gamecube:pad gamecube:plug
+wii wii:console wii:pad
+wiiu wiiu:console wiiu:pad
+switch switch:console switch:pad
+gameboy gameboy:hand gameboy:stand
+gbc gbc:hand gbc:stand
+gba gba:hand gba:stand
+nds nds:console nds:stylus
+3ds n3ds:console n3ds:stylus
+switch2 switch2:console switch2:pad
+virtualboy virtualboy:console virtualboy:pad
+genesis genesis:console genesis:pad genesis:plug
+sega32x sega32x:console genesis:pad genesis:plug
+segacd segacd:console genesis:pad genesis:plug
+saturn saturn:console saturn:pad saturn:plug
+gamegear gamegear:hand gamegear:stand
+mastersystem mastersystem:console mastersystem:pad mastersystem:plug
+atari2600 atari2600:console atari2600:pad atari2600:plug
+atari5200 atari5200:console atari5200:pad atari5200:plug
+atari7800 atari7800:console atari7800:pad atari2600:plug
+jaguar jaguar:console jaguar:pad jaguar:plug
+lynx lynx:hand lynx:stand
+pcengine pcengine:console pcengine:pad pcengine:plug
+neogeo neogeo:console neogeo:pad neogeo:plug
+ngp ngp:hand ngp:stand
+ngpc ngp:color ngp:stand
+wonderswan wonderswan:hand wonderswan:stand
+wonderswancolor wonderswan:color wonderswan:stand
+colecovision colecovision:console colecovision:pad
+intellivision intellivision:console intellivision:pad
+3do threedo:console threedo:pad threedo:plug
+xbox xbox:console duke:pad duke:plug
+psp psp:pad psp:stand
+psvita psvita:hand psvita:stand
