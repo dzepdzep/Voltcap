@@ -187,6 +187,7 @@ internal open class PresetHome848RoboTest {
                 s.value = fill(s.value, a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)); settle(); settle()
                 hardwareShot(view!!); settle()
                 val d = view!!.resources.displayMetrics.density
+                val seen = ArrayList<Pair<String, androidx.compose.ui.geometry.Rect>>()
                 File(dir, "${size}_${p.id}${look.joinToString("") { "_$it" }}_free.txt").printWriter().use { w ->
                     fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
                         val c = n.config; val b = n.boundsInRoot
@@ -194,9 +195,20 @@ internal open class PresetHome848RoboTest {
                             ?: c.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString(" ")
                             ?: if (c.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) "press" else null
                         if (what != null && b.width > 0 && b.height > 0) w.println("%.1f %.1f %.1f %.1f %s".format(java.util.Locale.US, b.left / d, b.top / d, b.right / d, b.bottom / d, what.replace('\n', ' ')))
+                        if (what != null && b.width > 0 && b.height > 0) seen += what to androidx.compose.ui.geometry.Rect(b.left / d, b.top / d, b.right / d, b.bottom / d)
                         n.children.forEach(::walk)
                     }
-                    compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
+                    compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().take(1).forEach(::walk)
+                }
+                // (952: the places the layout's own parts would get, over its own words and keys: clash.txt.)
+                val sw = view!!.width / d; val sh = view!!.height / d
+                if (p.layout != com.shelf.launcher.data.HomeLayout.CLASSIC && p.layout != com.shelf.launcher.data.HomeLayout.TILES) {
+                    val sets = listOf(p.parts.filter { it.auto }.map { it.part }) + HomePartsQuick.list.map { listOf(it.first) }
+                    for (set in sets) for ((part, at) in PartSpots.place(p.layout ?: continue, set, sw, sh)) for ((what, r) in seen) {
+                        if (r.width * r.height > (if (what == "press") 0.06f else 0.3f) * sw * sh) continue
+                        val x = r.intersect(at.room)
+                        if (x.width > 2f && x.height > 2f) File(dir, "clash.txt").appendText("$size ${p.id} ${p.layout} ${set.size} $part ${at.room.left.toInt()},${at.room.top.toInt()},${at.room.right.toInt()},${at.room.bottom.toInt()} over '$what' ${r.left.toInt()},${r.top.toInt()},${r.right.toInt()},${r.bottom.toInt()}\n")
+                    }
                 }
                 java.io.FileOutputStream(File(dir, "${size}_${p.id}${look.joinToString("") { "_$it" }}_free.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
                 continue
@@ -325,6 +337,10 @@ internal class PresetHome848bRoboTest : PresetHome848RoboTest() { override val s
 /** 940: the same at the Thor's main screen (960 x 540 dp). */
 @Config(qualifiers = "w960dp-h540dp-land-hdpi", shadows = [AllFiles848::class])
 internal class PresetHome848cRoboTest : PresetHome848RoboTest() { override val size = "thor" }
+
+/** 952: the same at the KONKR's 3:2 screen (640 x 427 dp). */
+@Config(qualifiers = "w640dp-h427dp-land-hdpi", shadows = [AllFiles848::class])
+internal class PresetHome848dRoboTest : PresetHome848RoboTest() { override val size = "konkr" }
 
 /** The options a ROM really has (gameWindowOptions), for the pictures. */
 private val REAL_OPTIONS = listOf(WinOption("Add to favorites") {}, WinOption("Game settings", "Sync, second screen, artwork, look — for this game") {},

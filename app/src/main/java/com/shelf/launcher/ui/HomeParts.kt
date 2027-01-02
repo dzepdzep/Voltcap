@@ -223,9 +223,11 @@ internal fun centredRoomPx(room: Float, text: Float, left: Float, right: Float, 
  * Update 204: where the Category name part starts on [layout] (fractions of the free room across and down, as
  * MovableWidget takes them) — a spot that layout leaves free, so it overlaps nothing until you move it.
  */
-internal fun categoryPartSpot(layout: HomeLayout, low: Boolean = false): Pair<Float, Float> = when (layout) {
+internal fun categoryPartSpot(layout: HomeLayout, low: Boolean = false, threeTwo: Boolean = false): Pair<Float, Float> = when (layout) {
+    // (952, D1052: on a small 3:2 screen the name lay over "Time played" of its row with a menu: a little lower, under the facts.)
     // (894, D908, the largest text on a low screen: Spotlight has no free band left, the name lay over the game's - bottom right, beside the keys.)
-    HomeLayout.SPOT -> if (low) 1f to 1f else 0f to (if (com.shelf.launcher.data.Features.spotTilesAt.state.value == com.shelf.launcher.data.Features.SpotSide.BOTTOM) 0.25f else 0.75f)
+    HomeLayout.SPOT -> if (low) 1f to 1f else if (threeTwo && com.shelf.launcher.data.Features.spotLook.state.value == com.shelf.launcher.data.Features.SpotLook.ROW_MENU) 0f to 0.85f
+        else 0f to (if (com.shelf.launcher.data.Features.spotTilesAt.state.value == com.shelf.launcher.data.Features.SpotSide.BOTTOM) 0.25f else 0.75f)
     // TV room: over the TV's top-left corner (its games and console sticker are down the right).
     HomeLayout.TV -> 0f to 0f
     // Case stacks: above the stage on the left, under the tool strip.

@@ -57,6 +57,11 @@ internal object PartSpots {
     fun of(layout: HomeLayout, w: Float, h: Float, font: Float = 1f, opt: (com.shelf.launcher.data.Features.Pref<*>) -> String = { it.state.value.toString() }): List<Spot> {
         val square = w / h < 1.5f
         val f = com.shelf.launcher.data.Features
+        if (threeTwo(w, h) && font <= BIG) {
+            if (layout == HomeLayout.SPOT && opt(f.spotLook) == com.shelf.launcher.data.Features.SpotLook.ROW_MENU.name) return listOf(Spot(0.20f, 0.775f, 0.985f, 0.985f))
+            if (layout == HomeLayout.BAR && opt(f.barGamesAt) == com.shelf.launcher.data.Features.SpotSide.BOTTOM.name) return listOf(Spot(0.42f, 0.10f, 0.985f, 0.635f))
+            if (layout != HomeLayout.SPOT || opt(f.spotLook) != com.shelf.launcher.data.Features.SpotLook.CINEMA.name) mid[layout]?.let { return it }
+        }
         when (layout) {
             HomeLayout.SPOT -> when (opt(f.spotLook)) {
                 com.shelf.launcher.data.Features.SpotLook.ROW_MENU.name -> return listOf(Spot(0.20f, if (font > BIG && square) 0.715f else 0.70f, 0.985f, 0.98f))
@@ -77,6 +82,9 @@ internal object PartSpots {
      * is smaller. The other layouts leave the same room at every size.
      */
     private const val BIG = 1.12f
+
+    /** 952 (D1052): a small 3:2 screen (GT78 / KONKR, 640 x 427 dp): covers and rows as tall as at 4:3 on a screen hardly higher than a 16:9 one. */
+    internal fun threeTwo(w: Float, h: Float): Boolean = w / h >= 1.48f && w / h < 1.62f && h < 470f
 
     /** 867 (D773): how far (of the width) the Memory card's console name may reach when a part stands beside it. */
     const val MEMCARD_NAME = 0.335f
@@ -183,6 +191,14 @@ internal object PartSpots {
         HomeLayout.CONSOLES to listOf(Spot(0.30f, 0.78f, 0.985f, 0.985f)),
         HomeLayout.COVERDETAILS to listOf(Spot(0.47f, 0.405f, 0.985f, 0.495f)),
         HomeLayout.MEMCARD to listOf(Spot(0.18f, 0.205f, 0.82f, 0.272f, ax = 0.5f))
+    ) }
+
+    /** 952 (D1052): a small 3:2 handheld ([threeTwo]), where the 16:9 places lay over the layout's own words and keys. No entry: as [wide]. */
+    private val mid: Map<HomeLayout, List<Spot>> by lazy { mapOf(
+        HomeLayout.SPOT to listOf(Spot(0.60f, 0.475f, 0.985f, 0.81f)),
+        HomeLayout.CIRCUIT to listOf(Spot(0.35f, 0.70f, 0.7375f, 0.985f, ax = 0.5f)),
+        HomeLayout.CASEFLOW to listOf(Spot(0.02f, 0.655f, 0.375f, 0.83f, ax = 0f, ay = 1f), Spot(0.76f, 0.70f, 0.98f, 0.97f, ay = 1f)),
+        HomeLayout.CARDS to listOf(Spot(0.69f, 0.095f, 0.985f, 0.27f))
     ) }
 
     /** At a 4:3 handheld. */

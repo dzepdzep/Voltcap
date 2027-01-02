@@ -18,7 +18,7 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class HomeParts860Test {
     private lateinit var start: Map<String, String>
-    private val screens = listOf(698f to 393f, 640f to 480f, 853f to 480f, 960f to 540f)
+    private val screens = listOf(698f to 393f, 640f to 480f, 853f to 480f, 960f to 540f, 640f to 427f)
 
     @Before fun fresh() {
         Features.warmUiStores(); start = Features.snapshot().mapValues { it.value.toString() }
@@ -129,5 +129,18 @@ class HomeParts860Test {
         assertTrue("$r", r.top >= 35.9f && r.bottom <= 100.1f)
         PartSpots.rowFree = 36f to 60f
         assertTrue("no room, not over the header", HomePartsQuick.places(HomeLayout.CLASSIC, 698f, 393f, 1f, false).isEmpty())
+    }
+
+    /** 952 (D1052): on a small 3:2 screen (640 x 427 dp) the parts keep off Spotlight's facts and covers, Circuit's Continue, the Bar's play time and the Card binder's card. */
+    @Test fun aSmallThreeTwoScreenHasItsOwnPlaces() {
+        val w = 640f; val h = 427f
+        fun at(l: HomeLayout, part: String, opt: String) = PartSpots.place(l, listOf(part), w, h, spots = PartSpots.of(l, w, h) { opt })[part]!!.room
+        assertTrue(at(HomeLayout.SPOT, HomeWidgets.PLAYER, Features.SpotLook.ROW_MENU.name).top >= 325f)
+        assertTrue(at(HomeLayout.SPOT, HomeWidgets.ACH, "").top >= 198f)
+        assertTrue(at(HomeLayout.CIRCUIT, HomeWidgets.NEWS, "").right <= 474f)
+        assertTrue(at(HomeLayout.BAR, HomeWidgets.CLIP, Features.SpotSide.BOTTOM.name).bottom <= 275f)
+        assertTrue(at(HomeLayout.CARDS, HomeWidgets.PLAYER, "").left >= 434f)
+        // (the other sizes as they were)
+        assertFalse(PartSpots.threeTwo(640f, 480f)); assertFalse(PartSpots.threeTwo(698f, 393f)); assertFalse(PartSpots.threeTwo(960f, 540f)); assertTrue(PartSpots.threeTwo(w, h))
     }
 }

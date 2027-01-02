@@ -365,6 +365,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-140 Update 952, small 3:2 screen (GT78 / KONKR if USB-connected, else Flip 2; LEVEL 1, QA app) - OPEN
+1. Settings > Home > Layouts: the presets "Spotlight · row & menu", "Green board", "Low icon bar" and "Card collector": no part lies over words, keys or the card.
+2. Cardboard box, a console with more than one box: the label is one line at the top, both arrows are whole and turn the box, the first cases' names can be read.
+3. The category page with wide cards: no cut names, the last row whole; with many categories it scrolls as before.
+
 ### HW-139 Update 951, music by D-pad (Thor; LEVEL 1, QA app) - OPEN
 1. With a song playing, tap the small player: the big one opens with Play lit, and A pauses at once.
 2. Second screen, music page: Up from Play lights the timeline. Left and Right move ten seconds, three quick presses move thirty; Down goes back to the keys.

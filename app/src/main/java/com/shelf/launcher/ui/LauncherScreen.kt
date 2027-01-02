@@ -5181,7 +5181,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             id, defaultAlign = Alignment.CenterEnd, defaultPadding = PaddingValues(0.dp),
                             // The logo starts top left (over the art), the rest stacked on the right.
                             // (Update 204: the category name at its layout's free spot, categoryPartSpot.)
-                            defaultFrac = if (part == HomeWidgets.CATEGORY) categoryPartSpot(overlayLayout, low = partScreen.height < if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT) SPOT_LOW else LOW_HOME)
+                            defaultFrac = if (part == HomeWidgets.CATEGORY) categoryPartSpot(overlayLayout, low = partScreen.height < if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT) SPOT_LOW else LOW_HOME,
+                                threeTwo = PartSpots.threeTwo(partScreen.width.value, partScreen.height.value))
                                 else if (part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA) logoPartSpot(overlayLayout)
                                 // (Update 230, #09: Hero carousel with its covers on the right — the stack starts on the
                                 // left, it sat on the cover column.)

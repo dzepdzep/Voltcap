@@ -1,3 +1,11 @@
+# Update 952 - everything at the GT78's size (2 Jan 2027)
+Owner: "Keep fixing and improving in the meantime." All windows, homes, game popups and layout presets drawn at 640x427 (KONKR / GT78, a 3:2 screen) and looked through.
+- **Parts from Edit Home (D1052):** a 3:2 screen got the places measured for 16:9. News, clip or music player lay over Spotlight's facts, Circuit's Continue, the play time of the low icon bar and the big card of the Card binder. It has its own places now. In Spotlight's row with a menu the category's name lay over "Time played" even without parts; it stands under the facts.
+- **Cardboard box (D1051):** without room beside the box its label covered the first cases' names, and the arrow to the next box was pushed out. One line along the top, both arrows beside it.
+- **Category page, wide cards (D1050):** with few categories the cards are higher, so the lower third isn't empty. Many categories: as before.
+- **Second screen (D1049):** a cover that can't be loaded gives way to the drawn one on the "No video yet" / "Not linked yet" pages. The Help window had two Close keys; one is gone.
+- **Files:** `ui/`: PartSpots, HomeParts, LauncherScreen, StyleCardboardBox, CategoryScreen, SecondScreenHome, VoltHelp; `data/PresetParts.kt`. Tests: WideCards952Test (new), BoxAtOnce904RoboTest, HomeParts860Test, PresetHome848RoboTest (640x427, and clash.txt: parts over the layout's own words), Dialogs844RoboTest. Checked: CLOUD RENDER only. **NOT TESTED:** on hardware (HW-140).
+
 # Update 951 - every window by D-pad, random presses through the whole app (2 Jan 2027)
 Owner: "Keep fixing and improving in the meantime." What 950 did for the second screen, now for everything else.
 - **Checked:** every key of every dialog (at 853x480 and 640x427), of all 60 Settings pages, and of every layout's game popup on all four pages can be reached with the D-pad. Only the small player's popup had a fault.

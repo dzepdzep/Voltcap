@@ -14202,6 +14202,50 @@
    "found": "2 Jan 2027, new D-pad walk through every window (Dialogs844RoboTest.theDpadReachesEveryKey)",
    "evidence": "No D-pad target in SeekBar / StageSeekBar",
    "fix": "Left and Right move ten seconds, several quick presses add up, Up and Down leave it."
+  },
+  {
+   "id": "D1049",
+   "title": "Second screen: a cover that can't be loaded leaves an empty half on \"No video yet\" / \"Not linked yet\"",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 952), not on hardware yet",
+   "found": "2 Jan 2027, whole app drawn at 640x427 (CLOUD RENDER)",
+   "evidence": "GameNothingYet draws the link without asking whether it failed",
+   "fix": "A link that failed counts as none: the drawn cover stands there."
+  },
+  {
+   "id": "D1050",
+   "title": "Category page with wide cards: few categories leave the lower third of the screen empty",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 952), not on hardware yet",
+   "found": "2 Jan 2027, whole app drawn at 640x427 (CLOUD RENDER)",
+   "evidence": "8 categories at 640x427: cards end at 300 dp of 427",
+   "fix": "The cards get higher (up to nearly square) until the rows fill the screen; many categories stay 16:10."
+  },
+  {
+   "id": "D1051",
+   "title": "Cardboard box on a small 3:2 / 4:3 screen: the label covers the first cases' names and the next-box arrow is pushed out",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 952), not on hardware yet",
+   "found": "2 Jan 2027, whole app drawn at 640x427 (CLOUD RENDER)",
+   "evidence": "640x427, Super Nintendo Entertainment System, 2 boxes: label 360 x 62 dp over the first row, no second arrow",
+   "fix": "One line along the box's top, console's short name where the full one has no room, both arrows beside it."
+  },
+  {
+   "id": "D1052",
+   "title": "Small 3:2 screen (640x427): Edit Home parts of the presets lie over the layout's own words and keys",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 952), not on hardware yet",
+   "found": "2 Jan 2027, whole app drawn at 640x427 (CLOUD RENDER)",
+   "evidence": "PartSpots took the 16:9 places: Spotlight (facts, covers), Circuit (Continue), Bar with games below (play time), Card binder (card); Spotlight's category name over \"Time played\"",
+   "fix": "Own places for a small 3:2 screen (PartSpots.mid), the category's name lower there. PresetHome848RoboTest writes clash.txt."
   }
  ]
 }

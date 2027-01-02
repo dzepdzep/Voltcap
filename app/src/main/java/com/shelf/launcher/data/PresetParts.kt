@@ -37,7 +37,7 @@ object PresetParts {
         "row_arch" to listOf(logo(0.5f, 0.08f, 0.65f)),
         "row_recede" to listOf(logo(0f, 0.12f)) + free(HomeWidgets.DESC),
         "l_spot" to listOf(ach(1f, 0.72f)),
-        "spot_wide" to listOf(news(1f, 0.72f)),
+        "spot_wide" to listOf(news(1f, 0.76f, 0.72f)), // (952: clear of the name under the wide cover)
         "l_bar" to listOf(ach(1f, 0.45f)),
         "bar_round" to listOf(news(1f, 0.45f)),
         "l_side" to listOf(logo(0.45f, 0.14f, 0.55f), ach(1f, 0.18f)),
