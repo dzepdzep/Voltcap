@@ -11,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.data.DockPosition
 import com.shelf.launcher.ui.RowColumnFit.keepUnderBar
@@ -36,7 +35,7 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w640dp-h400dp-land-mdpi")
 class RowColumnUnderBar716aTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private fun src(rel: String): String =

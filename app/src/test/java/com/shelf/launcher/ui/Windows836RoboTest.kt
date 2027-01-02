@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
@@ -29,7 +28,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w853dp-h480dp-land-hdpi")
 internal class Windows836RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
 
@@ -84,7 +83,7 @@ internal class Windows836RoboTest {
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w853dp-h480dp-land-mdpi")
 internal class WindowsFocus836RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
     private val fresh = Game("Probe Quest", "PS1", 1, SourceType.ROM, romPath = "/r/p.bin")

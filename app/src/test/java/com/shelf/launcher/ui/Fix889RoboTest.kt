@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import com.shelf.launcher.LauncherUiState
@@ -35,7 +34,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h480dp-land-mdpi")
 internal class Fix889RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     @org.junit.Before fun start() { Features.warmUiStores(); TestHooks.previewOnly = true }

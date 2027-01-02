@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.data.CardSize
 import com.shelf.launcher.data.FocusPosition
 import com.shelf.launcher.data.Game
@@ -45,7 +44,7 @@ internal class RowReach821RoboTest(private val screen: String) {
         private const val N = 200
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(object : org.junit.rules.ExternalResource() {
         override fun before() { val (w, h) = screen.split('x'); RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-land-mdpi") }
     }).around(compose)

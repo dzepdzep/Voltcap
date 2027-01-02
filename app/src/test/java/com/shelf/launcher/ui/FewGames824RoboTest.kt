@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -51,7 +50,7 @@ class FewGames824RoboTest(private val layout: HomeLayout, private val n: Int, pr
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} n={1} {2}")
         fun rows(): List<Array<Any>> = RING.flatMap { l -> listOf(2, 3).map { arrayOf<Any>(l, it, "ring") } } + STILL.flatMap { l -> listOf(2, 3).map { arrayOf<Any>(l, it, "still") } }
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @After fun reset() { Features.endlessFill.value = false }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -38,7 +37,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w620dp-h516dp-land-xhdpi", shadows = [AllFiles848::class])
 internal class Fix882RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val game = Game("Star Harbour", "GBA", 1, SourceType.ROM, romPath = "/r/1.rom")
     private val np = NowPlaying("Quiet Orbit", "Harbour Lights", "com.example.music", true, "Low Tide", null, 214_000L, 83_000L, 0L, 1f, true)

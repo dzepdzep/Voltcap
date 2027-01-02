@@ -2,7 +2,6 @@ package com.shelf.launcher.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.HomeLayout
 import com.shelf.launcher.ui.theme.AppTheme
@@ -29,7 +28,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w640dp-h427dp-land-mdpi")
 class BarContrast769aTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     @After fun restore() {

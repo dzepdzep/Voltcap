@@ -1,7 +1,6 @@
 package com.shelf.launcher.ui
 
 import android.os.Looper
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.HomeLayout
@@ -52,7 +51,7 @@ internal object TestApps {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h480dp-land-mdpi")
 internal class NovaWindow819RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private fun frames(n: Int) = repeat(n) {

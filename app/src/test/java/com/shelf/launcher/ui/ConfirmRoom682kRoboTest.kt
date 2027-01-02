@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
@@ -45,7 +44,7 @@ class ConfirmRoom682kRoboTest(private val layout: HomeLayout, private val big: B
         fun cases(): List<Array<Any>> = listOf(HomeLayout.CRATE, HomeLayout.TV).flatMap { l -> listOf(false, true).map { arrayOf<Any>(l, it) } }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var hides = 0
 

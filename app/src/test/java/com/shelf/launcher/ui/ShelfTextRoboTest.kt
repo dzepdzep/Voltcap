@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Game
@@ -60,7 +59,7 @@ class ShelfTextRoboTest(private val layout: HomeLayout, private val title: Strin
         }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     // (v0.6.72 RC, CI 43632198774: 90 nativePages failures on Linux only, all "changed late" / "RECOMPOSED after

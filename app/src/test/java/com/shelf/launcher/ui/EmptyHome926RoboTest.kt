@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
 import com.shelf.launcher.data.AppearanceSettings
@@ -39,7 +38,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w853dp-h480dp-land-mdpi", shadows = [AllFiles848::class])
 internal class EmptyHome926RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun putBack() { TestHooks.statusFake.value = null; EmptyShelf.add = null; EmptyShelf.text = "No games match." }
     private var view: android.view.View? = null

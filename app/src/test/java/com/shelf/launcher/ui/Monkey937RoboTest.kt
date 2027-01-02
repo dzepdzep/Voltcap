@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performTouchInput
@@ -49,7 +48,7 @@ import kotlin.random.Random
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w853dp-h482dp-land-mdpi")
 class Monkey937RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val games = (1..9).map { Game(if (it == 3) "A Very Long Name of a Game That Goes On and On: The Second Part" else "Game number $it", listOf("PS1", "SNES", "N64")[it % 3], 1, SourceType.ROM, romPath = "/r/$it.rom") }
     private var layout by mutableStateOf(HomeLayout.BAR)

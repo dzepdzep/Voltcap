@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -51,7 +50,7 @@ class MotionReview826RoboTest(private val layout: HomeLayout, private val n: Int
             return rows.ifEmpty { listOf(arrayOf<Any>(HomeLayout.CLASSIC, 0, true, 0)) }
         }
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { org.junit.Assume.assumeTrue("review tool: VOLTCAP_MOTION only", n > 0); Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @After fun reset() { GreenCoreNav.page = GreenCoreNav.Page.MENU }

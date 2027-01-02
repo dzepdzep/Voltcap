@@ -5176,7 +5176,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     // (860: no room left for it on this screen - a square one, very large text: not drawn, rather than over something.)
                     val room = part !in autoHere || part in spots
                     if ((hasSomething && room) || HomeEditState.active) androidx.compose.runtime.key(id) {
-                        val w = HomeWidgets.width(id) ?: overlayPartWidth(part)
+                        val w = HomeWidgets.width(id) ?: overlayPartWidth(part, overlayLayout.takeIf { part in spots })
                         MovableWidget(
                             id, defaultAlign = Alignment.CenterEnd, defaultPadding = PaddingValues(0.dp),
                             // The logo starts top left (over the art), the rest stacked on the right.

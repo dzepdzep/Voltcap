@@ -2,7 +2,6 @@ package com.shelf.launcher.ui
 
 import android.view.KeyEvent
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
@@ -23,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w853dp-h480dp-land-hdpi")
 class VoltIqKeys910RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val asked = ArrayList<PlaySuggest.Ask>()
     private val skipped = ArrayList<Set<String>>()

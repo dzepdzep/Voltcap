@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
 @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w853dp-h480dp-land-hdpi")
 internal class PopupRest844RoboTest {
-    private val compose = androidx.compose.ui.test.junit4.createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private fun frames(n: Int) = repeat(n) {

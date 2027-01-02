@@ -3,7 +3,6 @@ package com.shelf.launcher.ui
 import android.os.Looper
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
 import org.junit.After
@@ -22,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h360dp-land-hdpi")
 internal class LookPicture925RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val ctx get() = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
     @After fun putBack() { coil.Coil.reset() }

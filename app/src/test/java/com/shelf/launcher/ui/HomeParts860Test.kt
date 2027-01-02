@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.geometry.Rect
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.HomeLayout
 import com.shelf.launcher.data.LayoutPresets
@@ -142,5 +143,18 @@ class HomeParts860Test {
         assertTrue(at(HomeLayout.CARDS, HomeWidgets.PLAYER, "").left >= 434f)
         // (the other sizes as they were)
         assertFalse(PartSpots.threeTwo(640f, 480f)); assertFalse(PartSpots.threeTwo(698f, 393f)); assertFalse(PartSpots.threeTwo(960f, 540f)); assertTrue(PartSpots.threeTwo(w, h))
+    }
+
+    /** 953 (D1054): Panel dashboard's parts stand in the room its right column leaves, not on its music keys; without that column they have no place of their own. */
+    @Test fun thePanelDashboardsPartsStandInItsGap() {
+        val w = 960f; val h = 540f; val gap = Rect(723f, 157f, 948f, 393f)
+        try {
+            PartSpots.dashFree = gap
+            val at = PartSpots.place(HomeLayout.DASH, listOf(HomeWidgets.AWARD, HomeWidgets.NEWS, HomeWidgets.PROGRESS), w, h, spots = PartSpots.dashSpots(w, h))
+            assertTrue("all three: ${at.keys}", at.size == 3)
+            for (p in at.values) assertTrue("${p.room}", p.room.left >= gap.left - 0.5f && p.room.top >= gap.top - 0.5f && p.room.right <= gap.right + 0.5f && p.room.bottom <= gap.bottom + 0.5f)
+            PartSpots.dashFree = null
+            assertTrue(PartSpots.dashSpots(640f, 427f).isEmpty())
+        } finally { PartSpots.dashFree = null }
     }
 }

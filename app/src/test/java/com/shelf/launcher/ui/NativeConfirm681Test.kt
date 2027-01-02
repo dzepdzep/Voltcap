@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Game
@@ -44,7 +43,7 @@ class NativeConfirm681Test(private val layout: HomeLayout, private val big: Bool
             .flatMap { l -> listOf(false, true).map { arrayOf<Any>(l, it) } }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var hides = 0
     private var favs = 0

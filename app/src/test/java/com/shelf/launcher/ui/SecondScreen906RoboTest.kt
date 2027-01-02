@@ -5,7 +5,6 @@ import android.os.Looper
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
@@ -43,7 +42,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w790dp-h444dp-land-xhdpi", shadows = [AllFiles848::class])
 internal class SecondScreen906RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val app get() = RuntimeEnvironment.getApplication() as Application
     private val games = listOf(Game("Star Harbour", "SNES", 0, SourceType.ROM, romPath = "/r/a.sfc"), Game("Moon Garden", "GBA", 0, SourceType.ROM, romPath = "/r/b.gba"))

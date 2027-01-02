@@ -10,7 +10,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
 import com.shelf.launcher.data.AppearanceSettings
@@ -40,7 +39,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w790dp-h444dp-land-mdpi", shadows = [AllFiles848::class])
 internal class WholeHome894RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     /** 949: VOLTCAP_WHOLESIZE=640x480 (dp): the same check on another screen. */
     private val size = org.junit.rules.TestRule { base, _ -> object : org.junit.runners.model.Statement() { override fun evaluate() {
         System.getenv("VOLTCAP_WHOLESIZE")?.split("x")?.let { (w, h) -> org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-land-mdpi") }

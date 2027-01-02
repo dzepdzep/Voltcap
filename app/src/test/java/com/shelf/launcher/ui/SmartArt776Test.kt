@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.graphics.asAndroidBitmap
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
@@ -110,7 +109,7 @@ class ArtFallback776Test {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h427dp-land-mdpi")
 internal class SmartArt776RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue; JvmImageDecoding.install(androidx.test.core.app.ApplicationProvider.getApplicationContext()) }
     @org.junit.After fun reset() { Features.missingArt.value = Features.MissingArt.AS_DESIGNED }
@@ -200,7 +199,7 @@ internal class SmartArt776RoboTest {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h400dp-land-xxhdpi")
 internal class SharpAppIcon776RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     private val pkg = "com.example.sharp776"

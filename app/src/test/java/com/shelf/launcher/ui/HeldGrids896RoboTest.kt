@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
 import com.shelf.launcher.data.AppearanceSettings
@@ -38,7 +37,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w790dp-h444dp-land-mdpi", shadows = [AllFiles848::class])
 internal class HeldGrids896RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun ownSize() { TestHooks.scale.value = null; TestHooks.statusFake.value = null; StepPace.key(false, 0) }
     private var view: android.view.View? = null

@@ -2,7 +2,6 @@ package com.shelf.launcher.ui
 
 import android.os.Looper
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
 import com.shelf.launcher.data.AppearanceSettings
@@ -27,7 +26,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w790dp-h444dp-land-xhdpi", shadows = [AllFiles848::class])
 internal class WholeHeld925RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun off() { TestHooks.statusFake.value = null }
     private var view: android.view.View? = null

@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.LauncherUiState
@@ -43,7 +42,7 @@ class WholeWords833RoboTest(private val size: String, private val scale: Float) 
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} x{1}")
         fun cases(): List<Array<Any>> = listOf(arrayOf<Any>("w853dp-h480dp-land-hdpi", 1f), arrayOf<Any>("w853dp-h480dp-land-hdpi", 1.3f), arrayOf<Any>("w640dp-h480dp-land-hdpi", 1.3f))
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
 

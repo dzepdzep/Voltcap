@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
 import com.shelf.launcher.data.AppearanceSettings
@@ -46,7 +45,7 @@ import java.time.Duration
 @Config(qualifiers = "w698dp-h393dp-land-hdpi", shadows = [AllFiles848::class])
 internal open class PresetHome848RoboTest {
     protected open val size = "flip2"
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val want = System.getenv("VOLTCAP_PRESETS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
     /** 903: VOLTCAP_STARTER=1: the invented games of tools/starter/covers.py (build/starterart), for the pictures of the first start's looks. */
@@ -204,7 +203,7 @@ internal open class PresetHome848RoboTest {
                 val sw = view!!.width / d; val sh = view!!.height / d
                 if (p.layout != com.shelf.launcher.data.HomeLayout.CLASSIC && p.layout != com.shelf.launcher.data.HomeLayout.TILES) {
                     val sets = listOf(p.parts.filter { it.auto }.map { it.part }) + HomePartsQuick.list.map { listOf(it.first) }
-                    for (set in sets) for ((part, at) in PartSpots.place(p.layout ?: continue, set, sw, sh)) for ((what, r) in seen) {
+                    for (set in sets) for ((part, at) in PartSpots.place(p.layout ?: continue, set, sw, sh, spots = if (p.layout == com.shelf.launcher.data.HomeLayout.DASH) PartSpots.dashSpots(sw, sh) else PartSpots.of(p.layout!!, sw, sh))) for ((what, r) in seen) {
                         if (r.width * r.height > (if (what == "press") 0.06f else 0.3f) * sw * sh) continue
                         val x = r.intersect(at.room)
                         if (x.width > 2f && x.height > 2f) File(dir, "clash.txt").appendText("$size ${p.id} ${p.layout} ${set.size} $part ${at.room.left.toInt()},${at.room.top.toInt()},${at.room.right.toInt()},${at.room.bottom.toInt()} over '$what' ${r.left.toInt()},${r.top.toInt()},${r.right.toInt()},${r.bottom.toInt()}\n")

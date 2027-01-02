@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertTrue
@@ -35,7 +34,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h400dp-land-mdpi")
 class Strips812RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val names = listOf("All", "Continue playing", "Nintendo Entertainment System", "Game Boy", "Game Boy Advance", "PlayStation 2",
         "Super Nintendo Entertainment System", "Sega Mega Drive / Genesis", "Nintendo 64", "PlayStation", "PlayStation Portable", "Xbox 360")

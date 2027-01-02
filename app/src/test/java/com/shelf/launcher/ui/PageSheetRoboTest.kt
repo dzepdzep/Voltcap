@@ -1,7 +1,6 @@
 package com.shelf.launcher.ui
 
 import android.os.Looper
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.getOrNull
 import com.shelf.launcher.LauncherUiState
@@ -43,7 +42,7 @@ open class PageSheetRoboTest(private val layout: HomeLayout, private val big: Bo
         }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private fun frames(n: Int) = repeat(n) {

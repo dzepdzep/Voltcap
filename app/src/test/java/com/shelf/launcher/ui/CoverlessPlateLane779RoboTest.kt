@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -42,7 +41,7 @@ internal class CoverlessPlateLane779RoboTest(private val layout: HomeLayout, pri
         // (Cube at x1.3 draws no badge lanes on these tiles - nothing there to measure; it is not claimed)
         fun cases(): List<Array<Any>> = listOf(arrayOf<Any>(HomeLayout.CUBE, false), arrayOf<Any>(HomeLayout.HERO_TILES, false), arrayOf<Any>(HomeLayout.HERO_TILES, true))
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     private fun frames(n: Int) = repeat(n) {

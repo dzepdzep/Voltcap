@@ -14,7 +14,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
@@ -66,7 +65,7 @@ open class Steady830RoboTest(private val layout: HomeLayout, private val on: Boo
         if (on) System.getenv("VOLTCAP_STEADY_AT")?.let { org.robolectric.RuntimeEnvironment.setQualifiers(it) }
         if (on) System.getenv("VOLTCAP_STEADY_FONT")?.toFloatOrNull()?.let { org.robolectric.RuntimeEnvironment.setFontScale(it) }
     } }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { org.junit.Assume.assumeTrue("review tool: VOLTCAP_STEADY only", on); Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @After fun reset() { GreenCoreNav.page = GreenCoreNav.Page.MENU }

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
@@ -82,7 +81,7 @@ class WinFocusRoboTest(private val layout: HomeLayout, private val plain: Boolea
             listOf(HomeLayout.CLASSIC, HomeLayout.SHELF, HomeLayout.STORAGE).map { arrayOf<Any>(it, true) }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private var plays = 0

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.LauncherUiState
@@ -67,7 +66,7 @@ internal open class StatusGallery791RoboTest {
     /** 829: mode "hd" (a handheld's real pixels: 1280 x 960) runs only in the [StatusGallery829Hd] classes, every other mode only in the first two. */
     protected open val hd = false
     private val sharded = System.getenv("VOLTCAP_SBSHARDS") != null
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val mode = System.getenv("VOLTCAP_SBGALLERY")
     private val only = System.getenv("VOLTCAP_SBLAYOUTS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()

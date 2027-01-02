@@ -4,7 +4,6 @@ import android.os.Looper
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
 import com.shelf.launcher.data.AppearanceSettings
@@ -35,7 +34,7 @@ import android.view.KeyEvent as AKey
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w853dp-h480dp-land-mdpi", shadows = [AllFiles848::class])
 internal class Monkey951RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun putBack() { TestHooks.statusFake.value = null; TestHooks.previewOnly = false; StyleNav.reset(); GamePopup.game = null }
 

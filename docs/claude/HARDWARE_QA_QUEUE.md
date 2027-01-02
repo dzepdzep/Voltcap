@@ -369,6 +369,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 1. Settings > Home > Layouts: the presets "Spotlight · row & menu", "Green board", "Low icon bar" and "Card collector": no part lies over words, keys or the card.
 2. Cardboard box, a console with more than one box: the label is one line at the top, both arrows are whole and turn the box, the first cases' names can be read.
 3. The category page with wide cards: no cut names, the last row whole; with many categories it scrolls as before.
+4. (953, Thor) Panel dashboard with music playing: Edit Home, add Award and News. They stand under the player card, the music keys are free and work; off again afterwards.
 
 ### HW-139 Update 951, music by D-pad (Thor; LEVEL 1, QA app) - OPEN
 1. With a song playing, tap the small player: the big one opens with Play lit, and A pauses at once.

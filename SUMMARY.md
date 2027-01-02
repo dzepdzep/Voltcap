@@ -1,3 +1,9 @@
+# Update 953 - Panel dashboard: parts in its free column (2 Jan 2027)
+Goes with 952.
+- **Parts from Edit Home (D1054):** award, news, progress and the rest lay on the music player's keys at the bottom right while the room above it stood empty. They stand in that room now, under the player card, and move up if the column gets shorter. News and the description are laid out narrower and a line taller there, so they can be read. On a screen without the right column (Nova, GT78) a part has no place of its own in this layout: "+ Add" gives it to you to place.
+- **Tests (D1053):** every drawing test uses `oneThreadComposeRule()`.
+- **Files:** `ui/`: StyleDashboard, PartSpots, HomeParts, HomePartsQuick, LauncherScreen. Tests: HomeParts860Test, PresetHome848RoboTest, 185 drawing tests (the rule only). Checked: CLOUD RENDER only. **NOT TESTED:** on hardware (HW-140.4).
+
 # Update 952 - everything at the GT78's size (2 Jan 2027)
 Owner: "Keep fixing and improving in the meantime." All windows, homes, game popups and layout presets drawn at 640x427 (KONKR / GT78, a 3:2 screen) and looked through.
 - **Parts from Edit Home (D1052):** a 3:2 screen got the places measured for 16:9. News, clip or music player lay over Spotlight's facts, Circuit's Continue, the play time of the low icon bar and the big card of the Card binder. It has its own places now. In Spotlight's row with a menu the category's name lay over "Time played" even without parts; it stands under the facts.

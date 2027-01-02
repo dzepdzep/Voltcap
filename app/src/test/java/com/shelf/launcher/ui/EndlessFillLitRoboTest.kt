@@ -8,7 +8,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -62,7 +61,7 @@ abstract class EndlessFillLitRoboTest(private val layout: HomeLayout, private va
         }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     // (675a: the app's start steps - Features.init (warmUiStores) and MainActivity's Packs.init make these stores' states before
     // any screen draws. In a fresh JVM per shard the first Case flow row otherwise made them mid-frame - LookStyles' in the

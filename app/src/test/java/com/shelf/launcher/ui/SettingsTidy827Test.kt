@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +22,7 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h400dp-land-mdpi")
 class SettingsTidy827Test {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val src = File("src/main/java/com/shelf/launcher/ui").listFiles()!!.filter { it.extension == "kt" && it.name != "SettingsIndex.kt" && it.name != "ThemeShaders.kt" }.associate { it.name to it.readText() }
     private fun count(what: String) = src.values.sumOf { it.split(what).size - 1 }

@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -50,7 +49,7 @@ internal class GreenCoreGames408RoboTest(private val device: String, private val
          *  whole path "GAMES · ALL" (FullTextOrShort). */
         val MUST_BE_WHOLE = listOf("SELECTED TITLE", "PLAYSTATION 2", "PS2", "PLAY", "DETAILS", "ALL", "GAMES · ALL")
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); GreenCoreNav.gamesFromSystems = false; GreenCoreNav.page = GreenCoreNav.Page.GAMES }
     @org.junit.After fun reset() { GreenCoreNav.page = GreenCoreNav.Page.MENU }

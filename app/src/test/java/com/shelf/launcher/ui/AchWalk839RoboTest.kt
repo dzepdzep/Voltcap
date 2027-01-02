@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Features
@@ -40,7 +39,7 @@ class AchWalk839RoboTest(private val what: String) {
         fun cases(): List<String> = (Features.AchView.values().map { "full_$it" } + HomeLayout.values().filter { it != HomeLayout.CROSS }.map { it.name }).filter { val only = System.getenv("VOLTCAP_WALK839"); only == null || it in only.split(",") }
         private const val N = 121
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()

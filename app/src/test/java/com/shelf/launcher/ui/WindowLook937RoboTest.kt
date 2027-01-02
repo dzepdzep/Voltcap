@@ -2,7 +2,6 @@ package com.shelf.launcher.ui
 
 import androidx.compose.ui.semantics.getOrNull
 import android.os.Looper
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -37,7 +36,7 @@ class WindowLook937RoboTest(private val layout: HomeLayout?, private val bare: B
             return HomeLayout.entries.filter { want == "ALL" || it.name in want.split(",") }.flatMap { l -> listOf(arrayOf<Any?>(l, false), arrayOf<Any?>(l, true)) }
         }
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     /** 949: VOLTCAP_WINSIZE=640x480 (dp): another screen. */
     private val size = org.junit.rules.TestRule { base, _ -> object : org.junit.runners.model.Statement() { override fun evaluate() {
         System.getenv("VOLTCAP_WINSIZE")?.split("x")?.let { (w, h) -> org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-land-mdpi") }

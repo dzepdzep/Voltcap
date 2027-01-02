@@ -13,7 +13,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -64,7 +63,7 @@ class MonkeyUpright838RoboTest : Monkey838()
 class MonkeyLow838RoboTest : Monkey838()
 
 abstract class Monkey838 {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val w get() = android.content.res.Resources.getSystem().displayMetrics.widthPixels.toFloat()
     private val h get() = android.content.res.Resources.getSystem().displayMetrics.heightPixels.toFloat()

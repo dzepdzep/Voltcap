@@ -5,7 +5,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.data.AchievementSeen
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
@@ -37,7 +36,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h427dp-land-mdpi")
 class AchProgressCount681yTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     @After fun restore() { Features.motion.value = Features.Motion.NORMAL; Features.achView.value = Features.AchView.POWER }

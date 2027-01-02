@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.FocusPosition
 import com.shelf.launcher.data.Game
@@ -84,7 +83,7 @@ internal class AlignSheet774RoboTest(private val big: Boolean, private val focus
         fun cases(): List<Array<Any>> = listOf(false, true).flatMap { b -> listOf(false, true).map { f -> arrayOf<Any>(b, f) } }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @org.junit.After fun reset() { Features.nameAlign.value = Features.NameAlign.AS_DESIGNED; Features.categoryAlign.value = Features.CategoryAlign.AS_DESIGNED }
@@ -171,7 +170,7 @@ internal class AlignSheet774RoboTest(private val big: Boolean, private val focus
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h427dp-land-mdpi")
 internal class AlignSettings774RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun reset() { Features.nameAlign.value = Features.NameAlign.AS_DESIGNED; Features.categoryAlign.value = Features.CategoryAlign.AS_DESIGNED }
 

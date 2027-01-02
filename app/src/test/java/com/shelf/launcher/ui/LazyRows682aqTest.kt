@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Game
@@ -43,7 +42,7 @@ class LazyRows682aqTest(private val layout: HomeLayout, private val big: Boolean
         fun cases(): List<Array<Any>> = LAZY.flatMap { l -> listOf(false, true).flatMap { b -> listOf(0, 1, 10, 120).map { arrayOf<Any>(l, b, it) } } }
         const val FIRST = "Defeat the first colossus"
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()

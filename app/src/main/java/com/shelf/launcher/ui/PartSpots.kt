@@ -32,6 +32,13 @@ internal object PartSpots {
         else -> 360f to 90f
     }
 
+    /** 953 (D1054): in Panel dashboard's narrow right column news and the description are laid out narrower and a line taller, so their words stay readable. */
+    fun natural(part: String, layout: HomeLayout?): Pair<Float, Float> = when {
+        layout == HomeLayout.DASH && part == HomeWidgets.NEWS -> 290f to 108f
+        layout == HomeLayout.DASH && part == HomeWidgets.DESC -> 290f to 130f
+        else -> natural(part)
+    }
+
     const val CLIP_W = 288f
     const val PLAYER_W = 192f
     /** Cards under each other are all this wide, so a stack has straight edges. */
@@ -39,18 +46,18 @@ internal object PartSpots {
     private const val GAP = 8f
 
     /** The smallest a part may get: its words still readable. */
-    private fun least(part: String): Float = when (part) {
+    private fun least(part: String, layout: HomeLayout): Float = when (part) {
         HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.LOGO_RA -> 0.45f
         HomeWidgets.CLIP -> 0.6f
-        HomeWidgets.NEWS, HomeWidgets.DESC -> 0.64f
+        HomeWidgets.NEWS, HomeWidgets.DESC -> if (layout == HomeLayout.DASH) 0.6f else 0.64f
         HomeWidgets.PLAYER -> 0.92f // (its words and buttons are small already)
         else -> 0.7f
     }
 
-    private fun wanted(part: String, room: Float): Float = when (part) {
+    private fun wanted(part: String, room: Float, layout: HomeLayout): Float = when (part) {
         HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.LOGO_RA -> 0.8f
         HomeWidgets.AWARD, HomeWidgets.STREAK -> 0.95f
-        else -> minOf(room, COLUMN) / natural(part).first
+        else -> minOf(room, COLUMN) / natural(part, layout).first
     }.coerceAtMost(if (part == HomeWidgets.PLAYER) 1.5f else 1f)
 
     /** [opt]: a layout option's stored name (Features' key to value), for the layouts that are laid out quite differently with another one. */
@@ -92,6 +99,13 @@ internal object PartSpots {
     /** The Voltcap row's free band now (dp from the top): over its header, categories and row, or under a row at the top. 0, 0 = not known. */
     var rowFree by androidx.compose.runtime.mutableStateOf(0f to 0f)
 
+    /** 953 (D1054): what Panel dashboard's right column leaves free now (dp; between the player card and its music player). null = it has no right column. */
+    var dashFree by androidx.compose.runtime.mutableStateOf<Rect?>(null)
+
+    /** [dashFree] as the place for Panel dashboard's parts: under the cards; none when hardly anything is left, or without that column (a narrow screen: the parts lay on its quick keys). */
+    fun dashSpots(w: Float, h: Float): List<Spot> = dashFree?.takeIf { it.height >= 44f && it.width >= 120f }
+        ?.let { r -> listOf(Spot(r.left / w, r.top / h, r.right / w, r.bottom / h)) }.orEmpty()
+
     /**
      * The places of [parts] (first come, first placed) on [layout], [w] x [h] dp, none over another and none over [taken]. A part that
      * finds no room is left out. [dockTop]: the Voltcap row at the top: its free half is the lower one.
@@ -124,11 +138,11 @@ internal object PartSpots {
         }
         val out = LinkedHashMap<String, Place>()
         for (part in parts) {
-            val (nw, nh0) = natural(part)
+            val (nw, nh0) = natural(part, layout)
             val nh = if (part == HomeWidgets.CLIP || part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA) nh0 else nh0 * (0.35f + 0.65f * font)
-            fun size(f: Free) = minOf((wanted(part, f.r.width) * k).coerceAtLeast(least(part)), f.r.width / nw, f.r.height / nh)
+            fun size(f: Free) = minOf((wanted(part, f.r.width, layout) * k).coerceAtLeast(least(part, layout)), f.r.width / nw, f.r.height / nh)
             // (The place where it can be biggest; the first one when it is as big in several.)
-            val at = free.filter { size(it) >= least(part) }.maxByOrNull { (size(it) * 50f).toInt() } ?: continue
+            val at = free.filter { size(it) >= least(part, layout) }.maxByOrNull { (size(it) * 50f).toInt() } ?: continue
             val s = size(at); val pw = nw * s; val ph = nh * s; val r = at.r
             val x = r.left + (r.width - pw) * at.ax
             val y = if (at.ay > 0.5f) r.bottom - ph else r.top

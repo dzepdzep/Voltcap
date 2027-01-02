@@ -15,7 +15,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import androidx.compose.ui.test.junit4.createComposeRule
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -48,7 +47,7 @@ class NoStrayPlay682jTest(private val layout: HomeLayout, private val big: Boole
             .flatMap { l -> listOf(false, true).map { arrayOf<Any>(l, it) } }
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var plays = 0
     private var closes = 0

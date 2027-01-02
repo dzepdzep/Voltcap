@@ -105,7 +105,7 @@ internal fun HomeRaLogoPart(name: String, icon: String?) {
 }
 
 /** 848: how wide each added part is laid out until you resize it (unscaled); null: as wide as what's in it. */
-internal fun overlayPartWidth(part: String): androidx.compose.ui.unit.Dp? = when (part) {
+internal fun overlayPartWidth(part: String, autoOn: HomeLayout? = null): androidx.compose.ui.unit.Dp? = if (autoOn == HomeLayout.DASH && (part == HomeWidgets.NEWS || part == HomeWidgets.DESC)) PartSpots.natural(part, autoOn).first.dp /* (953) */ else when (part) {
     HomeWidgets.INFO -> 420.dp
     HomeWidgets.NEWS, HomeWidgets.DESC -> 380.dp
     HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.ACH -> 300.dp

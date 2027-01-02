@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -72,7 +71,7 @@ class FillWalk772aRoboTest(private val layout: HomeLayout, private val n: Int, p
         internal val GRIDS = setOf(HomeLayout.MEMCARD, HomeLayout.STORAGE, HomeLayout.TWIN_ICONS, HomeLayout.SHOP)
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @After fun reset() { Features.endlessFill.value = false; QaClip.litMarks = false; GreenCoreNav.page = GreenCoreNav.Page.MENU }

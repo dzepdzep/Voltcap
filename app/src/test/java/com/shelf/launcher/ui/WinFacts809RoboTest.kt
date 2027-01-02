@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.Features
@@ -58,7 +57,7 @@ class WinFacts809RoboTest(private val layout: HomeLayout, private val screen: St
         private val LAB = Regex("[A-Z][A-Z .&/'-]{1,21}")
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     // (853: a save line there is something to tell in - without save sync set up the window has none; this one is longer than that was)
     private val sync = com.shelf.launcher.data.CloudSync

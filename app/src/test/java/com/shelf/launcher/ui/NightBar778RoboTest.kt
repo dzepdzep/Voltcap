@@ -8,7 +8,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
@@ -52,7 +51,7 @@ internal class NightBar778RoboTest(private val layout: HomeLayout, private val b
             "Pokémon Mystery Dungeon: Explorers of Sky",
             "B")
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @org.junit.After fun reset() { Features.nameAlign.value = Features.NameAlign.AS_DESIGNED; Features.categoryAlign.value = Features.CategoryAlign.AS_DESIGNED }

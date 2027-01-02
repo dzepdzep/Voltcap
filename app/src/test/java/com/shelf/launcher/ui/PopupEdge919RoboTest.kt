@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.ui.theme.AppTheme
 import com.shelf.launcher.ui.theme.ShelfLauncherTheme
 import org.junit.Assert.assertTrue
@@ -22,7 +21,7 @@ import org.robolectric.annotation.Config
 @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w640dp-h427dp-land-hdpi")
 class PopupEdge919RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: org.junit.rules.RuleChain = org.junit.rules.RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     @Test fun aLitButtonStandsClearOfThePopupsEdges() = walk { rows -> ShelfDialog(Icons.Filled.Info, "Popup", null, {}) { rows() } }

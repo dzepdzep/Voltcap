@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
@@ -42,7 +41,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w620dp-h516dp-land-xhdpi", shadows = [AllFiles848::class])
 internal class SecondScreen882RoboTest {
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val want = System.getenv("VOLTCAP_SECOND")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
     private val look = System.getenv("VOLTCAP_SECONDLOOK")?.split(',')?.map { it.trim() }.orEmpty()

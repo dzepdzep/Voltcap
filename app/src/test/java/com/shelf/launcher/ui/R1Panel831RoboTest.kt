@@ -9,7 +9,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.HomeLayout
@@ -42,7 +41,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
             "Rescan", "Missing art", "RomM", "Sort", "Theme", "Layout", "Look", "One screen", "Dual screen", "Art position", "Battery", "Volume", "Settings", "Android", "Edit", "Android settings")
         val shotLayouts = setOf(HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.SPOT, HomeLayout.SHOP, HomeLayout.TERMINAL, HomeLayout.BUBBLES, HomeLayout.BOX, HomeLayout.CAMERA, HomeLayout.CHAN, HomeLayout.SHELF, HomeLayout.STORAGE, HomeLayout.LIVE, HomeLayout.CINEMA)
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private val app get() = RuntimeEnvironment.getApplication()
 

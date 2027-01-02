@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -152,8 +154,8 @@ internal fun StyleDashboard(c: StyleCtx, modifier: Modifier) {
                     val statusRoom = if (music) h >= 520.dp else (!both || h >= 270.dp)
                     if (Features.dashProfile.state.value) DashProfile(c, panel, midOp, shape) // (848: as solid as the middle - small text on a busy picture)
                     if (Features.dashStatus.state.value && statusRoom) DashStatus(c, panel, midOp, shape, tight = h < 330.dp)
+                    DashGap(Modifier.weight(1f).fillMaxWidth())
                     if (music) {
-                        Spacer(Modifier.weight(1f))
                         val colW = (fullW * 0.24f).coerceIn(180.dp, 290.dp)
                         Box(Modifier.fillMaxWidth().stylePanel(panel, op, shape).padding(6.dp), contentAlignment = Alignment.Center) {
                             // Update 125: the Dashboard's own player — the album cover (Dashboard options › Album cover),
@@ -178,6 +180,20 @@ private fun DashTitle(title: String, subtitle: String) {
             subtitle, color = ShelfTheme.accent.let { a -> if (a.luminance() < 0.3f) androidx.compose.ui.graphics.lerp(a, Color.White, 0.55f) else a }, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW)
         )
     }
+}
+
+/** 953 (D1054): the room the right column leaves between its cards and the player; parts from Edit Home stand there, not on the player's keys. */
+@Composable
+private fun DashGap(modifier: Modifier) {
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { PartSpots.dashFree = null } }
+    Spacer(modifier.onGloballyPositioned { p ->
+        val b = p.boundsInRoot()
+        val now = with(dens) { androidx.compose.ui.geometry.Rect(b.left.toDp().value, b.top.toDp().value, b.right.toDp().value, b.bottom.toDp().value) }
+        val was = PartSpots.dashFree
+        // (Not while Edit Home is open, and not for a hair: the parts would wander.)
+        if (!HomeEditState.active && p.size.width > 0 && (was == null || maxOf(kotlin.math.abs(was.left - now.left), kotlin.math.abs(was.top - now.top), kotlin.math.abs(was.right - now.right), kotlin.math.abs(was.bottom - now.bottom)) > 1f)) PartSpots.dashFree = now
+    })
 }
 
 /** The title and the round buttons down the left. */

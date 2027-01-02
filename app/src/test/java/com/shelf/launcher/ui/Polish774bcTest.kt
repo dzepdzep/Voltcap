@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.data.Features
@@ -60,7 +59,7 @@ internal class PixelCardWords774cRoboTest(private val big: Boolean, private val 
         @ParameterizedRobolectricTestRunner.Parameters(name = "big={0} pixel={1}")
         fun cases(): List<Array<Any>> = listOf(false, true).flatMap { b -> listOf(true, false).map { p -> arrayOf<Any>(b, p) } }
     }
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
     @org.junit.After fun reset() { Features.uiFont.value = Features.UiFont.NORMAL }

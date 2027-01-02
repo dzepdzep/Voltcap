@@ -1,7 +1,6 @@
 package com.shelf.launcher.ui
 
 import android.os.Looper
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.getOrNull
 import com.shelf.launcher.LauncherUiState
@@ -41,7 +40,7 @@ open class PlayPlace682abRoboTest(private val layout: HomeLayout, private val bi
         private val PLAY = setOf("play", "run", "power on", "insert coin", "start", "play it", "press start", "rent play", "start game", "continue game", "play game") // (745a: Pocket Quest's Play game; 739a: the Rental shop's RENT & PLAY; 742a: the Cross menu's Start game)
     }
 
-    private val compose = createComposeRule()
+    private val compose = oneThreadComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
 
     private fun frames(n: Int) = repeat(n) {
