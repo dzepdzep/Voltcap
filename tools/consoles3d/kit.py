@@ -368,3 +368,21 @@ def around(to, far, turn, up):
     """The eye [far] mm from [to], [turn] degrees round it (0 = from the front), [up] degrees over it."""
     a = math.radians(turn); b = math.radians(up)
     return (to[0] + far * math.sin(a) * math.cos(b), to[1] - far * math.cos(a) * math.cos(b), to[2] + far * math.sin(b))
+
+
+_GLYPH = {}
+
+
+def glyph(text, tall, font='DejaVuSans-Bold'):
+    """A letter as a flat shape (distance, mm), [tall] mm high, round its middle."""
+    k = (text, tall, font)
+    if k not in _GLYPH:
+        from PIL import Image, ImageDraw, ImageFont
+        f = ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/{font}.ttf', 200); b = f.getbbox(text); h = b[3] - b[1]; w = b[2] - b[0]
+        im = Image.new('L', (w + 120, h + 120)); ImageDraw.Draw(im).text((60 - b[0], 60 - b[1]), text, font=f, fill=255); m = np.asarray(im)[::-1] > 127; s = tall / h
+        d = ((ndimage.distance_transform_edt(~m) - ndimage.distance_transform_edt(m)) * s).astype(F); cx = m.shape[1] / 2; cy = m.shape[0] / 2
+        def at(x, y):
+            u = x / s + cx; v = y / s + cy; o = np.maximum(np.maximum(-u, u - m.shape[1] + 1), np.maximum(-v, v - m.shape[0] + 1)).clip(0) * s
+            return ndimage.map_coordinates(d, [np.clip(v, 0, m.shape[0] - 1), np.clip(u, 0, m.shape[1] - 1)], order=1, mode='nearest').astype(F) + o.astype(F)
+        _GLYPH[k] = at
+    return _GLYPH[k]
