@@ -202,7 +202,7 @@ object ConsoleModels {
         "Xbox" to "xbox", "Xbox360" to "xbox360", "XboxOne" to "xboxone", "XboxSeries" to "xboxseries_x", "Genesis" to "genesis", "MegaDrive" to "genesis", "SegaCD" to "segacd", "32X" to "sega32x", "MasterSystem" to "mastersystem",
         "GameGear" to "gamegear", "Saturn" to "saturn", "Dreamcast" to "dreamcast", "Atari2600" to "atari2600", "Atari5200" to "atari5200", "Atari7800" to "atari7800", "Jaguar" to "jaguar", "Lynx" to "lynx",
         "PCEngine" to "pcengine", "PCEngineCD" to "pcenginecd", "TG16" to "tg16", "NeoGeo" to "neogeo", "NeoGeoCD" to "neogeocd", "NeoGeoPocket" to "ngp", "WonderSwan" to "wonderswan", "ColecoVision" to "colecovision", "Intellivision" to "intellivision", "3DO" to "3do", "Vectrex" to "vectrex",
-        "C64" to "c64", "Amiga" to "amiga", "MSX" to "msx",
+        "C64" to "c64", "Amiga" to "amiga", "MSX" to "msx", "Arcade" to "arcade", "Naomi" to "naomi", "Atomiswave" to "atomiswave", "PokemonMini" to "pokemini",
         "Steam" to "pc", "PC" to "pc", "Windows" to "pc", "DOS" to "pc", "Android" to "android"
     )
     private var all: org.json.JSONObject? = null

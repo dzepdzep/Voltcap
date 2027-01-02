@@ -67,3 +67,7 @@ msx msx:console msx:pad msx:plug
 n64dd n64dd:console n64dd:pad n64dd:plug
 gba_sp gba_sp:console
 pcenginecd pceduo:console pceduo:pad pceduo:plug
+arcade arcade:console
+atomiswave atomiswave:console atomiswave:pad
+naomi naomi:console
+pokemini pokemini:hand pokemini:stand
