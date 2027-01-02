@@ -2662,6 +2662,17 @@
    "base_commit": "claude/volt-iq-museum 44da3095",
    "tree_hash": "ab4f145938dba3725f87adbbada7e55b20b8d150",
    "note": "Updates 940 to 953 on top of qa-939. Full check green on both machines. Not on hardware yet."
+  },
+  {
+   "id": "qa-956-bc35726",
+   "apk_sha256": "9d2a6ba41de4247e92595d493b7efcf2d00ddd3bdf373fb859610a4fb7a9acdf",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 53291218982)",
+   "patch_sha256": null,
+   "base_commit": "claude/volt-iq-museum bc357268",
+   "tree_hash": "dabe70c7f2107a06323b18a523deae50033e23c6",
+   "note": "Updates 954, 955 and 956 on top of qa-953. Full check green on both machines. Not on hardware yet."
   }
  ]
 }
