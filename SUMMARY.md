@@ -1,3 +1,12 @@
+# Update 951 - every window by D-pad, random presses through the whole app (2 Jan 2027)
+Owner: "Keep fixing and improving in the meantime." What 950 did for the second screen, now for everything else.
+- **Checked:** every key of every dialog (at 853x480 and 640x427), of all 60 Settings pages, and of every layout's game popup on all four pages can be reached with the D-pad. Only the small player's popup had a fault.
+- **Music popup (D1047):** it opened with nothing lit, so A did nothing; Play is lit now. Shuffle is a D-pad key on the second screen too.
+- **The song's timeline (D1048):** on the second screen Left and Right move ten seconds; it was touch only.
+- **Second screen, Statistics tile** (Icon bar, Blades, Cross menu, Console hub): the game you played most stands in it with its cover; the middle of the tile was empty.
+- **Random presses:** a new test drives the real home of every layout with its menus, popups and Settings by random keys and taps. Around 12,000 presses over several runs: no crash, B always led back to the home, and after a direction something was always lit.
+- **Files:** `ui/`: BigMusicPlayer, MusicShuffle, MusicPlayer, LyricsStage, SecondPad, LowerCompanions2. Tests: Monkey951RoboTest (new), Dialogs844, SettingsSheet827, SecondScreen882, SecondScreen906, WindowLook937 (VOLTCAP_WINREACH). Checked: simulator (Robolectric) only. **NOT TESTED:** on hardware (HW-139).
+
 # Update 950 - second screen: every key by D-pad (2 Jan 2027)
 Owner: "Did you check the functionality of the new second screen stuff?" All its tests passed, but none asked whether the D-pad gets everywhere. Two new ones do, for all 47 lower pages and for every normal page in both looks; they found these.
 - **Lower pages (D1044):** the Dashboard key in Tile home, Panel dashboard and Live tiles, and Achievements in the Voltcap row and Grid for a game without details, could only be touched. Left and Right now stay in the row they are in.

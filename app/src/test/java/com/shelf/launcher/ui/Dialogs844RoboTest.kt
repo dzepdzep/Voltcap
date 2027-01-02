@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.getOrNull
 import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -287,6 +288,51 @@ internal class Dialogs844RoboTest(private val name: String, private val layoutNa
         }
         // (pages with a scenery of their own are not windows of the layout; a sentence scrolled half out of its box is measured on its edge)
         if (OWN_SCENE.none { name.startsWith(it) }) org.junit.Assert.assertTrue("$name on $layoutName: " + weak.joinToString { "${it.text} ${"%.2f".format(it.ratio)}" }, weak.isEmpty())
+        compose.runOnUiThread { on.value = false }; frames(10)
+    }
+
+    /** 951: with the D-pad alone every key of the window that can be touched can be lit. */
+    @Test fun theDpadReachesEveryKey() {
+        System.getenv("VOLTCAP_DIALOGS_SIZE")?.split("x")?.let { (w, h) -> org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-land-hdpi") }
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage"); pictures()
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        compose.mainClock.autoAdvance = false
+        val on = androidx.compose.runtime.mutableStateOf(true)
+        lateinit var root: android.view.View
+        MotionPrefs.layout = HomeLayout.CLASSIC
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER) {
+            root = androidx.compose.ui.platform.LocalView.current
+            Box(Modifier.fillMaxSize()) { if (on.value) all.getValue(name)() } } }
+        frames(40)
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
+        val v = dlg?.window?.decorView ?: root.rootView
+        fun nodes(m: androidx.compose.ui.test.SemanticsMatcher) = compose.onAllNodes(m, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+            .filter { n -> (n.root as? androidx.compose.ui.platform.ViewRootForTest)?.view?.rootView === v.rootView }
+        fun lit() = nodes(androidx.compose.ui.test.isFocused()).lastOrNull()
+        fun word(n: androidx.compose.ui.semantics.SemanticsNode): String = ((n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.map { it.text } +
+            n.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { emptyList() }).joinToString(" ") + " " + n.children.joinToString(" ") { word(it) }).trim().take(50)
+        fun press(k: Int) { compose.runOnUiThread { for (a in 0..1) { val e = android.view.KeyEvent(0, 0, a, k, 0); if (dlg != null) dlg.dispatchKeyEvent(e) else v.dispatchKeyEvent(e) } }; frames(3) }
+        val keys = nodes(androidx.compose.ui.test.hasClickAction()).filter { n -> androidx.compose.ui.semantics.SemanticsProperties.Disabled !in n.config && n.boundsInWindow.let { it.width > 2f && it.height > 2f } }
+        if (lit() == null) press(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+        val first = lit()
+        val seen = LinkedHashSet<Int>(); val words = HashSet<String>(); val open = ArrayDeque<Int>(); first?.let { open += it.id; words += word(it) } // (a list makes its rows anew when they come back: by their words too)
+        while (open.isNotEmpty() && seen.size < 90) {
+            val at = open.removeFirst(); if (!seen.add(at)) continue
+            for (k in intArrayOf(20, 22, 21, 19)) {
+                val n = nodes(androidx.compose.ui.test.SemanticsMatcher("id") { it.id == at }).firstOrNull() ?: break
+                if (lit()?.id != at) { compose.runOnUiThread { n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.RequestFocus)?.action?.invoke() }; frames(2) }
+                if (dlg?.isShowing == false) break
+                press(k)
+                lit()?.let { words += word(it); if (it.id !in seen) open += it.id }
+            }
+        }
+        // (lists that scroll away under the walk above: straight down and back up, as you would)
+        if (keys.any { it.id !in seen }) for (k in listOf(20, 22, 19, 21)) { var same = 0; var last = -1; repeat(60) { if (same < 30) { press(k); lit()?.let { n -> seen += n.id; words += word(n); if (n.id == last) same++ else { same = 0; last = n.id } } } } }
+        val bad = if (first == null && keys.isNotEmpty()) listOf("nothing can be lit, ${keys.size} keys") else keys.filter { it.id !in seen && (word(it).isEmpty() || word(it) !in words) }.map { "'${word(it)}' ${it.boundsInWindow}" }
+        // (these step through their pages with a cursor of their own; what stands on the lower screen is SecondPad's: SecondScreen882RoboTest)
+        val own = name == "AchievementListDialog" || name.startsWith("Recap_") || name == "YearRecapDialog"
+        if (first != null && !own) org.junit.Assert.assertTrue("$name: can't be reached by D-pad: $bad", bad.isEmpty())
+        if (name == "BigMusicPlayer") org.junit.Assert.assertTrue("Play is lit when it opens", first != null && "Pause" in word(first)) // (D1047)
         compose.runOnUiThread { on.value = false }; frames(10)
     }
 }

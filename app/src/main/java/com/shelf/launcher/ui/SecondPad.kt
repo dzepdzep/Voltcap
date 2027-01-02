@@ -377,6 +377,11 @@ internal fun rememberPadId(prefix: String): String = remember { prefix + "-" + (
 @Composable
 internal fun Modifier.padKey(onPress: () -> Unit): Modifier = padTarget(rememberPadId("key")) { onPress() }
 
+/** 951: a line you move along (a song's timeline): ◀ ▶ step back and on, A steps on, ▲ ▼ leave it. On the main screen: nothing. */
+@Composable
+internal fun Modifier.padSlide(onStep: (Int) -> Unit): Modifier =
+    padTarget(rememberPadId("slide"), onMove = { dir -> if (dir < 2) { onStep(if (dir == 0) -1 else 1); true } else false }) { onStep(1) }
+
 /** A short hint over the second screen while the controller is on it. */
 @Composable
 internal fun SecondPadHint() {

@@ -105,8 +105,20 @@ internal fun ShuffleButton(nowPlaying: NowPlaying, size: Dp, filled: Boolean) {
     }
     val on = connected && (picked ?: reported) == true
     val scope = rememberCoroutineScope()
+    val press = {
+        val want = if (connected) !on else null
+        if (want != null) picked = want
+        scope.launch {
+            val (_, error) = MusicShuffle.toggle(context, want)
+            if (error != null) {
+                picked = null
+                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+            }
+        }
+        Unit
+    }
     Box(
-        Modifier.size(size).clip(CircleShape)
+        Modifier.size(size).padKey(press).clip(CircleShape)
             .background(
                 when {
                     on -> ShelfTheme.accent.copy(alpha = 0.85f)
@@ -114,17 +126,7 @@ internal fun ShuffleButton(nowPlaying: NowPlaying, size: Dp, filled: Boolean) {
                     else -> Color.Transparent
                 }
             )
-            .shelfClickable(CircleShape) {
-                val want = if (connected) !on else null
-                if (want != null) picked = want
-                scope.launch {
-                    val (_, error) = MusicShuffle.toggle(context, want)
-                    if (error != null) {
-                        picked = null
-                        Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
+            .shelfClickable(CircleShape) { press() },
         contentAlignment = Alignment.Center
     ) {
         Icon(Icons.Filled.Shuffle, if (on) "Shuffle on" else "Shuffle off", tint = Color.White, modifier = Modifier.size(size * 0.58f))

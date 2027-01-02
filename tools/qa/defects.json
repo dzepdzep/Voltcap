@@ -14180,6 +14180,28 @@
    "found": "2 Jan 2027, new test SecondScreen882RoboTest.theDpadReachesEveryKeyOfThePages",
    "evidence": "133 keys out of reach over both looks and all pages (simulator)",
    "fix": "They are D-pad keys now; while the big player lies over a page the D-pad stays in it."
+  },
+  {
+   "id": "D1047",
+   "title": "The big music player opened from a small one has nothing lit: A does nothing until a direction is pressed",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 951), not on hardware yet",
+   "found": "2 Jan 2027, new D-pad walk through every window (Dialogs844RoboTest.theDpadReachesEveryKey)",
+   "evidence": "8 keys, none focused on opening (simulator)",
+   "fix": "Play is lit when it opens; shuffle is a D-pad key on the second screen too."
+  },
+  {
+   "id": "D1048",
+   "title": "Second screen: the song's timeline can only be touched",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 951), not on hardware yet",
+   "found": "2 Jan 2027, new D-pad walk through every window (Dialogs844RoboTest.theDpadReachesEveryKey)",
+   "evidence": "No D-pad target in SeekBar / StageSeekBar",
+   "fix": "Left and Right move ten seconds, several quick presses add up, Up and Down leave it."
   }
  ]
 }

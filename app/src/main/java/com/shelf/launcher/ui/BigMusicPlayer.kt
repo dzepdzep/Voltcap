@@ -272,7 +272,9 @@ private fun BigControl(icon: ImageVector, label: String, size: Dp, onClick: () -
 @Composable
 private fun BigPlay(playing: Boolean, size: Dp, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).padKey(onClick).clip(CircleShape).background(Color.White).shelfClickable(CircleShape) { onClick() },
+        Modifier.size(size).padKey(onClick)
+            .then(if (LocalOnSecondScreen.current) Modifier else Modifier.initialFocus()) // (951, D1047: the popup opened with nothing lit)
+            .clip(CircleShape).background(Color.White).shelfClickable(CircleShape) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(

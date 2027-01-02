@@ -1176,6 +1176,9 @@ private fun StageSeekBar(np: NowPlaying, clock: State<Long>, sz: StageSizes, acc
         Modifier.fillMaxWidth().height((sz.unit * 2.4f).coerceAtLeast(24.dp))
             .then(
                 if (seekable) Modifier
+                    .padSlide { d -> // (951: the D-pad, ten seconds a step)
+                        val target = ((pending ?: np.currentPosition(clock.value)) + d * 10_000L).coerceIn(0L, dur); pending = target; seekLatest(target)
+                    }
                     .pointerInput(dur) {
                         detectTapGestures { o ->
                             val target = ((o.x / size.width).coerceIn(0f, 1f) * dur).toLong()

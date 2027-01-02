@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-139 Update 951, music by D-pad (Thor; LEVEL 1, QA app) - OPEN
+1. With a song playing, tap the small player: the big one opens with Play lit, and A pauses at once.
+2. Second screen, music page: Up from Play lights the timeline. Left and Right move ten seconds, three quick presses move thirty; Down goes back to the keys.
+3. With Spotify: shuffle can be lit and pressed there.
+4. Lower screen in Icon bar or Console hub: the Statistics tile shows the most played game with its cover, whole, and stays the same from game to game.
+
 ### HW-138 Update 950, second screen by D-pad (Thor; LEVEL 1, QA app) - OPEN, FIRST ON THE THOR
 1. Tile home, Live tiles: Down onto the lower screen, Up to its top row, Right, Right: the Dashboard key lights, A opens the dashboard, B / its back key returns.
 2. Magazine and two other lower pages: A on a key that turns the page or changes the game: a key stays lit, the next A does something at once.

@@ -289,6 +289,37 @@ class SettingsSheet827RoboTest {
         assertTrue(missing.joinToString("\n"), missing.isEmpty())
     }
 
+    /** 951: on every page of Settings, as it comes (the short view), the D-pad alone lights every key that can be touched. */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-mdpi") fun theDpadReachesEverySetting() {
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")
+        show(); Features.settingsAll.value = false
+        val want = System.getenv("VOLTCAP_SETTINGS")?.split(",")
+        val pages = SETTINGS_CATEGORY_NAMES.filter { want == null || it in want }.flatMap { s -> listOf<Pair<String, String?>>(s to null) + SettingsIndex.all.filter { it.section == s && it.subpage != null }.map { s to it.subpage }.distinct() }
+        val missed = ArrayList<String>()
+        for ((section, sub) in pages) {
+            open(section, sub); controllerFocus()
+            fun all(m: androidx.compose.ui.test.SemanticsMatcher) = compose.onAllNodes(m, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+            fun lit() = all(isFocused()).lastOrNull()
+            val keys = all(androidx.compose.ui.test.hasClickAction()).filter { SemanticsProperties.Disabled !in it.config }
+            val ids = HashSet<Int>(); val words = HashSet<String>(); val open = ArrayDeque<Int>()
+            fun saw() = lit()?.let { words += label(it); if (it.id !in ids) open += it.id }
+            key(KeyEvent.KEYCODE_DPAD_DOWN); saw(); key(KeyEvent.KEYCODE_DPAD_RIGHT); saw()
+            while (open.isNotEmpty() && ids.size < 120) {
+                val at = open.removeFirst(); if (!ids.add(at)) continue
+                for (k in intArrayOf(20, 22, 21, 19)) {
+                    val n = all(androidx.compose.ui.test.SemanticsMatcher("id") { it.id == at }).firstOrNull() ?: break
+                    if (lit()?.id != at) { compose.runOnUiThread { n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.RequestFocus)?.action?.invoke() }; frames(1) }
+                    val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+                    compose.runOnUiThread { d.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, k)); d.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, k)) }; frames(2); saw()
+                }
+            }
+            // (a card's own key does what the lit card does; the round "?" stands once more as "How to make one")
+            val bad = keys.filter { it.id !in ids && label(it) !in words && label(it) !in listOf("Set up", "Connected", "?") }
+            if (bad.isNotEmpty()) missed += "$section/$sub: ${bad.joinToString { "'${label(it).take(50)}'" }}"
+        }
+        assertTrue(missed.joinToString("\n"), missed.isEmpty())
+    }
+
     @Test fun pages() {
         // (The simulator has no storage; Backup asks for it.)
         org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")

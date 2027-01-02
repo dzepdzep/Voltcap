@@ -18,6 +18,8 @@ import com.shelf.launcher.ui.theme.AppTheme
 import com.shelf.launcher.ui.theme.ShelfLauncherTheme
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.cancel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -151,6 +153,35 @@ internal class SecondScreen906RoboTest {
         frames(120)
         assertEquals(0, count("Who's playing?"))
         assertTrue("the pages below once it is chosen", count("Details") > 0)
+    }
+
+    /** 950: at random about the real pages (both looks) with the D-pad and A, nothing stubbed: no crash, and something stays lit. */
+    @Test @Config(qualifiers = "w620dp-h516dp-land-xhdpi") fun atRandomAboutTheRealPages() {
+        SecondScreenShown.value = true; SecondPad.leave()
+        compose.setContent {
+            val st by vm.uiState.collectAsState()
+            ShelfLauncherTheme(appTheme = AppTheme.EMBER, appearance = st.appearance) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalOnSecondScreen provides true) {
+                    CompanionHub(vm, CompanionInfo("Video app", "App", null, null, 0L, 0, 0, System.currentTimeMillis(), "", games[0].stableKey, besideApp = true)) { back++ }
+                }
+            }
+        }
+        frames(20)
+        val rnd = java.util.Random(950L + (System.getenv("VOLTCAP_SEED")?.toLong() ?: 0L)); val bad = ArrayList<String>(); val been = HashSet<SecondPage>()
+        for (look in listOf(Features.SecondLook.CLASSIC, Features.SecondLook.SHOWCASE)) {
+            Features.secondLook.value = look; frames(20)
+            repeat(System.getenv("VOLTCAP_MONKEY")?.toInt() ?: 120) { i ->
+                if (!SecondPad.active && !SecondPad.enter()) { frames(20); if (!SecondPad.enter()) { bad += "$look step $i: nothing to light"; return@repeat } }
+                val was = SecondPad.focused
+                val code = when (rnd.nextInt(8)) { 0, 1, 2 -> KeyEvent.KEYCODE_BUTTON_A; 3 -> KeyEvent.KEYCODE_BUTTON_X; 4 -> KeyEvent.KEYCODE_DPAD_LEFT; 5 -> KeyEvent.KEYCODE_DPAD_RIGHT; 6 -> KeyEvent.KEYCODE_DPAD_UP; else -> KeyEvent.KEYCODE_DPAD_DOWN }
+                compose.runOnUiThread { for (a in 0..1) SecondPad.key(androidx.compose.ui.input.key.KeyEvent(KeyEvent(0, 0, a, code, 0)), {}) }
+                frames(14); been += vm.uiState.value.appearance.secondPage
+                if (SecondPad.active && SecondPad.focused == null) { frames(20); if (SecondPad.active && SecondPad.focused == null) bad += "$look step $i: nothing lit after key $code on $was, page ${vm.uiState.value.appearance.secondPage}" }
+            }
+        }
+        SecondPad.leave(); SecondScreenShown.value = false
+        println("REALPAGES $been")
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
     @Test fun whatWasAskedForBelowOpensInVoltcap() {

@@ -341,21 +341,32 @@ private fun Modifier.cTileFrame(look: LowerLook, id: String, title: String, lit:
 
 /** 937: the statistics as a tile two wide: the time played, and this week's seven days under it where the tile has the room. */
 @Composable
-private fun CWeekTile(look: LowerLook, total: Long, modifier: Modifier, onClick: () -> Unit) {
+private fun CWeekTile(c: StyleCtx, look: LowerLook, total: Long, modifier: Modifier, onClick: () -> Unit) {
     val id = "lh-s-stats"
     val lit = SecondPad.active && SecondPad.focused == id
     val ink = if (lit) look.btnOnInk else look.ink
     val book = rememberPlayBook()
+    // (951: a high tile was empty between the two lines: the game with the most time stands there)
+    val most = remember(c.state.games, c.state.playtime) { c.state.games.maxByOrNull { c.state.playtime[it.stableKey] ?: 0L }?.takeIf { (c.state.playtime[it.stableKey] ?: 0L) > 0L } }
     BoxWithConstraints(modifier.cTileFrame(look, id, "Statistics", lit, RoundedCornerShape(look.corner.coerceIn(0.dp, 12.dp)), onClick)) {
         val f = LocalDensity.current.fontScale
         val week = maxHeight >= (56f * f + 46f).dp && maxWidth >= 190.dp
+        val badge = (if (week) maxHeight - 52.dp else maxHeight).coerceIn(28.dp, 64.dp)
+        val room = if (week && most != null) maxHeight - badge - (20f + 15f * f + 16f).dp else 0.dp
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth().weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
-                LowerBadge(Icons.Filled.BarChart, look, lit, (if (week) this@BoxWithConstraints.maxHeight - 52.dp else this@BoxWithConstraints.maxHeight).coerceIn(28.dp, 64.dp))
+                LowerBadge(Icons.Filled.BarChart, look, lit, badge)
                 Column(Modifier.weight(1f).padding(start = 10.dp)) {
                     LowerText("Statistics", if (lit) ink else look.muted, 12f, look)
                     LowerText(if (total > 0L) stylePlaytime(total, played = true) else "Nothing yet", ink, 18f, look, bold = true)
                     book?.takeIf { it.streak > 0 }?.let { LowerText(streakWords(it.streak, it.playedToday(), it.best).first, if (lit) ink else look.muted, 12f, look) }
+                }
+            }
+            if (most != null && room >= (36f * f).dp) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(badge), contentAlignment = Alignment.Center) { LowerThumb(c, most, look, room.coerceAtMost(badge)) }
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    LowerText("Most played", if (lit) ink else look.muted, 12f, look)
+                    LowerText(gameDisplayName(most.name), ink, 15f, look, bold = true)
                 }
             }
             if (week) WeekDots(book, ink, dot = 20.dp, modifier = Modifier.fillMaxWidth(), spread = true)
@@ -424,7 +435,7 @@ internal fun CSystem(c: StyleCtx, g: Game, look: LowerLook) {
         // (937: eight tiles of the same size were a lot of empty plate - the week is in the wide one now, the plain ways in are smaller)
         val gap = Arrangement.spacedBy(6.dp)
         Row(Modifier.fillMaxWidth().weight(1.1f), horizontalArrangement = gap) {
-            CWeekTile(look, total, Modifier.weight(2f).fillMaxHeight()) { c.actions.stats() }
+            CWeekTile(c, look, total, Modifier.weight(2f).fillMaxHeight()) { c.actions.stats() }
             CTile(look, "lh-s-hub", Icons.Filled.EmojiEvents, "All achievements", earned.takeIf { it > 0 }?.let { "$it earned" } ?: "See the lists", Modifier.weight(1f).fillMaxHeight()) { c.actions.achievementsHub() }
             CTile(look, "lh-s-profile", Icons.Filled.Person, "Profile", c.state.raUsername?.takeIf { it.isNotBlank() } ?: "Not signed in", Modifier.weight(1f).fillMaxHeight()) { c.actions.profile() }
         }

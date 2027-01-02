@@ -209,6 +209,7 @@ internal fun SeekBar(position: Long, duration: Long, canSeek: Boolean, onSeek: (
             .height(20.dp)
             .then(
                 if (seekable) Modifier
+                    .padSlide { d -> seekTo((pending ?: position) + d * 10_000L) } // (951: on the second screen too)
                     .onKeyEvent { event ->
                         if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                         when (event.key) {

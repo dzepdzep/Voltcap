@@ -168,6 +168,10 @@ internal class SecondScreen882RoboTest {
         for (w in pages.flatMap { listOf("SHOW_$it", "CLASSIC_$it") }) {
             SecondPad.leave(); compose.runOnUiThread { now = w }; frames(40)
             val keys = touch().map { word(it) to it.boundsInWindow }.filter { it.second.width > 1f && it.second.height > 1f }
+            if (System.getenv("VOLTCAP_SIZES") != null) {
+                for ((n, r) in keys) if (minOf(r.width, r.height) < 56f) println("SIZE $w '$n' ${r.width / 2} x ${r.height / 2} dp $r")
+                for (i in keys.indices) for (j in i + 1 until keys.size) { val a = keys[i].second; val b = keys[j].second; val x = a.intersect(b); if (x.width > 2f && x.height > 2f && !(a.contains(b.center) && b.width < a.width * 0.8f) && !(b.contains(a.center) && a.width < b.width * 0.8f)) println("OVER $w '${keys[i].first}' $a '${keys[j].first}' $b") }
+            }
             if (!SecondPad.enter()) { bad += "$w: the D-pad finds nothing"; continue }
             val seen = LinkedHashMap<String, androidx.compose.ui.geometry.Rect?>(); val open = ArrayDeque(listOf(SecondPad.focused!!))
             while (open.isNotEmpty() && seen.size < 150) {
@@ -185,6 +189,23 @@ internal class SecondScreen882RoboTest {
             for ((n, r) in keys) if (rects.none { it.overlaps(r.deflate(3f)) }) bad += "$w: '$n' $r can't be reached by pad"
         }
         assertTrue(bad.size.toString() + "\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** 951 (D1048): the song's timeline by D-pad: ten seconds a press, several quick ones add up, and up / down leaves it. */
+    @Test fun theDpadMovesAlongTheSong() {
+        val asked = ArrayList<Long>(); var below = 0
+        compose.mainClock.autoAdvance = false; SecondScreenShown.value = true; SecondPad.leave()
+        compose.setContent { ShelfLauncherTheme { androidx.compose.runtime.CompositionLocalProvider(LocalOnSecondScreen provides true) {
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
+                SeekBar(83_000L, 214_000L, true) { asked += it }
+                Box(Modifier.fillMaxSize(0.2f).padKey { below++ })
+            }
+        } } }
+        frames(10); assertTrue(SecondPad.enter())
+        fun key(c: Int) { for (a in 0..1) SecondPad.key(androidx.compose.ui.input.key.KeyEvent(android.view.KeyEvent(0, 0, a, c, 0)), {}); frames(2) }
+        key(22); key(22); key(21); org.junit.Assert.assertEquals(listOf(93_000L, 103_000L, 93_000L), asked)
+        repeat(20) { key(21) }; org.junit.Assert.assertEquals("never before its start", 0L, asked.last())
+        key(20); key(96); org.junit.Assert.assertEquals("down leaves the line", 1, below)
     }
 
     @org.junit.After fun reset() { SecondPad.leave(); SecondScreenShown.value = false; TestHooks.previewOnly = false; Features.secondLook.value = Features.SecondLook.SHOWCASE }
