@@ -448,7 +448,7 @@ def _trim(a, colour=None):
     return a
 
 
-FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/opentype/inter/Inter-Medium.otf'}
+FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/opentype/inter/Inter-Medium.otf', **{k: os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', v + '.ttf') for k, v in {'jost': 'jost-600', 'jostb': 'jost-700', 'jostl': 'jost-400', 'frank': 'libre-franklin-600', 'mich': 'michroma-400'}.items()}}
 
 
 def words(text, font='helvb', colour='#ffffff', wide=1.0, space=0.0):
@@ -520,10 +520,10 @@ def on_plate(a, colour, more=(0.45, 0.3), r=None):
 class Badge:
     """A real logo or sign laid onto the finished model, looking down its own normal: [how] print (flat ink), raised, sunk or plate (its whole shape stands out as one piece).
     [at]: a point near the surface; [right], [up]: its directions; [wide]: millimetres. The handheld's version is a small patch with finer picture dots, its look baked from this one."""
-    def __init__(self, a, at, right, up, wide, how='print', deep=0.35, gloss=None, metal=0.0, glow=0.0, name='badge', reach=14.0, frame=None, bend=None, patch=True, body=None):
+    def __init__(self, a, at, right, up, wide, how='print', deep=0.35, gloss=None, metal=0.0, glow=0.0, name='badge', reach=14.0, frame=None, bend=None, patch=True, body=None, lift=0.03):
         if MODE['plain'] and not patch: return
         self.a = a; self.o = np.array(at, float); self.r = np.array(right, float); self.r /= np.linalg.norm(self.r); u = np.array(up, float); u -= self.r * (u @ self.r); self.u = u / np.linalg.norm(u); self.w = wide; self.h = wide * a.shape[0] / a.shape[1]
-        self.how = how; self.deep = deep; self.gloss = gloss; self.metal = metal; self.glow = glow; self.name = name; self.reach = reach; self.at = _on(frame); self.bend = bend; self.mat = 'decal'; self.body = body; self.late = True; PARTS.append(self)
+        self.how = how; self.deep = deep; self.gloss = gloss; self.metal = metal; self.glow = glow; self.name = name; self.reach = reach; self.at = _on(frame); self.bend = bend; self.mat = 'decal'; self.body = body; self.lift = lift; self.late = True; PARTS.append(self)
 
     def _down(self, made, U, W):
         """Where the surface is under each point of the patch, its direction and its piece."""
@@ -558,7 +558,7 @@ class Badge:
         if self.how == 'plate': cov2 = ndimage.binary_fill_holes((cov.reshape(sh) > 0.5)).astype(F).ravel()
         g = und[:, 3] if self.gloss is None else np.full(len(Q), self.gloss); own_ = np.column_stack([col, g, np.full(len(Q), self.metal), np.full(len(Q), self.glow)])
         if self.body == 'same': own_[:, :3] = und[:, :3]
-        c = np.clip(cov, 0, 1)[:, None]; K = und * (1 - c) + own_ * c; H = np.full(len(Q), 0.03)
+        c = np.clip(cov, 0, 1)[:, None]; K = und * (1 - c) + own_ * c; H = np.full(len(Q), self.lift)
         if self.how in ('raised', 'sunk', 'plate'):
             m = (cov if self.how != 'plate' else cov2).reshape(sh); soft = max(1.0, 0.16 / s); hh = np.clip(ndimage.gaussian_filter(m, soft) * 1.5 - 0.25, 0, 1); hh = hh * hh * (3 - 2 * hh); gyy, gxx = np.gradient(hh * self.deep, s)
             if self.how == 'sunk': k = 1.0; K[:, :3] *= (1 - 0.45 * np.clip(ndimage.gaussian_filter(m, soft * 1.6) - 0.15, 0, 1).ravel() * (1 - 0.5 * hh.ravel()))[:, None]
@@ -700,3 +700,13 @@ def canvas(w, h, paint, px=12):
             if turn: m = m.rotate(turn, Image.BICUBIC, expand=True)
             c = P([(x, y)])[0]; im.alpha_composite(m, (int(c[0] - m.width / 2), int(c[1] - m.height / 2)))
     paint(Pen()); return np.asarray(im.resize((int(w * px), int(h * px)), Image.LANCZOS)).astype(F) / 255
+
+
+def wood(w, h, dark, light, seed=1, px=10, rough=1.0):
+    """A strip of wood-grain foil, [w] x [h] mm, the grain running along it."""
+    r = np.random.default_rng(seed); W, H = int(w * px), int(h * px)
+    def n(a, b): return ndimage.zoom(r.normal(size=(max(3, int(H / a)) + 3, max(3, int(W / b)) + 3)), (a, b), order=3)[:H, :W].astype(F)
+    def s(a): return (a - a.mean()) / a.std()
+    y = np.arange(H)[:, None] / px + 0.9 * s(n(max(2, H // 3), W // 5)) ; rings = np.sin(y * 2.3 + 1.6 * s(n(max(2, H // 4), W // 7))); fib = s(n(2, W // 9)); pore = np.clip(s(n(1, 60 if W > 900 else 20)) - 1.5, 0, 2)
+    t = np.clip(0.52 + 0.16 * rings + 0.10 * fib * rough + 0.10 * s(n(max(2, H // 2), W // 4)) - 0.22 * pore, 0, 1)[..., None]; c0, c1 = (np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]) / 255 for c in (dark, light))
+    return np.concatenate([c0 + (c1 - c0) * t, np.ones_like(t)], -1).astype(F)
