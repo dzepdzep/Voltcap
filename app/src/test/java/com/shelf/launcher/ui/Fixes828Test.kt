@@ -120,4 +120,19 @@ class Fixes828Test {
         assertEquals(200f, com.shelf.launcher.ui.spotify.spotifyArtDp(900f), 0.01f)
         assertEquals(112f, com.shelf.launcher.ui.spotify.spotifyArtDp(300f), 0.01f)
     }
+
+    /** 949 (D1037): Hero's page names stand in one row, closer together when narrow; only where even that is too wide they wrap. */
+    @Test fun heroTabsStayInOneRow() {
+        val names = listOf(340f, 320f, 300f); val gaps = listOf(14f, 12f, 10f)
+        assertEquals(0, heroTabStep(400f, names, gaps, 4))
+        assertEquals(1, heroTabStep(375f, names, gaps, 4))
+        assertEquals(2, heroTabStep(335f, names, gaps, 4))
+        assertEquals(2, heroTabStep(200f, names, gaps, 4))
+    }
+
+    /** 949 (D1038): Bubbles' facts two in a row, unknown ones left out. */
+    @Test fun bubbleFactsStandInPairs() {
+        val p = bubbleFactPairs(listOf("Played" to "2 h", "Last played" to null, "Released" to "1995", "Made by" to " ", "Kind" to "Puzzle"))
+        assertEquals(listOf(listOf("Played" to "2 h", "Released" to "1995"), listOf("Kind" to "Puzzle")), p)
+    }
 }

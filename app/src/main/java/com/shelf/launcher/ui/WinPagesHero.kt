@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,19 +91,38 @@ internal fun heroMove(dir: Int): ContentTransform =
 private val HERO_RED = Color(0xFFFF5A52)
 private val HERO_INK = Color.White
 
-/** The banner's tab strip: every page's name, the shown one bold and underlined in white. Whole names; it wraps when narrow. */
+/** 949 (pure): the banner's page names stand in one row: the first of the steps ([names] dp wide each, [gaps] dp between two) that fits [room] dp, else the last, which wraps. */
+internal fun heroTabStep(room: Float, names: List<Float>, gaps: List<Float>, count: Int): Int {
+    names.indices.forEach { i -> if (names[i] + gaps[i] * (count - 1) <= room) return i }
+    return names.lastIndex
+}
+
+/** The banner's tab strip: every page's name, the shown one bold and underlined in white. Whole names; closer together when narrow (949: the last one fell into a second row on a 4:3 screen), then it wraps. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun HeroTabStrip(tabs: List<WinPage>, shown: WinPage, tight: Boolean = false) {
-    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(if (tight) 12.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        tabs.forEach { t ->
-            val on = t == shown
-            // (the underline is drawn under the name - no intrinsic measuring)
-            Text(heroPageName(t), color = if (on) HERO_INK else HERO_INK.copy(alpha = 0.55f), fontSize = if (tight) 10.sp else 11.sp,
-                fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, letterSpacing = if (tight) 0.2.sp else 1.2.sp, softWrap = false, lineHeight = 14.sp,
-                modifier = Modifier.drawBehind {
-                    if (on) drawLine(HERO_INK, Offset(0f, size.height - 1.dp.toPx()), Offset(size.width, size.height - 1.dp.toPx()), 2.dp.toPx())
-                }.padding(bottom = 4.dp))
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val d = androidx.compose.ui.platform.LocalDensity.current
+        val style = androidx.compose.material3.LocalTextStyle.current
+        // (each step: letter size, letter spacing, gap; every name measured in its boldest form, so turning a page moves nothing)
+        val steps = if (tight) listOf(Triple(10f, 0.2f, 12f), Triple(10f, 0f, 9f)) else listOf(Triple(11f, 1.2f, 14f), Triple(11f, 0.5f, 12f), Triple(10.5f, 0.1f, 10f))
+        val at = remember(maxWidth, tabs, tight, d.density, d.fontScale, style) {
+            heroTabStep(maxWidth.value, steps.map { (size, gap, _) ->
+                tabs.sumOf { t -> measurer.measure(heroPageName(t), style.copy(fontSize = size.sp, letterSpacing = gap.sp, fontWeight = FontWeight.Black), softWrap = false).size.width }.toFloat() / d.density + 1f
+            }, steps.map { it.third }, tabs.size)
+        }
+        val (size, spacing, gap) = steps[at]
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(gap.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            tabs.forEach { t ->
+                val on = t == shown
+                // (the underline is drawn under the name - no intrinsic measuring)
+                Text(heroPageName(t), color = if (on) HERO_INK else HERO_INK.copy(alpha = 0.55f), fontSize = size.sp,
+                    fontWeight = if (on) FontWeight.Black else FontWeight.SemiBold, letterSpacing = spacing.sp, softWrap = false, lineHeight = 14.sp,
+                    modifier = Modifier.drawBehind {
+                        if (on) drawLine(HERO_INK, Offset(0f, this.size.height - 1.dp.toPx()), Offset(this.size.width, this.size.height - 1.dp.toPx()), 2.dp.toPx())
+                    }.padding(bottom = 4.dp))
+            }
         }
     }
 }

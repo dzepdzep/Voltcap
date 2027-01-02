@@ -1,6 +1,6 @@
 # The release after v0.7.2 - release notes and path (DRAFT, nothing merged, nothing published)
 
-Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 948, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
+Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 949, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
 without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release); the owner decides. When it is decided: this file becomes
 `RELEASE_<version>_NOTES.md` (tools/release/ci_release.py reads it from there), `versionName` / `versionCode` 84 in app/build.gradle.kts.
 

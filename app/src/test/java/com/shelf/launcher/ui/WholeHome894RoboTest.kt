@@ -41,7 +41,12 @@ import java.time.Duration
 @Config(qualifiers = "w790dp-h444dp-land-mdpi", shadows = [AllFiles848::class])
 internal class WholeHome894RoboTest {
     private val compose = createComposeRule()
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    /** 949: VOLTCAP_WHOLESIZE=640x480 (dp): the same check on another screen. */
+    private val size = org.junit.rules.TestRule { base, _ -> object : org.junit.runners.model.Statement() { override fun evaluate() {
+        System.getenv("VOLTCAP_WHOLESIZE")?.split("x")?.let { (w, h) -> org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-land-mdpi") }
+        base.evaluate()
+    } } }
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(size).around(RegisterComposeTestActivity()).around(compose)
     @org.junit.After fun ownSize() { Features.easyToSee.value = false; TestHooks.scale.value = null; TestHooks.statusFake.value = null }
     private var view: android.view.View? = null
     /** The home the screen has really taken over (915: see [untilDrawn]). */

@@ -37,7 +37,12 @@ class WindowLook937RoboTest(private val layout: HomeLayout?, private val bare: B
         }
     }
     private val compose = createComposeRule()
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    /** 949: VOLTCAP_WINSIZE=640x480 (dp): another screen. */
+    private val size = org.junit.rules.TestRule { base, _ -> object : org.junit.runners.model.Statement() { override fun evaluate() {
+        System.getenv("VOLTCAP_WINSIZE")?.split("x")?.let { (w, h) -> org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-land-mdpi") }
+        base.evaluate()
+    } } }
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(size).around(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))

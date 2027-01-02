@@ -273,15 +273,23 @@ internal fun VoltBattery(percent: Int, charging: Boolean, low: Color, outline: C
  * blurs; older versions (and [liteBlur]) get just the soft shade. [backdrop] redraws the background to blur.
  */
 @Composable
-internal fun SoftRowBlur(band: androidx.compose.ui.geometry.Rect, strength: Int, liteBlur: Boolean, backdrop: @Composable () -> Unit) {
+internal fun SoftRowBlur(
+    band: androidx.compose.ui.geometry.Rect, strength: Int, liteBlur: Boolean,
+    /** 949 (D1040): the game has a picture of its own. Without one its console is drawn there - softened, it was a grey smear; then only the shade. */
+    picture: Boolean = true,
+    backdrop: @Composable () -> Unit
+) {
     val k = strength / 100f
+    // (fades with the picture under it, so stepping between a game with and one without a picture has no jump)
+    val soft = androidx.compose.animation.core.animateFloatAsState(if (picture) 1f else 0f, androidx.compose.animation.core.tween(170), label = "rowSoft")
+    val drawn by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { soft.value > 0.01f } }
     val canBlur = !liteBlur && android.os.Build.VERSION.SDK_INT >= 31
     val feather = with(androidx.compose.ui.platform.LocalDensity.current) { 46.dp.toPx() }
     fun mask(w: Float, h: Float): Brush = softBandBrush(band, w, h, feather, Color.Black)
-    if (canBlur) {
+    if (canBlur && drawn) {
         androidx.compose.foundation.layout.Box(
             Modifier.fillMaxSize()
-                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen; alpha = soft.value }
                 .drawWithContent {
                     drawContent()
                     drawRect(mask(size.width, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
@@ -292,7 +300,7 @@ internal fun SoftRowBlur(band: androidx.compose.ui.geometry.Rect, strength: Int,
     // The soft shade on top of it (the only part on older Android).
     Canvas(Modifier.fillMaxSize()) {
         val m = mask(size.width, size.height)
-        drawRect(m, alpha = (if (canBlur) 0.22f else 0.38f) * (0.4f + 0.6f * k))
+        drawRect(m, alpha = (if (canBlur) 0.22f + 0.16f * (1f - soft.value) else 0.38f) * (0.4f + 0.6f * k))
     }
 }
 

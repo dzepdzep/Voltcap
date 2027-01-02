@@ -17,6 +17,7 @@ class Polish923Test {
         assertTrue("Flip 2", arcadeInfoFits(200f, 1f))
         assertFalse("a 360 dp screen, large text", arcadeInfoFits(180f, 1.3f))
         assertFalse(arcadeInfoFits(120f, 1f))
+        assertTrue("949: a 540 dp screen keeps the big letters", arcadeLargeFits(300f, 1f)); assertFalse("949: KONKR, 427 dp", arcadeLargeFits(222f, 1f))
     }
 
     /** Two screens one above the other on a 4:3 display (RP Nova): each is over 2.25 times as wide as it's tall. */

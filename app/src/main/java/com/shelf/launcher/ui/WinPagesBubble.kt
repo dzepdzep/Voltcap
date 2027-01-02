@@ -248,7 +248,7 @@ private fun BubbleSettings(ctx: WinSceneCtx, live: Boolean, blue: Color, modifie
 @Composable
 internal fun BubblePageArea(ctx: WinSceneCtx, blue: Color, modifier: Modifier, compact: Boolean = false) {
     val heading = rememberHeadingPage(ctx.page)
-    Column(modifier.background(Color.White.copy(alpha = 0.94f)).padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 6.dp else 10.dp)) {
+    Column(modifier.background(Color.White.copy(alpha = 0.97f)).padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 6.dp else 10.dp)) {
         BubblePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, blue, compact)
         NativePages(ctx, Modifier.fillMaxWidth().weight(1f), label = "bubblePage", move = ::bubbleMove) { pg, pageLive ->
             BubblePage(ctx, pg, pageLive, blue, Modifier.fillMaxSize())

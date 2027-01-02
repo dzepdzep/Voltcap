@@ -3492,7 +3492,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // fading out above and below (Appearance › Interface style › Soft blur behind the games).
         val rowBlur = com.shelf.launcher.data.Features.rowBlur.state.value
         if (rowBlur > 0 && uiBand != null && !heroLayout && !gridLayout && !styleLayout && !(bandArea && blurOn) && !fullBlur) {
-            SoftRowBlur(uiBand, rowBlur, liteBlur = LocalLiteEffects.current || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLACK) { backdrop() }
+            SoftRowBlur(uiBand, rowBlur, liteBlur = LocalLiteEffects.current || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLACK,
+                picture = backgroundStyle != com.shelf.launcher.data.BackgroundStyle.ART ||
+                    com.shelf.launcher.data.ArtPick.backdrop(focusedGame, state.artOverrides, state.art, state.screenshots) != null) { backdrop() }
         }
         // Dim / overlay (and a frosted wash where real blur isn't available, Android 11 and older).
         val frost = if (!blurOn && look.blur > 0) look.blur / 100f * 0.35f else 0f
@@ -5195,7 +5197,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA,
                             // (815, D496 - KONKR / RP Classic: Console hub's category title sat 9-12 dp left of the profile, the tiles and the
                             // cards, which share one edge. Not moved, it starts on that edge - the profile row's left.)
-                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY) categoryTitleEdgePx(overlayLayout) else null,
+                            // (949: not Spotlight's on a low screen, where the name stands at the right of the button hints - it was pulled onto them.)
+                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY && !(overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW)) categoryTitleEdgePx(overlayLayout) else null,
                             spot = spots[part]
                         ) {
                             // Update 204: the category's name on its own (all the categories with "All categories").

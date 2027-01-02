@@ -205,16 +205,16 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 14.sp, fontWeight = FontWeight.Light, lineHeight = 18.sp)
+                                    WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 14.sp, lineHeight = 18.sp) // (949: thin letters only in the big headings - at this size, dark on the lit row, they washed out)
                                     if (!tight || earned) Text(liveAwardLine(earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
-                                    Text("+$pts", color = text, fontSize = 13.sp, fontWeight = FontWeight.Light, softWrap = false,
+                                    Text("+$pts", color = text, fontSize = 13.sp, softWrap = false,
                                         modifier = Modifier.padding(start = 6.dp))
                                 }
                             }
                             ach.description?.let { d ->
-                                if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Light, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 46.dp, top = 3.dp))
+                                if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 46.dp, top = 3.dp))
                                 else WinRowText(d, color = sub, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = if (LocalTightRows.current) 36.dp else 46.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { p ->
@@ -249,7 +249,7 @@ private fun LiveOptions(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifier: M
                         .then(if (!on && o.destructive) Modifier.border(1.dp, LiveRed, RectangleShape) else Modifier)
                         .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         OptionName(o, o.label, color = if (on) onHi else k.ink, fontSize = 15.sp, maxLines = 2,
-                            lineHeight = 19.sp, fontWeight = FontWeight.Light)
+                            lineHeight = 19.sp)
                         o.sub?.let { OptionSub(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, lineHeight = 16.sp,

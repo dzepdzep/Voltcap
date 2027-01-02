@@ -1,3 +1,14 @@
+# Update 949 - small screens: game popups, sharp consoles (2 Jan 2027)
+Goes with 948. Every layout's game popup drawn at 640x480 on all four pages and looked through.
+- **Hero, Hero tiles (D1037):** the page names stand in one row; the fourth fell into a second one.
+- **Bubbles (D1038):** the facts stand two beside each other, so the story has room; a longer one is read with the D-pad. The picture behind no longer shines through the white panel.
+- **Live tiles (D1039):** the rows' letters have normal weight; thin and dark on the lit row they were hard to read.
+- **Voltcap row (D1040):** for a game without a picture the console is drawn behind the name; the soft blur behind the games made a grey smear of it. It stays sharp now; a real picture is softened as before.
+- **Spotlight on low screens (D1042):** 948 had pulled the category's name onto the button hints at the largest display size; it stands right of them again. 948 is not handed out.
+- **Arcade on the KONKR (D1041):** the achievements' line under the name stands whole.
+- **Overlap check at 4:3:** the check of every whole home (WholeHome894) also runs at other sizes now (VOLTCAP_WHOLESIZE). With very long names nothing lies on anything else at the Nova's and the KONKR's size. Only with Android's display size at its very largest on a 4:3 screen six homes still have text on text; not changed.
+- **Files:** `ui/`: WinPagesHero, WinScenesConsole, WinPagesBubble, WinPagesLive, HomeExtras, LauncherScreen, StyleArcade. Tests: Fixes828Test, SoftRow949RoboTest (new), Polish923Test, WholeHome894RoboTest, WindowLook937RoboTest (VOLTCAP_WINSIZE). Checked: CLOUD RENDER only. **NOT TESTED:** on hardware (HW-137).
+
 # Update 948 - even shelves, soft line ends (2 Jan 2027)
 Owner: "Keep improving overall." Every home drawn again on a 4:3 screen and at the Flip 2's and Thor's size, and every page of the second screen.
 - **Rental shop (D1032):** the boxes on a shelf stand at one height (a very wide one a little lower); a wide box gets a wider place. They were fitted into places of one width, so a wide box was half as high as its neighbours.

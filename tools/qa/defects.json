@@ -14070,6 +14070,72 @@
    "found": "2 Jan 2027, 947's full check on GitHub (ubuntu-latest only; the same code passed on ubuntu-24.04)",
    "evidence": "LongAch909RoboTest CAMERA: 'tall=true, 15 presses, end seen=false, now 2'. Here 2,300 of 2,300 repeats of the same case pass (with and without load, with and without animations).",
    "fix": "None yet: the cause is not known. Ruled out: animations off; the list forgetting its lit row (the light then moves on instead of staying). The test now prints where the list stood after each press and also runs without animations."
+  },
+  {
+   "id": "D1037",
+   "title": "Hero's game popup on a 4:3 screen: the fourth page's name fell into a second row",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 949), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": "app/build/winlook937/HERO_game1.png at 640x480 (CLOUD RENDER)",
+   "fix": "The names stand closer together until they fit one row (heroTabStep), measured in their boldest form so nothing moves from page to page; test heroTabsStayInOneRow."
+  },
+  {
+   "id": "D1038",
+   "title": "Bubbles' game popup: the story was one half faded line under the facts and could not be reached with the D-pad; the picture behind shone through the white",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 949), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": "app/build/winlook937/BUBBLES_later.png at 640x480 (CLOUD RENDER)",
+   "fix": "Facts two in a row (bubbleFactPairs, test bubbleFactsStandInPairs), a longer story is a D-pad stop (sceneReadable), the white is denser."
+  },
+  {
+   "id": "D1039",
+   "title": "Live tiles' game popup: thin dark letters on the lit row were hard to read",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 949), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": "app/build/winlook937/LIVE_game2.png, LIVE_game3.png (CLOUD RENDER)",
+   "fix": "Rows in normal weight, lit or not; only the big headings stay thin."
+  },
+  {
+   "id": "D1040",
+   "title": "Voltcap row, a game without a picture: the console drawn behind the name was blurred to a grey smear",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 949), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": "app/build/whole894/CLASSIC.png at 640x480 and 640x427 (CLOUD RENDER)",
+   "fix": "The soft blur behind the games is only for the game's own picture; without one only the soft shade stays (SoftRowBlur picture=false, fades in 170 ms); test SoftRow949RoboTest."
+  },
+  {
+   "id": "D1041",
+   "title": "Arcade on a 640 x 427 screen (KONKR): the achievements' line under the game's name cut to half its height",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 949), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": "app/build/whole894/ARCADE.png at 640x427 (CLOUD RENDER)",
+   "fix": "The smaller letters where the big ones have no room (arcadeLargeFits, test Polish923Test)."
+  },
+  {
+   "id": "D1042",
+   "title": "Spotlight on a low screen (largest display size): the category's name lay on the button hints",
+   "rule": "R19",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 949), not on hardware yet",
+   "found": "2 Jan 2027, WholeHome894RoboTest - made by 948 (D1034), never handed out",
+   "evidence": "WholeHome894RoboTest: SPOT 'OPTIONS' on the category's name, 110 x 32 (CLOUD RENDER)",
+   "fix": "The name starts at the content's left edge only where the screen has room for it there; on a low one it keeps its place right of the hints."
   }
  ]
 }

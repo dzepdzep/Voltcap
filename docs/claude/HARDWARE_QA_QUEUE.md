@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-137 Update 949, game popups, sharp console (Thor, Flip 2; LEVEL 1, QA app) - OPEN
+1. Hero: L1 / R1 through the popup's pages - the page names in one row, nothing moves but the lit one.
+2. Bubbles, popup opened from the search or the second screen, a game with a long story: Right goes to the white panel, Down reads to its end, Left goes back to the keys.
+3. Live tiles: achievements and options pages - the lit row easy to read.
+4. Voltcap row: step between a game with a picture and one without: the drawn console is sharp, no flash or jump between them, also with the direction held.
+
 ### HW-136 Update 948, even shelves and soft line ends (Thor, Flip 2; LEVEL 1, QA app) - OPEN
 1. Rental shop in All (several consoles): boxes on a shelf at one height, no gap or jump while Right is held to the last box and back; L2 / R2 keeps shelves and sign still. Frame times of Right held beside qa-939's, same battery level.
 2. A long name in Voltcap row, Resume's achievements card and a game popup: soft at its right end, still slides whole; no dark box round the letters on a light theme.

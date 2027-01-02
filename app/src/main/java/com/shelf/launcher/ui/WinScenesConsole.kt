@@ -424,6 +424,10 @@ private fun BladePageBlade(ctx: WinSceneCtx, pg: WinPage, live: Boolean, p: Blad
 // Bubble home: a LiveArea card
 // ---------------------------------------------------------------------------------------------------------------------
 
+/** 949 (pure): the known facts, two in a row; the last alone takes the whole width. */
+internal fun bubbleFactPairs(facts: List<Pair<String, String?>>): List<List<Pair<String, String>>> =
+    facts.mapNotNull { (l, v) -> v?.takeIf { it.isNotBlank() }?.let { l to it } }.chunked(2)
+
 /**
  * Bubble home's window (when it opens from elsewhere — the second screen, a search — rather than as the layout's own
  * LiveArea): the same page in small — the game's art across the top, its bubble and name, the white Start plate, its
@@ -549,12 +553,14 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                         }
                     }
                 }
-            } else Box(Modifier.weight(if (ctx.page == WinPage.MAIN && !rich) 0.36f else 0.5f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(if (ctx.page == WinPage.MAIN) Color.White.copy(alpha = 0.92f) else Color.Transparent)) {
-                if (ctx.page == WinPage.MAIN) Column(Modifier.fillMaxSize().padding(12.dp).then(fadeScroll())) {
+            } else Box(Modifier.weight(if (ctx.page == WinPage.MAIN && !rich) 0.36f else 0.5f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(if (ctx.page == WinPage.MAIN) Color.White.copy(alpha = 0.97f) else Color.Transparent)) {
+                // (949: a long story is read with the D-pad too - Right to the panel, Down through it - as in Arctic's drawer; only when there is more of it.)
+                val read = rememberScrollState()
+                if (ctx.page == WinPage.MAIN) Column(Modifier.fillMaxSize().padding(12.dp).sceneReadable(read, blueInk, onlyWhenScrolls = true).sceneFadeEdges(read).verticalScroll(read)) {
                     // (Update 424: the LiveArea's info panel stood mostly empty white beside the bubble's keys: the game's picture
                     // heads it, as on the console's page, and its description follows the facts.)
                     (ctx.wide ?: ctx.backdrop ?: ctx.cover)?.let { art ->
-                        Box(Modifier.fillMaxWidth().height(if (compact) 96.dp else 140.dp).clip(RoundedCornerShape(6.dp)).background(ground)) {
+                        Box(Modifier.fillMaxWidth().height(if (compact) 96.dp else 128.dp).clip(RoundedCornerShape(6.dp)).background(ground)) {
                             if (art == ctx.cover) SmartArt(art, ctx.name, Modifier.fillMaxSize(), well = ground)
                             else SlotImage(rememberStyleArtRequest(art), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         }
@@ -568,14 +574,17 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                         }
                         Spacer(Modifier.height(8.dp))
                     }
-                    @Composable
-                    fun line(label: String, value: String?) {
-                        if (value.isNullOrBlank()) return
-                        Text(label, color = Color(0xFF5B6B7C), fontSize = 11.sp)
-                        Text(value, color = Color(0xFF1A2633), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 3)
-                        Spacer(Modifier.height(5.dp))
+                    // (949: two facts beside each other - one under the other they left the story a single, half faded line on a small screen.)
+                    bubbleFactPairs(listOf("Played" to ctx.playedFact, "Last played" to ctx.last, "Released" to ctx.year, "Made by" to ctx.developer, "Kind" to ctx.genres)).forEach { pair ->
+                        Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            pair.forEach { (label, value) ->
+                                Column(Modifier.weight(1f)) {
+                                    Text(label, color = Color(0xFF5B6B7C), fontSize = 11.sp)
+                                    WholeWordsText(value, color = Color(0xFF1A2633), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
                     }
-                    line("Played", ctx.playedFact); line("Last played", ctx.last); line("Released", ctx.year); line("Made by", ctx.developer); line("Kind", ctx.genres)
                     ctx.summary?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color(0xFF34404D), fontSize = 12.sp, lineHeight = 16.sp); Spacer(Modifier.height(6.dp)) }
                     ctx.chips.forEach { a ->
                         SceneControl(a, Modifier) { on ->
