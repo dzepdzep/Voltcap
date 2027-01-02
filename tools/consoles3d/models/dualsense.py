@@ -5,7 +5,7 @@ DualSense (2020), white. Outline and every control measured on two straight phot
 import json, os
 from kit import *
 
-mat('ds_white', '#dfe2e6', 0.46, 0.035)
+mat('ds_white', '#e8eaed', 0.46, 0.035)
 mat('ds_black', '#17181b', 0.40, 0.03)
 mat('ds_key', '#e9edf0', 0.10, 0.0, 1.0)
 mat('ds_sign', '#8e949c', 0.35)

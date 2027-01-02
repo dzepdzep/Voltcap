@@ -354,7 +354,8 @@ def studio(size=(1600, 1200), samples=48, paper='#8d9097', floor=0.0, strength=1
 
 def shoot(path, eye, to, lens=85.0):
     import mathutils
-    sc = bpy.context.scene
+    sc = bpy.context.scene; f = bpy.data.objects.get('floor')
+    if f: f.rotation_euler[2] = math.atan2(eye[0] - to[0], to[1] - eye[1])       # the paper always behind it
     c = bpy.data.cameras.new('c'); c.lens = lens; c.clip_end = 20000; c.clip_start = 5
     o = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(o); o.location = eye
     o.rotation_euler = (mathutils.Vector(to) - mathutils.Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
