@@ -101,7 +101,7 @@ object VoltHub {
 internal fun VoltHubDialog() {
     if (!VoltHub.open) return
     var topic by remember { mutableStateOf<VoltTopic?>(null) }
-    ShelfDialog(icon = Icons.Filled.Info, title = "Help", subtitle = "Help and the guide", onDismiss = { VoltHub.open = false }) {
+    ShelfDialog(icon = Icons.Filled.Info, title = "Help", subtitle = "The setup guide, and the trickier pages in plain words", onDismiss = { VoltHub.open = false }) {
         Column {
             val t = topic
             Text(
@@ -117,7 +117,6 @@ internal fun VoltHubDialog() {
             ChipFlow {
                 val on = Features.voltHelp.state.value
                 Chip(if (on) "✓ Show ? help on pages" else "Show ? help on pages", accent = on) { Features.voltHelp.value = !on }
-                Chip("Close", accent = false) { VoltHub.open = false }
             }
         }
     }

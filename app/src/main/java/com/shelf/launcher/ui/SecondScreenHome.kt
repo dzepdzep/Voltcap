@@ -721,6 +721,7 @@ internal fun GameNothingYet(game: Game, art: String?, title: String, text: Strin
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val coverH = minOf(maxHeight * 0.62f, 220.dp)
         val coverW = minOf(coverH, maxWidth * 0.34f)
+        @Suppress("NAME_SHADOWING") val art = liveArt(art) // (952, D1049: a picture that can't be loaded left that half empty)
         Row(Modifier.widthIn(max = 620.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             if (art != null) {
                 SlotImage(rememberStyleArtRequest(art, trim = true), null, contentScale = ContentScale.Fit, modifier = Modifier.width(coverW).height(coverH))

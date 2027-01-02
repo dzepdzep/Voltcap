@@ -842,13 +842,15 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
             BoxRows.limitText(decision)?.let { append("\n").append(it) }
         }
         val text = if (caption) c.categoryLabel.uppercase() + "\n" + count else count
+        // (952, D1051: along the box's top its two big lines covered half the names of the first row's cases on a 4:3 / 3:2 screen: one line there)
+        val oneLine = !roomy && !onFlap && !strip && '\n' !in count
         val label: @Composable () -> Unit = {
             if (labelStyle == Features.BoxLabel.MARKER && (onFlap || roomy)) Text(
                 text, color = Color(0xFF1C140C).copy(alpha = 0.86f), fontSize = if (roomy) 24.sp else 20.sp, lineHeight = if (roomy) 26.sp else 22.sp, fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.Cursive, textAlign = TextAlign.Center, modifier = Modifier.rotate(-4f)
             ) else if (labelStyle != Features.BoxLabel.NONE) Box(
-                Modifier.rotate(-3f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4EFE3))
-                    .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(2.dp)).padding(horizontal = if (strip) 6.dp else 14.dp, vertical = 6.dp)
+                Modifier.rotate(if (oneLine) -1f else -3f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4EFE3))
+                    .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(2.dp)).padding(horizontal = if (strip) 6.dp else if (oneLine) 10.dp else 14.dp, vertical = if (oneLine) 4.dp else 6.dp)
             ) { val low = screenSizeDp().height < LOW_HOME // (894: the largest text - the sticker covered the games)
                 if (strip) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (caption) {
@@ -863,6 +865,10 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     }
                     WholeWordsText(count, color = Color(0xFF2B2620).copy(alpha = if (caption) 0.8f else 1f), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                } else if (oneLine) {
+                    val short = c.state.platformFilter?.let { com.shelf.launcher.data.ConsoleNames.short(it) } ?: c.categoryLabel
+                    FullTextOrShort(if (caption) c.categoryLabel.uppercase() + " · " + count else count, if (caption) short.uppercase() + " · " + count else count, Color(0xFF2B2620),
+                        if (low) 9.sp else 12.sp, fontWeight = FontWeight.Bold, style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace), stepDown = 0.85f)
                 } else Text(text, color = Color(0xFF2B2620), fontSize = if (low) 9.sp else 15.sp, lineHeight = if (low) 11.sp else 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center) }
         }
         val arrows: @Composable (Modifier) -> Unit = { m ->
@@ -877,7 +883,7 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) { label(); arrows(Modifier.padding(top = 10.dp)) }
         // (No room beside the box at all: along its top, the arrows beside the sticker, not under it.)
-        else Row(Modifier.align(Alignment.TopStart).clearOfStatusOrBelow(200.dp, 14.dp) /* (894, D908: the sticker's first line lay under the clock) */.padding(start = 10.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { label(); arrows(Modifier) }
+        else Row(Modifier.align(Alignment.TopStart).clearOfStatusOrBelow(200.dp, 14.dp) /* (894, D908: the sticker's first line lay under the clock) */.padding(start = 10.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f, fill = false)) { label() }; arrows(Modifier) }
         val g = c.games[focus]
         // Update 417: the tag only sits in the free strip beside the box (never over cases): full card when roomy, a compact title
         // card in a narrower strip, none when there is no strip (the popup / the pulled-out case's window carry the details).

@@ -207,11 +207,13 @@ fun CategoryScreen(
             }
         }
     }
-    Box(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(ShelfTheme.background.copy(alpha = if (lightPage()) 1f else 0.94f)) // (884: the home's white words showed through a pale page)
     ) {
+        // (952, D1050: a few categories as wide cards left the lower third of the screen empty: the cards are higher then, until the rows fill it)
+        val cardRatio = wideCardRatio(maxWidth.value, maxHeight.value, tiles.size, columns, density.fontScale)
         val reorder = CategoryReorder.on
         val latestMove by rememberUpdatedState(onMove)
         val latestSelect by rememberUpdatedState(onSelect)
@@ -361,7 +363,7 @@ fun CategoryScreen(
                 } else if (style == com.shelf.launcher.data.CategoryTileStyle.COMPACT) {
                     CompactTile(tile, art, selected = lit, onClick = pick)
                 } else {
-                    Tile(tile, art, selected = lit, onClick = pick, modifier = Modifier)
+                    Tile(tile, art, selected = lit, ratio = cardRatio, onClick = pick, modifier = Modifier)
                 }
                 // (Update 212: while reordering, each tile's drag handle.)
                 if (reorder) DragHandleBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))
@@ -432,11 +434,23 @@ private fun CompactTile(
     }
 }
 
+/** 952 (D1050): width to height of a wide card on a [w] x [h] dp screen: 16:10, higher (up to nearly square) while [count] cards don't fill it. */
+internal fun wideCardRatio(w: Float, h: Float, count: Int, columns: Int, fontScale: Float): Float {
+    // (837, D638: with larger text the name's two lines and the count need a little more height - the count was cut.)
+    val plain = 16f / (10f * fontScale.coerceIn(1f, 1.2f))
+    if (count <= 0) return plain
+    val rows = (count + columns - 1) / columns
+    val card = (w - 64f - 14f * (columns - 1)) / columns
+    val room = (h - 56f - 72f * fontScale.coerceAtLeast(1f) - 12f) / rows - 14f
+    return if (card <= 0f || room <= 0f) plain else (card / room).coerceIn(1.05f, plain)
+}
+
 @Composable
 private fun Tile(
     tile: CategoryTile,
     art: com.shelf.launcher.data.CategoryTileArt,
     selected: Boolean,
+    ratio: Float,
     onClick: () -> Unit,
     modifier: Modifier,
     onLongPress: () -> Unit = {}
@@ -447,8 +461,7 @@ private fun Tile(
         Box(
             Modifier
                 .fillMaxWidth()
-                // (837, D638: with larger text the name's two lines and the count need a little more height - the count was cut.)
-                .aspectRatio(16f / (10f * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.2f)))
+                .aspectRatio(ratio)
                 .clip(shape)
                 .background(
                     Brush.linearGradient(

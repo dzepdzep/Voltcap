@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -63,5 +64,26 @@ class BoxAtOnce904RoboTest {
         println("BOX904 back to All, share that differs from the settled box, frame by frame: $steps")
         // (One frame of the test's clock is the new category's first picture.)
         assertTrue("an empty or half full box: $steps", steps.max() < 2f)
+    }
+
+    /** 952 (D1051): on a small 3:2 screen the box's label is one line along its top, both arrows beside it, and off the cases' names. */
+    @Test @Config(qualifiers = "w640dp-h427dp-land-mdpi") fun theLabelStaysOffTheCases() {
+        Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        val games = (0 until 34).map { i -> Game("Box Game %02d".format(i), "SNES", 1, SourceType.ROM, romPath = "/r/$i.sfc") }
+        val state = LauncherUiState(games = games, platformFilter = "SNES", appearance = AppearanceSettings(homeLayout = HomeLayout.BOX))
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        compose.mainClock.autoAdvance = false
+        compose.setContent { androidx.compose.foundation.layout.Box { StyleHome(HomeLayout.BOX, state, emptyMap(), emptyList(), actions) } }
+        repeat(40) { frame() }
+        val found = HashMap<String, androidx.compose.ui.geometry.Rect>()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.Text) { null }?.forEach { if (n.layoutInfo.isPlaced) found[it.text] = n.boundsInRoot }
+            n.children.forEach { walk(it) }
+        }
+        walk(compose.onRoot(useUnmergedTree = true).fetchSemanticsNode())
+        val label = found.entries.firstOrNull { "BOX 1 OF" in it.key } ?: error("no label: ${found.keys}")
+        println("BOX952 label ${label.key} ${label.value}, arrows ${found["◀"]} ${found["▶"]}")
+        assertTrue("the label reaches ${label.value.bottom} dp down", label.value.bottom <= 50f)
+        for (a in listOf("◀", "▶")) assertTrue("no $a", (found[a]?.width ?: 0f) > 4f)
     }
 }
