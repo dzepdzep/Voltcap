@@ -197,11 +197,12 @@ class ConsoleModel internal constructor(val w: Float, val h: Float, val d: Float
 object ConsoleModels {
     /** Which of the built consoles stands for a [platform] of the library. */
     private val of = mapOf(
-        "NES" to "nes", "FDS" to "famicom", "SNES" to "snes", "N64" to "n64", "N64DD" to "n64", "GameCube" to "gamecube", "Wii" to "wii", "WiiU" to "wiiu", "Switch" to "switch", "Switch2" to "switch2",
+        "NES" to "nes", "FDS" to "famicom", "SNES" to "snes", "N64" to "n64", "N64DD" to "n64dd", "GameCube" to "gamecube", "Wii" to "wii", "WiiU" to "wiiu", "Switch" to "switch", "Switch2" to "switch2",
         "GB" to "gameboy", "GBC" to "gbc", "GBA" to "gba", "NDS" to "nds", "3DS" to "3ds", "VirtualBoy" to "virtualboy", "PS1" to "psx", "PS2" to "ps2", "PS3" to "ps3", "PS4" to "ps4", "PS5" to "ps5", "PSP" to "psp", "PSVita" to "psvita",
         "Xbox" to "xbox", "Xbox360" to "xbox360", "XboxOne" to "xboxone", "XboxSeries" to "xboxseries_x", "Genesis" to "genesis", "MegaDrive" to "genesis", "SegaCD" to "segacd", "32X" to "sega32x", "MasterSystem" to "mastersystem",
         "GameGear" to "gamegear", "Saturn" to "saturn", "Dreamcast" to "dreamcast", "Atari2600" to "atari2600", "Atari5200" to "atari5200", "Atari7800" to "atari7800", "Jaguar" to "jaguar", "Lynx" to "lynx",
-        "PCEngine" to "pcengine", "NeoGeo" to "neogeo", "NeoGeoPocket" to "ngp", "WonderSwan" to "wonderswan", "ColecoVision" to "colecovision", "Intellivision" to "intellivision", "3DO" to "3do",
+        "PCEngine" to "pcengine", "PCEngineCD" to "pcenginecd", "TG16" to "tg16", "NeoGeo" to "neogeo", "NeoGeoCD" to "neogeocd", "NeoGeoPocket" to "ngp", "WonderSwan" to "wonderswan", "ColecoVision" to "colecovision", "Intellivision" to "intellivision", "3DO" to "3do", "Vectrex" to "vectrex",
+        "C64" to "c64", "Amiga" to "amiga", "MSX" to "msx",
         "Steam" to "pc", "PC" to "pc", "Windows" to "pc", "DOS" to "pc", "Android" to "android"
     )
     private var all: org.json.JSONObject? = null

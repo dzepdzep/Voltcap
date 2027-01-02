@@ -66,7 +66,7 @@ float lamp(vec3 r, vec3 k, vec3 u, vec3 w, vec2 half_, float soft) {
 }
 void main() {
   vec3 a = texture2D(uTex, vTex).rgb; vec3 f = texture2D(uFine, vTex).rgb; float g = f.z;
-  vec3 n0 = normalize(vNor); vec3 t = normalize(cross(vec3(0.3098, 0.9353, -0.1699), n0)); vec2 d = (f.xy - 0.50196) * 1.6; d -= clamp(d, -0.014, 0.014);
+  vec3 n0 = normalize(vNor); vec3 t = normalize(cross(vec3(0.3098, 0.9353, -0.1699), n0)); vec2 d = (f.xy - 0.50196) * 2.0; d *= abs(d) * 0.8;
   vec3 n = normalize(uTurn * (n0 + t * d.x + cross(n0, t) * d.y)); vec3 v = normalize(vTo); float nv = clamp(dot(n, v), 0.03, 1.0); vec3 r = 2.0 * nv * n - v;
   float rough = 1.0 - g; float soft = 0.05 + rough * 1.1;
   vec3 e = mix(vec3(0.13, 0.085, 0.055), vec3(0.20, 0.18, 0.165), smoothstep(-0.20 - rough, 0.10 + rough, r.y));

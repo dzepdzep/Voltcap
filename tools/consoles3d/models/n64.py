@@ -5,7 +5,7 @@ Measured on Nintendo-64-Console-FL / FR / BL / BR, -wController-L and -Controlle
 from kit import *
 import nin
 
-SETS = {'n64': dict(console=('n64_console', -38, 62, 16), pad=('n64_pad', 78, -108, -16), cam=(-2, 33, 1.0), plug='n64_plug', port=(-63.8, 3.0, 32), out=((-3, 73, -14), (0, 1, 0)), r=2.3, mt='nn_wire', via=[(-112, -85), (-95, -165), (20, -45)])}
+SETS = {'n64': dict(console=('n64_console', -38, 62, 16), pad=('n64_pad', 78, -108, -16), cam=(-2, 33, 1.0), plug='n64_plug', port=(-65.3, 3.0, 32), out=((-3, 73, -14), (0, 1, 0)), r=2.3, mt='nn_wire', via=[(-112, -85), (-95, -165), (20, -45)])}
 mat('n6_body', '#434347', 0.46, 0.06); mat('n6_foot', '#1d1d1f', 0.6, 0.05); mat('n6_key', '#3a3a3e', 0.4, 0.04); mat('n6_flap', '#b9b9ba', 0.48, 0.04); mat('n6_port', '#bcbcbd', 0.42, 0.03); mat('n6_deep', '#0a0a0b', 0.85); mat('n6_plate', '#070708', 0.06, 0, 0.9); mat('n6_led', '#b3231c', 0.25, glow=0.55)
 mat('n6_pad', '#a9a9ab', 0.44, 0.05); mat('n6_dark', '#38383b', 0.42, 0.03); mat('n6_stick', '#c6c6c4', 0.42, 0.03); mat('n6_start', '#b93a22', 0.2, 0, 0.5); mat('n6_b', '#2c8a4a', 0.18, 0, 0.5); mat('n6_a', '#3437a6', 0.18, 0, 0.5); mat('n6_c', '#e5bf22', 0.2, 0, 0.5)
 
@@ -30,7 +30,7 @@ def console():
         lid = rounded2(x, y - 39, 60, 36 - 0.0 * x, 5); a = cut(a, np.maximum(np.abs(lid) - 0.35, t - 0.9 - z), 0.12); a = cut(a, np.maximum(rounded2(x, y - 53.5, 11, 3.4, 1.4), t - 2.4 - z), 0.3)
         for cx in (-9, -3, 3, 9): a = cut(a, ball(x, y, z, (cx, 47.5, 69.3), (1.0, 1.0, 1.0)), 0.1)
         for cx, cy in SL: e = length(np.maximum(np.abs(x - cx) - 0, 0), np.maximum(np.abs(y - cy - 2) - 9.5, 0)) - 11.4; a = cut(a, np.maximum(e + 1.0 * np.maximum(z - t, 0), t - 2.8 - z), 1.6)
-        for cx in (-91.8, -63.8, 36.2, 64.2): a = cut(a, np.maximum(length(x - cx, z - 32) - 11.5, y - 14), 0.3)
+        for cx in (-65.3, -36.2, 36.2, 65.3): a = cut(a, np.maximum(length(x - cx, z - 32) - 11.5, y - 14), 0.3)
         a = cut(a, np.maximum(np.maximum(np.abs(z - 49.5) - 13.4, np.abs(x - 0.0) - 25.3 + (62 - z) * 0.17), y - 8.0), 0.4)
         a = cut(a, np.maximum(length(x / 1.9, z - 20) - 3.2, y - 9), 0.3)
         v = np.maximum(vents(y, x, z, 137, 5.0, 2.6, 0), np.maximum(np.maximum(np.abs(y - 137) - 39, np.abs(z - 15.5) - 8.0), 109 - np.abs(x))); a = cut(a, v, 0.25)
@@ -51,7 +51,7 @@ def console():
             else: a = cut(a, ball(x, y, z, (cx, cy, zc + 60), (59.6, 59.6, 60.2)), 0.5)
             return a
         Part('key', key, (cx - 11, cy - 16, zc - 8), (cx + 11, cy + 16, zc + 5), 'n6_key', 0.38, 420)
-    DOTS = {-91.8: 1, -63.8: 2, 36.2: 3, 64.2: 4}
+    DOTS = {-65.3: 1, -36.2: 2, 36.2: 3, 65.3: 4}
     for cx, n in DOTS.items():
         def ringp(x, y, z, cx=cx, n=n):
             X = x - cx; Z = z - 32; a = rim(length(X, Z) - 11.2, np.abs(y - 8) - 5.2, 1.0); D = np.maximum(length(X, Z + 0.0) - 7.7, -Z - 4.2); a = cut(a, np.maximum(D, y - 12), 0.4)

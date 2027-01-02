@@ -58,3 +58,12 @@ intellivision intellivision:console intellivision:pad
 xbox xbox:console duke:pad duke:plug
 psp psp:pad psp:stand
 psvita psvita:hand psvita:stand
+tg16 tg16:console tg16:pad tg16:plug
+vectrex vectrex:console vectrex:pad vectrex:plug
+neogeocd neogeocd:console neogeocd:pad neogeocd:plug
+c64 c64:console c64:pad c64:plug
+amiga amiga:console amiga:pad amiga:plug
+msx msx:console msx:pad msx:plug
+n64dd n64dd:console n64dd:pad n64dd:plug
+gba_sp gba_sp:console
+pcenginecd pceduo:console pceduo:pad pceduo:plug

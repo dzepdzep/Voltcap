@@ -62,7 +62,11 @@ else:
     for k_ in range(len(starts) - 1):
         c_ = o_[starts[k_]:starts[k_ + 1]]
         if len(c_): g_ = fu[cf[c_]]; m_ = (g_ @ g_.T) > 0.766; CN[c_] = (m_ * (ANG[c_] * np.linalg.norm(fa[cf[c_]], axis=1))[None]) @ g_
-    CN /= np.maximum(np.linalg.norm(CN, axis=1), 1e-9)[:, None]; q_ = np.hstack([T.ravel()[:, None], np.round(CN * 50).astype(np.int64)]); _, first, inv = np.unique(q_, axis=0, return_index=True, return_inverse=True)
+        # (Where a flat face makes up most of what meets there, the corner looks exactly the way the face does: otherwise every rim of a hole sends thin creases out over the whole face.)
+        if len(c_):
+            w_ = np.linalg.norm(fa[cf[c_]], axis=1) * ANG[c_]; p_ = ((g_ @ g_.T) > 0.9998) * w_[None]; s_ = p_.sum(1); m2_ = m_ * s_[None]; j_ = m2_.argmax(1); own_ = s_[j_] > 0.5 * (m_ * w_[None]).sum(1)
+            if own_.any(): CN[c_[own_]] = (p_ @ g_)[j_[own_]]
+    CN /= np.maximum(np.linalg.norm(CN, axis=1), 1e-9)[:, None]; q_ = np.hstack([T.ravel()[:, None], np.round(CN * 200).astype(np.int64)]); _, first, inv = np.unique(q_, axis=0, return_index=True, return_inverse=True)
     V = V[T.ravel()[first]]; ZOOM = ZOOM[T.ravel()[first]]; N = CN[first]; T = inv.reshape(-1, 3)
     # The controller is what you look at closest: one and a half times as fine as the console; logos three times.
     zoom = ZOOM.copy(); zoom[np.unique(T[PART == 1])] *= 1.5
@@ -121,8 +125,9 @@ for dx_, dy_ in ((-0.25, -0.125), (0.125, -0.25), (0.25, 0.125), (-0.125, 0.25))
 k4 = known & (many[..., 0] > 0); sum_ /= np.maximum(many, 1); own_[k4] = sum_[k4][:, 3:]; l_ = np.linalg.norm(sum_[..., :3], axis=-1); k4 &= l_ > 0.2; nor[k4] = sum_[k4][:, :3] / l_[k4][:, None]; del sum_, many; say('four looks')
 if LOOK: np.savez(os.path.join(out, key + '_look.npz'), base=own_[..., :3], kind=own_[..., 3:6]); say('painted', LOOK); sys.exit()
 # ---- the light, at half the fineness: open sky (brighter above), one large warm lamp, and a little light thrown back by what stands in the way
-hw = wide // 2; hh = tall // 2; P2, M2 = spread(hw, hh); k2, q2, n2, c2, _ = look(P2, M2)
-RAYS = int(os.environ.get('RAYS', 96)); LAMP = 24; rng = np.random.default_rng(4)
+# (Four looks here as well, a quarter of the rays each: the light in a groove thinner than such a dot is the mean of it, not a row of dashes.)
+hw = wide // 2; hh = tall // 2; LOOKS = [look(*spread(hw, hh, a_, b_))[:3] for a_, b_ in ((-0.25, -0.125), (0.125, -0.25), (0.25, 0.125), (-0.125, 0.25))]; ends = np.cumsum([0] + [len(l[1]) for l in LOOKS]); q2 = np.concatenate([l[1] for l in LOOKS]); n2 = np.concatenate([l[2] for l in LOOKS])
+RAYS = int(os.environ.get('RAYS', 96)) // 4; LAMP = 6; rng = np.random.default_rng(4)
 def sky(d): z = d[..., 2]; return 0.46 + 0.42 * np.clip(z, -0.2, 1) + 0.10 * np.clip(-d[..., 0], 0, 1)
 def table(o, d):
     """Does it meet the table (z = 0)?"""
@@ -135,14 +140,16 @@ def work(j):
         E += np.where(floor, 0.16 * np.clip(z / 60, 0.15, 1), np.where(free, sky(d), 0.05)); O += np.where(free, 1.0, np.clip(h / 60, 0, 1) * 0.6)
     D = np.zeros(m, np.float32); off = np.round(p[:, 0] / 700.0) * 700.0
     for i in range(LAMP):
-        a_ = ((i % 6) + r.random(m)) / 6 - 0.5; b_ = ((i // 6) + r.random(m)) / (LAMP // 6) - 0.5; L = np.stack([-420 + off + a_ * 620, -380 + b_ * 420, 860 - b_ * 300], 1) - p; l = np.linalg.norm(L, axis=1); L /= l[:, None]; g = (L * n).sum(1); D += np.where(g > 0, g, 0) * (sc1.run(o, L.astype(np.float32), query='OCCLUDED') < 0)
+        a_ = (i + r.random(m)) / LAMP - 0.5; b_ = (r.random(m) + (i % 2)) / 2 - 0.5; L = np.stack([-420 + off + a_ * 620, -380 + b_ * 420, 860 - b_ * 300], 1) - p; l = np.linalg.norm(L, axis=1); L /= l[:, None]; g = (L * n).sum(1); D += np.where(g > 0, g, 0) * (sc1.run(o, L.astype(np.float32), query='OCCLUDED') < 0)
     return E / RAYS, O / RAYS, D / LAMP
 if __name__ == '__main__':
     jobs = [(a, min(a + 20000, len(q2))) for a in range(0, len(q2), 20000)]
     with get_context('fork').Pool(4) as pool: res = pool.map(work, jobs, chunksize=1)
     E, O, D = (np.concatenate([r[i] for r in res]) for i in range(3)); say('lit')
     def up(v, soft):
-        a = np.zeros((hh, hw), np.float32); a[k2] = v; w = k2.astype(np.float32); g = cv2.GaussianBlur(a, (0, 0), 2); f = cv2.GaussianBlur(w, (0, 0), 2); a = np.where(k2, a, g / np.maximum(f, 1e-4)); a = cv2.bilateralFilter(a.astype(np.float32), 7, soft, 2.0); return cv2.resize(a, (wide, tall), interpolation=cv2.INTER_LINEAR)
+        a = np.zeros((hh, hw), np.float32); w = np.zeros((hh, hw), np.float32)
+        for (k_, _, _), b_, e_ in zip(LOOKS, ends, ends[1:]): a[k_] += v[b_:e_]; w[k_] += 1
+        k2 = w > 0; a /= np.maximum(w, 1); w = k2.astype(np.float32); g = cv2.GaussianBlur(a, (0, 0), 2); f = cv2.GaussianBlur(w, (0, 0), 2); a = np.where(k2, a, g / np.maximum(f, 1e-4)); a = cv2.bilateralFilter(a.astype(np.float32), 7, soft, 2.0); return cv2.resize(a, (wide, tall), interpolation=cv2.INTER_LINEAR)
     E = up(E, 0.10); O = up(O, 0.10); D = up(D, 0.14); light = (E * 0.80)[..., None] * np.array([1.0, 0.985, 0.965]) + (D * 0.74)[..., None] * np.array([1.0, 0.965, 0.90])
     base = own_[..., :3]; kind = own_[..., 3:6]
     np.savez(os.path.join(out, key + '_raw.npz'), lit=(light * base).astype(np.float32), shade=O, nor=nor, flat=flat, kind=kind, base=base, light=light.astype(np.float32), V=V, N=N, UV=UV, T=T2, part=part, frames=np.array(frames), names=names); say('kept')

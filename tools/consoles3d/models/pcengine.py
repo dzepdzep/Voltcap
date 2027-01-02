@@ -118,6 +118,7 @@ def pad(at=None, turbo=False):
         p.sign(panel(36), 0, 0, W); s = lambda a, x, y, w: p.sign(a, x - CX, y - CY, w)
         if not turbo:
             G = '#57575a'; s(nec(RED), -46.9, 15.9, 9.6); s(words('PI-PD001', 'helvb', RED, 1.15), -34.6, 15.3, 12.2); s(words('SELECT', 'helvb', RED, 1.05), KX[0], -18.0, 11.0); s(words('RUN', 'helvb', RED, 1.05), KX[1], -18.0, 6.2); s(words('II', 'frank', G), B2[0], B2[1] + 11.6, 2.9); s(words('I', 'frank', G), B1[0], B1[1] + 11.6, 1.15)
+        elif callable(turbo): turbo(s)
     put(canvas(W, H, signs, 12), (CX, CY, 9), W, gloss=0.28, name='panel', frame=at)
     if not turbo:
         B = '#dfdfd9'; put(words('HE', 'mich', B, 1.5), (0.6, 7.0, 9), 9.0, how='raised', deep=0.35, name='hes', frame=at); put(words('SYSTEM', 'mich', B, 1.1), (0.6, 3.1, 9), 9.0, how='raised', deep=0.3, name='hes2', frame=at)

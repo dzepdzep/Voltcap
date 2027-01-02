@@ -16,14 +16,18 @@ nor = d['nor']; ok = known & (np.linalg.norm(nor, axis=2) > 0.5); nor = nor / np
 n0 = room(flat); n1 = room(nor); t, b = frame(n0); up = np.maximum((n1 * n0).sum(-1), 0.15)
 du = np.where(ok, (n1 * t).sum(-1) / up, 0); dv = np.where(ok, (n1 * b).sum(-1) / up, 0); l = np.maximum(np.hypot(du, dv) / RANGE, 1); du /= l; dv /= l
 # (Flat is exactly flat: next to nothing would only give the picture's compression something to make squares of on the glass.)
-q_ = np.hypot(du, dv) < 0.010; du[q_] = 0; dv[q_] = 0
+q_ = np.hypot(du, dv) < 0.002; du[q_] = 0; dv[q_] = 0
+# (Glass and piano lacquer mirror the lamps: there a hundredth of a radian already shows as a scratch, so the smallest leanings fade out softly.)
+s_ = np.clip((np.hypot(du, dv) - 0.006) / 0.03, 0, 1); s_ = np.where((d['kind'][..., 0] > 0.75) & (d['kind'][..., 1] < 0.5), s_ * s_ * (3 - 2 * s_), 1.0); du = du * s_; dv = dv * s_
+# (Kept as its root: fine steps for a face that is nearly flat, where a crease shows at once, coarse ones at the edges; and the noise of the picture's compression all but vanishes round zero.)
+def root(x): return np.sign(x) * np.sqrt(np.abs(x) / RANGE)
 LOOK = os.environ.get('LOOK', ''); new = np.load(os.path.join(src, key + '_look.npz')) if LOOK else d
 base = new['base']; base = base + 0.021 * np.exp(-base / 0.035); kind = new['kind']; light = d['light']
 metal = kind[..., 1:2]; glow = kind[..., 2:3]; shade = np.clip(d['shade'], 0, 1)
 col = light * base * (1 - metal) + base * metal * (0.25 + 0.35 * shade[..., None]) + base * np.minimum(glow, 1.6) * 0.6
 col = np.clip(col * 0.86, 0, 1); a = np.sqrt(col); g = kind[..., 0]; g = np.where(metal[..., 0] > 0.5, np.maximum(g, 0.97), np.minimum(g, 0.93)); g = g * np.clip(0.25 + 0.95 * shade, 0, 1)
 g = np.where(metal[..., 0] > 0.5, np.maximum(g, 0.95), g)
-B = np.stack([du / RANGE * 0.5 + 0.5, dv / RANGE * 0.5 + 0.5, g], -1)
+B = np.stack([root(du) * 0.5 + 0.5, root(dv) * 0.5 + 0.5, g], -1)
 from scipy import ndimage
 near_ = ndimage.distance_transform_edt(~known, return_distances=False, return_indices=True)
 def save(x, n, q, side):
@@ -34,6 +38,8 @@ save(a, key + (f'_{LOOK}' if LOOK else '') + '_a.webp', 88, size)
 if LOOK: save(B[..., 2], f'{key}_{LOOK}_g.webp', 80, size // 2); print(key, LOOK, {n: os.path.getsize(os.path.join(out, f'{key}_{LOOK}_{n}.webp')) // 1024 for n in 'ag'}, 'KB'); sys.exit()
 # The fine surface as grey pictures: a picture's colours are kept at half the fineness, and shiny plastic shows every such step.
 save(B[..., 0], key + '_x.webp', 75, size); save(B[..., 1], key + '_y.webp', 75, size); save(B[..., 2], key + '_g.webp', 80, size // 2)
+# Where the surface is exactly flat, kept without any loss (next to nothing in size): the two pictures above have squares there, next to every strong edge, and glass shows each of them.
+m_ = ((du == 0) & (dv == 0) & known).astype(np.uint8)[near_[0], near_[1]] * 255; m_ = cv2.resize(m_, (size, size), interpolation=cv2.INTER_NEAREST)[::-1]; Image.fromarray(np.repeat(m_[..., None], 3, 2)).save(os.path.join(out, key + '_f.webp'), lossless=True, quality=90, method=6)
 
 def far(V, N, UV, T, part, ratio):
     import meshoptimizer as mo
@@ -61,4 +67,4 @@ with open(os.path.join(out, key + '.vcm'), 'wb') as f:
         f.write(halves(steps(np.round((q - lo) / np.maximum(s, 1e-9) * 65535)) % 65536, '<u2')); f.write(halves(steps(np.clip(np.stack([u[:, 0], 1 - u[:, 1]], 1) * 65535 + 0.5, 0, 65535).astype(np.int64)) % 65536, '<u2')); f.write(halves(steps(np.round(n * 127)) % 256, 'u1'))
         f.write(halves(steps(t.ravel()[:, None]) % 65536, '<u2'))
         print(key, 'near' if lod == 0 else 'far', 'console' if i == 0 else 'controller', len(t), 'triangles', len(q), 'corners')
-print({n: os.path.getsize(os.path.join(out, key + n)) // 1024 for n in ('.vcm', '_a.webp', '_x.webp', '_y.webp', '_g.webp')}, 'KB')
+print({n: os.path.getsize(os.path.join(out, key + n)) // 1024 for n in ('.vcm', '_a.webp', '_x.webp', '_y.webp', '_g.webp', '_f.webp')}, 'KB')

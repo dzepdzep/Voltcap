@@ -37,7 +37,11 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
         val x = picture("x", side); val w = x.width; val h = x.height; val all = IntArray(w * h); x.getPixels(all, 0, w, 0, 0, w, h); x.recycle()
         val row = IntArray(w); val y = picture("y", side)
         for (r in 0 until h) { y.getPixels(row, 0, w, 0, r, w, 1); val at = r * w; for (c in 0 until w) all[at + c] = (all[at + c] and 0xFF0000) or (row[c] and 0xFF00) or -0x1000000 }
-        y.recycle(); val g = picture("g", side); val k = w / g.width; val small = IntArray(g.width)
+        y.recycle()
+        // (Where it is exactly flat the app knows it from a picture of its own, kept without loss: the other two have squares beside strong edges, and glass shows each of them.)
+        val flat = picture("f", side)
+        for (r in 0 until h) { flat.getPixels(row, 0, w, 0, r, w, 1); val at = r * w; for (c in 0 until w) if ((row[c] and 0xFF) > 0xF0) all[at + c] = FLAT }
+        flat.recycle(); val g = picture("g", side); val k = w / g.width; val small = IntArray(g.width)
         for (r in 0 until h) { if (r % k == 0) g.getPixels(small, 0, g.width, 0, r / k, g.width, 1); val at = r * w; for (c in 0 until w) all[at + c] = all[at + c] or (small[c / k] and 0xFF) }
         g.recycle(); return Bitmap.createBitmap(all, w, h, Bitmap.Config.ARGB_8888)
     }
@@ -72,6 +76,7 @@ class Sculpt private constructor(val key: String, private val parts: List<Part>,
 
     companion object {
         const val DIR = "museum/consoles3d"
+        private const val FLAT = -0x1000000 or 0x808000
         /** The table's wood (tools/consoles3d/table.py). */
         const val TABLE = "table"
         /** Behind a picture's name: the shadow on the table. */

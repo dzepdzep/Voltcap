@@ -187,7 +187,7 @@ def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
             if key == 'dreamcast' and py is None: py = 8.5 * (px / 95) ** 2 + 1.0; pz = 29.5
             elif py is None: py = float(_front(c, px, pz))
             m = mc @ kit.pose((px, py, pz), s.get('face', 0)); g.matrix_world = mathutils.Matrix(m.tolist()); LAST['places'][s['plug']] = m
-            e0 = spot(m, (0, s.get('mouth', -36), 0)); d0 = way(m, (0, -1, 0))
+            q_ = s.get('mouth', -36); e0 = spot(m, q_ if isinstance(q_, tuple) else (0, q_, 0)); d0 = way(m, s.get('way', (0, -1, 0)))
         elif s.get('start'): e0 = spot(mc, s['start'][0]); d0 = way(mc, s['start'][1])              # a lead that leaves the console itself
         if e0 is not None:
             o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']
