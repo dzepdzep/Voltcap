@@ -38,7 +38,7 @@ fun TgdbDialog(
         }
     ) {
         if (connected) {
-            ConnectedCard("Choose which source is tried first under Settings › Metadata › Artwork source.")
+            ConnectedCard("Choose which source is tried first under Settings › Library › Covers & details › Artwork source.")
         } else {
             MutedNote(
                 "Box art, fanart, banners and logos. Request a public API key at " +

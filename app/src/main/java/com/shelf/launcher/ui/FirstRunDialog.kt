@@ -253,7 +253,7 @@ fun FirstRunDialog(
                     )
                     Spacer(Modifier.height(4.dp))
                     MutedNote(
-                        "Bring everything along — settings, accounts, artwork choices — and setup is done. On the other device: Settings › Backup › " +
+                        "Bring everything along — settings, accounts, artwork choices — and setup is done. On the other device: Settings › Sync › Backup › " +
                             "Export to Google Drive, Export to a file, or Share settings (it shows a PIN and a QR code)."
                     )
                     Spacer(Modifier.height(10.dp))

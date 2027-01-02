@@ -32,13 +32,34 @@ import com.shelf.launcher.ui.theme.ShelfTheme
  */
 internal object SettingsLevel {
     /** Whole sections. One you use ([inUse]) stays. */
-    val moreSections = setOf("Overlay", "Permissions", "Device", "Diagnostics")
+    val moreSections = setOf("Screens", "Overlay", "Permissions", "Device", "Diagnostics")
+
+    /**
+     * 947 (owner: "settings are overpopulated and complicated a lot"): a small section is a row on the page it belongs to, [on], instead of a
+     * line of its own in the list. With [page] it opens there at once, and its other pages are rows on that one.
+     */
+    class Door(val section: String, val on: String, val name: String, val about: String, val page: String? = null)
+    val doors = listOf(
+        Door("Screensaver", "Theme", "Screensaver", "When it starts and what it shows"),
+        Door("Metadata", "Library", "Covers & details", "Fetch covers, details and clips your games don't have yet", "Scraping"),
+        Door("Emulators", "Library", "Emulators & BIOS", "Which app runs each console, and the BIOS files"),
+        Door("Backup", "Sync", "Backup", "Everything you set up, onto another device")
+    )
+
+    /** The row [section] is behind; null when it stands in the list itself. */
+    fun doorOf(section: String): Door? = doors.firstOrNull { it.section == section }
+
+    /** Where [section] is found, in words: "Library › Covers & details". */
+    fun placeOf(section: String): String = doorOf(section)?.let { it.on + " › " + it.name } ?: section
+
+    /** The pages whose explanations stay whole: accounts, saves, safety. */
+    val wholeWords = setOf("Accounts", "Sync", "Backup", "Permissions", "Device", "Diagnostics", "Updates & downloads", "Achievements/RetroAchievements & Steam")
 
     /** Sub-pages: "section/page". */
     val morePages = setOf(
         "Home/Round shortcuts", "Home/Next to the row", "Home/Details window",
-        "Game look/Cards", "Game look/Frames & mastered games", "Game look/Artwork",
-        "Achievements/Matching achievements",
+        "Game look/Extra art packs", "Game look/Frames & mastered games", "Game look/Artwork",
+        "Theme/Effects & battery", "Achievements/Matching achievements",
         "Controls/Music buttons", "Controls/Phone remote",
         "Metadata/Artwork source", "Metadata/Artwork source per look", "Metadata/Details source", "Metadata/Game details", "Metadata/Saved on this device"
     )
@@ -72,6 +93,7 @@ internal object SettingsLevel {
 
     /** A hidden section whose feature is switched on stays in the list. */
     fun inUse(context: android.content.Context, label: String): Boolean = when (label) {
+        // (947) "Screens": the window asks for a second screen itself.
         "Overlay" -> com.shelf.launcher.data.perf.PerfSettings.config(context).let { it.showDuringGames || it.musicDuringGames || it.raDuringGames }
         else -> false
     }
@@ -108,6 +130,8 @@ internal fun MoreSettings(name: String, content: @Composable () -> Unit) { if (s
 internal fun LeftOutRow(names: List<String>, onShow: () -> Unit) {
     if (names.isEmpty()) return
     val shape = uiRounded(14.dp)
+    // (947: only the explanations are shorter here: say that, not "more".)
+    val words = names.all { it == LONGER_WORDS }
     Spacer(Modifier.height(14.dp))
     Row(
         Modifier.fillMaxWidth().voltSurface(shape, alpha = 0.45f).shelfClickable(shape) { onShow() }.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -116,8 +140,8 @@ internal fun LeftOutRow(names: List<String>, onShow: () -> Unit) {
         IconBadge(Icons.Filled.Tune, size = 30.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text("More on this page", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text(names.distinct().joinToString(" · "), color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(if (words) "Explain more" else "More on this page", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(if (words) "What each setting here does, in full" else names.filter { it != LONGER_WORDS }.distinct().joinToString(" · "), color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
         }
     }
 }
@@ -141,3 +165,47 @@ internal fun AllSettingsRow(leftOut: List<String>, modifier: Modifier = Modifier
 
 internal const val SETTINGS_ALL = "Show all settings"
 internal const val SETTINGS_FEWER = "Show fewer settings"
+
+/** 947: what stands for the shortened explanations in a page's list of what it leaves out. */
+internal const val LONGER_WORDS = "Longer explanations"
+
+private val SHORT_FORMS = listOf("e.g.", "i.e.", "etc.", "vs.", "incl.", "approx.")
+
+/** 947 (pure): an explanation as its first sentence, when that is a sentence of its own; short ones as they are. */
+internal fun brief(text: String): String {
+    if (text.length <= 90 || '\n' in text) return text
+    var from = 0
+    while (true) {
+        val at = text.indexOf(". ", from)
+        if (at < 0) return text
+        val head = text.substring(0, at + 1)
+        val next = text[at + 2]
+        val whole = head.count { it == '(' } == head.count { it == ')' } && head.count { it == '"' } % 2 == 0 && SHORT_FORMS.none { head.endsWith(it) }
+        if (at >= 16 && whole && (next.isUpperCase() || next.isDigit() || next == '"')) return head
+        from = at + 2
+    }
+}
+
+/**
+ * 947 (owner: "complicated a lot"): one sentence for each setting. The page's foot ("Explain more" / "More on this page") shows them in full, as the
+ * search and "Show all settings" do; outside Settings, and where a whole explanation matters ([SettingsLevel.wholeWords]), nothing is shortened.
+ */
+@Composable
+internal fun settingWords(text: String): String {
+    val left = LocalLeftOut.current ?: return text
+    val short = androidx.compose.runtime.remember(text) { brief(text) }
+    val cut = short.length < text.length && fewWords()
+    DisposableEffect(cut, left) {
+        if (cut) left.add(LONGER_WORDS)
+        onDispose { if (cut) left.remove(LONGER_WORDS) }
+    }
+    return if (cut) short else text
+}
+
+/** True on a page that shows one sentence for each setting. */
+@Composable
+internal fun fewWords(): Boolean {
+    LocalLeftOut.current ?: return false
+    val (section, page) = LocalSettingsPlace.current
+    return section !in SettingsLevel.wholeWords && "$section/$page" !in SettingsLevel.wholeWords && !SettingsLevel.shows(section, page)
+}

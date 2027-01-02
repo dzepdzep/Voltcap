@@ -672,7 +672,7 @@ private fun CardBack(c: StyleCtx, g: Game, d: CardDims, modifier: Modifier) {
                 Text("About", color = p.muted, fontSize = d.smallSp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Spacer(Modifier.height(d.gap * 0.5f))
                 FullText(
-                    summary ?: "No details yet. Fetch them in Settings › Metadata › Scraping.",
+                    summary ?: "No details yet. Fetch them in Settings › Library › Covers & details.",
                     color = p.ink, fontSize = d.bodySp, lineHeight = d.bodySp * 1.3f, maxLines = 9
                 )
             }

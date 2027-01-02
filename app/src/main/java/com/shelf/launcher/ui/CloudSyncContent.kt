@@ -217,6 +217,7 @@ internal fun CloudSyncContent() {
         s.syncLauncherData,
         onChange = { on -> CloudSync.updateSettings(context) { it.copy(syncLauncherData = on) } }
     )
+    MoreSettings("Last played on every device · Sync in the background · Notifications") {
     Spacer(Modifier.height(8.dp))
     SwitchRow(
         Icons.Filled.History, "Last played on every device",
@@ -253,6 +254,8 @@ internal fun CloudSyncContent() {
         !s.syncNotificationsOff,
         onChange = { on -> CloudSync.updateSettings(context) { it.copy(syncNotificationsOff = !on) } }
     )
+
+    }
 
     // ---- Folders ----
     Spacer(Modifier.height(12.dp))

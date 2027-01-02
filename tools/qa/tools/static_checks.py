@@ -71,6 +71,15 @@ def settings_places(src):
     for m in re.finditer(r"\bE\(" + st + r', "([^"]*)", (null|"[^"]*"), (null|"[^"]*"), (null|"[^"]*")', index):
         if m.group(2) in pages:
             pages[m.group(2)].update(x.strip('"').lower() for x in (m.group(1), m.group(3), m.group(5)) if x != "null")
+    # (947: a small section behind a row of another page - SettingsLevel.doors - is written "Library › Covers & details › Artwork source".)
+    try:
+        level = open(os.path.join(src, "ui", "SettingsLevel.kt"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        level = ""
+    for section, on, name in re.findall(r'Door\("([^"]+)", "([^"]+)", "([^"]+)"', level):
+        if section in pages and on in pages:  # (the section's own name is no place of its own any more)
+            pages[on].add(name.lower())
+            pages[on + " › " + name] = pages.pop(section) | {name.lower()}
     return pages or None
 
 

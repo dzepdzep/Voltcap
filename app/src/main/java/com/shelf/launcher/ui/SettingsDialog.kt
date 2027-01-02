@@ -345,11 +345,22 @@ fun SettingsDialog(
     LaunchedEffect(SettingsJump.pending) {
         if (SettingsJump.pending != null) { SettingsLevel.open(category.label, null); subpageMemory[category.label]?.let { SettingsLevel.open(category.label, it) } }
     }
-    val sectionsShown = CATEGORIES.filter { c -> c == category || c.label in visited || SettingsLevel.section(c.label) { SettingsLevel.inUse(levelContext, it) } }
-    val sectionsLeftOut = CATEGORIES.map { it.label }.filter { l -> sectionsShown.none { it.label == l } }
+    // 947: a small section behind a row of the page it belongs to (SettingsLevel.doors): that page's line in the list stays lit.
+    val door = SettingsLevel.doorOf(category.label)
+    val listed = door?.let { d -> CATEGORIES.first { it.label == d.on } } ?: category
+    val sectionsShown = CATEGORIES.filter { c -> SettingsLevel.doorOf(c.label) == null && (c == listed || c.label in visited ||
+        SettingsLevel.section(c.label) { l -> if (l == "Screens") hasSecondScreen else SettingsLevel.inUse(levelContext, l) }) }
+    val sectionsLeftOut = CATEGORIES.map { it.label }.filter { l -> sectionsShown.none { it.label == l } && SettingsLevel.doorOf(l) == null }
+    /** The section you came into through its row: B goes back to that row. */
+    var cameThrough by remember { mutableStateOf<String?>(null) }
+    fun openDoor(d: SettingsLevel.Door) { settingsMovedAt = android.os.SystemClock.uptimeMillis(); subpageMemory[d.section] = d.page; cameThrough = d.section; category = CATEGORIES.first { it.label == d.section } }
+    fun leaveDoor(d: SettingsLevel.Door) { settingsMovedAt = android.os.SystemClock.uptimeMillis(); subpageMemory[d.on] = null; lastDoor = d.section; category = CATEGORIES.first { it.label == d.on } }
+    val doorNow = androidx.compose.runtime.rememberUpdatedState(door)
+    androidx.compose.runtime.DisposableEffect(Unit) { leaveDoorBy = { section -> doorNow.value?.takeIf { it.section == section }?.let { leaveDoor(it) } }; onDispose { leaveDoorBy = null } }
     fun toggleAll() { com.shelf.launcher.data.Features.settingsAll.value = !com.shelf.launcher.data.Features.settingsAll.value; SettingsLevel.close(); visited.clear() }
     LaunchedEffect(category) {
         if (category.label !in visited) visited.add(category.label)
+        if (cameThrough != category.label) cameThrough = null
         onSectionChange(category.label)
         if (category.label == "Profile") onOpenProfile()
         // Each section opens where you left it last time (its sub-page, if one was open).
@@ -423,7 +434,14 @@ fun SettingsDialog(
         // B / Back inside a sub-page goes back to the section's list first.
         onDismissRequest = {
             sounds?.play(UiSound.BACK)
-            if (openSubpage != null) setSubpage(null) else onDismiss()
+            // (947: the section's own list, or the page its row opens at once - from there B goes back to that row.)
+            val root = door?.page
+            when {
+                openSubpage != root && openSubpage != null -> setSubpage(root)
+                door != null && cameThrough == door.section -> leaveDoor(door)
+                openSubpage != null && door == null -> setSubpage(null)
+                else -> onDismiss()
+            }
         },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) { WithTestScale { // (26 Nov: QA only - this window provides its own density again; null in production -> as before)
@@ -440,13 +458,15 @@ fun SettingsDialog(
         ) {
         val compact = maxWidth < 640.dp || maxHeight < 440.dp
         val narrowHeader = maxWidth < 720.dp || narrowForText()
+        // 947: on a low screen (Flip 2, 698x393) title, search and chips took half of it before the first setting: the search goes up beside the title.
+        val searchInBar = !compact || (maxWidth >= 600.dp && !narrowForText())
         val windowW = maxWidth
         val winStyle = WindowLook.current()
         Box(
             Modifier
                 .noteInput() // (845, D719)
                 // 902: L1 / R1 the section before / after, from the page as well as from the list.
-                .tabKeys(sectionsShown.size, sectionsShown.indexOf(category), enabled = searchQuery.isBlank()) { turnTo(sectionsShown[it]) }
+                .tabKeys(sectionsShown.size, sectionsShown.indexOf(listed), enabled = searchQuery.isBlank()) { turnTo(sectionsShown[it]) }
                 // (839: a finger on the window ends the search for the controller's focus - for its first five seconds it kept pulling the
                 // focus, and the side list with it, to the section you came from, also under a tap.)
                 .pointerInput(Unit) { awaitPointerEventScope {
@@ -497,11 +517,12 @@ fun SettingsDialog(
                         .padding(horizontal = if (compact) 14.dp else 20.dp, vertical = if (compact) 8.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val doorSection = door // (947: its row's own name)
                     IconBadge(category.icon, size = if (compact) 32.dp else 38.dp)
                     Spacer(Modifier.width(if (compact) 10.dp else 14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            category.label,
+                            doorSection?.name ?: category.label,
                             color = ShelfTheme.colors.textPrimary,
                             fontSize = if (compact) 17.sp else 19.sp,
                             fontWeight = FontWeight.Bold
@@ -520,7 +541,7 @@ fun SettingsDialog(
                         }
                     }
                     Spacer(Modifier.width(12.dp))
-                    if (!compact) {
+                    if (searchInBar) {
                         ShelfTextField(
                             searchQuery, { searchQuery = it }, "Search settings",
                             modifier = Modifier.width(settingsSearchWidth(windowW.value).dp), leadingIcon = Icons.Filled.Search
@@ -530,7 +551,7 @@ fun SettingsDialog(
                     if (compact) KeyHints("L1 / R1" to "Section", modifier = Modifier.padding(end = 10.dp))
                     CloseButton(onDismiss)
                 }
-                if (compact) {
+                if (!searchInBar) {
                     ShelfTextField(
                         searchQuery, { searchQuery = it }, "Search settings",
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), leadingIcon = Icons.Filled.Search
@@ -572,12 +593,12 @@ fun SettingsDialog(
                                 Column(Modifier.then(if (groupTitle != null) Modifier.bringIntoViewRequester(groupView) else Modifier)) {
                                 groupTitle?.let { g -> SettingsGroupHeader(g, first = entry == CATEGORIES.first()) }
                                 Box(
-                                    (if (entry == category) Modifier.focusRequester(openFocus).then(openFocusMod).bringIntoViewRequester(entryView) else Modifier)
+                                    (if (entry == listed) Modifier.focusRequester(openFocus).then(openFocusMod).bringIntoViewRequester(entryView) else Modifier)
                                         .then(if (groupTitle != null) Modifier.onFocusChanged { f ->
                                             if (f.hasFocus) groupScope.launch { kotlinx.coroutines.delay(120); runCatching { groupView.bringIntoView() } }
                                         } else Modifier)
                                 ) {
-                                    NavItem(entry, selected = entry == category) { settingsMovedAt = android.os.SystemClock.uptimeMillis(); category = entry }
+                                    NavItem(entry, selected = entry == listed) { settingsMovedAt = android.os.SystemClock.uptimeMillis(); category = entry }
                                 }
                                 }
                                 Spacer(Modifier.height(4.dp))
@@ -610,23 +631,23 @@ fun SettingsDialog(
                             // (The chip with the D-pad's focus decides, so ◀ ▶ along the chips show the group they reach.)
                             var chipFocus by remember(category) { mutableStateOf(-1) }
                             Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            settingsGroupOf((sectionsShown.getOrNull(chipFocus) ?: category).label)?.let { g ->
+                            settingsGroupOf((sectionsShown.getOrNull(chipFocus) ?: listed).label)?.let { g ->
                                 Text(g, color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.width(84.dp))
                             }
                             WholeChipRow(
-                                sectionsShown.size + 1, sectionsShown.indexOf(category),
+                                sectionsShown.size + 1, sectionsShown.indexOf(listed),
                                 Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp), spacing = 6.dp,
                                 hintColor = ShelfTheme.textMuted
                             ) { ci ->
                                     // 900: the row's last chip: every setting there is, or the main ones.
                                     if (ci >= sectionsShown.size) { Chip(if (com.shelf.launcher.data.Features.settingsAll.state.value) SETTINGS_FEWER else SETTINGS_ALL, accent = false) { toggleAll() }; return@WholeChipRow }
                                     val entry = sectionsShown[ci]
-                                    Box((if (entry == category) Modifier.focusRequester(openFocus).then(openFocusMod) else Modifier)
+                                    Box((if (entry == listed) Modifier.focusRequester(openFocus).then(openFocusMod) else Modifier)
                                         .onFocusChanged { f -> if (f.hasFocus) chipFocus = ci else if (chipFocus == ci) chipFocus = -1 }) {
                                         // Update 202: the compact chips get the update dot as a "•" after the name.
                                         val dot = entry.label == "Updates & downloads" && com.shelf.launcher.data.AppUpdates.hasNews()
-                                        Chip(entry.label + (if (dot) " •" else ""), accent = entry == category) { category = entry }
+                                        Chip(entry.label + (if (dot) " •" else ""), accent = entry == listed) { category = entry }
                                     }
                             }
                             }
@@ -653,7 +674,7 @@ fun SettingsDialog(
                                 // ▲ ▼ scroll text-only pages that have nothing to focus.
                                 .dpadScroll(paneScroll)
                                 .verticalScroll(paneScroll)
-                                .padding(if (compact) 12.dp else 20.dp)
+                                .then(if (compact) Modifier.padding(start = 12.dp, top = 2.dp, end = 12.dp, bottom = 12.dp) else Modifier.padding(20.dp))
                         ) {
                             if (pageIn) CompositionLocalProviderSection(cat.label) { androidx.compose.runtime.CompositionLocalProvider(LocalLeftOut provides leftOut, LocalSettingsPlace provides (cat.label to subpageMemory[cat.label])) {
                             if (isTarget && searchQuery.isNotBlank()) SettingsSearchResults(searchQuery, appearance.homeLayout) { picked ->
@@ -671,13 +692,19 @@ fun SettingsDialog(
                                     if (target == category) { currentSection = target.label; setSubpage(hit.subpage) }
                                     category = target
                                 }
-                            } else when (cat.label) {
+                            } else {
+                            // 947: a section behind a row: its name with ‹, as on a sub-page (a page of its own has that already).
+                            SettingsLevel.doorOf(cat.label)?.let { d -> if (subpageMemory[cat.label] == null) PageBackRow(d.name) { leaveDoor(d) } }
+                            when (cat.label) {
                                 "Home" -> HomeContent(currentTheme, onSelectTheme, appearance, onAppearanceChange)
                                 "Game look" -> GameLookContent(appearance, onAppearanceChange)
-                                "Theme" -> ThemeContent(
-                                    currentTheme, onSelectTheme, screensaver, onScreensaverChange, onPreviewScreensaver,
-                                    appearance, onAppearanceChange, hasSecondScreen
-                                )
+                                "Theme" -> Column {
+                                    ThemeContent(
+                                        currentTheme, onSelectTheme, screensaver, onScreensaverChange, onPreviewScreensaver,
+                                        appearance, onAppearanceChange, hasSecondScreen
+                                    )
+                                    DoorRows("Theme") { openDoor(it) }
+                                }
                                 "Screensaver" -> Column {
                                     ScreensaverCard(screensaver, onScreensaverChange, onPreviewScreensaver)
                                     // (0.6.15: "Lights off with the screensaver" is under Theme › Controller lights, with the other light settings.)
@@ -696,8 +723,9 @@ fun SettingsDialog(
                                     appearance, onAppearanceChange,
                                     isMatchingAchievements, onAutoMatchAchievements, onRehashAchievements
                                 )
-                                FormGap(8f)
-                                FoldGroup("Volt Museum", summary = "Walk past every game you mastered", key = "ach_museum") { MuseumSettings() }
+                                // (947: with the list of the achievement pages only - it stood under each of the five.)
+                                if (subpageMemory[cat.label] == null) FormGap(8f)
+                                if (subpageMemory[cat.label] == null) FoldGroup("Volt Museum", summary = "Walk past every game you mastered", key = "ach_museum") { MuseumSettings() }
                                 }
                                 "Profile" -> Column {
                                     // The profile has nothing to select, so ▼ used to jump
@@ -725,6 +753,7 @@ fun SettingsDialog(
                                     libraryApps, onOpenAppsLibrary, onAppsAlwaysUseIcons
                                 )
                                     }
+                                DoorRows("Library") { openDoor(it) }
                                 // (827: after the folders and apps - it stood above them, first thing on the page.)
                                 FoldGroup("Smart Continue & Living Library", summary = "What you play most and what's unfinished, marks on covers", key = "lib_living") { LivingLibrarySettings() }
                                 FoldGroup("What should I play? (Volt IQ)", summary = "Picks for the time and battery you have", key = "lib_iq") { VoltIqSettings() }
@@ -778,13 +807,14 @@ fun SettingsDialog(
                                     FoldGroup("Discord", summary = "What you play, on your profile", key = "acc_discord") { DiscordCard(appearance, onAppearanceChange) }
                                     FoldGroup("Spotify", summary = "Your playlists and the player", key = "acc_spotify") { SpotifySettingsCard() }
                                     FoldGroup("Steam", summary = "Your Steam achievements", key = "acc_steam") { SteamAccountCard() }
-                                    FoldGroup("RomM", summary = "Games from your own server", key = "acc_romm") { RommSettingsCard() }
+                                    val rommOn = LocalContext.current.let { c -> remember { com.shelf.launcher.data.RommCredentialsStore(c).load() != null } }
+                                    if (settingShows("RomM", more = !rommOn)) FoldGroup("RomM", summary = "Games from your own server", key = "acc_romm") { RommSettingsCard() }
                                 }
                                 "Emulators" -> Column {
                                     FoldGroup("Emulators", key = "emu_list", startOpen = true) { EmulatorsContent(onOpenEmulators) }
                                     FoldGroup("BIOS Manager", summary = "Finds, checks and tidies your BIOS files", key = "emu_bios") { BiosManagerCard(libraryPlatforms, romRoot) }
                                 }
-                                "Sync" -> CloudSyncContent()
+                                "Sync" -> Column { CloudSyncContent(); DoorRows("Sync") { openDoor(it) } }
                                 "Screens" -> Column {
                                     ScreensSettingsContent(
                                         appearance = appearance,
@@ -886,6 +916,7 @@ fun SettingsDialog(
                                     }
                                 }
                             }
+                            }
                             // 900: what this page leaves out, by name; a press shows it, from the page's top.
                             if (searchQuery.isBlank() && leftOut.isNotEmpty()) LeftOutRow(leftOut) {
                                 val sub = subpageMemory[cat.label]
@@ -919,7 +950,10 @@ private fun HomeContent(
     // Update 133: "Only for this layout" — what you change here can be kept for the layout on screen only.
     LayoutOnlyCard(appearance, onAppearanceChange)
     // Moving things by hand: one place to find it (it used to sit only under Music player and the home Options menu).
-    CollapsibleSection("Move & resize (Edit Home)") {
+    // (947: with the few settings its row opens Edit Home itself - the page in between only held that button and its keys.)
+    if (fewWords() && subpageMemory[LocalSettingsSection.current ?: currentSection] == null)
+        PageRow(EDIT_HOME, SettingsHints.of(EDIT_HOME), takesFocus = { false }) { HomeEditState.open() }
+    else CollapsibleSection("Move & resize (Edit Home)") {
         ShelfCard {
             // (928: a paragraph of ten lines stood here.)
             MutedNote(
@@ -1036,6 +1070,7 @@ private fun HomeContent(
                 )
             }
             Spacer(Modifier.height(8.dp))
+MoreSettings("Moving between games") {
             // Update 137: moving between games, first and in one place (the wide place's change used to just appear).
             ShelfCard {
                 SectionLabel("Moving between games")
@@ -1065,6 +1100,8 @@ private fun HomeContent(
                 if (pop == 0) MutedNote("At 0 % the game you're on doesn't grow at all when you move onto it.")
             }
             Spacer(Modifier.height(8.dp))
+}
+
             SettingsGrid {
             // Update 151: the case opens, the cartridge or disc is thrown in (LaunchThrow.kt).
             // (Update 295: one choice — the plug-in by default, the cover rising as the alternative; the separate
@@ -1138,6 +1175,7 @@ private fun HomeContent(
                     if (F.rolloutOn.state.value) RowChoice("Speed", com.shelf.launcher.data.Features.RolloutSpeed.values(), F.rolloutSpeed.state.value, { it.label }) { F.rolloutSpeed.value = it }
                     Spacer(Modifier.height(6.dp))
                     Chip("Who's playing? now", accent = false) { ProfilePicker.request = true }
+                    MoreSettings("Who's playing? look") {
                     // v0.6.67: its look (ProfileLooks.kt) — a small picture of each, and a full-screen preview where L1 / R1 change it.
                     Spacer(Modifier.height(10.dp))
                     ChoiceLabel("Who's playing? look", bottom = 6.dp)
@@ -1145,6 +1183,7 @@ private fun HomeContent(
                     Spacer(Modifier.height(8.dp))
                     Chip("Preview the looks", accent = false) { ProfilePicker.preview = true }
                     MutedNote("The preview uses your profiles; picking one there only closes it. Each profile's own colour: Edit (Ⓨ) on Who's playing?.")
+                    }
                 } }
             }
             more("The wide capsule opening") { m -> Box(m) { ShelfCard { CapsuleRevealChoice() } } }
@@ -1969,7 +2008,7 @@ private fun AchievementsContent(
                     modifier = m
                 )
             }
-            if (appearance.masteredShimmer) item { m ->
+            if (appearance.masteredShimmer) more("Shimmer look") { m ->
                 ShelfCard {
                     SectionLabel("Shimmer look")
                     ChipFlow {
@@ -2015,6 +2054,7 @@ private fun AchievementsContent(
                 }
             }
         }
+MoreSettings("Trophy count") {
         Spacer(Modifier.height(12.dp))
         ShelfCard {
             Text("Trophy count", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -2042,6 +2082,8 @@ private fun AchievementsContent(
                 }
             }
         }
+}
+
         }
         FoldGroup("Lists, pop-ups & rarity", summary = "Fly-in, pop-ups while playing, rarity, tips") {
         Spacer(Modifier.height(12.dp))
@@ -2079,7 +2121,7 @@ private fun AchievementsContent(
                     modifier = m
                 )
             }
-            item { m ->
+            more("Badges fly in") { m ->
                 SwitchRow(
                     icon = Icons.Filled.EmojiEvents,
                     title = "Badges fly in",
@@ -2089,7 +2131,7 @@ private fun AchievementsContent(
                     modifier = m
                 )
             }
-            item { m ->
+            more("Fly-in sounds") { m ->
                 SwitchRow(
                     icon = Icons.Filled.EmojiEvents,
                     title = "Fly-in sounds",
@@ -2099,7 +2141,7 @@ private fun AchievementsContent(
                     modifier = m
                 )
             }
-            item { m ->
+            more("Tips") { m ->
                 SwitchRow(
                     icon = Icons.Filled.EmojiEvents,
                     title = "Tips",
@@ -2140,10 +2182,12 @@ private fun AchievementsContent(
     }
     // (827: two more about achievements that live with the settings they belong to)
     if (subpageMemory[LocalSettingsSection.current ?: currentSection] == null) {
+        MoreSettings("Over a game, and the lights") {
         SettingsHeading("Elsewhere")
         MenuRow(Icons.Filled.Layers, "Achievements over a game", "Settings › Overlay") { goTo("Overlay", null, "Achievements over games") }
         FormGap(8f)
         MenuRow(Icons.Filled.Lightbulb, "Flash the lights on an unlock", "Settings › Theme › Controller lights") { goTo("Theme", "Controller lights", "Flash on achievement unlock") }
+        }
     }
 }
 
@@ -2321,6 +2365,7 @@ private fun ScreensaverCard(
             }
             // (Update 238, #87: the slideshow's heroes — every one, or only games with an animated (scraped) hero.)
             if (settings.style == com.shelf.launcher.data.SaverStyle.SLIDESHOW) {
+                if (settingShows("Which heroes the slideshow shows", more = settings.heroes == com.shelf.launcher.data.SaverHeroes.values().first())) {
                 Spacer(Modifier.height(8.dp))
                 SectionLabel("Heroes")
                 ChipFlow {
@@ -2330,6 +2375,7 @@ private fun ScreensaverCard(
                 }
                 FormGap(4f)
                 MutedNote("Animated heroes play in the slideshow. Only animated heroes: just the games with one (SteamGridDB's animated heroes); none yet, and every hero shows.")
+                }
             }
             Spacer(Modifier.height(8.dp))
             SectionLabel("With music")
@@ -2359,6 +2405,9 @@ private fun ScreensaverCard(
                 )
             }
             Spacer(Modifier.height(14.dp))
+            // (947: only with a second screen there.)
+            val saverContext = LocalContext.current
+            if (settingShows("Second screen while it runs", more = remember { com.shelf.launcher.data.ScreenPlacement.secondScreen(saverContext) } == null)) {
             RowChoice(
                 "Second screen while it runs",
                 com.shelf.launcher.data.SecondScreenSaver.values(),
@@ -2366,6 +2415,7 @@ private fun ScreensaverCard(
                     com.shelf.launcher.data.Features.secondSaverPicked.state.value, com.shelf.launcher.data.Features.screensTogether.state.value), // (895)
                 { it.label }
             ) { com.shelf.launcher.data.Features.secondSaverPicked.value = true; onChange(settings.copy(secondScreen = it)) }
+            }
             SectionLabel("Fade to black after")
             MutedNote("True black turns OLED pixels off completely — no burn-in, least battery.")
             Spacer(Modifier.height(8.dp))
@@ -2458,7 +2508,7 @@ private fun AccountsContent(
                 connected = steamGridDbState == ArtConnectionState.ON, onClick = onOpenSteamGridDb, modifier = m
             )
         }
-        item { m ->
+        accountCard(tgdbConnected, "TheGamesDB") { m ->
             ConnectionCard(
                 "TheGamesDB", "Alternative art source, strong retro coverage",
                 connected = tgdbConnected, onClick = onOpenTgdb, modifier = m
@@ -2486,7 +2536,7 @@ private fun AccountsContent(
                 connected = raState == RaConnectionState.ON, onClick = onOpenRetroAchievements, modifier = m
             )
         }
-        item { m ->
+        accountCard(rawgConnected, "RAWG") { m ->
             ConnectionCard(
                 "RAWG", "Metacritic scores and average playtime",
                 connected = rawgConnected, onClick = onOpenRawg, modifier = m
@@ -2494,6 +2544,10 @@ private fun AccountsContent(
         }
     }
 }
+
+/** 947: an extra source for the same things: here once it's connected, else named at the page's foot. */
+private fun SettingsGridScope.accountCard(connected: Boolean, name: String, content: @Composable (Modifier) -> Unit) =
+    if (connected) item(content) else more(name, content)
 
 @Composable
 private fun EmulatorsContent(onOpenEmulators: () -> Unit) {
@@ -2519,9 +2573,9 @@ private fun EverythingAtOnceCard() {
         var parts by remember { mutableStateOf(com.shelf.launcher.data.EverythingScrape.Part.values().toSet()) }
         Text("Fetch everything that's missing", modifier = jumpAnchor("Fetch everything that's missing"), color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         LongNote(
-            "For every game, whatever it doesn't have yet: artwork (the kinds ticked under Scraping), details (ticked under " +
+            "Gets what your games don't have yet; what they have stays as it is. Artwork (the kinds ticked under Scraping), details (ticked under " +
                 "Game details), its real case, disc, cartridge and spine scans, screenshots and a video clip for Video previews. " +
-                "One after another in the background; it pauses while you play. Games that have something are left as they are."
+                "One after another in the background; it pauses while you play."
         )
         Spacer(Modifier.height(8.dp))
         if (running) {
@@ -2556,6 +2610,7 @@ private fun EverythingAtOnceCard() {
                 clipStats = com.shelf.launcher.data.ClipStore.count() to com.shelf.launcher.data.ClipStore.usedBytes()
             }
         }
+        MoreSettings("Save clips on the device") {
         SwitchRow(
             Icons.Filled.CloudDownload, "Save clips on the device",
             "The preview clips are kept on this handheld, so they play without Wi-Fi and start at once (a few MB each). " +
@@ -2568,6 +2623,7 @@ private fun EverythingAtOnceCard() {
             Chip("Delete the saved clips", accent = false) {
                 com.shelf.launcher.data.ClipStore.clear(); clipStats = 0 to 0L
             }
+        }
         }
     }
 }
@@ -2701,6 +2757,8 @@ private fun MetadataContent(
     CollapsibleSection("Scraping", startExpanded = true) {
         // Update 151: "Fetch everything that's missing" (and the saved clips) on top of Scraping.
         EverythingAtOnceCard()
+        // (947: the card above fetches all of it in one press; here while it runs, and for picking single kinds.)
+        if (settingShows("What to download", more = scrapeTotal == 0)) {
         Spacer(Modifier.height(10.dp))
         ShelfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2747,6 +2805,14 @@ private fun MetadataContent(
                 MutedNote("Only the ticked kinds of artwork are fetched or replaced; the rest stays as it is.")
             }
         }
+        }
+        // 947: the section's other pages, where it is a row of Library's (SettingsLevel.doors) and this its first page.
+        MoreSettings("Where pictures and details come from · Saved on this device") {
+            SettingsHeading("More about covers & details")
+            listOf("Artwork source", "Artwork source per look", "Details source", "Game details", "Saved on this device").forEach { page ->
+                PageRow(page, SettingsHints.of(page), takesFocus = { lastSubpage == page }) { lastSubpage = page; setSubpage(page, "Metadata") }
+            }
+        }
     }
 }
 
@@ -2782,7 +2848,7 @@ private fun ManualsBulkRow() {
         }
         FormGap(4f)
         MutedNote(
-            if (keep == com.shelf.launcher.data.Features.ManualKeep.AHEAD) "Every manual found is downloaded onto this device in the background, for reading offline (manuals take space: Settings › Metadata shows how much)."
+            if (keep == com.shelf.launcher.data.Features.ManualKeep.AHEAD) "Every manual found is downloaded onto this device in the background, for reading offline (manuals take space: Settings › Library › Covers & details shows how much)."
             else "A manual is fetched only while you read it and deleted when you close it — nothing is kept. Manuals already on the device still open from there."
         )
         Spacer(Modifier.height(6.dp))
@@ -3037,7 +3103,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
         }
     }
     Spacer(Modifier.height(12.dp))
-    SettingsShareCard(onReceived = { incoming = it })
+    MoreSettings("Share settings with another device") { SettingsShareCard(onReceived = { incoming = it }) }
     incoming?.let { root ->
         val preview = remember(root) { runCatching { com.shelf.launcher.data.SettingsTransfer.preview(context, root) }.getOrNull() }
         Spacer(Modifier.height(12.dp))
@@ -3060,8 +3126,10 @@ private fun BackupContent(onRunSetup: () -> Unit) {
         )
     }
     FormGap(12f)
-    AppStorageCard()
-    Spacer(Modifier.height(12.dp))
+    MoreSettings("Where Voltcap keeps its files") {
+        AppStorageCard()
+        Spacer(Modifier.height(12.dp))
+    }
     BackupProfilesCard()
     Spacer(Modifier.height(12.dp))
     ShelfCard {
@@ -3091,53 +3159,75 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
     when (open) {
         null -> {
             if (!settingShows(title, "$section/$title" in SettingsLevel.morePages)) return
-            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
             // Coming back from this sub-page: its row gets the focus again.
-            LaunchedEffect(Unit) {
-                if (lastSubpage == title) { kotlinx.coroutines.delay(30); runCatching { focus.requestFocus() } }
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focus)
-                    .voltSurface(shape, alpha = 0.75f)
-                    .shelfClickable(shape) { lastSubpage = title; setSubpage(title, section) }
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconBadge(groupIconFor(title), size = 30.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    SettingsHints.of(title)?.let { Text(it, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp) }
-                }
-                Spacer(Modifier.width(10.dp))
-                Text("›", color = if (VoltUi.on) ShelfTheme.accent else ShelfTheme.textMuted, fontSize = 20.sp)
-            }
+            PageRow(title, SettingsHints.of(title), takesFocus = { lastSubpage == title }) { lastSubpage = title; setSubpage(title, section) }
         }
         title -> {
-            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-            LaunchedEffect(Unit) { kotlinx.coroutines.delay(30); runCatching { focus.requestFocus() } }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focus)
-                    .clip(shape)
-                    .shelfClickable(shape) { setSubpage(null, section) }
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("‹", color = ShelfTheme.accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.width(10.dp))
-                FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, reserve = false)
-            }
-            if (VoltUi.on) VoltageLine(Modifier.fillMaxWidth().padding(horizontal = 6.dp))
+            val door = SettingsLevel.doorOf(section)
+            PageBackRow(title) { if (door != null && door.page == title) leaveDoorBy?.invoke(section) else setSubpage(door?.page, section) }
             Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 androidx.compose.runtime.CompositionLocalProvider(LocalPageTitle provides title) { content() }
             }
         }
         else -> Unit
+    }
+}
+
+/** A row that opens a page: its icon, name and what is in it, and ›. */
+@Composable
+private fun PageRow(title: String, about: String?, takesFocus: () -> Boolean, onOpen: () -> Unit) {
+    val shape = uiRounded(14.dp)
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { if (takesFocus()) { kotlinx.coroutines.delay(30); runCatching { focus.requestFocus() } } }
+    Spacer(Modifier.height(8.dp))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+            .voltSurface(shape, alpha = 0.75f)
+            .shelfClickable(shape) { onOpen() }
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconBadge(groupIconFor(title), size = 30.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            about?.let { Text(it, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp) }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text("›", color = if (VoltUi.on) ShelfTheme.accent else ShelfTheme.textMuted, fontSize = 20.sp)
+    }
+}
+
+/** The top of an opened page: ‹ and its name; a press goes back. */
+@Composable
+private fun PageBackRow(title: String, onBack: () -> Unit) {
+    val shape = uiRounded(14.dp)
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(30); runCatching { focus.requestFocus() } }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .focusRequester(focus)
+            .clip(shape)
+            .shelfClickable(shape) { onBack() }
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("‹", color = ShelfTheme.accent, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(10.dp))
+        FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, reserve = false)
+    }
+    if (VoltUi.on) VoltageLine(Modifier.fillMaxWidth().padding(horizontal = 6.dp))
+}
+
+/** 947: the small sections that stand on [on]'s page (SettingsLevel.doors), on its own list only. */
+@Composable
+private fun DoorRows(on: String, onOpen: (SettingsLevel.Door) -> Unit) {
+    if (subpageMemory[on] != null) return
+    SettingsLevel.doors.filter { it.on == on }.forEach { d ->
+        PageRow(d.name, d.about, takesFocus = { (lastDoor == d.section).also { if (it) lastDoor = null } }) { onOpen(d) }
     }
 }
 
@@ -3154,7 +3244,7 @@ private fun SettingsSearchResults(query: String, layout: com.shelf.launcher.data
             .filter { it.section in sections }
             .mapNotNull { e ->
                 val label = e.label.lowercase()
-                val all = listOfNotNull(e.label, e.foldTitle, e.subpage, e.section).joinToString(" ").lowercase()
+                val all = listOfNotNull(e.label, e.foldTitle, e.subpage, e.section, SettingsLevel.placeOf(e.section)).joinToString(" ").lowercase() // (947: "covers & details")
                 if (!words.all { it in all }) return@mapNotNull null
                 val score = when {
                     label.startsWith(words.first()) -> 0
@@ -3184,7 +3274,7 @@ private fun SettingsSearchResults(query: String, layout: com.shelf.launcher.data
             ) {
                 FullText(e.label, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, reserve = false)
                 FullText(
-                    listOfNotNull(e.section, e.subpage, e.foldTitle?.takeIf { it != e.label && it != e.subpage }).distinct().joinToString(" › "),
+                    listOfNotNull(SettingsLevel.placeOf(e.section), e.subpage?.takeIf { it != SettingsLevel.doorOf(e.section)?.page }, e.foldTitle?.takeIf { it != e.label && it != e.subpage }).distinct().joinToString(" › "),
                     color = ShelfTheme.textMuted, fontSize = 11.sp, reserve = false
                 )
                 SettingsIndex.layoutOf(e)?.takeIf { it != layout }?.let {
@@ -3200,6 +3290,10 @@ private val openSections = androidx.compose.runtime.mutableStateMapOf<String, Bo
 
 /** The settings sub-page that is open (null = the section's list of sub-pages). */
 private val openSubpage: String? get() = subpageMemory[currentSection]
+/** 947: the section whose row you came back to (its row gets the focus), and the way back of the window that is open. */
+internal const val EDIT_HOME = "Move & resize (Edit Home)"
+private var lastDoor: String? = null
+private var leaveDoorBy: ((String) -> Unit)? = null
 /** The sub-page last opened, so its row is focused again on the way back. */
 private var lastSubpage: String? = null
 /**
@@ -4132,8 +4226,10 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
         if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.HERO) FoldGroup("Hero carousel options", summary = "Covers side, card style, transition, dim / blur", startOpen = true) { HeroCarouselSettings() }
         // Update 104: the game info parts (logo, description…) on the other layouts too.
         if (!appearance.homeLayout.styleHome && appearance.homeLayout != com.shelf.launcher.data.HomeLayout.HERO) {
+            MoreSettings("Game info on screen") { // (947: Edit Home's + Add has the same parts)
             OverlayPartsChoice(appearance.homeLayout)
             Spacer(Modifier.height(8.dp))
+            }
         }
         if (tileLayout) {
             MutedNote(
@@ -4175,6 +4271,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
             // (Update 237, #30: the Voltcap row's no-tiles look, like Hero carousel's Covers beside the hero.)
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) {
+                if (settingShows("Other games in the row", more = com.shelf.launcher.data.Features.dockOtherGames.state.value == com.shelf.launcher.data.Features.DockOtherGames.ALL)) {
                 val otherGames = com.shelf.launcher.data.Features.dockOtherGames.state.value
                 RowChoice("Other games in the row", com.shelf.launcher.data.Features.DockOtherGames.values(), otherGames, { it.label }) {
                     com.shelf.launcher.data.Features.dockOtherGames.value = it
@@ -4185,16 +4282,19 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                     else "Only the card of the game you're on, in its usual place; ◀ ▶ still moves through the games. " +
                         "(With the carousel look on, the carousel's own games each side apply.)"
                 )
+                }
             }
             RowChoice("Game you're on", com.shelf.launcher.data.FocusPosition.values(), appearance.focusPosition, { it.label }) {
                 onChange(appearance.copy(focusPosition = it))
             }
             // Update 488 (K1): the Voltcap row's own room between the games (100 % = as before).
+            if (settingShows("Spacing", more = com.shelf.launcher.data.Features.rowSpacing.state.value == 100)) {
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) PercentSlider(
                 "Game spacing", com.shelf.launcher.data.Features.rowSpacing.state.value,
                 { com.shelf.launcher.data.Features.rowSpacing.value = it.coerceIn(50, 300) }, min = 50, max = 300, valueText = { "$it %" }
             )
             if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) FormGap(6f)
+            }
             // "Wide for the first game only" makes sense only with the game you're on at the left end.
             val leftEnd = appearance.focusPosition == com.shelf.launcher.data.FocusPosition.LEFT
             RowChoice(
@@ -4206,9 +4306,9 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 onChange(appearance.copy(focusedCardStyle = it))
             }
             // (Update 141: "first one wide" is a fixed capsule that never rolls out — nothing to choose there.)
-            if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) CapsuleRevealChoice()
+            if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) MoreSettings("The wide capsule opening") { CapsuleRevealChoice() }
             // (777: every layout's wide slots follow it, not only this row's wide card.)
-            MissingArtChoice()
+            MoreSettings("Missing wide artwork · Whole covers") { MissingArtChoice() }
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY) {
                 MutedNote(
                     if (leftEnd) "The first game of the row (the one you played last, with the usual sort) is a fixed wide " +
@@ -4244,17 +4344,21 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 )
             }
         }
+        if (settingShows("Spacing", more = appearance.infoSpacing == com.shelf.launcher.data.InfoSpacing.TIGHT)) {
         FormGap(6f)
         RowChoice("Space between categories, name and row", com.shelf.launcher.data.InfoSpacing.values(), appearance.infoSpacing, { it.label }) {
             onChange(appearance.copy(infoSpacing = it))
         }
+        }
+        if (settingShows("Other games tilt away", more = !appearance.tiltOthers)) {
         RowChoice("Other games tilt away while scrolling", arrayOf(false, true), appearance.tiltOthers, { if (it) "On" else "Off" }) {
             onChange(appearance.copy(tiltOthers = it))
+        }
         }
     }
     // Update 119: this layout's own animations, with its other options (they were under Home › Animations).
     Spacer(Modifier.height(12.dp))
-    ShelfCard { LayoutAnimChoices(appearance.homeLayout, appearance.heroMotion) }
+    MoreSettings("Animations in this layout") { ShelfCard { LayoutAnimChoices(appearance.homeLayout, appearance.heroMotion) } }
 }
 
 /**
@@ -4705,7 +4809,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
             } }
         }
         // Update 333: the status bar dressed for each layout (StatusLooks.kt); off: the plain shade everywhere.
-        item { m ->
+        more("Status bar matches the layout") { m ->
             SwitchRow(
                 icon = Icons.Filled.Palette,
                 title = "Status bar matches the layout",
@@ -4743,12 +4847,15 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
             "Like the cards: the cards' colour, corners and frame. Theme colour, Accent bar, Neon sign and Slanted tag follow your theme. " +
                 "Every style keeps the names readable on bright pictures with at least a thin dark edge. How soft it is: Theme › Background › Behind the dock, \"Blur behind the names\" (Crisp takes it away)."
         )
+MoreSettings("Names over pictures") {
         // (839: from Theme › Background › Behind the dock, where nobody looked for it.)
         Spacer(Modifier.height(10.dp))
         RowChoice("Names over pictures", com.shelf.launcher.data.Features.NameContrast.values(), com.shelf.launcher.data.Features.nameContrast.state.value, { it.label }) {
             com.shelf.launcher.data.Features.nameContrast.value = it
         }
         MutedNote("For the styles with a shadow. Soft shadow: a wide, light one. Dark edge: a tight dark edge round the letters. Dark pill: that, and the Icon bar's small name under the tiles sits on a dark pill.")
+
+}
         // 774a (owner 29 Nov): name / category alignment - As designed by default (nothing changes until picked).
         MoreSettings("Alignment") {
             Spacer(Modifier.height(14.dp))
@@ -4757,7 +4864,7 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
     }
     Spacer(Modifier.height(10.dp))
         SettingsGrid {
-            item { m ->
+            more("Where the name shows") { m ->
                 Column(
                     m
                         .clip(uiRounded(16.dp))
@@ -4936,6 +5043,7 @@ private fun ControlsContent(appearance: AppearanceSettings, onChange: (Appearanc
             }
             Spacer(Modifier.height(12.dp))
             HandheldControllerStyle()
+            MoreSettings("System button layout") {
             SectionLabel("System button layout")
             val detected = com.shelf.launcher.data.SystemButtonLayout.abSwapped
             MutedNote(
@@ -4954,6 +5062,7 @@ private fun ControlsContent(appearance: AppearanceSettings, onChange: (Appearanc
                 com.shelf.launcher.data.ButtonLayoutMode.values().forEach { m ->
                     Chip(m.label, accent = appearance.buttonLayout == m) { onChange(appearance.copy(buttonLayout = m)) }
                 }
+            }
             }
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -5018,9 +5127,11 @@ private fun HotkeysCard(appearance: AppearanceSettings, onChange: (AppearanceSet
                 }
             }
         }
+        MoreSettings("Ideas") {
         Spacer(Modifier.height(14.dp))
         SectionLabel("Ideas")
         com.shelf.launcher.data.HOTKEY_TIPS.forEach { MutedNote("• $it") }
+        }
     }
     pickingAppFor?.let { index ->
         val installed by com.shelf.launcher.data.InstalledAppsHub.apps.collectAsState()
@@ -5202,6 +5313,7 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
                         }
                     }
                 }
+                MoreSettings("Sounds match the music") {
                 Spacer(Modifier.height(10.dp))
                 val loopNow = appearance.musicLoopFor(currentTheme)
                 val ownSet = loopNow.sounds
@@ -5217,6 +5329,7 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
                     checked = appearance.themeSounds,
                     onChange = { onChange(appearance.copy(themeSounds = it)) }
                 )
+                }
             }
             Spacer(Modifier.height(10.dp))
             ShelfCard {
@@ -5230,7 +5343,7 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
                 }
             }
             Spacer(Modifier.height(10.dp))
-            CustomSoundsCard()
+            MoreSettings("Your own sounds") { CustomSoundsCard() }
         }
     }
     CollapsibleSection("Background music", startExpanded = true) {
@@ -5243,11 +5356,11 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
             com.shelf.launcher.data.Features.pauseOnClose.state.value, { com.shelf.launcher.data.Features.pauseOnClose.value = it }
         )
         FormGap(8f)
-        SwitchRow(
+        MoreSettings("Also pause when locking") { SwitchRow(
             Icons.Filled.MusicOff, "Also pause when locking",
             "The power button or the screen timing out pauses music apps too (off: they keep playing with the screen off). Voltcap's own music pauses with the screen off unless \"Keep playing with the screen off\" is on.",
             com.shelf.launcher.data.Features.pauseOnLock.state.value, { com.shelf.launcher.data.Features.pauseOnLock.value = it }
-        )
+        ) }
     }
     CollapsibleSection("Video previews", startExpanded = true) {
         SettingsGrid {
@@ -5433,11 +5546,11 @@ private fun BackgroundMusicCard(appearance: AppearanceSettings, onChange: (Appea
             val picked = com.shelf.launcher.ui.theme.MusicLoop.named(appearance.musicTrack)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip("Follow the theme", accent = picked == null) { onChange(appearance.copy(musicTrack = "")) }
-                MutedNote("Each theme plays the loop that fits it (listed under each loop below).")
+                MutedNote("Each theme plays the loop that fits it. Under each loop: the themes that use it.")
                 FormGap(8f)
                 loops.forEach { (loop, users) ->
                     Chip(loop.label, accent = picked == loop) { onChange(appearance.copy(musicTrack = loop.name)) }
-                    MutedNote("Used by: " + users.take(6).joinToString(", ") { it.label } + if (users.size > 6) " and ${users.size - 6} more" else "")
+                    if (!fewWords()) MutedNote("Used by: " + users.take(6).joinToString(", ") { it.label } + if (users.size > 6) " and ${users.size - 6} more" else "")
                 }
             }
         }
@@ -6153,7 +6266,23 @@ internal fun withHueOf(hueFrom: Int, base: Int, minSat: Float, minVal: Float): I
 /** Appearance › Music player: the home screen's music player and its lyrics. */
 @Composable
 private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (AppearanceSettings) -> Unit) {
+        // (947: whether it shows at all comes first.)
+        SettingsGrid {
+            item { m ->
+                SwitchRow(
+                    icon = Icons.Filled.MusicNote,
+                    title = "Music player",
+                    subtitle = "A small player in the top-left corner while Spotify or another music app plays. " +
+                        com.shelf.launcher.data.ShelfNotificationListener.requirementNote(androidx.compose.ui.platform.LocalContext.current),
+                    checked = appearance.miniPlayer,
+                    onChange = { onChange(appearance.copy(miniPlayer = it)) },
+                    modifier = m
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         // Edit Home: move the player anywhere on the home screen (touch or controller), not only a corner.
+        if (settingShows("Anywhere with Edit Home", more = HomeWidgets.position(HomeWidgets.MUSIC) == null)) {
         ShelfCard {
             SectionLabel("Position")
             MutedNote("Pick a corner below, or put it anywhere with Edit Home (also in the home Options menu). Settings closes while you move it.")
@@ -6164,6 +6293,8 @@ private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (App
             }
         }
         Spacer(Modifier.height(10.dp))
+        }
+        MoreSettings("Album art behind the players") {
         // The cover's blur behind every music player (corner, R1, full player, second screen, screensaver).
         ShelfCard {
             SectionLabel("Album art behind the players")
@@ -6182,6 +6313,7 @@ private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (App
             MutedNote("Behind every music player: the corner and R1 players, the full player, the second screen, over games and the screensaver.")
         }
         Spacer(Modifier.height(10.dp))
+        }
         ShelfCard {
             RowChoice("Where the player sits", com.shelf.launcher.data.MusicPlayerPosition.values(), appearance.musicPlayerPosition, { it.label }) {
                 onChange(appearance.copy(musicPlayerPosition = it, miniPlayer = true))
@@ -6198,24 +6330,15 @@ private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (App
                     com.shelf.launcher.data.LyricsPosition.AWAY -> null
                 }?.let { spot -> com.shelf.launcher.data.MusicThemeSettings.setLyricsSpot(lyricsContext, spot) }
             }
-            LyricsLayoutSettings()
+            MoreSettings("How the lyrics move") { LyricsLayoutSettings() }
             MutedNote("A hotkey can show / hide it too (Settings › Controls).")
         }
         Spacer(Modifier.height(10.dp))
+        MoreSettings("Visualizer") {
         ShelfCard { CornerVisualizerSettings() }
         Spacer(Modifier.height(10.dp))
+        }
         SettingsGrid {
-            item { m ->
-                SwitchRow(
-                    icon = Icons.Filled.MusicNote,
-                    title = "Music player",
-                    subtitle = "A small player in the top-left corner while Spotify or another music app plays. " +
-                        com.shelf.launcher.data.ShelfNotificationListener.requirementNote(androidx.compose.ui.platform.LocalContext.current),
-                    checked = appearance.miniPlayer,
-                    onChange = { onChange(appearance.copy(miniPlayer = it)) },
-                    modifier = m
-                )
-            }
             item { m -> com.shelf.launcher.ui.spotify.LyricsOptInRow(m) }
             item { m ->
                 SwitchRow(
@@ -6232,7 +6355,7 @@ private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (App
                 )
             }
             // Update 117.
-            item { m ->
+            more("Player in the layout's style") { m ->
                 SwitchRow(
                     icon = Icons.Filled.MusicNote,
                     title = "Player in the layout's style",

@@ -138,7 +138,7 @@ internal fun SettingsShareCard(
     ShelfCard {
         SectionLabel(if (receiveOnly) "From another device" else "Share settings with another device")
         MutedNote(
-            if (receiveOnly) "On your other device open Settings › Backup › Share settings, then Nearby device › Send (a PIN) or QR code › Show QR code to send. Both on the same Wi-Fi."
+            if (receiveOnly) "On your other device open Settings › Sync › Backup › Share settings, then Nearby device › Send (a PIN) or QR code › Show QR code to send. Both on the same Wi-Fi."
             else "Only the look and behaviour travel: never sign-ins, never this device's folders or emulators. You see what changes before anything is applied."
         )
         Spacer(Modifier.height(6.dp))
@@ -151,7 +151,7 @@ internal fun SettingsShareCard(
                     busy = true; status = "Sending…"
                     scope.launch {
                         status = runCatching { withContext(Dispatchers.IO) { SettingsTransfer.sendToDrive(context, withAccounts) } }
-                            .fold({ "Sent. On the other device: Settings › Backup › Get settings from Drive." }, { "Couldn't send: ${it.plain()}" })
+                            .fold({ "Sent. On the other device: Settings › Sync › Backup › Get settings from Drive." }, { "Couldn't send: ${it.plain()}" })
                         busy = false
                     }
                 }
@@ -170,7 +170,7 @@ internal fun SettingsShareCard(
             val pin = sendPin
             if (pin != null) {
                 Text("PIN  $pin", color = ShelfTheme.accent, fontSize = 26.sp, fontWeight = FontWeight.Black)
-                MutedNote("On the other device: Settings › Backup › Nearby device › Receive, then type this PIN. Waiting up to 3 minutes…")
+                MutedNote("On the other device: Settings › Sync › Backup › Nearby device › Receive, then type this PIN. Waiting up to 3 minutes…")
                 Chip("Stop", accent = false) { sendJob?.cancel(); sendPin = null }
             } else ChipFlow {
                 if (!receiveOnly) Chip("Send to a nearby device", enabled = !busy) {
@@ -271,7 +271,7 @@ private fun QrTransferSection(withAccounts: Boolean, receiveOnly: Boolean, onSta
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text("Scan with the other device", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                MutedNote("Settings › Backup › Share settings › QR code › Scan. No camera there? Type the code and PIN:")
+                MutedNote("Settings › Sync › Backup › Share settings › QR code › Scan. No camera there? Type the code and PIN:")
                 Text(showing.shortCode, color = ShelfTheme.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("PIN  ${showing.pin}", color = ShelfTheme.accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 MutedNote("Waiting up to 3 minutes; one device can receive.")

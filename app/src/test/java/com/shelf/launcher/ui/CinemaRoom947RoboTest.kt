@@ -32,7 +32,7 @@ class CinemaRoom947RoboTest(private val w: Int, private val h: Int, private val 
         compose.mainClock.autoAdvance = false
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme {
             PlatformBrowser(tiles, 1, remember { PlatformBrowserState() }, Features.PlatformView.CINEMA, {}, {}, {}, {}, { _, _ -> }, topInset = Dp(bar.toFloat())) } }
-        repeat(20) { compose.mainClock.advanceTimeByFrame() }
+        repeat(20) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame() }
         val facts = compose.onNodeWithText("2\u00A0games", substring = true, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         val head = compose.onNodeWithText("CATEGORY", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         // (the lit poster: 128 dp grown by 8 % from its foot, 40 dp off the floor; the header's keys end 56 dp under the bar)

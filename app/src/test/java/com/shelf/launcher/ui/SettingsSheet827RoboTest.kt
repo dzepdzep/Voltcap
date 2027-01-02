@@ -235,9 +235,16 @@ class SettingsSheet827RoboTest {
         // (backwards and forwards: a section is come to from both sides)
         for ((k, s) in (SETTINGS_CATEGORY_NAMES.drop(1) + SETTINGS_CATEGORY_NAMES.reversed().drop(1)).withIndex()) {
             val back = k >= SETTINGS_CATEGORY_NAMES.size - 1
-            if (!hit { it == s }) { bad += "$s: no such section"; continue }
+            // (947: a small section is a row on the page it belongs to)
+            val door = SettingsLevel.doorOf(s)
+            if (!hit { it == (door?.on ?: s) }) { bad += "$s: no such section"; continue }
             frames(45)
-            for (sub in SettingsIndex.all.filter { it.section == s }.mapNotNull { it.subpage }.distinct().let { if (back) it.take(1) else it }) {
+            if (door != null) {
+                if (!hit { it.startsWith(door.name) && it.endsWith("›") }) { bad += "$s: no row on ${door.on} among ${rows()}"; continue }
+                taps++; frames(45)
+                if (!opened(door.page ?: door.name)) { bad += "$s: its row didn't open it ($last), the page has ${rows()}"; continue }
+            }
+            for (sub in SettingsIndex.all.filter { it.section == s }.mapNotNull { it.subpage }.distinct().filter { it != door?.page }.let { if (back) it.take(1) else it }) {
                 if (!hit { it.startsWith(sub) && it.endsWith("›") }) { bad += "$s/$sub: no row among ${rows()}"; continue }
                 taps++; frames(8)
                 if (!opened(sub)) bad += "$s/$sub: the tap didn't open it ($last), the page has ${rows()}"

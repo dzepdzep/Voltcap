@@ -1,6 +1,6 @@
 # The release after v0.7.2 - release notes and path (DRAFT, nothing merged, nothing published)
 
-Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 946, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
+Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 947, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
 without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release); the owner decides. When it is decided: this file becomes
 `RELEASE_<version>_NOTES.md` (tools/release/ci_release.py reads it from there), `versionName` / `versionCode` 84 in app/build.gradle.kts.
 
@@ -9,7 +9,7 @@ without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release)
 ### New
 - **Two screens, one launcher.** On the AYN Thor and other handhelds with a second screen, every layout has a lower screen of its own that goes on
   where the main one ends: more about the game you are on, more games like it, achievements, music, your week. It stays there beside games and ordinary apps, both
-  screens dim and wake together, and the screensaver is on both. Settings > Second screen has three ways to use it.
+  screens dim and wake together, and the screensaver is on both. Settings > Screens has three ways to use it.
 - **Windows in the look of your layout.** Menus, lists and messages take the style of the home you picked (Settings > Theme, on by default).
 - **Play calendar.** A month of what you played on which day, with covers, achievements and a flame for days in a row. Under Stats, as an L1 shortcut,
   as a home part and as a widget.
@@ -26,7 +26,7 @@ without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release)
 
 ### Improved
 - **A shorter first start:** five steps, and you pick your home from pictures.
-- **Settings show what people use;** everything else is one press away ("Show all settings"). Less text, and the first tap always opens a page.
+- **Settings are short and simple:** fewer sections, only the choices people use on each page, one sentence for each. Everything else is one press away ("More on this page") and in the search; your own values stay.
 - **The same buttons in every window:** L1 / R1 the page, L2 / R2 a big step, X order, Y look, B back.
 - **Game windows:** each layout's window has its own Details, Achievements and Options pages, without empty halves. Cube menu's is new: its own room, with the game on the cube.
 - **Recaps** for the week, month and year, and the **Save Vault**, look new.

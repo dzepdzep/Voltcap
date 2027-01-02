@@ -498,7 +498,7 @@ fun ShelfDialog(
                         .then(if (head != null) Modifier else Modifier.heightIn(max = screen.height * maxContentHeightFraction.coerceAtLeast(0.7f)))
                         .then(if (scrollable) Modifier.dpadScroll(bodyScroll).sceneFadeEdges(bodyScroll, POPUP_FADE).verticalScroll(bodyScroll) else Modifier)
                         .then(if (head != null) Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp) else Modifier.padding(20.dp))
-                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(bodyScroll, androidx.compose.ui.platform.LocalView.current)) { inside { content() } } } }
+                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(bodyScroll, androidx.compose.ui.platform.LocalView.current), LocalLeftOut provides null) { inside { content() } } } }
                 // Wraps onto a second line (right-aligned) when the buttons don't fit side by side: on a narrow
                 // screen the last ones used to be squeezed to nothing.
                 androidx.compose.foundation.layout.FlowRow(
@@ -597,7 +597,7 @@ fun ShelfMenuDialog(
                         .verticalScroll(menuScroll)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(menuScroll, androidx.compose.ui.platform.LocalView.current)) { inside { content() } } } }
+                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(menuScroll, androidx.compose.ui.platform.LocalView.current), LocalLeftOut provides null) { inside { content() } } } }
             }
         } }
     } }
@@ -884,7 +884,7 @@ internal fun SwitchRow(
                 RowSwitch(checked)
             } else Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             if (tight) Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
+            Text(settingWords(subtitle), color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp) // (947: one sentence in Settings)
         }
         if (!tight) {
             Spacer(Modifier.width(10.dp))
@@ -1209,7 +1209,7 @@ internal fun headingFont(): androidx.compose.ui.text.font.FontFamily? =
 internal fun MutedNote(text: String) {
     com.shelf.launcher.Breadcrumbs.mark("MutedNote")
     // (827: a little room above - an explanation sat against the chips it explains.)
-    Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
+    Text(settingWords(text), color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
 }
 
 /**
@@ -1257,7 +1257,7 @@ internal fun splitNote(text: String): Pair<String, String?> {
 @Composable
 internal fun LongNote(text: String) {
     val (first, rest) = remember(text) { splitNote(text) }
-    if (rest == null) MutedNote(text)
+    if (rest == null || fewWords()) MutedNote(text) // (947: the page's foot opens the whole words there)
     else {
         var open by androidx.compose.runtime.saveable.rememberSaveable(first) { mutableStateOf(false) }
         Column {

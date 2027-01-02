@@ -53,7 +53,7 @@ fun ScreenScraperDialog(
         if (connected) {
             ConnectedCard(
                 title = if (username != null) "Connected as $username" else "Connected",
-                detail = "Choose ScreenScraper under Settings › Metadata › Artwork source to try it first, " +
+                detail = "Choose ScreenScraper under Settings › Library › Covers & details › Artwork source to try it first, " +
                     "or leave it as a fallback. Then run \"Re-scrape everything\" to refresh existing art. " +
                     "It only covers ROMs — apps keep SteamGridDB or their own icon."
             )

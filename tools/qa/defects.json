@@ -13982,6 +13982,32 @@
     "app/build/presets848/flip2_cards_std_bare.png (CLOUD RENDER)"
    ],
    "fix": "The window keeps the cover's top, as the other small places do (779)."
+  },
+  {
+   "id": "D1030",
+   "title": "Category screen Cinema at the Flip 2's size: the lines about a console run into the posters",
+   "rule": "R19",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 947), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/dialogs844/698x393 Category Cinema (CLOUD RENDER)"
+   ],
+   "fix": "The posters' row and the header's sizes follow the screen's height (CinemaRoom947RoboTest)."
+  },
+  {
+   "id": "D1031",
+   "title": "Settings: too many sections, old variants and long explanations on the normal pages; some things on two pages (owner)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 947), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/settings827/960x1500_x1.0 (CLOUD RENDER)"
+   ],
+   "fix": "Small sections are rows on the page they belong to, each page keeps the used choices, one sentence each; the rest under 'More on this page' and the search (SettingsLevel900RoboTest)."
   }
  ]
 }

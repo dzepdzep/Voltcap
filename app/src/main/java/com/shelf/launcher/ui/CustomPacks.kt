@@ -186,7 +186,7 @@ internal object CustomPacks {
     fun scanInbox(context: Context): List<Outcome> {
         val dir = inbox()
         val files = runCatching { dir.listFiles { f -> f.isFile && f.name.substringAfterLast('.').lowercase() in setOf("agsl", "txt", "voltpack") } }.getOrNull()
-            ?: return listOf(Outcome("Voltcap/Custom packs", false, "Voltcap can't read that folder. It needs All files access (Settings › Backup), or use Import files."))
+            ?: return listOf(Outcome("Voltcap/Custom packs", false, "Voltcap can't read that folder. It needs All files access (Settings › Sync › Backup), or use Import files."))
         if (files.isEmpty()) return listOf(Outcome("Voltcap/Custom packs", false, "No .agsl or .txt files in that folder yet."))
         return files.sortedBy { it.name }.take(PackRules.MAX_PACKS).map { f ->
             if (f.length() > PackRules.READ_CAP) Outcome(f.name, false, "Too big (limit ${PackRules.MAX_BYTES / 1000} KB).")

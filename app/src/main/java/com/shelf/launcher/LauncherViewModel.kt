@@ -3041,7 +3041,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 return
             }
             !rawgOnly && _uiState.value.metadataSource == MetadataSource.NONE -> {
-                if (!silent) setStatusMessage("Pick a details source first (Settings › Metadata).")
+                if (!silent) setStatusMessage("Pick a details source first (Settings › Library › Covers & details).")
                 return
             }
             !rawgOnly && !_uiState.value.metadataReady -> {
@@ -6910,7 +6910,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 return@launch
             }
             if (com.shelf.launcher.data.ArtFiles.full()) {
-                if (!silent) setStatusMessage("The art store is full: raise its size in Settings › Metadata to save the rest.")
+                if (!silent) setStatusMessage("The art store is full: raise its size in Settings › Library › Covers & details to save the rest.")
                 refreshArtStorageStats()
                 return@launch
             }
@@ -6935,7 +6935,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 try {
                     com.shelf.launcher.data.GameMode.awaitForArt()
                     if (com.shelf.launcher.data.ArtFiles.full()) {
-                        stopped = "The art store is full: raise its size in Settings › Metadata to save the rest."
+                        stopped = "The art store is full: raise its size in Settings › Library › Covers & details to save the rest."
                         return
                     }
                     var wasRefused = false

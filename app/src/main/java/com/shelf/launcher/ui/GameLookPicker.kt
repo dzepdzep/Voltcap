@@ -644,6 +644,7 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
         }
         else {
             val cur = pref.state.value
+            if (settingShows("Where this look's pictures come from", more = cur.isBlank())) {
             ChipFlow {
                 Chip("Art from: main source", accent = cur.isBlank()) { pref.value = "" }
                 com.shelf.launcher.data.ArtSource.values().forEach { src ->
@@ -652,7 +653,8 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
                 }
             }
             FormGap(4f)
-            MutedNote("Where this look's pictures are fetched from first (new games; Settings › Metadata › Artwork source per look fetches them all again).")
+            MutedNote("Where this look's pictures are fetched from first (new games; Settings › Library › Covers & details › Artwork source per look fetches them all again).")
+            }
         }
     }
     // Update 136: Art drop for the box art looks (the cover under the case template's top band).
@@ -682,6 +684,7 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
             F.consoleBadges.value = true; F.consoleBadgeTheme.value = true
         }
     }
+    if (F.consoleBadges.state.value) {
     FormGap(8f)
     // Batch 522 (owner): what the badge shows - the console's short name, its symbol, or its own logo; one look at a time.
     ChipFlow {
@@ -690,6 +693,7 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
             Chip(b.label, accent = st == b) { F.consoleBadges.value = true; F.consoleBadgeStyle.value = b }
         }
     }
+    MoreSettings("Where the badge sits · Short badges") {
     // 848: a wordmark across the top of a small cover hid the game's own title.
     if (F.consoleBadges.state.value && F.consoleBadgeStyle.state.value == com.shelf.launcher.data.Features.BadgeStyle.LOGO) {
         FormGap(8f)
@@ -701,6 +705,8 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
     ChipFlow {
         val at = F.consoleBadgeCorner.state.value
         com.shelf.launcher.data.Features.BadgeCorner.values().forEach { c: com.shelf.launcher.data.Features.BadgeCorner -> Chip(c.label, accent = at == c) { F.consoleBadgeCorner.value = c } }
+    }
+    }
     }
     FormGap(4f)
     LongNote("A small badge in the corner of each game's tile, white on the console's own colour (or your theme's). Text: the console's short name. Symbol: the console's symbol where it has one, else its name. Logo: the console's own logo; a very wide one shows its symbol or name on small tiles and the whole logo where there's room. On every look: covers, cases, cartridges (3D ones too) and discs (not on a spine too slim for it).")

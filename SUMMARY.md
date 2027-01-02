@@ -1,3 +1,15 @@
+# Update 947 - Settings: shorter, simpler, nothing twice (2 Jan 2027)
+Owner: "I still think settings are overpopulated with outdated stuff plus complicated a lot." All 60 pages drawn and gone through one by one.
+- **Fewer places:** the list has 11 sections instead of 16. Screensaver is a row on Theme, "Covers & details" (was Metadata) and "Emulators & BIOS" are rows on Library, Backup is a row on Sync. B goes back to the row it came from. "Screens" stands in the list only with a second screen.
+- **Fewer choices on a page:** each page keeps what people use; old variants and fine details are under "More on this page", by name, one press away. Layout options: 7 choices instead of about 20. Shorter too: Covers, Screensaver, Animations, Music player, Backup, Screens, Accounts, Sound, Extras.
+- **Fewer words:** one sentence for each setting; "Explain more" at the page's foot shows it all. Accounts, saves, backup and permissions keep their whole text.
+- **Nothing twice:** Volt Museum once (it stood on all five achievement pages), the art packs once, "Move & resize" opens Edit Home at once.
+- **Small screens (Flip 2):** the search stands beside the title, so four rows fit where three did.
+- **Nothing is lost or reset:** every value stays as it was, a setting you changed from its default mostly stays in sight, the search finds everything and says where it is, "Show all settings" brings the full view.
+- **Category screen "Cinema":** on the Flip 2 the facts about a console ran into its posters (D1030).
+- **Test:** 946's full check was red for one house rule about a new test file (LowerThumb945), not for the app; fixed.
+- **Files:** `ui/`: SettingsLevel, SettingsDialog, SettingsIndex, DialogChrome, ScreenLayoutsUi, GameLookPicker, StatusBarSettingsCard, VoltSettings, GamePresentationSettings, DockBacking, CloudSyncContent, CategoryLooks462, and the texts that name a place in LauncherViewModel, StyleCardBinder, FirstRunDialog, CustomPacks, ImportPreview, ScreenScraperDialog, TgdbDialog, `data/Backup`; `tools/qa/tools/static_checks.py` (a text must name the new places). Tests: SettingsLevel900 (six new), SettingsSheet827, CinemaRoom947, test_qa. Checked: all Settings tests, static checks, QA self-tests, pictures at three sizes (CLOUD RENDER). **NOT TESTED:** on hardware (HW-135).
+
 # Update 946 - Trading cards: the cover keeps its title (2 Jan 2027)
 With "Whole covers" off (the default: all games in a row the same size) the card's picture window shows a part of a tall cover. It was the middle part, so the title at the cover's top was halved (D1029); now it is the top part. Nothing changes size or place.
 - **Files:** `ui/StyleCardBinder`. Checked: every home drawn again at the Flip 2's size (CLOUD RENDER). **NOT TESTED:** on hardware (HW-134).

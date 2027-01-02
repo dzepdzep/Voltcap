@@ -168,6 +168,7 @@ internal fun DockBackingSettings() {
         )
         MutedNote("Behind the games: the soft blur and shade behind the row, its names and the categories; in the homes with lists and grids the whole picture behind them. Behind the names: the shadow or glow round the game's name and the category (Home › Name & logo › Style).")
         // (839: "Names over pictures" is in Home › Name & logo now, with the names' own style.)
+        MoreSettings("Dock backing") {
         Spacer(Modifier.height(12.dp))
         SectionLabel("Dock backing")
         MutedNote("What sits right behind the row of games: nothing, a solid colour, or your own animated WebP / GIF (loops, pauses when the home screen isn't in view; a still on older Android).")
@@ -197,6 +198,7 @@ internal fun DockBackingSettings() {
             val op = F.dockOpacity.state.value.toIntOrNull() ?: 85
             // (update 91) The slider starts at 10 like the saved value (it showed 3 % while 10 % was kept).
             PercentSlider("Opacity", op.coerceIn(10, 100), { F.dockOpacity.value = it.coerceIn(10, 100).toString() }, min = 10)
+        }
         }
     }
 }

@@ -125,8 +125,8 @@ internal fun InterfaceStyleSettings() {
     PixelStyleCard()
     Spacer(Modifier.height(8.dp))
     SettingsGrid {
-        item { m -> SwitchRow(Icons.Filled.Bolt, "Voltage line sparks", "A spark runs along the accent lines now and then. Off: still lines.", F.voltLine.state.value, { F.voltLine.value = it }, m) }
-        item { m -> SwitchRow(Icons.Filled.AutoAwesome, "Focus glow", "A soft glow inside the accent outline of what you're on. Off: just the outline.", F.uiGlow.state.value, { F.uiGlow.value = it }, m) }
+        more("Voltage line sparks") { m -> SwitchRow(Icons.Filled.Bolt, "Voltage line sparks", "A spark runs along the accent lines now and then. Off: still lines.", F.voltLine.state.value, { F.voltLine.value = it }, m) }
+        more("Focus glow") { m -> SwitchRow(Icons.Filled.AutoAwesome, "Focus glow", "A soft glow inside the accent outline of what you're on. Off: just the outline.", F.uiGlow.state.value, { F.uiGlow.value = it }, m) }
         item { m -> SwitchRow(Icons.Filled.Dashboard, "Windows follow the home layout", "Settings, dialogs and the Save vault take your home layout's look: its ground, writing colours, accent, frame and corner. Every layout has one; Layout Studio keeps the plain window. Off: the plain window everywhere. Game windows always follow their layout.", F.windowsFollowLayout.state.value, { F.windowsFollowLayout.value = it }, m) }
     }
     // (827: the blur behind the games is in Theme › Background › Blur - it was here a second time -, the cover light in Game look ›

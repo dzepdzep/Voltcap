@@ -961,6 +961,7 @@ internal object SettingsIndex {
         E("Second screen tools", "Screens", null, "second_tools", "Second screen tools"),
         E("Consoles look like", "Screens", null, "second_games", "Second screen Games page"),
         E("Manuals on this device", "Metadata", "Scraping", null, null),
+        E("More about covers & details", "Metadata", "Scraping", null, null),
         E("Achievements overlay options", "Overlay", null, null, null),
         E("Overlay size (100 = normal)", "Overlay", null, null, null),
         E("Auto-fade controls", "Overlay", null, null, null),

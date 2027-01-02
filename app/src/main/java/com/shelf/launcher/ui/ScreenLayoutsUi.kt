@@ -158,6 +158,8 @@ internal fun ScreensSettingsContent(
     SecondHomeSettings(appearance, onAppearanceChange)
     AppsOpenOnCard()
 
+    // (947: which game goes to which screen: rules and own layouts are for the few who need them.)
+    if (settingShows("Games on the second screen: rules and own layouts", more = rules.isEmpty())) {
     SettingsHeading("Connected now")
     ShelfCard {
         if (screen == null) {
@@ -262,6 +264,8 @@ internal fun ScreensSettingsContent(
         "The controller always goes to the game: Voltcap fills the other screen first and starts the game last. " +
             "Coming back to Voltcap clears the other screen again (apps you put there stay open)."
     )
+
+    }
 
     editing?.let { layout ->
         LayoutEditorDialog(
@@ -416,6 +420,7 @@ private fun SecondHomeSettings(
             }
         }
     }
+    if (settingShows("Arrows between pages", more = appearance.secondPageTitleOnly)) {
     Spacer(Modifier.height(10.dp))
     SwitchRow(
         icon = Icons.Filled.ViewCarousel,
@@ -424,6 +429,7 @@ private fun SecondHomeSettings(
         checked = appearance.secondPageTitleOnly,
         onChange = { onAppearanceChange(appearance.copy(secondPageTitleOnly = it)) }
     )
+    }
     Spacer(Modifier.height(10.dp))
     SwitchRow(
         icon = Icons.Filled.ViewCarousel,
@@ -432,6 +438,7 @@ private fun SecondHomeSettings(
         checked = appearance.secondDetails,
         onChange = { onAppearanceChange(appearance.copy(secondDetails = it)) }
     )
+    if (settingShows("Music effects", more = appearance.musicFxSecond)) {
     Spacer(Modifier.height(10.dp))
     SwitchRow(
         icon = Icons.Filled.ViewCarousel,
@@ -440,6 +447,7 @@ private fun SecondHomeSettings(
         checked = appearance.musicFxSecond,
         onChange = { onAppearanceChange(appearance.copy(musicFxSecond = it)) }
     )
+    }
     Spacer(Modifier.height(10.dp))
     SwitchRow(
         icon = Icons.Filled.Add,
@@ -466,6 +474,7 @@ private fun SecondHomeSettings(
             }
             Spacer(Modifier.height(12.dp))
             // (Update 319: the dock's one-colour icon pack.)
+            MoreSettings("Icons in the theme's colour") {
             SwitchRow(
                 icon = Icons.Filled.Add,
                 title = "Icons in the theme's colour",
@@ -484,6 +493,7 @@ private fun SecondHomeSettings(
                 }
                 FormGap(4f)
                 MutedNote("Detail keeps each app's drawing as lighter and fainter parts; Solid makes it one plain shape. For one app (or its own colours): long-press it in the dock.")
+            }
             }
             Spacer(Modifier.height(12.dp))
             SectionLabel("Dock apps open on")

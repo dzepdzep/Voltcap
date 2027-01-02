@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-135 Update 947, shorter Settings and the Cinema category screen (Thor, Flip 2; LEVEL 1, QA app) - OPEN
+1. Settings opens with the normal (short) view: count the sections in the list (11; 12 with a second screen) and take one picture of each section's first page.
+2. Controller only: Theme › Screensaver, Library › Covers & details, Library › Emulators & BIOS, Sync › Backup. Each opens with one press, B goes back to the same row, a second B to the list, the light never lost. The same by touch with the ‹ row.
+3. "More on this page" on Home › Layout options and on Library: the rest appears in its place, the light stays on the page, nothing jumps to the top.
+4. Search "covers", "backup", "visualizer", "BIOS": each result says where it is and opens lit there, also things the short view leaves out.
+5. Flip 2: the search beside the title; up from the chips reaches it, the keyboard opens, B closes it. First row of a page not cut by the chips.
+6. Values before and after the update the same (theme, layout, screensaver time): nothing reset.
+7. Flip 2, category screen Cinema: the lines about the console end above the posters, on three consoles.
+
 ### HW-134 Updates 944 to 946, the Twin spiral background and whole covers in the lower lists (Thor, Flip 2; QA app)
 1. Settings › Theme › Anime › Twin spiral, background Animated: it turns slowly and smoothly, no steps, no seam or jump. Frame times at rest and while going through games (HwFps idle + walk) beside Holo foil's, both at the same background quality.
 2. Names, status bar and parts readable on it in Trading cards, the Voltcap row and Timeline; the thumbnail in the theme list; the second screen with it.

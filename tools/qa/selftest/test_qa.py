@@ -463,6 +463,21 @@ class TestOtherTools(Base):
             code, out = result(bad)
             self.assertEqual(code, 1, bad); self.assertIn("SETPATH", out)
 
+    def test_static_checks_setpath_knows_the_sections_behind_a_row(self):
+        os.makedirs(self.p("src/ui"))
+        self.write("src/ui/SettingsDialog.kt", 'package x\nval CATEGORIES = listOf(SettingsCategory("Library", 1), SettingsCategory("Metadata", 2))\n')
+        self.write("src/ui/SettingsIndex.kt", 'package x\nval all = listOf(E("Steam games", "Library", null, null, null), E("Logos", "Metadata", "Artwork source", null, null))\n')
+        self.write("src/ui/SettingsLevel.kt", 'package x\nval doors = listOf(Door("Metadata", "Library", "Covers & details", "Fetch"))\n')
+
+        def result(text):
+            self.write("src/A.kt", 'package x\nval t = "' + text + '"\n')
+            return run("static_checks.py", self.p("src"), "--strict")
+        for ok in ("Settings › Library › Covers & details.", "Settings › Library › Covers & details › Artwork source to start", "Settings › Library › Steam games"):
+            self.assertEqual(result(ok)[0], 0, ok)
+        for bad in ("Settings › Metadata › Artwork source", "Settings › Library › Covers & details › Steam games"):
+            code, out = result(bad)
+            self.assertEqual(code, 1, bad); self.assertIn("SETPATH", out)
+
     def test_static_checks_tapstale_flags_a_tap_on_an_old_game(self):
         os.makedirs(self.p("src"))
 

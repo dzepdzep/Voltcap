@@ -25,6 +25,7 @@ internal fun PixelStyleCard() {
             "Normal: the usual font; with the 32-bit console style the headings use the 32-bit type. 32-bit everywhere: " +
                 "every text in the 32-bit type — game names, categories and the status bar too — a size smaller so names fit."
         )
+        MoreSettings("32-bit details") {
         Spacer(Modifier.height(10.dp))
         SectionLabel("32-bit details")
         ChipFlow {
@@ -40,5 +41,6 @@ internal fun PixelStyleCard() {
             "Pixel corners: square, cut corners on panels and dialogs. Pixel artwork: chunky pixels on covers, tiles and " +
                 "heroes (Android 13+). The 32-bit startup intro is under Startup intro."
         )
+        }
     }
 }

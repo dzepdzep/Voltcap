@@ -211,7 +211,7 @@ object Backup {
         val folder = drive.folder(DRIVE_FOLDER)
         val files = drive.list(folder).filter { !it.isFolder }
         val file = files.firstOrNull { it.name == DRIVE_BACKUP } ?: files.firstOrNull { it.name == DRIVE_SETTINGS }
-            ?: error("There's no Voltcap backup on this Google Drive yet. On your other device: Settings › Backup › Export to Google Drive.")
+            ?: error("There's no Voltcap backup on this Google Drive yet. On your other device: Settings › Sync › Backup › Export to Google Drive.")
         return parseText(String(drive.downloadBytes(file.id)))
     }
 

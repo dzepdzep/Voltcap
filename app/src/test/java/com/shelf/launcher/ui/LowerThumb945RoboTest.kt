@@ -52,7 +52,7 @@ class LowerThumb945RoboTest {
             val c = StyleCtx(st, games, 0, art, emptyList(), StyleActions({}, {}, {}, {}, {}, {}, {}, {}, {}), CardArtType.COVER, true, emptyList(), 0, "All")
             Column { for (g in games) androidx.compose.foundation.layout.Box(Modifier.testTag("place-${g.name}")) { LowerThumb(c, g, look, 60.dp) } }
         }
-        repeat(60) { compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)); Thread.sleep(8) }
+        repeat(60) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)); Thread.sleep(8) }
         for ((i, s) in shapes.withIndex()) {
             val place = compose.onNodeWithTag("place-${s.first}").getUnclippedBoundsInRoot()
             assertEquals("${s.first}: its place", 60f, (place.right - place.left).value, 0.5f); assertEquals(60f, (place.bottom - place.top).value, 0.5f)
