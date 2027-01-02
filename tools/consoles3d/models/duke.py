@@ -107,10 +107,10 @@ def pad(at=None, cable=True):
             reach = 32.0 + 4.2 * np.sin(t * 2.5) - 5 * t * t - 3.4 * X * X * X * X - 2.0 * X * X
             return both(both(np.maximum(y - reach, 12 - y), np.abs(z + 30.5) - 12.4, 4.0), np.abs(x - s * 44) - 11.2 + 4.2 * t * t, 4.5)
         Part('trigger', trigger, (s * 44 - 12, 9, -45), (s * 44 + 12, 42, -16), 'dk_rubber', 0.45, 420, at)
+    def relief(x, y, z):
+        a = np.maximum(length(x, z + 15) - 4.3 + 0.07 * np.maximum(y - 26, 0), np.abs(y - 33) - 10); return cut(a, np.maximum(np.abs(((y + 1) % 4.0) - 2.0) - 0.7, np.maximum(2.9 - length(x, z + 15), 30 - y)), 0.3)
+    Part('relief', relief, (-6, 22, -21), (6, 45, -9), 'dk_wire', 0.32, 300, at)
     if cable:
-        def relief(x, y, z):
-            a = np.maximum(length(x, z + 15) - 4.3 + 0.07 * np.maximum(y - 26, 0), np.abs(y - 33) - 10); return cut(a, np.maximum(np.abs(((y + 1) % 4.0) - 2.0) - 0.7, np.maximum(2.9 - length(x, z + 15), 30 - y)), 0.3)
-        Part('relief', relief, (-6, 22, -21), (6, 45, -9), 'dk_wire', 0.32, 300, at)
         path = [(0, 40, -15), (1, 52, -18), (10, 76, -36), (36, 96, -46), (78, 92, -46), (104, 62, -46), (110, 20, -46)]
         tube('wire', path, 2.4, 'dk_wire', 120, 14, None, at)
         # The break-away plug half way along.
@@ -118,3 +118,14 @@ def pad(at=None, cable=True):
 
 
 for n, c in (('green', '#b9e89a'), ('red', '#ffc2a2'), ('blue', '#c3c6ff'), ('yellow', '#fff0a8')): mat(f'dk_{n}_ink', c, 0.2, 0.0, 0.8)
+
+
+def plug():
+    """Its plug: a broad grip with a waist, the strain relief behind. Frame: goes into the port towards +y; origin at the port's mouth."""
+    def grip(x, y, z):
+        w = 10.5 - 1.6 * np.exp(-np.square((y + 12) / 5.0)) - 0.10 * np.maximum(-y - 16, 0); a = both(both(np.abs(x) - w, np.abs(z) - 6.4 + 0.05 * np.maximum(-y - 10, 0), 4.5), np.abs(y + 13.5) - 13.5, 2.0)
+        for k in range(3): a = cut(a, np.maximum(np.abs(y + 8 + 3.4 * k) - 0.55, 5.6 - np.abs(z)), 0.3)
+        return a
+    Part('grip', grip, (-13, -29, -8), (13, 2, 8), 'dk_wire', 0.45, 420)
+    Part('nose', lambda x, y, z: np.maximum(length(np.maximum(np.abs(x) - 4.4, 0), np.maximum(np.abs(z) - 1.0, 0)) - 4.1, np.abs(y - 3) - 4), (-10, -2, -6), (10, 8, 6), 'dk_wire', 0.5, 60)
+    Part('neck', lambda x, y, z: np.maximum(length(x, z) - 3.6 + 0.09 * np.maximum(-y - 27, 0), np.abs(y + 33) - 7), (-5, -41, -5), (5, -25, 5), 'dk_wire', 0.4, 120)

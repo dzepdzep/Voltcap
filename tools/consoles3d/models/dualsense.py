@@ -62,13 +62,16 @@ def pad(at=None):
     def white(x, y, z):
         a = whole(x, y, z); a = cut(a, dark(x, y, z) - 0.22, 0.5)
         a = cut(a, np.maximum(touch(x, y) - 1.0, face(x, y) - 9 - z), 0.5)
-        for cx, cy in DPAD + FACE: a = cut(a, np.maximum(length(x - cx, y - cy) - 5.9 if (cx, cy) in FACE else KEY(x, y, cx, cy) - 0.45, face(x, y) - 5 - z), 0.35)
+        for cx, cy in DPAD + FACE: a = cut(a, hollow(SEAT[cx, cy], x, y, z) if (cx, cy) in FACE else np.maximum(KEY(x, y, cx, cy) - 0.45, face(x, y) - 5 - z), 0.35)
         for s in (-1, 1): a = cut(a, np.maximum(pill(x, y, s * 37.0, 38.2, 4.9, 7.6, s * 8), face(x, y) - 4 - z), 0.3)
         # The shoulder buttons' openings at the back of the top edge.
         for s in (-1, 1): a = cut(a, box(x, y, z, (s * 47.5, 53.5, -22.5), (25.5, 24, 30), 5.0), 1.0)
         return a
     DPAD = [(-48.6, 23.3 + 8.3), (-48.6, 23.3 - 8.3), (-48.6 - 8.3, 23.3), (-48.6 + 8.3, 23.3)]
     FACE = [(49.4, 23 + 11.2), (49.4, 23 - 11.2), (49.4 - 11.4, 23), (49.4 + 11.4, 23)]
+    SEAT = {(cx, cy): seat(whole, cx, cy, lean=0.6) for cx, cy in FACE}
+
+    def hollow(st, x, y, z): u, v, w = st(x, y, z); return np.maximum(length(u, v) - 5.9, np.abs(w) - 5)
     keyform = Flat([tuple(p) for p in rounded_poly([(4.55, 4.9), (4.55, -1.6), (0, -5.6), (-4.55, -1.6), (-4.55, 4.9)], 1.5)], 0.1, 5, 0.1)
 
     def KEY(x, y, cx, cy):
@@ -107,17 +110,19 @@ def pad(at=None):
         tri = Flat([(ux * 1.1 - uy * 1.0 + cx + ux * 0.6, uy * 1.1 + ux * 1.0 + cy + uy * 0.6)] * 0 + [(cx + ux * 2.4, cy + uy * 2.4), (cx + ux * 0.9 + uy * 1.2, cy + uy * 0.9 + ux * 1.2), (cx + ux * 0.9 - uy * 1.2, cy + uy * 0.9 - ux * 1.2)], 0.08, 3, 0.05)
         Part('mark', lambda x, y, z, tri=tri: np.maximum(tri(x, y), np.abs(z - face(x, y) - 1.42) - 0.12), (cx - 4, cy - 4, -6), (cx + 4, cy + 4, 4), 'ds_sign', 0.14, 30, at)
     for n, (cx, cy) in enumerate(FACE):
-        top = float(face(np.array([cx], F), np.array([cy], F))[0])
-        Part('button', lambda x, y, z, cx=cx, cy=cy, top=top: both(rod(x, y, z, (cx, cy, top - 0.6), 5.45, 6.0, 2, 0.7), length(x - cx, y - cy, z - (top + 1.9 - 14)) - 14, 0.5), (cx - 7, cy - 7, top - 5), (cx + 7, cy + 7, top + 3), 'ds_key', 0.35, 240, at)
-        def sign(x, y, z, n=n, cx=cx, cy=cy, top=top):
-            X = x - cx; Y = y - cy
-            if n == 0: d = np.abs(np.maximum(np.maximum(-Y - 1.9, np.abs(X) * 0.866 + Y * 0.5 - 1.75), 0) * 0 + np.maximum(-Y - 1.9, np.abs(X) * 0.866 + Y * 0.5 - 1.75)) - 0.27
+        st = SEAT[cx, cy]; top = st.z
+
+        def button(x, y, z, st=st): u, v, w = st(x, y, z); return both(rod(u, v, w, (0, 0, -0.9), 5.45, 6.0, 2, 0.7), length(u, v, w - (1.6 - 14)) - 14, 0.5)
+        Part('button', button, (cx - 7.5, cy - 7.5, top - 6), (cx + 7.5, cy + 7.5, top + 5), 'ds_key', 0.35, 240, at)
+
+        def sign(x, y, z, n=n, st=st):
+            X, Y, w = st(x, y, z)
+            if n == 0: d = np.abs(np.maximum(-Y - 1.9, np.abs(X) * 0.866 + Y * 0.5 - 1.75)) - 0.27
             elif n == 1: d = np.maximum(np.minimum(np.abs(X - Y), np.abs(X + Y)) * 0.707 - 0.27, np.maximum(np.abs(X), np.abs(Y)) - 2.2)
             elif n == 2: d = np.abs(np.maximum(np.abs(X), np.abs(Y)) - 2.1) - 0.27
             else: d = np.abs(length(X, Y) - 2.5) - 0.27
-            dome = top + 1.9 - 14 + np.sqrt(np.maximum(196 - X * X - Y * Y, 1))
-            return np.maximum(d, np.abs(z - dome) - 0.1)
-        Part('sign', sign, (cx - 4, cy - 4, top), (cx + 4, cy + 4, top + 3), 'ds_sign', 0.16, 110, at)
+            return np.maximum(d, np.abs(w - (1.6 - 14) - np.sqrt(np.maximum(196 - X * X - Y * Y, 1))) - 0.1)
+        Part('sign', sign, (cx - 4.5, cy - 4.5, top - 1), (cx + 4.5, cy + 4.5, top + 4), 'ds_sign', 0.16, 110, at)
     for s in (-1, 1): Part('small', lambda x, y, z, s=s: rim(pill(x, y, s * 37.0, 38.2, 4.2, 6.9, s * 8), np.abs(z - face(x, y) + 0.5) - 1.5, 0.6), (s * 37 - 6, 32, -8), (s * 37 + 6, 44, 2), 'ds_white', 0.35, 110, at)
 
     sticks(at, wells, ys, 'ds_rubber', 'ds_gloss')
@@ -128,9 +133,9 @@ def pad(at=None):
             d = np.maximum(o(x, y) - 1.0, np.abs(x - s * 47.5) - 11.4); return rim(np.maximum(d, 34 - y), np.abs(z + 12.0) - 3.9, 1.8)
         Part('one', one, (s * 47.5 - 14, 32, -16), (s * 47.5 + 14, 60, -3), 'ds_gloss', 0.5, 320, at)
         def two(x, y, z, s=s):
-            # Curved: it reaches out further the lower it goes, hollowed for the finger.
-            t = np.clip((-17 - z) / 21, 0, 1); reach = 43.5 + 7.5 * np.sin(t * 1.9) - 0.055 * np.square(x - s * 47.5) * 0.35
-            return both(rim(np.maximum(y - reach, 28 - y), np.abs(z + 27) - 10.4, 1.0), np.abs(x - s * 47.5) - 10.6, 3.0)
+            # Curved: it reaches out further the lower it goes, its corners rounded, narrower towards the tip.
+            t = np.clip((-17 - z) / 21, 0, 1); X = (x - s * 47.5) / 11.0; reach = 44.6 + 7.0 * np.sin(t * 1.9) - 1.6 * X * X - 2.4 * X ** 4
+            return both(both(np.maximum(y - reach, 28 - y), np.abs(z + 27) - 10.6, 3.2), np.abs(x - s * 47.5) - 11.0 + 2.8 * t * t, 3.6)
         Part('two', two, (s * 47.5 - 14, 26, -38), (s * 47.5 + 14, 60, -12), 'ds_black', 0.5, 420, at)
     Part('port', lambda x, y, z: rim(length(np.maximum(np.abs(x) - 3.0, 0), z + 12) - 1.5, np.abs(y - 42.0) - 6, 0.2), (-7, 34, -16), (7, 50, -8), 'ds_black', 0.35, 60, at)
 

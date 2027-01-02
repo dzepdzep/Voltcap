@@ -118,6 +118,8 @@ def pad(at=None, cable=True):
     def belly(x, y, z):
         t = np.clip((-14 - z) / 36, 0, 1); a = np.maximum(np.abs(x) - 34.5 + 6 * t, np.maximum(y - 55 + 3 * t, -24 + 10 * t - y)); return both(a, np.maximum(-50 - z, z + 12), 7.0)
 
+    SEAT = {c: seat(body, cx, cy, lean=0.7) for c, cx, cy, _ in KEYS}
+
     def shell(x, y, z):
         fold = 2.3 * np.square(np.clip(0.5 - apron(x, y) / 3.2, 0, 1)) * np.clip((-54 - y) / 14, 0, 1) * np.clip((z - body.middle(x, y)) / 8, 0, 1)
         a = body(x, y, z + fold); a = union(a, cone(x, y, z, (*STICK, face0(STICK) + 0.5), 18.2, 13.2, 9.0, 2, 1.8), 2.0); f = face(x, y)
@@ -127,7 +129,7 @@ def pad(at=None, cable=True):
         a = cut(a, np.maximum(hole(x, y) + 1.0, -99 - z), 0.5)                                       # one sees through to the card bays
         a = cut(a, np.maximum(crossed(x, y, 1.0), f - 4.5 - z), 0.5); a = cut(a, np.maximum(start(x, y) - 0.5, f - 3.5 - z), 0.4)
         a = cut(a, np.maximum(length(x - STICK[0], y - STICK[1]) - 12.5, face0(STICK) - 6 - z), 0.8)
-        for _, cx, cy, _ in KEYS: a = cut(a, np.maximum(length(x - cx, y - cy) - 6.55, f - 4 - z), 0.35)
+        for st in SEAT.values(): u, v, w = st(x, y, z); a = cut(a, np.maximum(length(u, v) - 6.55, np.abs(w) - 5), 0.35)
         a = cut(a, np.maximum(np.abs(z - body.middle(x, y) + 3) - 0.3, -(body(x, y, z) + 0.7)), 0.3)
         # The hollows behind, where the triggers swing.
         for s in (-1, 1): a = cut(a, box(x, y, z, (s * 55, 34, -37), (23, 34, 26), 6), 1.0)
@@ -151,11 +153,12 @@ def pad(at=None, cable=True):
     Part('cross', cross, (CROSS[0] - 15, CROSS[1] - 15, -10), (CROSS[0] + 15, CROSS[1] + 15, 6), 'dc_key', 0.35, 640, at)
     Part('start', lambda x, y, z: rim(start(x, y), np.maximum(z - face(x, y) - 1.6 + 0.05 * (y + 58), face(x, y) - 5 - z), 1.0), (-11, -68, -12), (11, -49, 4), 'dc_key', 0.3, 200, at)
     for c, cx, cy, m in KEYS:
-        f = face0((cx, cy))
-        def key(x, y, z, c=c, cx=cx, cy=cy, f=f):
-            a = both(rod(x, y, z, (cx, cy, f - 0.6), 6.0, 8.0, 2, 0.9), length(x - cx, y - cy, z - (f + 3.3 - 24)) - 24, 0.8)
-            return cut(a, np.maximum(glyph(c, 5.4, 'DejaVuSans')(x - cx, y - cy) - 0.12, f + 2.55 - z), 0.15)
-        Part('key', key, (cx - 8, cy - 8, f - 5), (cx + 8, cy + 8, f + 5), m, 0.26, 420, at)
+        st = SEAT[c]; f = st.z
+
+        def key(x, y, z, c=c, st=st):
+            u, v, w = st(x, y, z); a = both(rod(u, v, w, (0, 0, -0.9), 6.0, 8.0, 2, 0.9), length(u, v, w - (3.0 - 24)) - 24, 0.8)
+            return cut(a, np.maximum(glyph(c, 5.4, 'DejaVuSans')(u, v) - 0.12, 2.25 - w), 0.15)
+        Part('key', key, (cx - 8.5, cy - 8.5, f - 7), (cx + 8.5, cy + 8.5, f + 5), m, 0.26, 420, at)
 
     def stick(x, y, z):
         f = face0(STICK); X = x - STICK[0]; Y = y - STICK[1]; q = length(X, Y)
@@ -168,9 +171,20 @@ def pad(at=None, cable=True):
         def trigger(x, y, z, s=s):
             reach = 37 - 9 * np.square((z + 33) / 13); return both(rim(np.maximum(y - reach, 20 - y), np.abs(z + 33) - 12.5, 1.5), np.abs(x - s * 55) - 8.2, 2.5)
         Part('trigger', trigger, (s * 55 - 11, 16, -48), (s * 55 + 11, 46, -18), 'dc_grey', 0.45, 360, at)
+    def relief(x, y, z):
+        t = y + 88; a = np.maximum(length(x, z + 15.5) - 3.9 + 0.03 * np.maximum(-t, 0), np.abs(t) - 13)
+        return cut(a, np.maximum(np.abs(((y + 100) % 4.0) - 2.0) - 0.7, np.maximum(2.7 - length(x, z + 15.5), y + 84)), 0.3)
+    Part('relief', relief, (-6, -102, -21), (6, -74, -10), 'dc_wire', 0.3, 320, at)
     if cable:
-        def relief(x, y, z):
-            t = y + 88; a = np.maximum(length(x, z + 15.5) - 3.9 + 0.03 * np.maximum(-t, 0), np.abs(t) - 13)
-            return cut(a, np.maximum(np.abs(((y + 100) % 4.0) - 2.0) - 0.7, np.maximum(2.7 - length(x, z + 15.5), y + 84)), 0.3)
-        Part('relief', relief, (-6, -102, -21), (6, -74, -10), 'dc_wire', 0.3, 320, at)
         tube('wire', [(0, -98, -15.5), (0.5, -108, -18), (8, -124, -32), (34, -138, -46), (78, -128, -47), (112, -84, -47), (120, -20, -47), (108, 50, -47), (96, 96, -47)], 2.3, 'dc_wire', 120, 14, None, at)
+
+
+def plug():
+    """Its plug: a flat grey block with a stepped nose. Frame: goes into the port towards +y; origin at the port's mouth."""
+    def grip(x, y, z):
+        a = both(both(np.abs(x) - 10.2 + 0.06 * np.maximum(-y - 12, 0), np.abs(z) - 6.0, 2.6), np.abs(y + 11) - 11, 1.4)
+        for s in (-1, 1): a = cut(a, box(x, y, z, (s * 11.2, -12, 0), (2.4, 10, 7), 0.8), 0.4)
+        return a
+    Part('grip', grip, (-12, -24, -8), (12, 2, 8), 'dc_grey', 0.45, 320)
+    Part('nose', lambda x, y, z: box(x, y, z, (0, 3, 0), (13, 8, 7), 1.0), (-8, -2, -5), (8, 8, 5), 'dc_dark', 0.5, 40)
+    Part('neck', lambda x, y, z: np.maximum(length(x, z) - 3.4 + 0.09 * np.maximum(-y - 21, 0), np.abs(y + 27) - 7), (-5, -35, -5), (5, -19, 5), 'dc_wire', 0.4, 120)

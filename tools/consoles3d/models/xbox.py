@@ -80,9 +80,10 @@ def console():
         a = cut(a, win, 0.3)
         # The plain frame at both ends of the ribs.
         f = np.maximum(grown - 0.4, np.abs(np.abs(y) - 91.5) - 1.5); a = union(a, f, 0.4)
+        a = cut(a, np.maximum(length(x, y) - 52, 60 - z), 0.5)                             # nothing of it under the jewel
         # The back wall goes in for the sockets.
         return cut(a, box(x, y, z, (0, 122, 40), (228, 22, 54), 1.5), 0.5)
-    Part('ribs', ribs, (-160, -120, 5), (160, 120, 86), 'xb_rib', 0.7, 6500)
+    Part('ribs', ribs, (-160, -120, 5), (160, 120, 86), 'xb_rib', 0.7, 15000)
     for s in (1, -1): Part('steel%d' % s, lambda x, y, z, s=s: box(x, y, z, (s * 146.5, 0, 40), (1.5, 166, 56), 0.3), (s * 146.5 - 3, -86, 10), (s * 146.5 + 3, 86, 70), 'xb_steel', 1.0, 12)
 
     # The base it stands on, and the front bay between the arms.
