@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-143 Update 956, layouts as pictures and the museum's gold dates (Thor first, then Flip 2; LEVEL 1, QA app) - OPEN
+1. R1 > Layout: the window opens on the layout in use, its picture lit. Go through all groups with the D-pad, single steps and held, down to the buttons and back up. Nothing jumps back, every picture is there, no name cut. Seconds until the pictures stand (a recording).
+2. A on another layout: the light goes to Apply, a second A changes the home. Once more with B: nothing changes. Put the first layout back.
+3. Settings > Home > Layout & presets: "All 53 layouts" opens the same window; choosing one shows its picture and "Use ... as it is", and the home only changes with that.
+4. popclip on that window (Thor and Flip 2).
+5. Case flow, Hero tiles, Channel grid, Cube menu, Blades: L2 / R2 through the categories; the name stands whole at the top, clear of the clock, and nothing else moves.
+6. Museum (`museum911.sh run TAG 12`): a mastered game from the front and from the side: the gold plate sits in the frame, the day is right and can be read; the plaque under it doesn't touch it. A game without a known day says only "MASTERED".
+
 ### HW-142 Update 955, Volt IQ cards and the museum's wings (Thor first, then Flip 2; LEVEL 1, QA app) - OPEN
 1. "What should I play?": three cards of the same size, the first lit; Left / Right go through them, L1 / R1, X, Y as before, A opens the game. No word cut in half, warnings whole, also on the Flip 2.
 2. popclip on that window (kinds Anything, Travel, Battery Saver).

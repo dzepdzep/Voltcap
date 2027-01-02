@@ -5224,17 +5224,25 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 }
                                 // (894, D908, the largest text: Case flow left the name no room beside the clock, Hero's touched it from below - it goes under it.)
                                 val downPx = categoryNameDropPx(partRect.value, barClusterRect.takeIf { !HomeEditState.active }, roomPx, with(nameDensity) { 110.dp.toPx() }, with(nameDensity) { 4.dp.toPx() })
-                                Box(Modifier.categoryTitleFade(key).alignEdgeTag("category")
-                                    .onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }.layout { m, cs -> val p = m.measure(cs); layout(p.width, p.height) { p.place(0, downPx.toInt()) } }.then(
+                                Box(Modifier.alignEdgeTag("category")
+                                    .onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }.layout { m, cs -> val p = m.measure(cs); layout(p.width, p.height) { p.place(0, downPx.toInt()) } }
+                                    .categoryTitleFade(key) /* (956: inside the move - dimmed, its layer cut off what had moved down) */.then(
                                     if (HomeEditState.active) Modifier
                                     else Modifier.pointerInput(Unit) { detectTapGestures { openCategoryScreen() } }
                                 )) {
-                                    PartBackingBox(state.appearance.homeLayout) {
+                                    val nameRoom = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW) (SpotKeys.end?.let { e -> partScreen.width - with(nameDensity) { e.toDp() } - 36.dp }?.coerceAtLeast(90.dp) ?: (partScreen.width * 0.64f)) else if (overlayLayout == com.shelf.launcher.data.HomeLayout.HERO && partScreen.height < LOW_HOME) partScreen.width * 0.56f else 420.dp
+                                    val lowSpot = overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW
+                                    val nameMark = Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (textRect.value != r) textRect.value = r }
+                                    // (956: made like its home - unless you picked a backing, a style or a look for the names yourself. TV room keeps its own.)
+                                    val picked = LocalPartLook.current?.let { it.noBacking || it.shape != null || it.bg != null } == true
+                                    if (overlayLayout != com.shelf.launcher.data.HomeLayout.TV && signIsOwn(com.shelf.launcher.data.Features.partBacking.state.value, picked, state.appearance.nameBackdrop)) CategorySign(
+                                        overlayLayout, remember(state.specialFilter, state.platformFilter) { StyleStop(state.specialFilter, state.platformFilter, "", null) },
+                                        CategoryTitle.text(state.sortCategoryKey, state.searchQuery), visibleGames.size, HomeStatusBarPale(), maxWidth = nameRoom, modifier = nameMark,
+                                        lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS, small = lowSpot
+                                    ) else PartBackingBox(state.appearance.homeLayout) {
                                         CategoryNamePart(
-                                            CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop,
-                                            maxWidth = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW) (SpotKeys.end?.let { e -> partScreen.width - with(nameDensity) { e.toDp() } - 36.dp }?.coerceAtLeast(90.dp) ?: (partScreen.width * 0.64f)) else if (overlayLayout == com.shelf.launcher.data.HomeLayout.HERO && partScreen.height < LOW_HOME) partScreen.width * 0.56f else 420.dp,
-                                            lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS, small = overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < SPOT_LOW,
-                                            modifier = Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (textRect.value != r) textRect.value = r }
+                                            CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop, maxWidth = nameRoom,
+                                            lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS, small = lowSpot, modifier = nameMark
                                         )
                                     }
                                 }

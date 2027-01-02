@@ -20,6 +20,7 @@ object MuseumPack {
             val own = c?.picture?.let { if (s.exhibit.kind == RoomKind.CONSOLES) MuseumArt.onLight(it) else it } ?: MuseumArt.nameSheet(s.exhibit)
             pics["art:${s.exhibit.key}"] = MuseumArt.square(own, if (c?.small == true) 128 else if (full) 512 else 256)
             pics["plaque:${s.exhibit.key}"] = MuseumArt.plaque(s.exhibit, full)
+            s.exhibit.engraved?.let { (words, day) -> pics["date:${s.exhibit.key}"] = MuseumArt.engraved(words, day, full) }
             Hung(s, own.width.toFloat() / own.height, c?.small == true)
         }
         plan.doors.forEach { d -> d.other(room.id)?.let { o -> pics["sign:${room.id}:$o"] = MuseumArt.sign(plan.rooms[o].name, MuseumContent.under(plan.rooms[o]), style.letters, full) } }

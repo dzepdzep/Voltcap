@@ -233,7 +233,10 @@ internal fun categoryPartSpot(layout: HomeLayout, low: Boolean = false, threeTwo
     // Case stacks: above the stage on the left, under the tool strip.
     HomeLayout.STACKS -> 0f to 0.16f
     // Card binder, Hero tiles, Twin icons: the top-left corner (the status pill / clock is at the right).
-    HomeLayout.CARDS, HomeLayout.HERO_TILES, HomeLayout.TWIN_ICONS, HomeLayout.TWIN_SHOWCASE -> 0f to 0f
+    HomeLayout.CARDS, HomeLayout.TWIN_ICONS, HomeLayout.TWIN_SHOWCASE -> 0f to 0f
+    // (956: inside the banner's round corner, level with its clock - it stood on the corner; on the Channel grid over the tiles' left edge.)
+    HomeLayout.HERO_TILES -> 0.016f to 0.021f
+    HomeLayout.CHAN -> 0.032f to 0.026f
     // Console hub: on the art at the left, under the profile / icons / clock row.
     HomeLayout.HUB -> 0f to 0.2f
     // Resume & discover: in the middle of the top row, between the profile and the clock.

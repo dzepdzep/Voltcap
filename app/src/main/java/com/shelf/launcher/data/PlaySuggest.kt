@@ -189,7 +189,7 @@ object PlaySuggest {
                     val of = when (d.from) { PlayMeasure.From.GAME -> ""; PlayMeasure.From.CONSOLE -> ", by its console"; PlayMeasure.From.GAMES -> ", by your other games" }
                     val minutes = if (ask.minutes > 0) ask.minutes else 60
                     val b = if (ask.minutes > 0 || ask.battery == null) Bit(About.BATTERY, "≈ ${percentLabel(d.perHour * minutes / 60)}", "battery for ${timeLabel(minutes).replace(' ', '\u00a0')}$of")
-                    else Bit(About.BATTERY, "≈ ${timeLabel((ask.battery * 60 / d.perHour).toInt())}", "on this charge$of")
+                    else Bit(About.BATTERY, "≈ ${(ask.battery / d.perHour).let { if (it >= 1) hoursLabel(it) else timeLabel((it * 60).toInt()) }}", "on this charge$of")
                     // (When the battery or the time is the question, it is the first answer.)
                     if (ask.minutes > 0 || ask.mode == Mode.BATTERY || ask.mode == Mode.TRAVEL || (ask.battery ?: 100) < 30) bits.add(0, b) else bits += b
                 }

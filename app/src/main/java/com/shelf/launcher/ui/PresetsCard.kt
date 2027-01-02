@@ -20,11 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,40 +73,17 @@ internal fun PresetsCard(
 
     ShelfCard {
         SectionLabel("Layout")
-        MutedNote(
-            "Where your games show on the home screen. Pick a layout to see its presets, made for it; " +
-                "how each game is drawn (covers, cases, cartridges, discs) is Settings › Game look."
-        )
         Spacer(Modifier.height(8.dp))
-        // (Update 337: the 42 layouts in a box of their own that scrolls, so the picture under it stays in sight.)
-        androidx.compose.foundation.layout.Box(
-            Modifier.heightIn(max = 150.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())
-        ) {
-        ChipFlow {
-            com.shelf.launcher.data.HomeLayout.pickable.forEach { l ->
-                val inUse = l == appearance.homeLayout
-                // (Update 337: moving onto a layout with the D-pad shows its picture below.)
-                Chip(
-                    (if (inUse) "✓ " else "") + l.label, accent = l == browse,
-                    modifier = Modifier.onFocusChanged { if (it.isFocused && browse != l) { browse = l; notice = null } }
-                ) { browse = l; notice = null }
-            }
-        }
-        }
-        Spacer(Modifier.height(10.dp))
-        // Update 337: what it looks like.
-        LayoutPreview(browse)
-        Spacer(Modifier.height(8.dp))
-        Text(layoutBlurb(browse), color = ShelfTheme.colors.textPrimary.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 17.sp)
-        Spacer(Modifier.height(8.dp))
-        if (browse != appearance.homeLayout) {
-            Chip("Use ${browse.label} as it is", accent = false, enabled = !applier.applying) {
+        // (956: one picture and what it is; the other layouts as pictures in a window of their own - LayoutGallery. It was 53 names in a box.)
+        LayoutChoice(browse, appearance.homeLayout, onBrowse = { browse = it; notice = null }) {
+            if (browse != appearance.homeLayout) Chip("Use ${browse.label} as it is", enabled = !applier.applying) {
                 notice = null
                 onAppearanceChange(appearance.copy(homeLayout = browse))
             }
-            MutedNote("Switches the layout and keeps your game look. Or pick one of its presets below.")
-            Spacer(Modifier.height(10.dp))
         }
+        Spacer(Modifier.height(6.dp))
+        if (browse != appearance.homeLayout) MutedNote("As it is: the layout changes, your game look stays. Or pick one of its presets below.")
+        Spacer(Modifier.height(10.dp))
         // 860: the parts of the layout you're using - news, achievements, the game's clip, the music player - one press each.
         if (browse == appearance.homeLayout) {
             SectionLabel("On your home screen")

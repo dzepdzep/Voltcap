@@ -29,6 +29,12 @@ class Exhibit(
 ) {
     /** The gold line of its plaque. */
     val line: String get() = says ?: (if (steam) "Every achievement" else "Mastered") + (MuseumContent.day(at)?.let { " · $it" } ?: "")
+    /** 956: engraved in its frame: what it was and the day; null = nothing to engrave (hours played and consoles have no such day). */
+    val engraved: Pair<String, String?>? get() = when (kind) {
+        RoomKind.MASTERY -> (if (steam) "Every achievement" else "Mastered") to MuseumContent.day(at)
+        RoomKind.FINISHED -> MuseumContent.day(at)?.let { line.substringBefore(" · ") to it } // (Finished, Beaten or Completed: as its line says)
+        else -> null
+    }
     /** The small line under it. */
     val small: String get() = more ?: listOf(console, if (total > 0) "$done of $total" + (if (steam) "" else " in hardcore") else "").filter { it.isNotBlank() }.joinToString(" · ")
     val steam: Boolean get() = key.startsWith("steam:")

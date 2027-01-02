@@ -152,13 +152,43 @@ object MuseumArt {
         c.drawColor(Color.rgb(20, 23, 33))
         val pad = 20 * k; val inner = w - pad * 2
         val title = fit(com.shelf.launcher.ui.gameDisplayName(e.title), face(true), Color.rgb(247, 240, 224), inner, 74f * k, 38f * k, 2, Layout.Alignment.ALIGN_NORMAL)
-        val when_ = fit(e.line, face(true), Color.rgb(233, 194, 122), inner, 30f * k, 25f * k, 1, Layout.Alignment.ALIGN_NORMAL)
-        val sub = fit(e.small, face(false), Color.rgb(176, 184, 202), inner, 26f * k, 21f * k, 1, Layout.Alignment.ALIGN_NORMAL)
-        val all = title.height + when_.height + sub.height + 10f * k
+        // (956: the day is engraved in the frame; the gold line then says where and how many.)
+        val onFrame = e.engraved?.second != null
+        val when_ = fit(if (onFrame) e.small else e.line, face(true), Color.rgb(233, 194, 122), inner, 30f * k, 25f * k, 1, Layout.Alignment.ALIGN_NORMAL)
+        val sub = fit(if (onFrame) "" else e.small, face(false), Color.rgb(176, 184, 202), inner, 26f * k, 21f * k, 1, Layout.Alignment.ALIGN_NORMAL)
+        val all = title.height + when_.height + (if (onFrame) 0 else sub.height + 4 * k) + 6f * k
         var y = (h - all) / 2
         c.put(title, pad.toFloat(), y); y += title.height + 6 * k
         c.put(when_, pad.toFloat(), y); y += when_.height + 4 * k
         c.put(sub, pad.toFloat(), y)
+        return b
+    }
+
+    /** 956 (owner's wish): the day a game was mastered, engraved in a gold plate that sits in its frame. 512 x 112: the words above, the day under them. */
+    fun engraved(words: String, day: String?, full: Boolean): Bitmap {
+        val k = if (full) 2f else 1f
+        val b = Bitmap.createBitmap((512 * k).toInt(), (112 * k).toInt(), Bitmap.Config.ARGB_8888); val c = Canvas(b); c.scale(k, k)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = android.graphics.LinearGradient(0f, 0f, 0f, 112f, intArrayOf(Color.rgb(255, 232, 170), Color.rgb(226, 178, 92), Color.rgb(206, 152, 66), Color.rgb(232, 190, 108)), floatArrayOf(0f, 0.42f, 0.72f, 1f), Shader.TileMode.CLAMP)
+        c.drawPaint(p); p.shader = null
+        // Brushed along its length, and a light edge cut all around.
+        var y = 0.5f
+        while (y < 112f) { p.color = if (hash(y.toInt(), 5, 3) > 0.5f) Color.argb(16, 255, 250, 225) else Color.argb(14, 90, 52, 10); c.drawRect(0f, y, 512f, y + 1f, p); y += 1f }
+        p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.color = Color.argb(120, 110, 66, 16); c.drawRoundRect(RectF(8f, 8f, 504f, 104f), 8f, 8f, p)
+        p.strokeWidth = 1.5f; p.color = Color.argb(150, 255, 244, 208); c.drawRoundRect(RectF(9.5f, 10f, 505f, 106f), 8f, 8f, p); p.style = Paint.Style.FILL
+        // A screw at each end.
+        for (x in floatArrayOf(30f, 482f)) {
+            p.shader = RadialGradient(x - 2.5f, 53f, 12f, intArrayOf(Color.rgb(255, 240, 196), Color.rgb(176, 120, 44)), null, Shader.TileMode.CLAMP); c.drawCircle(x, 56f, 9f, p); p.shader = null
+            p.color = Color.rgb(96, 58, 14); p.strokeWidth = 2.4f; c.drawLine(x - 5f, 60f, x + 5f, 52f, p)
+        }
+        // Cut into the metal: dark letters with the light caught on their lower edge.
+        fun cut(text: String, face: Typeface, h: Float, big: Float, spacing: Float, y: Float) {
+            val mid = Layout.Alignment.ALIGN_CENTER
+            val dark = fit(text, face, Color.rgb(72, 40, 6), 404, h, big, 1, mid, spacing); val light = fit(text, face, Color.argb(190, 255, 246, 214), 404, h, big, 1, mid, spacing)
+            val at = y + (h - dark.height) / 2f
+            c.put(light, 54f, at + 1.6f); c.put(dark, 54f, at)
+        }
+        if (day == null) cut(words.uppercase(), serif, 72f, 52f, 0.12f, 20f) else { cut(words.uppercase(), face(true), 27f, 24f, 0.22f, 15f); cut(day, serif, 54f, 46f, 0.01f, 43f) }
         return b
     }
 

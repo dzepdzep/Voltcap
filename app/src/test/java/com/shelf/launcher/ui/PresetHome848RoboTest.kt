@@ -156,12 +156,15 @@ internal open class PresetHome848RoboTest {
         }
         settle(); settle()
         val withParts = System.getenv("VOLTCAP_PRESETSHOT") == "parts"
-        val list = LayoutPresets.builtIns.filter { p -> ("1" in want!! || p.id in want || p.layout?.name in want) && (!withParts || p.parts.isNotEmpty()) }.let { l -> if ("ONE" in want!!) LayoutPresets.builtIns.distinctBy { it.layout } else l } // (877: ONE: a preset per layout)
+        // (956: VOLTCAP_PRESETS=LAYOUTS: every layout as it is, lp_<layout> - the pictures of the layout picker, with VOLTCAP_STARTER=1; LAYOUTS,CUBE: only that one.)
+        val bare0 = if ("LAYOUTS" in want!!) com.shelf.launcher.data.HomeLayout.pickable.filter { want.size == 1 || it.name in want }
+            .map { l -> com.shelf.launcher.data.LayoutPreset("lp_${l.name.lowercase()}", l.label, "", true, null, { it.copy(homeLayout = l) }, l) } else emptyList()
+        val list = if (bare0.isNotEmpty()) bare0 else LayoutPresets.builtIns.filter { p -> ("1" in want!! || p.id in want || p.layout?.name in want) && (!withParts || p.parts.isNotEmpty()) }.let { l -> if ("ONE" in want!!) LayoutPresets.builtIns.distinctBy { it.layout } else l } // (877: ONE: a preset per layout)
         for (p in list.take(1) + list) { // (The first one twice: its covers were still loading in the first picture of a run.)
             Features.restore(start)
             // (877: CARTS in VOLTCAP_PRESETLOOK: the cartridges / discs look on every layout.)
             val a = p.apply(plain).let { if ("CARTS" in look) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) else it }.let { if ("GOLD" in look) it.copy(masteredStyle = com.shelf.launcher.data.MasteredStyle.BORDER) else it }
-            applyPresetExtras(p, a); lead = leads[p.id] ?: "Moonlit Harbor"
+            applyPresetExtras(p, a); lead = leads[p.id] ?: if (bare0.isEmpty()) "Moonlit Harbor" else LEADS[bare0.indexOf(p) % LEADS.size]
             // (881: GOLD: every game mastered or completed, with the golden border.)
             // (879: SIDES: the sides of cases laid out like the real ones; SPINES: the spines look on every layout.)
             if ("SIDES" in look) Features.caseSpines.value = true
@@ -314,6 +317,7 @@ internal open class PresetHome848RoboTest {
 
     private companion object {
         const val FOCUS = "Metroid Fusion"
+        val LEADS = listOf("Moonlit Harbor", "Cloud Garden", "Sunset Circuit", "Castle of Embers", "Star Courier", "Frost Peak", "Desert Road", "Lantern Night", "Deep Blue Drift", "Neon Alley", "Robot Parade")
         val STEPS = listOf("Forts", "Castlevania: Symphony of the Night", "The Legend of the Very Long Name: Chronicles of the Forgotten Kingdom - Game of the Year Edition", "Golden Sun", "Shadow of the Colossus", "Ico")
         const val LOOK_BIG = "BIG"
         val NAMES = listOf("First steps", "Quick on the draw", "No one left behind", "Every last secret", "Untouched", "The long way round")

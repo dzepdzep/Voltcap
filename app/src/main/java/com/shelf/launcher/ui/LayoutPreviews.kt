@@ -21,8 +21,8 @@ import com.shelf.launcher.data.HomeLayout
  * home step), so you see what a layout looks like before switching to it. Taken in Voltcap with made-up games (plain
  * covers, no real game art); one per layout in res/drawable-nodpi/lp_<layout>.webp.
  *
- * Update 423: all 53 taken again on the AYN Thor (1920 × 1080) from the current designs with the made-up stand-in library
- * (DemoLibrary, `--ez voltcap_test_demo true`), scaled to 640 × 360 — the screen's own 16:9, nothing stretched or borrowed.
+ * Update 956: all 53 drawn again from today's designs (PresetHome848RoboTest with VOLTCAP_PRESETS=LAYOUTS, a CLOUD RENDER with made-up
+ * games), 640 × 360, filling the picture; before they were the AYN Thor's of update 423, as the layouts looked then.
  * Every layout must have one: the `when` has no else branch (a new layout doesn't compile without its picture) and
  * LayoutPreviews423Test checks that each file is there.
  */

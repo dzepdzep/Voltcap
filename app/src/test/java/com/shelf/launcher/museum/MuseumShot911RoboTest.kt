@@ -67,6 +67,10 @@ class MuseumShot911RoboTest {
             val mats = MuseumPack.materials(style, full)
             packs.forEach { p -> p.meshes.forEach { m -> assertTrue("${m.tex} has no picture", m.tex in p.pictures || m.tex in mats) } }
             assertEquals(ex.size, packs.sumOf { p -> p.pictures.keys.count { it.startsWith("plaque:") } })
+            // 956: the day on a gold plate in the frame, of every mastery and of every finished game whose day is known; nothing else has one.
+            val dated = packs.flatMap { it.pictures.keys }.filter { it.startsWith("date:") }.toSet()
+            assertEquals(ex.filter { it.kind == RoomKind.MASTERY || it.kind == RoomKind.FINISHED && it.at > 0 }.map { "date:${it.key}" }.toSet(), dated)
+            assertEquals("each is in its frame", dated, packs.flatMap { it.meshes }.map { it.tex }.filter { it.startsWith("date:") }.toSet())
             if (out != null) write(File(out, "${style.name}_${if (full) "full" else "light"}").apply { mkdirs() }, plan, packs, mats, style, full)
         }
         // Nothing mastered: an honest empty hall.

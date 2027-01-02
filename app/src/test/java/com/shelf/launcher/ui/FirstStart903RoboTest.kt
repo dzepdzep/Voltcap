@@ -127,7 +127,7 @@ internal open class FirstStart903RoboTest {
 
     @Test fun allTheLayoutsByNameToo() {
         open(); repeat(4) { press("Next") }
-        press("All ${HomeLayout.pickable.size} layouts"); shot("10_all")
+        press("Other layouts"); shot("10_all")
         press("Hide the other layouts")
     }
 

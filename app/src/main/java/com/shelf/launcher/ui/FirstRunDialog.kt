@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.focusGroup
@@ -350,45 +347,18 @@ fun FirstRunDialog(
                     Spacer(Modifier.height(12.dp))
                     MutedNote("On your home: A opens a game · Select is the menu · L2 / R2 change the category · R3 shows every button.")
                     Spacer(Modifier.height(12.dp))
-                    Chip(if (allLayouts) "Hide the other layouts" else "All ${com.shelf.launcher.data.HomeLayout.pickable.size} layouts", accent = false) { allLayouts = !allLayouts }
+                    Chip(if (allLayouts) "Hide the other layouts" else "Other layouts", accent = false) { allLayouts = !allLayouts }
                     if (allLayouts) Spacer(Modifier.height(12.dp))
                 }
-                // Update 337: the layouts on the right (D-pad or touch), a picture of the one you're on on the left.
+                // Update 337: a picture of the layout and what it is (956: the others in the gallery).
                 if (appearance != null && allLayouts) {
                     var browse by remember { mutableStateOf(appearance.homeLayout) }
                     ShelfCard {
-                        Row(verticalAlignment = Alignment.Top) {
-                            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                                LayoutPreview(browse)
-                                Spacer(Modifier.height(8.dp))
-                                Text(browse.label, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(2.dp))
-                                MutedNote(layoutBlurb(browse))
-                                Spacer(Modifier.height(8.dp))
-                                ChipFlow {
-                                    val inUse = appearance.homeLayout == browse
-                                    Chip(if (inUse) "✓ In use" else "Use it", accent = !inUse) {
-                                        onAppearanceChange(appearance.copy(homeLayout = browse))
-                                    }
-                                    Chip("Have a look", accent = false) {
-                                        if (appearance.homeLayout != browse) onAppearanceChange(appearance.copy(homeLayout = browse))
-                                        peek = true
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Box(
-                                Modifier.weight(1f).heightIn(max = 260.dp)
-                                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                            ) {
-                                ChipFlow {
-                                    com.shelf.launcher.data.HomeLayout.pickable.forEach { l ->
-                                        Chip(
-                                            (if (l == appearance.homeLayout) "✓ " else "") + l.label, accent = l == browse,
-                                            modifier = Modifier.onFocusChanged { if (it.isFocused) browse = l }
-                                        ) { browse = l }
-                                    }
-                                }
+                        LayoutChoice(browse, appearance.homeLayout, onBrowse = { browse = it }) {
+                            if (appearance.homeLayout != browse) Chip("Use it") { onAppearanceChange(appearance.copy(homeLayout = browse)) }
+                            Chip("Have a look", accent = false) {
+                                if (appearance.homeLayout != browse) onAppearanceChange(appearance.copy(homeLayout = browse))
+                                peek = true
                             }
                         }
                     }

@@ -14334,6 +14334,39 @@
    "found": "2 Jan 2027, CLOUD RENDER of the entrance and the empty museum",
    "evidence": "Words on the side walls level with the way in; one hall with an empty stand.",
    "fix": "Words beside the way to the halls; wings for most played, finished and consoles. Museum911Test."
+  },
+  {
+   "id": "D1061",
+   "title": "Case flow: the top of the category's name is cut off",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 956), not on hardware yet",
+   "found": "2 Jan 2027, CLOUD RENDER of every layout",
+   "evidence": "The fade's own layer lay outside the shift downwards, so it cut the letters at its edge.",
+   "fix": "The fade is inside the shift (LauncherScreen). CategorySign956RoboTest."
+  },
+  {
+   "id": "D1062",
+   "title": "Layout list: with Down held the focus jumps from the buttons back into the list",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 956), not on hardware yet",
+   "found": "2 Jan 2027, Dialogs844RoboTest.theDpadReachesEveryKey, before any build had it",
+   "evidence": "A step still scrolling asked for the focus after the key had already left the list.",
+   "fix": "A key past the last row waits for the step on its way. LayoutGallery956RoboTest.heldDownItEndsAtTheButtons."
+  },
+  {
+   "id": "D1063",
+   "title": "Volt IQ: the battery time is too long for its card and runs sideways",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 956), not on hardware yet",
+   "found": "2 Jan 2027, CLOUD RENDER at 853x480",
+   "evidence": "\u2248 5 h 20 min in an 62 dp column.",
+   "fix": "Hours rounded to the half hour like the story's. VoltIq910Test, Dialogs837RoboTest."
   }
  ]
 }

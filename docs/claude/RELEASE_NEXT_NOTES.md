@@ -1,6 +1,6 @@
 # The release after v0.7.2 - release notes and path (DRAFT, nothing merged, nothing published)
 
-Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 955, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
+Branch `claude/volt-iq-museum`: v0.7.2 plus updates 835 to 956, with the second-screen line joined in (935). `main` is still v0.7.2 (7feda0fa) and merges in
 without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release); the owner decides. When it is decided: this file becomes
 `RELEASE_<version>_NOTES.md` (tools/release/ci_release.py reads it from there), `versionName` / `versionCode` 84 in app/build.gradle.kts.
 
@@ -10,13 +10,14 @@ without a conflict. Name: 0.8.0 is the suggestion (much more than a fix release)
 - **Two screens, one launcher.** On the AYN Thor and other handhelds with a second screen, every layout has a lower screen of its own that goes on
   where the main one ends: more about the game you are on, more games like it, achievements, music, your week. It stays there beside games and ordinary apps, both
   screens dim and wake together, and the screensaver is on both. Settings > Screens has three ways to use it.
+- **Choose a layout by its picture.** All 53 in six groups, one press to choose, one to apply.
 - **Windows in the look of your layout.** Menus, lists and messages take the style of the home you picked (Settings > Theme, on by default).
 - **Play calendar.** A month of what you played on which day, with covers, achievements and a flame for days in a row. Under Stats, as an L1 shortcut,
   as a home part and as a widget.
 - **PlayStation games from PXPlay.** Put a PS5 or PS4 game you stream into Voltcap as its own game with cover and play time, and start it from here (Settings > Library > PXPlay games; needs PXPlay 9).
 - **What should I play?** Ask for something to continue, achievements to hunt, short games, easy on the battery or ready without internet. Every pick says why. Battery use is
   measured on your handheld; where nothing is known, it says so.
-- **Volt Museum (first version).** Walk through rooms with the games you have mastered on RetroAchievements or Steam, the ones you played most, the ones you finished, and your consoles.
+- **Volt Museum (first version).** Walk through rooms with the games you have mastered on RetroAchievements or Steam, the ones you played most, the ones you finished, and your consoles. The day you mastered a game is engraved in gold in its frame.
 - **Achievements page.** Filters as tabs, the list on the left, the achievement you are on in full on the right. Made for the controller. Steam lists load much faster.
 - **Cartridges, cases and boxes like the real ones.** All drawn cartridges were measured on photographs; cases and boxes without a scan have sides laid out like the real ones.
 - **173 layout presets,** many with news, achievements, a game clip or your music in a fitting place, each with backgrounds suggested for it. Switch those parts on and off with one press (R1 > Home parts).

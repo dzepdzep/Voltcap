@@ -1971,7 +1971,7 @@ internal fun LayoutListPopup(home: R1Home, onDismiss: () -> Unit, undoable: (Str
     val a = home.appearance
     LayoutPickerDialog(
         title = "Home layout",
-        note = "Move over a layout to see it, press one to choose it, then Apply. Each layout keeps its own options (hold the tile for its settings page).",
+        note = "Press one to choose it, then Apply. Each layout keeps its own options.",
         active = a.homeLayout,
         onApply = { l -> undoable("Layout") { home.setAppearance(a.copy(homeLayout = l)) } },
         onDismiss = onDismiss,

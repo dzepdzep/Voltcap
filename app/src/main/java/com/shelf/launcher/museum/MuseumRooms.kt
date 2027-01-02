@@ -169,6 +169,12 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             }
             side(-1f, -1f, 1f, -1f, 0f, -1f); side(1f, -1f, 1f, 1f, 1f, 0f); side(1f, 1f, -1f, 1f, 0f, 1f); side(-1f, 1f, -1f, -1f, -1f, 0f)
         }
+        // 956: the day it was mastered, on a gold plate let into the frame's lower side (a thin edge of metal around it).
+        if (s.exhibit.engraved != null) {
+            val dw = minOf(0.72f, iw * 2 + 0.1f); val dh = dw * 112f / 512f; val dy = cy - ih - 0.05f - dh / 2; val e = 0.009f; val c = RoomLight.way(s.nx, 0.55f, s.nz, 1.15f)
+            Shapes.sheet(gold, px(-dw / 2 - e, 0.088f), dy + dh + e, pz(-dw / 2 - e, 0.088f), rx * (dw + e * 2), 0f, rz * (dw + e * 2), 0f, -dh - e * 2, 0f, s.nx, 0f, s.nz, 9f, 0f, 0f) { _, _, _ -> c }
+            flat(book.of(Look.SOLID, "date:$key"), -dw / 2, dy, dw, dh, 0.093f, 0.3f, Rgb(1.0f, 0.98f, 0.93f))
+        }
         // The shadow the frame throws on the wall.
         val sw = iw + 0.1f; val sh = ih + 0.1f
         Shapes.sheet(book.of(Look.BLEND, "shade"), px(-sw * 1.16f, 0.006f), cy + sh * 1.02f, pz(-sw * 1.16f, 0.006f), rx * sw * 2.32f, 0f, rz * sw * 2.32f, 0f, -sh * 2.2f, 0f, s.nx, 0f, s.nz, 9f, 1f, 1f) { _, _, _ -> RoomLight.plain(Rgb(0f, 0f, 0f), 1f, 190) }

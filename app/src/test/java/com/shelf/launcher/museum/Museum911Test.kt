@@ -303,6 +303,12 @@ class Museum911Test {
         val done = MuseumContent.finished(all, marks, ra, mastered, { 0L }) { it }
         assertEquals("the mastered one hangs in its hall, a game on the go nowhere", listOf("d" to "Completed", "e" to "Beaten"), done.map { it.title to it.line })
         assertEquals(listOf("SNES · every achievement, softcore", "SNES · in softcore"), done.map { it.small })
+        // 956: engraved in the frame: the word and the day, and never a day nobody knows.
+        assertEquals("Mastered" to null, mastered[0].engraved); assertEquals("Mastered" to "14 November 2023", Exhibit("ra:9", "T", "NES", 1_700_000_000_000L, 1, 1, null, null).engraved)
+        assertEquals("Every achievement" to "14 November 2023", Exhibit("steam:9", "T", "Steam", 1_700_000_000_000L, 1, 1, null, null).engraved)
+        assertEquals(listOf<Any?>(null, null), done.map { it.engraved }); assertTrue(played.all { it.engraved == null })
+        val beaten = MuseumContent.finished(all, emptyMap(), mapOf(3 to ra.getValue(3).copy(HighestAwardDate = "2026-02-03T10:00:00+00:00")), emptyList(), { 1_770_112_800_000L }) { it }
+        assertEquals("its own word, not another", listOf<Any?>("Beaten" to MuseumContent.day(1_770_112_800_000L)), beaten.map { it.engraved })
         val cons = MuseumContent.consoles(all, mapOf(b.stableKey to 42 * hour)) { it }
         assertEquals(listOf(Triple("SNES", "4 games", "On this handheld"), Triple("GBA", "1 game", "42 h played")), cons.map { Triple(it.title, it.line, it.small) })
         // Only masteries count as mastered.

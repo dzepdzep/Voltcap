@@ -198,8 +198,8 @@ private fun PickCard(p: PlaySuggest.Pick, cover: String?, iq: VoltIq?, mode: Pla
     LaunchedEffect(p.game.stableKey, mode, synced[p.game.stableKey]) { if (iq != null) notes = iq.ready(p.game, mode) }
     Column(modifier.voltSurface(shape).shelfClickable(shape) { onClick() }.padding(12.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            // (The cover takes the height there is, never more than half of the card.)
-            val h = minOf(maxHeight, maxWidth * 0.5f / 0.75f, 190.dp)
+            // (956: with nothing to say beside it the cover takes the height there is: a gap stood under it.)
+            val h = minOf(maxHeight, maxWidth * (if (p.bits.isEmpty() && p.warn == null && notes.isEmpty()) 0.8f else 0.5f) / 0.75f, 190.dp)
             Row(Modifier.fillMaxSize()) {
                 StatsCoverBox(p.game, cover, h * 0.75f, h)
                 Spacer(Modifier.width(10.dp))
