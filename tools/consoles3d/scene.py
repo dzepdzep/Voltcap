@@ -164,13 +164,17 @@ def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
     if s['pad']:
         name, x, y, t = s['pad']; p = load(folder, name, light_); mp = put(p, x, y, t, rest(p)); roots.append(p); LAST['places'][name] = mp
         if not apart(c, p, mc, mp): print('!! console and controller touch', key)
+        e0 = None
         if s.get('plug'):
             import duke, dreamcast
             g = load(folder, s['plug'], light_); px, py, pz = s['port']
             if key == 'dreamcast' and py is None: py = 8.5 * (px / 95) ** 2 + 1.0; pz = 29.5
             elif py is None: py = float(_front(c, px, pz))
             m = mc @ kit.pose((px, py, pz), s.get('face', 0)); g.matrix_world = mathutils.Matrix(m.tolist()); LAST['places'][s['plug']] = m
-            e0 = spot(m, (0, s.get('mouth', -36), 0)); d0 = way(m, (0, -1, 0)); o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']; side = 1 if key == 'xbox' else -1
+            e0 = spot(m, (0, s.get('mouth', -36), 0)); d0 = way(m, (0, -1, 0))
+        elif s.get('start'): e0 = spot(mc, s['start'][0]); d0 = way(mc, s['start'][1])              # a lead that leaves the console itself
+        if e0 is not None:
+            o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']
             a = e0 + d0 * 26 + np.array([0, 0, -9]); b = e1 + d1 * 30; b[2] = max(r, b[2] * 0.35); pts = [e0, e0 + d0 * 8, a]
             pts += [np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; LAST['wire'] = (_line(pts, 72)[0], r, s['mt']); wire('wire', pts, r, s['mt'])
     return roots, mc

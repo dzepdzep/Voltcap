@@ -21,7 +21,7 @@ def console():
     Part('back', back, (-88, 25, -1), (88, 56, 105), 'sw_dock', 0.6, 900)
     Part('base', lambda x, y, z: cut(box(x, y, z, (0, 17, 10.5), (158, 24, 21), 1.5), np.maximum(np.abs(x) - 50, np.maximum(6.5 - z, np.abs(y - 17) - 7)) + 99, 0.1), (-80, 4, -1), (80, 30, 22), 'sw_black', 0.6, 60)
     for s in (-1, 1): block('rail', (s * 76.5, 17, 50), (6, 24, 90), 'sw_black', 0.8, step=0.6)
-    for zz in (14, 28): block('usb', (-83.9, 34, zz), (1.2, 5.0, 12), 'k_blue' if False else 'sw_deep', 0.2); block('usbt', (-84.6, 34.8, zz), (4, 1.8, 10), 'sw_black', 0.2)
+    for zz in (14, 28): block('usb', (-83.9, 34, zz), (1.2, 5.0, 12), 'sw_deep', 0.2); block('usbt', (-84.6, 34.8, zz), (4, 1.8, 10), 'sw_black', 0.2)
     block('vin', (-36, 42, 89), (40, 8, 9), 'sw_deep', 0.2)
     for x in (-50, 54): block('hinge', (x, 54.3, 5.5), (10, 1.6, 4), 'sw_black', 0.5)
     # The tablet, its top standing out of the dock.

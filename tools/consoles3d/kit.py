@@ -230,12 +230,25 @@ def carve_all():
         for i, (v, t) in zip(todo, pool.imap(_carve, todo, chunksize=1)): PARTS[i].v = v; PARTS[i].t = t
 
 
+BASE = [None]
+
+
+def _on(at):
+    """Where a piece stands when a whole machine is set on another one (see on())."""
+    return at if BASE[0] is None else BASE[0] if at is None else BASE[0] @ at
+
+
+def on(move, make, *a, **k):
+    """Builds another machine's pieces moved by [move]: an add-on with the console it belongs to."""
+    BASE[0] = pose(move); make(*a, **k); BASE[0] = None
+
+
 class Part:
     """One piece of one material: its field, its fine mesh, and how many triangles it may have on a handheld."""
     def __init__(self, name, f, lo, hi, mat, step=0.8, light=800, at=None):
         if MODE['plain'] and name in SIGNS: return
         if MODE['plain']: step = min(step * 1.25, 1.0)
-        self.name = name; self.f = f; self.mat = mat; self.light = light; self.lo = lo; self.hi = hi; self.step = step * (float(os.environ.get('STEP', 1)) if step > 0.25 else 1); self.v = self.t = None; self.at = at
+        self.name = name; self.f = f; self.mat = mat; self.light = light; self.lo = lo; self.hi = hi; self.step = step * (float(os.environ.get('STEP', 1)) if step > 0.25 else 1); self.v = self.t = None; self.at = _on(at)
         PARTS.append(self)
 
     def carved(self):
@@ -323,7 +336,7 @@ def tube(name, pts, r, mt, n=60, sides=10, light=None, at=None):
 class Mesh:
     """A swept tube as a part (no field)."""
     def __init__(self, name, c, u, w, r, sides, mt, at):
-        self.name = name; self.mat = mt; self.at = at; self.raw = (c, u, w, r, sides); PARTS.append(self)
+        self.name = name; self.mat = mt; self.at = _on(at); self.raw = (c, u, w, r, sides); PARTS.append(self)
 
     def object(self, tris=None):
         c, u, w, r, sides = self.raw
@@ -510,7 +523,7 @@ class Badge:
     def __init__(self, a, at, right, up, wide, how='print', deep=0.35, gloss=None, metal=0.0, glow=0.0, name='badge', reach=14.0, frame=None, bend=None, patch=True, body=None):
         if MODE['plain'] and not patch: return
         self.a = a; self.o = np.array(at, float); self.r = np.array(right, float); self.r /= np.linalg.norm(self.r); u = np.array(up, float); u -= self.r * (u @ self.r); self.u = u / np.linalg.norm(u); self.w = wide; self.h = wide * a.shape[0] / a.shape[1]
-        self.how = how; self.deep = deep; self.gloss = gloss; self.metal = metal; self.glow = glow; self.name = name; self.reach = reach; self.at = frame; self.bend = bend; self.mat = 'decal'; self.body = body; self.late = True; PARTS.append(self)
+        self.how = how; self.deep = deep; self.gloss = gloss; self.metal = metal; self.glow = glow; self.name = name; self.reach = reach; self.at = _on(frame); self.bend = bend; self.mat = 'decal'; self.body = body; self.late = True; PARTS.append(self)
 
     def _down(self, made, U, W):
         """Where the surface is under each point of the patch, its direction and its piece."""
@@ -628,7 +641,7 @@ def socket(kind, x, z, y, out=1, mat='k_black', wide=12, tall=6):
     if k == 'rca':
         knob('rca', (x, y + o * 1.2, z), 4.6, 2.6, 'k_' + col, 1, 0.4); knob('rcapin', (x, y + o * 3.4, z), 3.1, 7.0, 'k_steel', 1, 0.3, light=60); knob('rcahole', (x, y + o * 6.85, z), 1.4, 0.4, 'k_deep', 1, 0.1, light=30)
     elif k in ('din', 'svideo'):
-        r = 7.5 if k == 'din' else 5.5; knob('dinring', (x, y + o * 0.6, z), r, 1.8, 'k_black', 1, 0.5); knob('dinin', (x, y + o * 1.45, z), r - 1.4, 0.3, 'k_steel' if k == 'svideo' else 'k_deep', 1, 0.1, light=40)
+        r = 7.5 if k == 'din' else 5.5; knob('dinring', (x, y + o * 0.6, z), r, 1.8, 'k_black', 1, 0.5); knob('dinin', (x, y + o * 1.45, z), r - 1.4, 0.3, 'k_steel' if k == 'svideo' else 'k_deep', 1, 0.1, 0.25, light=40)
         for i in range(5): a = math.radians(-30 + i * 60); knob('pins', (x + math.cos(a) * r * 0.5, y + o * 1.7, z + math.sin(a) * r * 0.5), 0.6, 0.3, 'k_gold' if k == 'din' else 'k_deep', 1, 0.05, 0.2, 12)
     elif k == 'mains':
         Part('mains', lambda X, Y, Z: cut(rim(length(np.maximum(np.abs(X - x) - 5.5, 0), Z - z) - 7.2, np.abs(Y - y) - 1.2, 0.5), rim(length(np.maximum(np.abs(X - x) - 4.2, 0), Z - z) - 4.6, np.abs(Y - y) - 5, 0.1), 0.3), (x - 15, y - 2.5, z - 9), (x + 15, y + 2.5, z + 9), 'k_black', 0.45, 160)
@@ -670,3 +683,20 @@ def rounded2(x, y, w, h, r):
 def held(h, t, lean=66.0):
     """Where a handheld of this height and thickness hangs over its stand's origin."""
     M = pose((0, 0, 0), 0, lean); low = min(M[2, 1] * (-h / 2 - 4.4) + M[2, 2] * z for z in (-t - 4.6, 4.5)); M = M.copy(); M[2, 3] = 2.5 - low; return M
+
+
+def canvas(w, h, paint, px=12):
+    """A printed panel of several colours, [w] x [h] mm round its middle: [paint](pen) gets a pen that draws in millimetres (y up)."""
+    from PIL import Image, ImageDraw, ImageFont
+    k = px * 3; im = Image.new('RGBA', (int(w * k), int(h * k)), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    def P(p): return [((x + w / 2) * k, (h / 2 - y) * k) for x, y in p]
+    class Pen:
+        def box(s, x, y, a, b, fill=None, line=None, t=0.3, r=0.0): q = P([(x - a / 2, y + b / 2), (x + a / 2, y - b / 2)]); dr.rounded_rectangle(q[0] + q[1], radius=r * k, fill=fill, outline=line, width=max(1, int(t * k)) if line else 0)
+        def line(s, p, c, t=0.3): dr.line(P(p), fill=c, width=max(1, int(t * k)), joint='curve')
+        def poly(s, p, fill): dr.polygon(P(p), fill=fill)
+        def oval(s, x, y, a, b, fill=None, line=None, t=0.3): q = P([(x - a / 2, y + b / 2), (x + a / 2, y - b / 2)]); dr.ellipse(q[0] + q[1], fill=fill, outline=line, width=max(1, int(t * k)) if line else 0)
+        def sign(s, a, x, y, wide, turn=0.0):
+            m = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)); m = m.resize((max(1, int(wide * k)), max(1, int(wide * k * m.height / m.width))), Image.LANCZOS)
+            if turn: m = m.rotate(turn, Image.BICUBIC, expand=True)
+            c = P([(x, y)])[0]; im.alpha_composite(m, (int(c[0] - m.width / 2), int(c[1] - m.height / 2)))
+    paint(Pen()); return np.asarray(im.resize((int(w * px), int(h * px)), Image.LANCZOS)).astype(F) / 255
