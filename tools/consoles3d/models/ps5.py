@@ -83,6 +83,7 @@ def console():
         w = z + (y - 22) * 0.45; blade = np.abs((w % 10.5) - 5.25) - 1.3
         keep = np.minimum(blade, np.abs(y - 128) - 76)                      # solid in the middle, where no one looks
         keep = np.where(y > 190, np.minimum(np.abs((z % 11.0) - 5.5) - 1.5, y - 212), keep)
+        if MODE['plain']: keep = np.where(y > 190, y - 212, -1.0)
         band = np.maximum(np.abs(x - 2) - 10.5, z - 196)                    # the strip with the sockets
         a = np.minimum(np.maximum(hull, np.minimum(keep, np.where(y > 190, band, 99))), deep)
         a = cut(a, np.maximum(np.maximum(np.abs(y - 31) - 11, np.abs(z - 92) - 66), 8 - x + FACE(z)), 0.3)

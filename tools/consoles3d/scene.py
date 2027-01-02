@@ -72,7 +72,7 @@ def wood(name='wood', board=118.0, light=('#4f3524', '#8f6a49'), seams=True):
     c = node('ShaderNodeCombineXYZ'); L.new(math_('ADD', math_('MULTIPLY', s.outputs[0], 0.0019), math_('MULTIPLY', own.outputs['Value'], 37.0)), c.inputs[0]); L.new(math_('MULTIPLY', s.outputs[1], 0.03), c.inputs[1]); L.new(math_('ADD', math_('MULTIPLY', s.outputs[2], 0.017), row), c.inputs[2])
     bend = node('ShaderNodeTexNoise'); bend.inputs['Scale'].default_value = 1.1; bend.inputs['Detail'].default_value = 3; L.new(c.outputs[0], bend.inputs['Vector'])
     rings = math_('FRACT', math_('MULTIPLY', bend.outputs['Fac'], 9.0)); rings = math_('POWER', math_('ABSOLUTE', math_('SUBTRACT', math_('MULTIPLY', rings, 2.0), 1.0)), 1.6)
-    c2 = node('ShaderNodeCombineXYZ'); L.new(math_('MULTIPLY', s.outputs[0], 0.012), c2.inputs[0]); L.new(math_('MULTIPLY', s.outputs[1], 0.62), c2.inputs[1]); L.new(math_('MULTIPLY', s.outputs[2], 0.62), c2.inputs[2])
+    c2 = node('ShaderNodeCombineXYZ'); L.new(math_('MULTIPLY', s.outputs[0], 0.02), c2.inputs[0]); L.new(math_('MULTIPLY', s.outputs[1], 1.25), c2.inputs[1]); L.new(math_('MULTIPLY', s.outputs[2], 0.62), c2.inputs[2])
     pores = node('ShaderNodeTexNoise'); pores.inputs['Scale'].default_value = 1.0; pores.inputs['Detail'].default_value = 4; L.new(c2.outputs[0], pores.inputs['Vector'])
     tone = math_('ADD', math_('ADD', math_('MULTIPLY', rings, 0.24), math_('MULTIPLY', pores.outputs['Fac'], 0.66)), math_('MULTIPLY', own.outputs['Value'], 0.22))
     r = node('ShaderNodeValToRGB'); L.new(tone, r.inputs[0]); r.color_ramp.elements[0].position = 0.18; r.color_ramp.elements[1].position = 0.92
@@ -98,7 +98,7 @@ def block(name, lo, hi, mt, r=6.0):
 def room(wide=760, deep=520):
     """Table and the wall behind it."""
     block('table', (-wide / 2, -deep / 2, -34), (wide / 2, deep / 2, 0), wood(), 7)
-    kit.mat('wall', '#8b7f74', 0.9); kit.mat('ground', '#2c241e', 0.8)
+    kit.mat('wall', '#71675e', 0.9); kit.mat('ground', '#2c241e', 0.8)
     for n, v in (('wall', [(-6000, 900, -900), (6000, 900, -900), (6000, 900, 4000), (-6000, 900, 4000)]), ('ground', [(-6000, -6000, -900), (6000, -6000, -900), (6000, 900, -900), (-6000, 900, -900)])):
         me = bpy.data.meshes.new(n); me.from_pydata(v, [], [(0, 1, 2, 3)]); o = bpy.data.objects.new(n, me); bpy.context.collection.objects.link(o); me.materials.append(kit.material(n))
 
@@ -180,12 +180,16 @@ if __name__ == '__main__':
     sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models')]
     folder, key, out, w, samples = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); light_ = 'light' in sys.argv[6:]; t0 = time.time()
     roots, mc = stage(folder, key, light_=light_); bpy.context.view_layer.update()
-    P = np.concatenate([(points(r) @ np.array(r.matrix_world)[:3, :3].T + np.array(r.matrix_world)[:3, 3]) for r in roots]); lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2
+    each = [(points(r) @ np.array(r.matrix_world)[:3, :3].T + np.array(r.matrix_world)[:3, 3]) for r in roots]; P = np.concatenate(each); lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2
     deep = hi[1] - lo[1] + 120; room(1500, deep); tab = bpy.data.objects['table']; tab.location = (mid[0], mid[1] - 2, 0)
     size = (w, w * 3 // 4); light(size, samples, tall=hi[2]); turn, up, more = SETS[key]['cam']
+    turner = bpy.data.objects.new('turner', None); bpy.context.collection.objects.link(turner)
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT' or o.name == 'wall': o.parent = turner
     views = [a for a in sys.argv[6:] if ':' in a] or [f'a:{turn}:{up}:{more}']
     for v in views:
-        n, a, b, m, *to = v.split(':'); to = np.array([float(q) for q in to]) if to else mid * [1, 1, 0.8]
+        n, a, b, m, *to = v.split(':'); P = each[1] if n.startswith('pad') else each[0] if n.startswith('con') else np.concatenate(each); own = (P.min(0) + P.max(0)) / 2
+        to = np.array([float(q) for q in to]) if to else own * [1, 1, 0.9]; turner.rotation_euler[2] = math.radians(float(a)) if abs(float(a)) > 70 else 0
         # As near as the whole thing fits.
         import math as M
         dist = 900.0

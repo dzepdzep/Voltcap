@@ -39,14 +39,14 @@ def pad(at=None):
         d = face(x, y); a = np.maximum(rounding(d, z, 0, 2.6), -8.2 - z); a = cut(a, np.maximum(corners(x, y) - 0.25, -99 - z), 0.3)
         a = cut(a, np.maximum(length(x - PAD[0], y - PAD[1]) - 13.0, -2.6 - z), 0.35)
         for dx, dy in DIRS: a = cut(a, np.maximum(length(x - KEYS[0] - dx * 10, y - KEYS[1] - dy * 10) - 4.65, -2.5 - z), 0.3)
-        a = cut(a, np.maximum(np.maximum(np.abs(length(x - KEYS[0], y - KEYS[1]) - 10.2) - 0.16, -0.3 - z), -1), 0.1)
+        a = cut(a, fine(np.maximum(np.maximum(np.abs(length(x - KEYS[0], y - KEYS[1]) - 10.2) - 0.16, -0.3 - z), -1)), 0.1)
         a = cut(a, np.maximum(length(x - NUB[0], y - NUB[1]) - 6.5, -2.5 - z), 0.5)
-        a = cut(a, np.maximum(np.abs(screen(x, y)) - 0.12, -0.25 - z), 0.1)
+        a = cut(a, fine(np.maximum(np.abs(screen(x, y)) - 0.12, -0.25 - z)), 0.1)
         for f, cx in LOW: a = cut(a, np.maximum(f(x - cx, y + 31.5) - 0.35, -1.2 - z), 0.2)
         # The speaker's fine holes along the top.
         row = np.round((y - 34.0) / 1.25); gx = ((x + (row % 2) * 0.75) % 1.5) - 0.75; gy = (y - 34.0) - row * 1.25
-        a = cut(a, np.maximum(np.maximum(length(gx, gy) - 0.42, np.maximum(np.abs(row + 0.5) - 1.2, np.abs(x) - 55.5 + (34 - y) * 0.9)), -1.6 - z), 0.1)
-        for s in (-1, 1): a = cut(a, np.maximum(pill(x, y, s * 56.5, -26.2, 4.2, 2.0), -0.5 - z), 0.2)
+        a = cut(a, fine(np.maximum(np.maximum(length(gx, gy) - 0.42, np.maximum(np.abs(row + 0.5) - 1.2, np.abs(x) - 55.5 + (34 - y) * 0.9)), -1.6 - z)), 0.1)
+        for s in (-1, 1): a = cut(a, fine(np.maximum(pill(x, y, s * 56.5, -26.2, 4.2, 2.0), -0.5 - z)), 0.2)
         return a
     DIRS = ((0, 1), (0, -1), (1, 0), (-1, 0))
     screen = Flat(rounded(97.6, 55.6, 0.8, (-0.2, 2.5)), 0.12, 5, 0.1)
@@ -60,7 +60,7 @@ def pad(at=None):
 
     def rear(x, y, z):
         d = face(x, y); a = np.maximum(rounding(d + 0.2, -z, 22.4, 5.5), z + 11.8)
-        q = length(x + 2, y - 2); a = cut(a, np.maximum(np.abs(q - 33.2) - 0.35, z + 21.6), 0.2); a = cut(a, np.maximum(np.abs(box(x, y, z, (60, 2, -22), (30, 48, 90), 4)) - 0.25, z + 21.9), 0.2)
+        q = length(x + 2, y - 2); a = cut(a, fine(np.maximum(np.abs(q - 33.2) - 0.35, z + 21.6)), 0.2); a = cut(a, fine(np.maximum(np.abs(box(x, y, z, (60, 2, -22), (30, 48, 90), 4)) - 0.25, z + 21.9)), 0.2)
         return cut(a, np.maximum(corners(x, y) + 2.0, -18 - z), 0.3)
     Part('rear', rear, (-87, -39, -24), (87, 39, -11), 'pp_back', 0.42, 1800, at)
     Part('ring', lambda x, y, z: rim(np.abs(length(x + 2, y - 2) - 30.6) - 1.8, np.abs(z + 22.4) - 0.5, 0.35), (-37, -33, -24), (33, 37, -21), 'pp_silver', 0.35, 420, at)

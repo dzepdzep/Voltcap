@@ -209,11 +209,18 @@ def carve(f, lo, hi, step=0.8, block=6):
 
 
 PARTS = []
+MODE = {'plain': False}                       # plain: the handheld's shapes, without pinholes, hairlines and printed signs (those are baked into its pictures)
+SIGNS = ('letter', 'mark', 'sign', 'ejectsign', 'keyring', 'guidering', 'lamp', 'line', 'pins')
+
+
+def fine(d): return np.full_like(np.asarray(d, F), 99) if MODE['plain'] else d
 
 
 class Part:
     """One piece of one material: its field, its fine mesh, and how many triangles it may have on a handheld."""
     def __init__(self, name, f, lo, hi, mat, step=0.8, light=800, at=None):
+        if MODE['plain'] and name in SIGNS: return
+        if MODE['plain']: step = min(step * 1.25, 1.0)
         self.name = name; self.f = f; self.mat = mat; self.light = light
         v, t = carve(f, lo, hi, step)
         if len(t) == 0: raise ValueError(name + ' is empty')

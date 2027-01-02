@@ -32,20 +32,20 @@ def console():
     def shell(x, y, z):
         a = box(x, y, z, (0, 75.5, 138), (65, 151, 274), 1.3)
         a = cut(a, np.maximum(length(y - cy, z - cz) - R - 0.3, x + 27), 0.4)
-        edge = np.maximum(np.abs(x) - 27.5, np.abs(y - 75.5) - 70.5); a = cut(a, np.maximum(np.maximum(holes(y, x, 5.3, 1.75), edge), 268 - z), 0.25)
+        edge = np.maximum(np.abs(x) - 27.5, np.abs(y - 75.5) - 70.5); a = cut(a, fine(np.maximum(np.maximum(holes(y, x, 5.3, 1.75), edge), 268 - z)), 0.25)
         a = cut(a, np.maximum(length(x + 14.5, z - 250) - 6.9, y - 2), 0.25); a = cut(a, np.maximum(length(x - 11.5, z - 38) - 3.7, y - 2), 0.25)
         a = cut(a, box(x, y, z, (11.5, 2, 20.5), (6.4, 12, 14.4), 0.5), 0.25)
         # The back: its grille and sockets.
-        rear = np.maximum(np.abs(x) - 26, np.maximum(np.abs(z - 190) - 66, 146 - y)); a = cut(a, np.maximum(rear, holes(z, x, 5.3, 1.75)), 0.25)
+        rear = np.maximum(np.abs(x) - 26, np.maximum(np.abs(z - 190) - 66, 146 - y)); a = cut(a, fine(np.maximum(rear, holes(z, x, 5.3, 1.75))), 0.25)
         for z0, w0, h0 in BACK: a = cut(a, box(x, y, z, (6, 150, z0), (w0, 14, h0), 0.8), 0.3)
         return a
     BACK = [(22, 9, 20), (45, 6, 16), (66, 6, 14), (86, 6, 14), (106, 14, 13)]
-    Part('shell', shell, (-34, -1, 0), (34, 152.5, 276), 'xs_white', 0.62, 7000)
+    Part('shell', shell, (-34, -1, 0), (34, 152.5, 276), 'xs_white', 0.62, 4200)
 
     def grille(x, y, z):
         q = length(y - cy, z - cz); a = rim(q - R, np.abs(x + 31.0) - 3.0, 1.2)
-        return cut(a, np.maximum(holes(z - cz, y - cy, 4.75, 1.62), q - R + 4.6), 0.3)
-    Part('grille', grille, (-35.5, 5, 114), (-27, 146, 254), 'xs_black', 0.48, 9000)
+        return cut(a, fine(np.maximum(holes(z - cz, y - cy, 4.75, 1.62), q - R + 4.6)), 0.3)
+    Part('grille', grille, (-35.5, 5, 114), (-27, 146, 254), 'xs_black', 0.48, 1400)
     Part('dark', lambda x, y, z: rod(x, y, z, (-27.3, cy, cz), R - 2, 1.5, 0, 0.2), (-29, 6, 114), (-25, 145, 254), 'xs_deep', 1.0, 40)
     Part('inside', lambda x, y, z: box(x, y, z, (4, 75.5, 138), (50, 136, 258), 1), (-22, 6, 8), (30, 145, 268.5), 'xs_deep', 3.0, 30)
     Part('key', lambda x, y, z: rod(x, y, z, (-14.5, 1.2, 250), 6.6, 3.0, 1, 0.4), (-22, -1, 242), (-7, 4, 258), 'xs_black', 0.35, 90)
