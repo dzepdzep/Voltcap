@@ -14066,10 +14066,10 @@
    "rule": "R23",
    "severity": "low",
    "release_blocking": false,
-   "status": "open - seen once, not reproduced",
+   "status": "test fault, closed (update 952): see D1053",
    "found": "2 Jan 2027, 947's full check on GitHub (ubuntu-latest only; the same code passed on ubuntu-24.04)",
    "evidence": "LongAch909RoboTest CAMERA: 'tall=true, 15 presses, end seen=false, now 2'. Here 2,300 of 2,300 repeats of the same case pass (with and without load, with and without animations).",
-   "fix": "None yet: the cause is not known. Ruled out: animations off; the list forgetting its lit row (the light then moves on instead of staying). The test now prints where the list stood after each press and also runs without animations."
+   "fix": "Very likely D1053: the test's drawing loop stood still, not the list. The same class showed the background reports that cause it; the test uses oneThreadComposeRule() now. Not reproduced in this test itself."
   },
   {
    "id": "D1037",
@@ -14246,6 +14246,17 @@
    "found": "2 Jan 2027, whole app drawn at 640x427 (CLOUD RENDER)",
    "evidence": "PartSpots took the 16:9 places: Spotlight (facts, covers), Circuit (Continue), Bar with games below (play time), Card binder (card); Spotlight's category name over \"Time played\"",
    "fix": "Own places for a small 3:2 screen (PartSpots.mid), the category's name lower there. PresetHome848RoboTest writes clash.txt."
+  },
+  {
+   "id": "D1053",
+   "title": "Tests: a drawn screen stands still for good when work comes back from a background thread",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed (update 952), tests only",
+   "found": "2 Jan 2027, 951's full check (Fixes842RoboTest on ubuntu-24.04; the same code passed on ubuntu-latest)",
+   "evidence": "Compose's test rule runs effects unconfined: a finished background read goes on on that thread (ApplyingContinuationInterceptor). Forced in Stuck952RoboTest: 4 of 100 screens stuck for good, 0 of 100 without the background thread. The app uses AndroidUiDispatcher (always back to the main thread), so it is not affected.",
+   "fix": "oneThreadComposeRule() (StandardTestDispatcher): 0 of 200 stuck. Used by Fixes842, LongAch909 and Stuck952 so far."
   }
  ]
 }
