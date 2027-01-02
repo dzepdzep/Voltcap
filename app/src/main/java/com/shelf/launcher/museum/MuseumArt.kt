@@ -152,10 +152,8 @@ object MuseumArt {
         c.drawColor(Color.rgb(20, 23, 33))
         val pad = 20 * k; val inner = w - pad * 2
         val title = fit(com.shelf.launcher.ui.gameDisplayName(e.title), face(true), Color.rgb(247, 240, 224), inner, 74f * k, 38f * k, 2, Layout.Alignment.ALIGN_NORMAL)
-        val day = MuseumContent.day(e.at)
-        val won = if (e.steam) "Every achievement" else "Mastered"
-        val when_ = fit(if (day != null) "$won · $day" else won, face(true), Color.rgb(233, 194, 122), inner, 30f * k, 25f * k, 1, Layout.Alignment.ALIGN_NORMAL)
-        val sub = fit(listOf(e.console, if (e.total > 0) "${e.done} of ${e.total}" + (if (e.steam) "" else " in hardcore") else "").filter { it.isNotBlank() }.joinToString(" · "), face(false), Color.rgb(176, 184, 202), inner, 26f * k, 21f * k, 1, Layout.Alignment.ALIGN_NORMAL)
+        val when_ = fit(e.line, face(true), Color.rgb(233, 194, 122), inner, 30f * k, 25f * k, 1, Layout.Alignment.ALIGN_NORMAL)
+        val sub = fit(e.small, face(false), Color.rgb(176, 184, 202), inner, 26f * k, 21f * k, 1, Layout.Alignment.ALIGN_NORMAL)
         val all = title.height + when_.height + sub.height + 10f * k
         var y = (h - all) / 2
         c.put(title, pad.toFloat(), y); y += title.height + 6 * k
@@ -201,6 +199,18 @@ object MuseumArt {
         var s = soft
         while (s.width > px * 2 && s.height > px * 2) s = Bitmap.createScaledBitmap(s, s.width / 2, s.height / 2, true)
         c.drawBitmap(s, null, RectF(0f, 0f, px.toFloat(), px.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        return b
+    }
+
+    /** 955: a console's picture (cut out, clear around) on a soft light ground, three to two. */
+    fun onLight(src: Bitmap): Bitmap {
+        val soft = if (src.isHardwareBitmap()) src.copy(Bitmap.Config.ARGB_8888, false) else src
+        val b = Bitmap.createBitmap(600, 400, Bitmap.Config.ARGB_8888); val c = Canvas(b); val p = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+        p.shader = RadialGradient(300f, 170f, 400f, intArrayOf(Color.rgb(250, 247, 240), Color.rgb(203, 200, 196)), null, Shader.TileMode.CLAMP); c.drawPaint(p)
+        p.shader = RadialGradient(300f, 0f, 200f, intArrayOf(Color.argb(70, 30, 28, 34), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+        c.save(); c.translate(0f, 345f); c.scale(1f, 0.11f); c.drawRect(60f, -200f, 540f, 200f, p); c.restore(); p.shader = null
+        val k = minOf(520f / soft.width, 330f / soft.height); val w = soft.width * k; val h = soft.height * k
+        c.drawBitmap(soft, null, RectF(300 - w / 2, 200 - h / 2, 300 + w / 2, 200 + h / 2), p)
         return b
     }
 

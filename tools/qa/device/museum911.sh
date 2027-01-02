@@ -45,6 +45,11 @@ log "after three R1: $(last)"
 k BUTTON_A 1.6; shot 4card; log "A: $(sheet)"; k BUTTON_B 1.4
 k BUTTON_Y 1.6; shot 5volt; k BUTTON_Y 1
 k BUTTON_X 1.4; shot 6map; log "X: $(sheet)"; k BUTTON_B 1.2
+# 955: the last room of the map (your consoles), then back into the wing of finished and most played games.
+k BUTTON_X 1.4; i=0; while [ $i -lt 14 ]; do k DPAD_DOWN 0.2; i=$((i + 1)); done; shot 6rooms; k DPAD_CENTER 3; shot 8consoles; log "last room: $(last) $(sheet)"
+k BUTTON_R1 2.4; shot 8console; k BUTTON_A 1.6; shot 8consolecard; log "A: $(sheet)"; k BUTTON_B 1.4
+i=0; while [ $i -lt 3 ]; do k BUTTON_L1 2.6; i=$((i + 1)); done; shot 8finished; log "three L1: $(last)"
+k BUTTON_X 1.4; i=0; while [ $i -lt 14 ]; do k DPAD_UP 0.2; i=$((i + 1)); done; k DPAD_DOWN 0.3; k DPAD_CENTER 3; log "first hall: $(last) $(sheet)"
 i=0; while [ $i -lt 5 ]; do k BUTTON_R1 1.1; i=$((i + 1)); done
 log "moving: $(last)"
 fg; input keyevent --longpress KEYCODE_DPAD_UP; sleep 2.2; log "D-pad up held: $(last)"

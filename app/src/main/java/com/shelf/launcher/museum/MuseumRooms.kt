@@ -12,13 +12,17 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
     private val step = if (full) 0.19f else 0.36f
     private val round = if (full) 28 else 14
 
-    fun build(room: Room, hung: List<Hung>): List<Mesh> {
+    /** 955: a wing's room is built lying to the north, as it was worked out, and turned at the end. */
+    fun build(room: Room, hung: List<Hung>): List<Mesh> = room.made?.let { m -> made(m, hung.mapIndexed { i, h -> Hung(m.slots[i], h.aspect, h.small) }, room.turn) } ?: made(room, hung, null)
+
+    private fun made(room: Room, hung: List<Hung>, turn: Turn?): List<Mesh> {
         val f = room.floor; val h = room.height
         val book = MeshBook()
         val lamps = lamps(room)
         val light = RoomLight(room, style.low, style.panel, lamps)
-        val north = plan.doors.firstOrNull { it.south == room.id }
-        val south = plan.doors.firstOrNull { it.north == room.id }
+        // (Its doors as they lie before the turn: a hall's are in the middle of its two short walls; the entrance has up to three ways out.)
+        val out = plan.doors.filter { it.south == room.id }.map { d -> if (turn == null) d else Door(d.south, d.north, 0f, f.z0) }
+        val south = plan.doors.firstOrNull { it.north == room.id }?.let { Door(it.south, it.north, 0f, f.z1 + MuseumPlan.WALL) }
 
         // Floor and ceiling.
         val t = 1f / 2.4f
@@ -33,36 +37,43 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         listOf(-1f, 1f).forEach { s -> box(solid, light, f.cx + s * pw - 0.05f, h - 0.12f, pz0 - 0.05f, f.cx + s * pw + 0.05f, h, pz1 + 0.05f, style.trim, down = true) }
         listOf(pz0, pz1).forEach { z -> box(solid, light, f.cx - pw, h - 0.12f, z - 0.05f, f.cx + pw, h, z + 0.05f, style.trim, down = true) }
 
-        // Walls. North and south may have an opening.
-        val wall = book.of(Look.SOLID, "wall")
-        fun along(z: Float, n: Float, door: Door?) {
-            fun part(x0: Float, x1: Float, y0: Float, y1: Float) = Shapes.sheet(wall, x0, y0, z, x1 - x0, 0f, 0f, 0f, y1 - y0, 0f, 0f, 0f, n, step, (x1 - x0) / 2f, (y1 - y0) / 2f, x0 / 2f, y0 / 2f) { x, y, zz -> light.at(x, y, zz, 0f, 0f, n, style.wall) }
-            if (door == null) part(f.x0, f.x1, 0f, h) else {
-                val a = door.x - MuseumPlan.DOOR_W / 2; val b = door.x + MuseumPlan.DOOR_W / 2
-                part(f.x0, a, 0f, h); part(b, f.x1, 0f, h); part(a, b, MuseumPlan.DOOR_H, h)
-                // The frame around the opening.
-                val gold = book.of(Look.METAL, "gold")
-                val z1 = z + n * 0.05f; val lo = minOf(z, z1); val hi = maxOf(z, z1)
-                shiny(gold, light, a - 0.09f, 0f, lo, a, MuseumPlan.DOOR_H + 0.09f, hi); shiny(gold, light, b, 0f, lo, b + 0.09f, MuseumPlan.DOOR_H + 0.09f, hi)
-                shiny(gold, light, a, MuseumPlan.DOOR_H, lo, b, MuseumPlan.DOOR_H + 0.09f, hi)
+        // Walls, each from its first corner along ([ux], [uz]), looking in along the normal; with an opening where a way leads on.
+        val wall = book.of(Look.SOLID, "wall"); val gold = book.of(Look.METAL, "gold")
+        fun side(x: Float, z: Float, ux: Float, uz: Float, len: Float, nx: Float, nz: Float, door: Float?) {
+            val from = if (ux != 0f) x else z
+            fun part(a0: Float, a1: Float, y0: Float, y1: Float) = Shapes.sheet(wall, x + ux * a0, y0, z + uz * a0, ux * (a1 - a0), 0f, uz * (a1 - a0), 0f, y1 - y0, 0f, nx, 0f, nz, step, (a1 - a0) / 2f, (y1 - y0) / 2f, (from + a0) / 2f, y0 / 2f) { xx, y, zz -> light.at(xx, y, zz, nx, 0f, nz, style.wall) }
+            fun block(a0: Float, a1: Float, y0: Float, y1: Float, thick: Float, trim: Boolean, down: Boolean = false) {
+                val xa = x + ux * a0; val xb = x + ux * a1 + nx * thick; val za = z + uz * a0; val zb = z + uz * a1 + nz * thick
+                if (trim) box(solid, light, minOf(xa, xb), y0, minOf(za, zb), maxOf(xa, xb), y1, maxOf(za, zb), style.trim, down = down)
+                else shiny(gold, light, minOf(xa, xb), y0, minOf(za, zb), maxOf(xa, xb), y1, maxOf(za, zb))
             }
-            // Skirting board, and the shadow gap under the ceiling.
-            fun strip(x0: Float, x1: Float) = box(solid, light, x0, 0f, minOf(z, z + n * 0.035f), x1, 0.17f, maxOf(z, z + n * 0.035f), style.trim)
-            if (door == null) strip(f.x0, f.x1) else { strip(f.x0, door.x - MuseumPlan.DOOR_W / 2 - 0.09f); strip(door.x + MuseumPlan.DOOR_W / 2 + 0.09f, f.x1) }
-            box(solid, light, f.x0, h - 0.14f, minOf(z, z + n * 0.05f), f.x1, h, maxOf(z, z + n * 0.05f), style.trim, down = true)
+            if (door == null) { part(0f, len, 0f, h); block(0f, len, 0f, 0.17f, 0.035f, true) } else {
+                val a = door - MuseumPlan.DOOR_W / 2; val b = door + MuseumPlan.DOOR_W / 2; val top = MuseumPlan.DOOR_H
+                part(0f, a, 0f, h); part(b, len, 0f, h); part(a, b, top, h)
+                // The frame around the opening.
+                block(a - 0.09f, a, 0f, top + 0.09f, 0.05f, false); block(b, b + 0.09f, 0f, top + 0.09f, 0.05f, false); block(a, b, top, top + 0.09f, 0.05f, false)
+                block(0f, a - 0.09f, 0f, 0.17f, 0.035f, true); block(b + 0.09f, len, 0f, 0.17f, 0.035f, true)
+            }
+            // (Skirting board above, the shadow gap under the ceiling here.)
+            block(0f, len, h - 0.14f, h, 0.05f, true, down = true)
         }
-        along(f.z0, 1f, north); along(f.z1, -1f, south)
-        listOf(f.x0 to 1f, f.x1 to -1f).forEach { (x, n) ->
-            Shapes.sheet(wall, x, 0f, f.z0, 0f, 0f, f.z1 - f.z0, 0f, h, 0f, n, 0f, 0f, step, (f.z1 - f.z0) / 2f, h / 2f, f.z0 / 2f) { xx, y, z -> light.at(xx, y, z, n, 0f, 0f, style.wall) }
-            box(solid, light, minOf(x, x + n * 0.035f), 0f, f.z0, maxOf(x, x + n * 0.035f), 0.17f, f.z1, style.trim)
-            box(solid, light, minOf(x, x + n * 0.05f), h - 0.14f, f.z0, maxOf(x, x + n * 0.05f), h, f.z1, style.trim, down = true)
-        }
-        // The way through the wall to the next room.
-        north?.let { d ->
-            val a = d.x - MuseumPlan.DOOR_W / 2; val b = d.x + MuseumPlan.DOOR_W / 2; val z0 = d.z - MuseumPlan.WALL
-            listOf(a to 1f, b to -1f).forEach { (x, n) -> Shapes.sheet(solid, x, 0f, z0, 0f, 0f, MuseumPlan.WALL, 0f, MuseumPlan.DOOR_H, 0f, n, 0f, 0f, 0.5f, 1f, 1f) { xx, y, z -> light.at(xx, y, z, n, 0f, 0.4f, style.trim * 1.6f) } }
-            Shapes.sheet(solid, a, MuseumPlan.DOOR_H, z0, b - a, 0f, 0f, 0f, 0f, MuseumPlan.WALL, 0f, -1f, 0f, 0.5f, 1f, 1f) { x, y, z -> light.at(x, y, z, 0f, -1f, 0f, style.trim) }
-            Shapes.sheet(book.of(Look.FLOOR, style.floorTex), a, 0f, d.z, b - a, 0f, 0f, 0f, 0f, -MuseumPlan.WALL, 0f, 1f, 0f, 0.4f, (b - a) * t, MuseumPlan.WALL * t, a * t, -d.z * t) { x, y, z -> light.at(x, y, z, 0f, 1f, 0f, style.floor) }
+        val wide = f.x1 - f.x0; val deep = f.z1 - f.z0
+        fun way(nx: Float, nz: Float) = out.firstOrNull { it.nx == nx && it.nz == nz }
+        side(f.x0, f.z0, 1f, 0f, wide, 0f, 1f, way(0f, -1f)?.let { it.x - f.x0 })
+        side(f.x0, f.z1, 1f, 0f, wide, 0f, -1f, south?.let { it.x - f.x0 })
+        side(f.x0, f.z0, 0f, 1f, deep, 1f, 0f, way(-1f, 0f)?.let { it.z - f.z0 })
+        side(f.x1, f.z0, 0f, 1f, deep, -1f, 0f, way(1f, 0f)?.let { it.z - f.z0 })
+        // The ways through the wall to the next rooms.
+        out.forEach { d ->
+            val w = MuseumPlan.DOOR_W / 2; val deepIn = MuseumPlan.WALL; val top = MuseumPlan.DOOR_H
+            listOf(-w to 1f, w to -1f).forEach { (o, n) ->
+                val (x, z) = d.at(o, deepIn); val nx = -d.nz * n; val nz = d.nx * n
+                Shapes.sheet(solid, x, 0f, z, -d.nx * deepIn, 0f, -d.nz * deepIn, 0f, top, 0f, nx, 0f, nz, 0.5f, 1f, 1f) { xx, y, zz -> light.at(xx, y, zz, nx - d.nx * 0.4f, 0f, nz - d.nz * 0.4f, style.trim * 1.6f) }
+            }
+            val (x, z) = d.at(-w, deepIn)
+            Shapes.sheet(solid, x, top, z, -d.nz * w * 2, 0f, d.nx * w * 2, -d.nx * deepIn, 0f, -d.nz * deepIn, 0f, -1f, 0f, 0.5f, 1f, 1f) { xx, y, zz -> light.at(xx, y, zz, 0f, -1f, 0f, style.trim) }
+            val (fx, fz) = d.at(-w, 0f)
+            Shapes.sheet(book.of(Look.FLOOR, style.floorTex), fx, 0f, fz, -d.nz * w * 2, 0f, d.nx * w * 2, d.nx * deepIn, 0f, d.nz * deepIn, 0f, 1f, 0f, 0.4f, w * 2 * t, deepIn * t, (if (d.nz != 0f) fx else fz) * t, -(if (d.nz != 0f) fz else fx) * t) { xx, y, zz -> light.at(xx, y, zz, 0f, 1f, 0f, style.floor) }
         }
 
         // The lamps on their rails.
@@ -80,12 +91,12 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         hung.forEach { exhibit(book, light, it) }
         when (room.kind) {
             RoomKind.ENTRANCE -> entrance(book, light, room)
-            RoomKind.MASTERY -> hall(book, light, room)
+            else -> hall(book, light, room)
         }
         // The names over the doors, on both sides of the wall.
-        north?.let { d -> letters(book, "sign:${room.id}:n", d.x, sign(h), d.z + 0.012f, 0f, 1f, 4.4f, 0.55f) }
-        south?.let { d -> letters(book, "sign:${room.id}:s", d.x, sign(h), d.z - MuseumPlan.WALL - 0.012f, 0f, -1f, 4.4f, 0.55f) }
-        return book.build()
+        out.forEach { d -> letters(book, "sign:${room.id}:${d.north}", d.x - d.nx * 0.012f, sign(h), d.z - d.nz * 0.012f, -d.nx, -d.nz, 4.4f, 0.55f) }
+        south?.let { d -> letters(book, "sign:${room.id}:${d.south}", d.x, sign(h), d.z - MuseumPlan.WALL - 0.012f, 0f, -1f, 4.4f, 0.55f) }
+        return book.build(turn)
     }
 
     private fun sign(h: Float) = (MuseumPlan.DOOR_H + h) / 2 + 0.02f
@@ -93,6 +104,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
     private fun lamps(room: Room): List<Spot> {
         val h = room.height
         val out = ArrayList<Spot>()
+        val ways = if (room.kind == RoomKind.ENTRANCE) plan.doors.filter { it.south == room.id } else emptyList()
         room.slots.forEach { s ->
             val off = 1.75f
             out += Spot(s.x + s.nx * off, h - 0.3f, s.z + s.nz * off, s.x, 1.55f, s.z, style.lamp, style.power, 33f, 20f)
@@ -103,7 +115,14 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             out += Spot(MuseumPlan.VOLT_X, h - 0.3f, MuseumPlan.VOLT_Z + 1.4f, MuseumPlan.VOLT_X, 0.8f, MuseumPlan.VOLT_Z, style.lamp, style.power, 28f, 20f)
             out += Spot(MuseumPlan.DESK_X, h - 0.3f, MuseumPlan.VOLT_Z + 1.4f, MuseumPlan.DESK_X, 0.7f, MuseumPlan.VOLT_Z, style.lamp, style.power * 0.8f, 30f, 22f)
             out += Spot(0f, h - 0.3f, 1.2f, 0f, 0f, 0.6f, style.lamp, style.power * 0.55f, 46f, 40f)
-            listOf(f.x0 to 1f, f.x1 to -1f).forEach { (x, n) -> listOf(-1.3f, 1.3f).forEach { z -> out += Spot(x + n * 1.9f, h - 0.3f, z, x, 2.0f, z, style.lamp, style.power * 0.75f, 34f, 24f) } }
+            // (955: on the side walls' words, or beside the way into a wing and on its name.)
+            listOf(f.x0 to 1f, f.x1 to -1f).forEach { (x, n) ->
+                val open = ways.any { it.nx == -n }
+                listOf(-1f, 1f).forEach { s -> val z = s * (if (open) 2.3f else 1.3f); out += Spot(x + n * 1.9f, h - 0.3f, z, x, 2.0f, z, style.lamp, style.power * (if (open) 0.5f else 0.75f), 34f, 24f) }
+                if (open) out += Spot(x + n * 1.5f, h - 0.3f, 0f, x, sign(h), 0f, style.lamp, style.power * 0.28f, 56f, 44f)
+                // The words beside the way to the halls.
+                out += Spot(-n * WORDS_X, h - 0.3f, f.z0 + 1.7f, -n * WORDS_X, WORDS_Y, f.z0, style.lamp, style.power * 0.5f, 42f, 30f)
+            }
             out += Spot(0f, h - 0.3f, f.z0 + 1.5f, 0f, sign(h), f.z0, style.lamp, style.power * 0.28f, 56f, 44f)
         }
         return out
@@ -164,7 +183,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         // The plinth and the trophy under glass.
         val top = 0.98f; val half = 0.2f
         plinth(book, light, s.sideX, s.sideZ, half, top)
-        trophy(book, s.sideX, top, s.sideZ, 0.36f, light, along = rx != 0f)
+        stands(s.exhibit.kind, book, s.sideX, top, s.sideZ, 0.36f, light, s.nx, s.nz)
         glass(book, s.sideX, top, s.sideZ, 0.17f, 0.46f)
     }
 
@@ -196,6 +215,75 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             }
             Shapes.rod(gold, if (s > 0) pts else pts.reversed(), 0.021f * k, if (full) 8 else 5) { nx, ny, nz -> RoomLight.way(nx, ny, nz, 1.05f) }
         }
+    }
+
+    /** What stands under the glass, and big at the end: a cup for a mastery, and for the wings their own sign. ([nx], [nz]): the way it looks. */
+    private fun stands(kind: RoomKind, book: MeshBook, x: Float, y: Float, z: Float, tall: Float, light: RoomLight, nx: Float, nz: Float) = when (kind) {
+        RoomKind.PLAYED -> hourglass(book, x, y, z, tall, light)
+        RoomKind.FINISHED -> star(book, x, y, z, tall, light, nx, nz)
+        RoomKind.CONSOLES -> handheld(book, x, y, z, tall, light, nx, nz)
+        else -> trophy(book, x, y, z, tall, light, along = nx == 0f)
+    }
+
+    private fun foot(book: MeshBook, x: Float, y: Float, z: Float, k: Float, light: RoomLight) =
+        Shapes.lathe(book.of(Look.SOLID, "plain"), x, y, z, floatArrayOf(0.27f * k, 0f, 0.27f * k, 0.1f * k, 0.22f * k, 0.13f * k, 0f, 0.13f * k), round) { xx, yy, zz, nx, ny, nz -> light.at(xx, yy, zz, nx, ny, nz, Rgb(0.10f, 0.09f, 0.11f), false) }
+
+    /** 955: the time you gave a game: two glass bulbs between gold plates, the sand in the lower one. */
+    private fun hourglass(book: MeshBook, x: Float, y: Float, z: Float, k: Float, light: RoomLight) {
+        foot(book, x, y, z, k, light)
+        val gold = book.of(Look.METAL, "gold"); val way: (Float, Float, Float, Float, Float, Float) -> Int = { _, _, _, nx, ny, nz -> RoomLight.way(nx, ny, nz, 1.1f) }
+        listOf(0.13f, 0.90f).forEach { h -> Shapes.lathe(gold, x, y + h * k, z, floatArrayOf(0f, 0f, 0.27f, 0f, 0.285f, 0.02f, 0.285f, 0.05f, 0.27f, 0.07f, 0f, 0.07f).let { p -> FloatArray(p.size) { p[it] * k } }, round, way) }
+        repeat(3) { i -> val a = (i * 2f / 3f + 0.5f) * PI.toFloat(); val ox = cos(a) * 0.235f * k; val oz = sin(a) * 0.235f * k
+            Shapes.lathe(gold, x + ox, y + 0.2f * k, z + oz, floatArrayOf(0.018f * k, 0f, 0.018f * k, 0.70f * k), 8, way) }
+        fun bulb(m: MeshBuilder, h0: Float, h1: Float, colour: (Float, Float, Float, Float, Float, Float) -> Int) {
+            // (A neck of 0.03 in the middle, 0.19 at its widest.)
+            val n = 7
+            Shapes.lathe(m, x, y, z, FloatArray((n + 1) * 2) { i -> val h = h0 + (h1 - h0) * (i / 2) / n; if (i % 2 == 1) h * k else { val d = kotlin.math.abs(h - 0.55f) / 0.35f; (0.03f + 0.165f * sin((d * 0.62f).coerceAtMost(0.62f) * PI.toFloat())) * k } }, round, colour)
+        }
+        val sand = Rgb(0.98f, 0.66f, 0.22f)
+        bulb(book.of(Look.SOLID, "plain"), 0.20f, 0.40f) { xx, yy, zz, nx, ny, nz -> light.at(xx, yy, zz, nx, ny, nz, sand * 1.3f, false) }
+        val silver = book.of(Look.METAL, "silver")
+        bulb(silver, 0.40f, 0.55f) { _, _, _, nx, ny, nz -> RoomLight.way(nx, ny, nz, 0.95f) }
+        bulb(silver, 0.55f, 0.90f) { _, _, _, nx, ny, nz -> RoomLight.way(nx, ny, nz, 0.95f) }
+    }
+
+    /** 955: a game you finished: a cut gold star on its foot. */
+    private fun star(book: MeshBook, x: Float, y: Float, z: Float, k: Float, light: RoomLight, nx: Float, nz: Float) {
+        foot(book, x, y, z, k, light)
+        val gold = book.of(Look.METAL, "gold"); val rx = nz; val rz = -nx
+        Shapes.lathe(gold, x, y + 0.13f * k, z, floatArrayOf(0.15f * k, 0f, 0.05f * k, 0.05f * k, 0.03f * k, 0.18f * k, 0.03f * k, 0.38f * k), round) { _, _, _, ax, ay, az -> RoomLight.way(ax, ay, az, 1.1f) }
+        val cy = y + 0.64f * k
+        fun rim(i: Int): Pair<Float, Float> { val a = (0.5f + i / 5f) * PI.toFloat(); val rr = (if (i % 2 == 0) 0.36f else 0.155f) * k; return cos(a) * rr to sin(a) * rr }
+        listOf(1f, -1f).forEach { s ->
+            for (i in 0 until 10) {
+                val (a0, b0) = rim(i); val (a1, b1) = rim((i + 1) % 10); val d = 0.095f * k * s
+                // The facet from the raised middle to two corners of the rim: its way is the cross of its two edges.
+                val ux = a0; val uy = b0; val uo = -d; val vx = a1; val vy = b1; val vo = -d
+                val na = (uy * vo - uo * vy) * s; val nb = (uo * vx - ux * vo) * s; val no = (ux * vy - uy * vx) * s
+                val c = RoomLight.way(rx * na + nx * no, nb, rz * na + nz * no, 1.15f)
+                val m = gold.corner(x + nx * d, cy, z + nz * d, 0f, 0f, c)
+                val p = gold.corner(x + rx * a0, cy + b0, z + rz * a0, 0f, 0f, c); val q = gold.corner(x + rx * a1, cy + b1, z + rz * a1, 0f, 0f, c)
+                if (s > 0) gold.tri(m, p, q) else gold.tri(m, q, p)
+            }
+        }
+    }
+
+    /** 955: your consoles: a small handheld of no make, standing up. */
+    private fun handheld(book: MeshBook, x: Float, y: Float, z: Float, k: Float, light: RoomLight, nx: Float, nz: Float) {
+        foot(book, x, y, z, k, light)
+        val navy = book.of(Look.METAL, "navy"); val ink = book.of(Look.METAL, "ink"); val gold = book.of(Look.METAL, "gold")
+        val way: (Float, Float, Float) -> Int = { ax, ay, az -> RoomLight.way(ax, ay, az, 1.1f) }
+        val rx = nz; val rz = -nx
+        fun piece(m: MeshBuilder, a: Float, b: Float, o: Float, w: Float, h: Float, d: Float, r: Float, cuts: Int, c: (Float, Float, Float) -> Int = way) =
+            Shapes.pillow(m, x + (rx * a + nx * o) * k, y + b * k, z + (rz * a + nz * o) * k, (if (rx != 0f) w else d) * k, h * k, (if (rx != 0f) d else w) * k, r * k, cuts, c)
+        // (On a small gold stand: it hung in the air over its foot.)
+        Shapes.lathe(gold, x, y + 0.13f * k, z, floatArrayOf(0.15f * k, 0f, 0.05f * k, 0.04f * k, 0.035f * k, 0.10f * k, 0.035f * k, 0.22f * k), round) { _, _, _, ax, ay, az -> RoomLight.way(ax, ay, az, 1.1f) }
+        piece(navy, 0f, 0.53f, 0f, 0.86f, 0.46f, 0.15f, 0.07f, if (full) 7 else 4)
+        piece(ink, 0f, 0.54f, 0.06f, 0.46f, 0.34f, 0.05f, 0.02f, 3)
+        // The lit screen.
+        piece(book.of(Look.SOLID, "plain"), 0f, 0.54f, 0.08f, 0.39f, 0.27f, 0.02f, 0.008f, 3) { _, up, _ -> RoomLight.plain(Rgb(1f, 0.74f, 0.38f), 0.95f + up * 0.08f) }
+        piece(gold, -0.33f, 0.57f, 0.075f, 0.13f, 0.042f, 0.03f, 0.012f, 3); piece(gold, -0.33f, 0.57f, 0.075f, 0.042f, 0.13f, 0.03f, 0.012f, 3)
+        listOf(0.33f to 0.62f, 0.33f to 0.52f, 0.28f to 0.57f, 0.38f to 0.57f).forEach { (a, b) -> piece(gold, a, b, 0.075f, 0.045f, 0.045f, 0.03f, 0.014f, 3) }
     }
 
     private fun glass(book: MeshBook, x: Float, y: Float, z: Float, half: Float, tall: Float) {
@@ -231,7 +319,7 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
             box(solid, light, x - 0.42f, 0.12f, z - 0.42f, x + 0.42f, 0.86f, z + 0.42f, if (style == MuseumStyle.MARBLE) Rgb(0.93f, 0.91f, 0.86f) else if (style == MuseumStyle.WOOD) Rgb(0.42f, 0.31f, 0.21f) else style.trim * 1.9f, step = 0.3f)
             shiny(book.of(Look.METAL, "gold"), light, x - 0.43f, 0.80f, z - 0.43f, x + 0.43f, 0.82f, z + 0.43f)
             // (Nothing mastered: the stand waits empty.)
-            if (plan.slots.isNotEmpty()) trophy(book, x, 0.86f, z, 1.02f, light, along = true)
+            if (room.slots.isNotEmpty()) stands(room.kind, book, x, 0.86f, z, 1.02f, light, 0f, 1f)
             letters(book, "end", f.cx, 3.35f, f.z0 + 0.012f, 0f, 1f, 4.0f, 0.5f)
         }
     }
@@ -240,8 +328,12 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
         val f = room.floor
         val solid = book.of(Look.SOLID, "plain")
         val gold = book.of(Look.METAL, "gold")
-        letters(book, "wall:left", f.x0 + 0.012f, 2.0f, 0f, 1f, 0f, 5.2f, 2.6f)
-        letters(book, "wall:right", f.x1 - 0.012f, 2.0f, 0f, -1f, 0f, 5.2f, 2.6f)
+        // (955: beside the way to the halls, where you look when you come in; they hung on the side walls behind your shoulders.)
+        letters(book, "wall:left", -WORDS_X, WORDS_Y, f.z0 + 0.012f, 0f, 1f, 3.5f, 1.75f)
+        letters(book, "wall:right", WORDS_X, WORDS_Y, f.z0 + 0.012f, 0f, 1f, 3.5f, 1.75f)
+        // Where there is no wing yet: what would open it.
+        if (plan.doors.none { it.south == room.id && it.nx < 0 }) letters(book, "wall:west", f.x0 + 0.012f, 2.0f, 0f, 1f, 0f, 5.2f, 2.6f)
+        if (plan.doors.none { it.south == room.id && it.nx > 0 }) letters(book, "wall:east", f.x1 - 0.012f, 2.0f, 0f, -1f, 0f, 5.2f, 2.6f)
         // The round stand where Volt (or a trophy) stands, the desk across from it, and green in the corners.
         val z = MuseumPlan.VOLT_Z; val vx = MuseumPlan.VOLT_X
         shade(book, vx, z, 1.15f)
@@ -313,6 +405,9 @@ class MuseumRooms(private val plan: MuseumPlan, private val style: MuseumStyle, 
     }
 
     companion object {
+        /** The words on both sides of the way to the halls. */
+        const val WORDS_X = 3.25f
+        const val WORDS_Y = 2.95f
         private val PANEL = Rgb(1f, 0.98f, 0.94f)
 
         /**

@@ -15,8 +15,16 @@ object PlaySuggest {
         /** 910: the other things that spoke for it, best first (at most two). */
         val more: List<String> = emptyList(),
         /** 910: how long it usually takes and what it costs, and what stands in its way. */
-        val plan: List<String> = emptyList(), val warn: String? = null
+        val plan: List<String> = emptyList(), val warn: String? = null,
+        /** 955: the same numbers as short facts with their own sign, the one that matters most first; never one [reason] has just said. */
+        val bits: List<Bit> = emptyList()
     )
+
+    /** 955: what a fact is about (its sign on the card). */
+    enum class About { BATTERY, ACHIEVEMENTS, STORY, PLAYED, LAST, SPEED, TASTE, CRITICS }
+    /** "38 of 40" + "achievements". */
+    data class Bit(val about: About, val value: String, val label: String)
+    private class Why(val by: Float, val says: String, val about: About? = null)
 
     enum class Mode(val label: String, val line: String) {
         ANY("Anything", "A bit of everything"),
@@ -44,10 +52,17 @@ object PlaySuggest {
         /** Needs the internet to run (a streaming app). */
         val online: Boolean = false,
         /** An app of its own: Voltcap can't see whether it runs without internet. */
-        val offlineUnknown: Boolean = false
+        val offlineUnknown: Boolean = false,
+        /** 955: the kind of game you gave the most time to among this one's own (from your other games), and how much. */
+        val taste: Taste? = null,
+        /** 955: the critics' score of 100 (IGDB / Metacritic). */
+        val critics: Int? = null
     ) {
         companion object { val NONE = Facts() }
     }
+
+    /** [kind] as IGDB calls it, [hours] on your other games of it, [share] 1 = the kind you play most. */
+    data class Taste(val kind: String, val hours: Int, val share: Float)
 
     private const val DAY = 24L * 60 * 60 * 1000
     /** Rediscover: at least an hour played (or a favourite), and not touched for two months. */
@@ -87,57 +102,62 @@ object PlaySuggest {
                 // (910: every achievement unlocked counts as mastered here too - a Steam game has no award of its own.)
                 if (max > 0 && earned >= max && ask.mode != Mode.REDISCOVER) return@mapNotNull null
                 val favourite = g.stableKey in favorites
-                val reasons = ArrayList<Pair<Float, String>>()
+                val reasons = ArrayList<Why>()
                 when (ask.mode) {
                     Mode.ANY -> Unit
                     Mode.CONTINUE -> {
                         if (last == null && status != PlayStatus.PLAYING) return@mapNotNull null
-                        if (ago != null && ago <= 120) reasons += (8f - ago / 6f).coerceAtLeast(1f) to (if (ago < 1) "You played it today" else if (ago == 1) "You played it yesterday" else "Last played $ago days ago")
+                        if (ago != null && ago <= 120) reasons += Why((8f - ago / 6f).coerceAtLeast(1f), (if (ago < 1) "You played it today" else if (ago == 1) "You played it yesterday" else "Last played $ago days ago"), About.LAST)
                     }
                     Mode.ACHIEVEMENTS -> {
                         if (max <= 0 || earned <= 0 || earned >= max) return@mapNotNull null
                         val left = max - earned
-                        reasons += (4f + 6f * earned / max) to (if (left == 1) "One achievement left" else "$left of $max achievements left")
+                        reasons += Why((4f + 6f * earned / max), (if (left == 1) "One achievement left" else "$left of $max achievements left"), About.ACHIEVEMENTS)
                     }
                     Mode.BACKLOG -> {
                         if (last != null || ms >= 10 * 60_000L) return@mapNotNull null
-                        f.hours?.let { h -> reasons += (4f - (h / 12.0).toFloat()).coerceAtLeast(0.3f) to "Usually done in about ${hoursLabel(h)}" }
+                        f.hours?.let { h -> reasons += Why((4f - (h / 12.0).toFloat()).coerceAtLeast(0.3f), "Usually done in about ${hoursLabel(h)}", About.STORY) }
                     }
                     Mode.REDISCOVER -> {
                         if (ago == null || ago < LEFT_ALONE || (ms < 3_600_000L && !favourite)) return@mapNotNull null
-                        reasons += (3f + (ms / 3_600_000f / 10f).coerceAtMost(2f)) to
-                            (if (ms >= 3_600_000L) "${ms / 3_600_000} h together, then nothing for ${monthsLabel(ago)}" else "A favorite you left alone for ${monthsLabel(ago)}")
+                        reasons += Why(3f + (ms / 3_600_000f / 10f).coerceAtMost(2f),
+                            (if (ms >= 3_600_000L) "${ms / 3_600_000} h together, then nothing for ${monthsLabel(ago)}" else "A favorite you left alone for ${monthsLabel(ago)}"), About.LAST)
                     }
                     Mode.BATTERY -> f.drain?.takeIf { it.from != PlayMeasure.From.GAMES }?.let { d ->
                         // (Only what was measured on this handheld puts a game first; the rest come after, and say so.)
-                        reasons += (12f - d.perHour.toFloat() / 2f).coerceIn(3f, 12f) to "Uses about ${percentLabel(d.perHour)} of the battery an hour"
+                        reasons += Why((12f - d.perHour.toFloat() / 2f).coerceIn(3f, 12f), "Uses about ${percentLabel(d.perHour)} of the battery an hour", About.BATTERY)
                     }
-                    Mode.TRAVEL -> { if (f.online) return@mapNotNull null; if (f.offlineUnknown) reasons += (-3f) to "May need the internet" }
+                    Mode.TRAVEL -> { if (f.online) return@mapNotNull null; if (f.offlineUnknown) reasons += Why((-3f), "May need the internet") }
                 }
-                if (status == PlayStatus.PLAYING) reasons += 3f to "You're playing it"
-                if (status == PlayStatus.BACKLOG) reasons += 2.5f to "Next on your backlog"
-                if (status == PlayStatus.WISHLIST) reasons += 1.5f to "On your wishlist"
+                if (status == PlayStatus.PLAYING) reasons += Why(3f, "You're playing it")
+                if (status == PlayStatus.BACKLOG) reasons += Why(2.5f, "Next on your backlog")
+                if (status == PlayStatus.WISHLIST) reasons += Why(1.5f, "On your wishlist")
                 if (max > 0 && earned > 0 && earned < max) {
                     val pct = earned * 100 / max
-                    reasons += (1f + pct / 50f) to "$pct % of the achievements done"
+                    reasons += Why((1f + pct / 50f), "$pct % of the achievements done", About.ACHIEVEMENTS)
                 }
                 if (ago != null) {
                     if (ask.mode != Mode.CONTINUE) when {
-                        ago < 1 -> reasons += (-1.5f) to "Played today"
-                        ago in 3..21 -> reasons += 1.6f to "Last played $ago days ago"
-                        ago > 60 && ask.mode != Mode.REDISCOVER -> reasons += 1f to "Not touched in ${ago / 30} months"
+                        ago < 1 -> reasons += Why((-1.5f), "Played today", About.LAST)
+                        ago in 3..21 -> reasons += Why(1.6f, "Last played $ago days ago", About.LAST)
+                        ago > 60 && ask.mode != Mode.REDISCOVER -> reasons += Why(1f, "Not touched in ${ago / 30} months", About.LAST)
                     }
-                } else reasons += 0.9f to "You haven't started it yet"
-                if (ms > 60L * 60 * 1000 && last != null && (now - last) / DAY > 2 && ask.mode != Mode.REDISCOVER) reasons += 0.8f to "${ms / 3_600_000} h in already"
-                if (favourite) reasons += 1.2f to "One of your favorites"
+                } else reasons += Why(0.9f, "You haven't started it yet")
+                if (ms > 60L * 60 * 1000 && last != null && (now - last) / DAY > 2 && ask.mode != Mode.REDISCOVER) reasons += Why(0.8f, "${ms / 3_600_000} h in already", About.PLAYED)
+                if (favourite) reasons += Why(1.2f, "One of your favorites")
+                // (955: what you like, and what others thought of it - only for a game that is new or open to choose, never over its own reason.)
+                if (ask.mode == Mode.ANY || ask.mode == Mode.BACKLOG || ask.mode == Mode.TRAVEL) {
+                    f.taste?.let { t -> reasons += Why(0.5f + 1.3f * t.share.coerceIn(0f, 1f), "Your kind of game: ${t.hours} h of ${t.kind} so far", About.TASTE) }
+                    f.critics?.takeIf { it >= 80 && last == null }?.let { c -> reasons += Why(((c - 74) / 12f).coerceAtMost(1.9f), "Critics gave it $c of 100", About.CRITICS) }
+                }
                 // The time there is: a game whose usual session, or whose rest, fits it.
                 val left = f.hours?.let { h -> h - ms / 3_600_000.0 }?.takeIf { it > 0.2 }
                 if (ask.minutes > 0) {
                     val usual = f.usualMinutes
                     when {
-                        left != null && last != null && left * 60 <= ask.minutes -> reasons += 3f to "You could finish it in that time"
-                        usual != null && usual <= ask.minutes * 1.2 -> reasons += (1.5f + (usual.toFloat() / ask.minutes).coerceAtMost(1f)) to "You usually play it for about $usual min"
-                        usual != null -> reasons += (-1.2f) to "You usually play it for longer"
+                        left != null && last != null && left * 60 <= ask.minutes -> reasons += Why(3f, "You could finish it in that time", About.STORY)
+                        usual != null && usual <= ask.minutes * 1.2 -> reasons += Why((1.5f + (usual.toFloat() / ask.minutes).coerceAtMost(1f)), "You usually play it for about $usual min")
+                        usual != null -> reasons += Why((-1.2f), "You usually play it for longer")
                     }
                 }
                 // The battery there is.
@@ -149,19 +169,36 @@ object PlaySuggest {
                     if (ask.minutes > 0 || ask.battery == null) plan += "About ${percentLabel(needs)} battery for ${timeLabel(minutes)}" + basis(d, g)
                     else plan += "About ${timeLabel((ask.battery * 60 / d.perHour).toInt())} on this charge" + basis(d, g)
                     if (ask.battery != null && ask.minutes > 0 && needs > ask.battery) {
-                        reasons += (-4f) to "The battery is too low"
+                        reasons += Why((-4f), "The battery is too low", About.BATTERY)
                         warn = "The battery lasts about ${timeLabel((ask.battery * 60 / d.perHour).toInt())}"
                     }
                 }
                 f.frames?.let { fr ->
                     plan += "Ran at about ${Math.round(fr.average)} fps here"
-                    if (fr.average < 20) reasons += (-1.5f) to "Slow on this handheld"
+                    if (fr.average < 20) reasons += Why((-1.5f), "Slow on this handheld", About.SPEED)
                 }
                 if (left != null && last != null && ms > 0) plan += "About ${hoursLabel(left)} of the story left"
                 else if (f.hours != null && last == null && ask.mode != Mode.BACKLOG) plan += "Usually done in about ${hoursLabel(f.hours)}"
-                val score = reasons.sumOf { it.first.toDouble() }.toFloat() + random.nextFloat() * 1.4f
-                val good = reasons.filter { it.first > 0f }.sortedByDescending { it.first }.map { it.second }
-                score to Pick(g, good.firstOrNull() ?: "A change of pace", good.drop(1).take(2), plan, warn)
+                val score = reasons.sumOf { it.by.toDouble() }.toFloat() + random.nextFloat() * 1.4f
+                val good = reasons.filter { it.by > 0f }.sortedByDescending { it.by }
+                val bits = ArrayList<Bit>()
+                if (last != null && left != null && ms > 0) bits += Bit(About.STORY, "≈ ${hoursLabel(left)}", "of the story left")
+                else if (last == null && f.hours != null) bits += Bit(About.STORY, "≈ ${hoursLabel(f.hours)}", "for the story")
+                if (max > 0 && earned > 0) bits += Bit(About.ACHIEVEMENTS, "$earned of $max", "achievements")
+                f.drain?.let { d ->
+                    val of = when (d.from) { PlayMeasure.From.GAME -> ""; PlayMeasure.From.CONSOLE -> ", by its console"; PlayMeasure.From.GAMES -> ", by your other games" }
+                    val minutes = if (ask.minutes > 0) ask.minutes else 60
+                    val b = if (ask.minutes > 0 || ask.battery == null) Bit(About.BATTERY, "≈ ${percentLabel(d.perHour * minutes / 60)}", "battery for ${timeLabel(minutes).replace(' ', '\u00a0')}$of")
+                    else Bit(About.BATTERY, "≈ ${timeLabel((ask.battery * 60 / d.perHour).toInt())}", "on this charge$of")
+                    // (When the battery or the time is the question, it is the first answer.)
+                    if (ask.minutes > 0 || ask.mode == Mode.BATTERY || ask.mode == Mode.TRAVEL || (ask.battery ?: 100) < 30) bits.add(0, b) else bits += b
+                }
+                if (ms >= 3_600_000L) bits += Bit(About.PLAYED, "${ms / 3_600_000} h", "played")
+                if (ago != null) bits += if (ago < 2) Bit(About.LAST, if (ago < 1) "Today" else "Yesterday", "last played") else Bit(About.LAST, if (ago < 60) "$ago days" else monthsLabel(ago), "since you played it")
+                if (last == null) f.critics?.takeIf { it > 0 }?.let { bits += Bit(About.CRITICS, "$it of 100", "from critics") }
+                f.frames?.let { bits += Bit(About.SPEED, "${Math.round(it.average)} fps", "ran here") }
+                val first = good.firstOrNull()
+                score to Pick(g, first?.says ?: "A change of pace", good.drop(1).take(2).map { it.says }, plan, warn, bits.filter { it.about != first?.about }.take(3))
             }
             .sortedByDescending { it.first }
             .take(count)

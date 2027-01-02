@@ -32,13 +32,35 @@ internal object IqFacts {
     fun usual(sessions: List<PlaytimeStore.Session>): Map<String, Int> = sessions.filter { it.ms >= 5 * 60_000L }.groupBy { it.key }
         .filterValues { it.size >= 3 }.mapValues { (_, l) -> (l.map { it.ms }.sorted()[l.size / 2] / 60_000L).toInt() }
 
-    fun of(state: LauncherUiState, measured: Map<String, PlayMeasure.Kept>, usual: Map<String, Int>): (Game) -> PlaySuggest.Facts = { g ->
+    /**
+     * 955: the hours you gave to every kind of game (IGDB's own names), game by game; only games played for an hour and more count.
+     * A kind is yours from five hours on in at least two other games: one long game alone says nothing about a taste.
+     */
+    class Taste(genres: Map<String, List<String>>, playtime: Map<String, Long>) {
+        private val by = HashMap<String, MutableMap<String, Long>>()
+        private val most: Long
+        init {
+            playtime.forEach { (key, ms) -> if (ms >= 3_600_000L) genres[key].orEmpty().distinct().forEach { by.getOrPut(it) { HashMap() }[key] = ms } }
+            most = by.values.maxOfOrNull { it.values.sum() } ?: 0L
+        }
+
+        fun of(key: String, genres: List<String>): PlaySuggest.Taste? = genres.mapNotNull { k ->
+            val others = by[k]?.filterKeys { it != key } ?: return@mapNotNull null
+            val ms = others.values.sum()
+            if (others.size < 2 || ms < 5 * 3_600_000L) null else PlaySuggest.Taste(k, (ms / 3_600_000L).toInt(), ms.toFloat() / most)
+        }.maxByOrNull { it.hours }
+    }
+
+    fun taste(state: LauncherUiState) = Taste(state.metadata.mapValues { it.value.genres }, state.playtime)
+
+    fun of(state: LauncherUiState, measured: Map<String, PlayMeasure.Kept>, usual: Map<String, Int>, taste: Taste? = null): (Game) -> PlaySuggest.Facts = { g ->
         val meta = state.metadata[g.stableKey]
         PlaySuggest.Facts(
             drain = PlayMeasure.drain(measured, g), frames = PlayMeasure.frames(measured, g.stableKey), usualMinutes = usual[g.stableKey],
             hours = (meta?.normallyHours ?: meta?.hastilyHours)?.takeIf { it > 0 },
             achievements = g.steamAppId?.let { SteamTrophies.known(it) }?.first?.let { l -> l.count { it.achieved } to l.size },
-            online = PlayReady.online(g), offlineUnknown = PlayReady.offlineUnknown(g)
+            online = PlayReady.online(g), offlineUnknown = PlayReady.offlineUnknown(g),
+            taste = meta?.genres?.let { taste?.of(g.stableKey, it) }, critics = meta?.criticScore?.takeIf { (meta.criticCount ?: 0) >= 3 } ?: meta?.metacritic
         )
     }
 
@@ -66,7 +88,7 @@ internal fun rememberVoltIq(state: LauncherUiState, viewModel: LauncherViewModel
                 PlaySuggest.pick(
                     state.visibleGames, state.lastPlayedAt, state.playtime, state.favorites,
                     if (state.appearance.playStatus) state.playStatuses else emptyMap(),
-                    state.raCompletionById, exclude, ask = ask, facts = IqFacts.of(state, measured, IqFacts.usual(sessions))
+                    state.raCompletionById, exclude, ask = ask, facts = IqFacts.of(state, measured, IqFacts.usual(sessions), IqFacts.taste(state))
                 )
             }
         },

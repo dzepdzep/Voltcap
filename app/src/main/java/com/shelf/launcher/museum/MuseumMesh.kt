@@ -28,17 +28,18 @@ class Mesh(val look: Look, val tex: String, val corners: ByteBuffer, val index: 
 /** Collects the pieces of one room by how they look and which picture they wear. */
 class MeshBook {
     private val open = LinkedHashMap<Pair<Look, String>, MeshBuilder>()
-    private val done = ArrayList<Mesh>()
+    private val full = ArrayList<MeshBuilder>()
 
     fun of(look: Look, tex: String): MeshBuilder {
         val k = look to tex
         val b = open[k]
         // (A list of triangles can't count past 65535 corners.)
-        if (b != null && b.size > 56_000) { done += b.build(); open.remove(k) }
+        if (b != null && b.size > 56_000) { full += b; open.remove(k) }
         return open.getOrPut(k) { MeshBuilder(look, tex) }
     }
 
-    fun build(): List<Mesh> = (done + open.values.filter { it.size > 0 }.map { it.build() }).sortedBy { it.look.ordinal }
+    /** [turn]: everything turned a quarter round into a wing, its light with it. */
+    fun build(turn: Turn? = null): List<Mesh> = (full + open.values.filter { it.size > 0 }).map { it.build(turn) }.sortedBy { it.look.ordinal }
 }
 
 class MeshBuilder(private val look: Look, private val tex: String) {
@@ -66,7 +67,16 @@ class MeshBuilder(private val look: Look, private val tex: String) {
 
     fun quad(a: Int, b: Int, d: Int, e: Int) { tri(a, b, d); tri(a, d, e) }
 
-    fun build(): Mesh {
+    fun build(turn: Turn? = null): Mesh {
+        if (turn != null) for (i in 0 until size) {
+            val o = i * 5; val x = f[o]; val z = f[o + 2]
+            f[o] = turn.x(x, z); f[o + 2] = turn.z(x, z)
+            // (A shiny corner's colour is the way it looks.)
+            if (look == Look.METAL) c[i].let { v ->
+                val r = v and 255; val b = v shr 16 and 255
+                c[i] = (v and 0xFF00FF00.toInt()) or (if (turn == Turn.WEST) b else 255 - b) or ((if (turn == Turn.WEST) 255 - r else r) shl 16)
+            }
+        }
         val buf = ByteBuffer.allocateDirect(size * Mesh.STRIDE).order(ByteOrder.nativeOrder())
         for (i in 0 until size) {
             for (k in 0 until 5) buf.putFloat(f[i * 5 + k])

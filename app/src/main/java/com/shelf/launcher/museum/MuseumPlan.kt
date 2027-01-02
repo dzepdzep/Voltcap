@@ -22,10 +22,33 @@ class Slot(val exhibit: Exhibit, val room: Int, val x: Float, val z: Float, val 
     val sideZ get() = z + nz * 0.36f - nx * MuseumPlan.PLINTH_OFF
 }
 
-/** An opening in the wall at z = [z], centred on [x], from room [south] to room [north]. */
-class Door(val south: Int, val north: Int, val x: Float, val z: Float)
+/**
+ * An opening in the wall of room [south] (the one nearer to the entrance) into room [north]. ([x], [z]): its middle on [south]'s side of
+ * the wall; ([nx], [nz]): the way through, outwards (the halls lie to the north, 955: the wings to the west and the east).
+ */
+class Door(val south: Int, val north: Int, val x: Float, val z: Float, val nx: Float = 0f, val nz: Float = -1f) {
+    /** How far along the wall from the door's middle, and how far into the wall ([MuseumPlan.WALL] = through it). */
+    fun along(px: Float, pz: Float) = (px - x) * -nz + (pz - z) * nx
+    fun into(px: Float, pz: Float) = (px - x) * nx + (pz - z) * nz
+    fun at(along: Float, into: Float) = x - nz * along + nx * into to z + nx * along + nz * into
+    /** On its floor, [slack] metres of it kept free on both sides and let in at both ends? */
+    fun lets(px: Float, pz: Float, slack: Float, ends: Float) = kotlin.math.abs(along(px, pz)) <= MuseumPlan.DOOR_W / 2 - slack && into(px, pz) in -ends..MuseumPlan.WALL + ends
+    fun other(room: Int) = if (south == room) north else if (north == room) south else null
+}
 
-enum class RoomKind { ENTRANCE, MASTERY }
+/** What a room shows. 955: what you played most, what you finished, and your consoles, each in a wing of its own; never mixed with masteries. */
+enum class RoomKind { ENTRANCE, MASTERY, PLAYED, FINISHED, CONSOLES }
+
+/** 955: how a wing lies: its rooms are worked out like the halls to the north and then turned a quarter round the entrance. */
+enum class Turn {
+    WEST, EAST;
+    fun x(x: Float, z: Float) = if (this == WEST) z - ASIDE else ASIDE - z
+    fun z(x: Float, z: Float) = if (this == WEST) -x else x
+    fun nx(nx: Float, nz: Float) = if (this == WEST) nz else -nz
+    fun nz(nx: Float, nz: Float) = if (this == WEST) -nx else nx
+    fun rect(r: Rect): Rect { val ax = x(r.x0, r.z0); val az = z(r.x0, r.z0); val bx = x(r.x1, r.z1); val bz = z(r.x1, r.z1); return Rect(minOf(ax, bx), minOf(az, bz), maxOf(ax, bx), maxOf(az, bz)) }
+    companion object { /** The entrance is wider than deep. */ const val ASIDE = 1.0f }
+}
 
 class Room(
     val id: Int, val kind: RoomKind, val name: String, val floor: Rect, val height: Float,
@@ -33,7 +56,9 @@ class Room(
     /** What stands on the floor and can't be walked through. */
     val solids: List<Rect>,
     /** The trophy of the whole hall stands here (the last room). */
-    val centre: Pair<Float, Float>?
+    val centre: Pair<Float, Float>?,
+    /** 955: a room of a wing is built as [made] (lying to the north) and then turned. */
+    val turn: Turn? = null, val made: Room? = null
 )
 
 /**
@@ -43,9 +68,11 @@ class Room(
 class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
     val slots: List<Slot> = rooms.flatMap { it.slots }
 
-    fun roomAt(x: Float, z: Float): Room? = rooms.firstOrNull { it.floor.has(x, z) } ?: rooms.minByOrNull { r -> maxOf(r.floor.z0 - z, z - r.floor.z1) }
+    fun roomAt(x: Float, z: Float): Room? = rooms.firstOrNull { it.floor.has(x, z) } ?: rooms.minByOrNull { r -> maxOf(maxOf(r.floor.z0 - z, z - r.floor.z1), maxOf(r.floor.x0 - x, x - r.floor.x1)) }
 
-    fun next(room: Int): List<Int> = doors.mapNotNull { if (it.south == room) it.north else if (it.north == room) it.south else null }
+    fun next(room: Int): List<Int> = doors.mapNotNull { it.other(room) }
+
+    fun between(a: Int, b: Int): Door? = doors.firstOrNull { it.other(a) == b }
 
     /** The rooms up to [reach] doors away, yours first, the nearer ones before the others. */
     fun around(room: Int, reach: Int): List<Int> {
@@ -76,16 +103,27 @@ class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
             val hall = Rect(-5.2f, -4.2f, 5.2f, 4.2f)
             rooms += Room(0, RoomKind.ENTRANCE, "Entrance hall", hall, 4.8f, emptyList(), listOf(Rect(VOLT_X - 0.62f, VOLT_Z - 0.62f, VOLT_X + 0.62f, VOLT_Z + 0.62f), Rect(DESK_X - 1.0f, VOLT_Z - 0.34f, DESK_X + 1.0f, VOLT_Z + 0.34f)) +
                 listOf(-4.55f, 4.55f).flatMap { x -> listOf(-3.55f, 3.55f).map { z -> Rect(x - 0.32f, z - 0.32f, x + 0.32f, z + 0.32f) } }, null)
-            var south = hall.z0
-            val parts = exhibits.chunked(PER_ROOM).ifEmpty { listOf(emptyList()) }
-            parts.forEachIndexed { i, part ->
-                val id = i + 1
+            // The halls of mastery to the north, always: what you did with every achievement is the museum's heart.
+            row(exhibits.filter { it.kind == RoomKind.MASTERY }.chunked(PER_ROOM).ifEmpty { listOf(emptyList()) }.map { RoomKind.MASTERY to it }, hall.z0, null, rooms, doors)
+            // 955: the wings, each only when there is something real to hang in it.
+            fun wing(vararg kinds: RoomKind) = kinds.flatMap { k -> exhibits.filter { it.kind == k }.chunked(PER_ROOM).map { k to it } }
+            row(wing(RoomKind.PLAYED, RoomKind.FINISHED), hall.z0, Turn.EAST, rooms, doors)
+            row(wing(RoomKind.CONSOLES), hall.z0, Turn.WEST, rooms, doors)
+            return MuseumPlan(rooms, doors)
+        }
+
+        /** Rooms one behind the other, the first one's door in the entrance hall. */
+        private fun row(parts: List<Pair<RoomKind, List<Exhibit>>>, from: Float, turn: Turn?, rooms: MutableList<Room>, doors: MutableList<Door>) {
+            var south = from
+            parts.forEachIndexed { i, (kind, part) ->
+                val id = rooms.size
                 val last = i == parts.lastIndex
                 val bays = ceil(part.size / 2f).toInt().coerceAtLeast(2)
                 val z1 = south - WALL
                 val length = bays * BAY + 1.0f + if (last) 2.6f else 0f
                 val f = Rect(-HALL_W / 2, z1 - length, HALL_W / 2, z1)
-                doors += Door(id - 1, id, 0f, south)
+                val before = if (i == 0) 0 else id - 1
+                doors += if (turn == null) Door(before, id, 0f, south) else Door(before, id, turn.x(0f, south), turn.z(0f, south), turn.nx(0f, -1f), turn.nz(0f, -1f))
                 val slots = part.mapIndexed { n, e ->
                     val left = n % 2 == 0
                     val z = z1 - 0.5f - BAY * (n / 2 + 0.5f)
@@ -97,11 +135,16 @@ class MuseumPlan(val rooms: List<Room>, val doors: List<Door>) {
                 (0 until bays).forEach { b -> if (b % 2 == 1) solids += bench(z1 - 0.5f - BAY * b) }
                 val centre = if (last) 0f to f.z0 + 1.5f else null
                 centre?.let { solids += Rect(it.first - 0.6f, it.second - 0.6f, it.first + 0.6f, it.second + 0.6f) }
-                val name = "Hall of Mastery" + if (parts.size > 1) " ${id}" else ""
-                rooms += Room(id, RoomKind.MASTERY, name, f, 4.4f, slots, solids, centre)
+                val same = parts.count { it.first == kind }
+                val name = when (kind) { RoomKind.PLAYED -> "Most Played"; RoomKind.FINISHED -> "Finished Games"; RoomKind.CONSOLES -> "Your Consoles"; else -> "Hall of Mastery" } +
+                    if (same > 1) " ${parts.take(i + 1).count { it.first == kind }}" else ""
+                val r = Room(id, kind, name, f, 4.4f, slots, solids, centre)
+                rooms += if (turn == null) r else Room(
+                    id, kind, name, turn.rect(f), 4.4f, slots.map { Slot(it.exhibit, id, turn.x(it.x, it.z), turn.z(it.x, it.z), turn.nx(it.nx, it.nz), turn.nz(it.nx, it.nz)) },
+                    solids.map(turn::rect), centre?.let { (x, z) -> turn.x(x, z) to turn.z(x, z) }, turn, r
+                )
                 south = f.z0
             }
-            return MuseumPlan(rooms, doors)
         }
 
         fun bench(z: Float) = Rect(-0.9f, z - 0.28f, 0.9f, z + 0.28f)

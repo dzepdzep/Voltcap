@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-142 Update 955, Volt IQ cards and the museum's wings (Thor first, then Flip 2; LEVEL 1, QA app) - OPEN
+1. "What should I play?": three cards of the same size, the first lit; Left / Right go through them, L1 / R1, X, Y as before, A opens the game. No word cut in half, warnings whole, also on the Flip 2.
+2. popclip on that window (kinds Anything, Travel, Battery Saver).
+3. `museum911.sh run TAG 12`: opens without standing still (opening.txt); pictures 6rooms, 8consoles, 8console, 8consolecard, 8finished. "pace" in the log in the entrance, turning once round on the spot, and in each wing, in LIGHT and FULL, beside the numbers of HW-111.
+4. On foot with the sticks: from the entrance left into Your Consoles and back, right into Most Played and on into Finished Games. No sticking in a doorway, no black gap while a room comes in, no wall seen through.
+5. A console's card, "Show its games": the home shows that console. Back in the museum you stand where you were.
+
 ### HW-141 Update 954, names and Game shelf (either handheld; LEVEL 1, QA app) - OPEN
 1. Search the library for a game with an accent in its name, typed without it (pokemon). It is found. If there is none, give a game in the QA app such a name by hand and put the old one back.
 2. L3, the letters: going right through them always moves down the list, "The ..." games are under T.

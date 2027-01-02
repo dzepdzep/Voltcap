@@ -1,8 +1,18 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -107,7 +116,8 @@ internal fun WhatToPlayDialog(
         title = "What should I play?",
         subtitle = if (iq == null) "From the category you're in" else mode.line,
         onDismiss = onDismiss,
-        widthFraction = if (iq == null) 0.6f else if (screenSizeDp().width < 720.dp) 0.94f else 0.78f,
+        scrollable = false,
+        widthFraction = if (iq == null) (if (screenSizeDp().width < 720.dp) 0.94f else 0.72f) else if (screenSizeDp().width < 720.dp) 0.94f else 0.78f,
         head = if (iq == null) null else { { IqHead(iq, ask, found, nextTime, if (big) onDismiss else null) } },
         onKeys = if (iq == null) null else { e ->
             when {
@@ -142,10 +152,18 @@ internal fun WhatToPlayDialog(
                 iq != null && Features.voltTalks.state.value -> "Try another kind above, or another category."
                 else -> VoltSays.line(ask, 0, true, 12)
             },
-            icon = Icons.Filled.SportsEsports
+            icon = Icons.Filled.SportsEsports,
+            action = if (mode == PlaySuggest.Mode.ANY) null else { { Spacer(Modifier.height(12.dp)); Chip("Show me anything", accent = false) { setMode(0) } } }
         )
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            picks.forEachIndexed { i, p -> PickRow(p, coverFor(p.game), iq, mode, if (i == 0 && iq != null) Modifier.initialFocus() else Modifier) { onPick(p.game) } }
+        // (955, owner's wish: three cards side by side, each as big as the others however much there is to say - the cover first, what is
+        // known beside it with its own sign.)
+        else Row(Modifier.fillMaxWidth().then(if (iq != null) Modifier.weight(1f) else Modifier.height((screenSizeDp().height * 0.52f).coerceIn(190.dp, 280.dp))), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (i in 0 until 3) {
+                val p = picks.getOrNull(i)
+                // (Fewer than three: the others keep their place, so nothing grows or moves when you change the kind.)
+                if (p == null) Spacer(Modifier.weight(1f))
+                else androidx.compose.runtime.key(p.game.stableKey) { PickCard(p, coverFor(p.game), iq, mode, Modifier.weight(1f).fillMaxHeight().then(if (i == 0) Modifier.initialFocus() else Modifier)) { onPick(p.game) } }
+            }
         }
     }
 }
@@ -171,38 +189,72 @@ private fun IqHead(iq: VoltIq, ask: PlaySuggest.Ask, found: List<PlaySuggest.Pic
     }
 }
 
+/** One pick: its cover with the facts beside it, its name, and why it was picked. */
 @Composable
-private fun PickRow(p: PlaySuggest.Pick, cover: String?, iq: VoltIq?, mode: PlaySuggest.Mode, modifier: Modifier, onClick: () -> Unit) {
-    // (857: each with its own cover - three rows with the same play sign didn't say much about the games.)
-    val shape = uiRounded(16.dp)
+private fun PickCard(p: PlaySuggest.Pick, cover: String?, iq: VoltIq?, mode: PlaySuggest.Mode, modifier: Modifier, onClick: () -> Unit) {
+    val shape = uiRounded(18.dp)
     val synced by com.shelf.launcher.data.SyncStatusStore.all.collectAsState()
     var notes by remember(p.game.stableKey, mode) { mutableStateOf(emptyList<PlayReady.Note>()) }
     LaunchedEffect(p.game.stableKey, mode, synced[p.game.stableKey]) { if (iq != null) notes = iq.ready(p.game, mode) }
-    Row(modifier.fillMaxWidth().voltSurface(shape).shelfClickable(shape) { onClick() }.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        StatsCover(p.game, cover, 44.dp, 58.dp)
-        Spacer(Modifier.width(4.dp))
-        Column(Modifier.weight(1f)) {
-            FullText(gameDisplayName(p.game.name), color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
-            FullText(com.shelf.launcher.data.ConsoleNames.label(p.game.platform), color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, reserve = false)
-            FullText((listOf(p.reason) + p.more).joinToString(" · "), color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, maxLines = 2, reserve = false)
-            if (p.plan.isNotEmpty()) FullText(p.plan.joinToString(" · "), color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 3, reserve = false)
-            p.warn?.let { NoteLine(Icons.Filled.Warning, it, Ds.warning) }
-            // What stands in the way is always said; that all is well only when it was asked for.
-            notes.filter { it.level != PlayReady.Level.GOOD || mode == PlaySuggest.Mode.TRAVEL }.forEach { n ->
-                NoteLine(if (n.level == PlayReady.Level.GOOD) Icons.Filled.CheckCircle else Icons.Filled.Warning, n.text, when (n.level) {
-                    PlayReady.Level.GOOD -> Ds.success; PlayReady.Level.CARE -> Ds.warning; PlayReady.Level.STOP -> Ds.danger
-                })
+    Column(modifier.voltSurface(shape).shelfClickable(shape) { onClick() }.padding(12.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            // (The cover takes the height there is, never more than half of the card.)
+            val h = minOf(maxHeight, maxWidth * 0.5f / 0.75f, 190.dp)
+            Row(Modifier.fillMaxSize()) {
+                StatsCoverBox(p.game, cover, h * 0.75f, h)
+                Spacer(Modifier.width(10.dp))
+                AsManyAsFit(Modifier.weight(1f).fillMaxHeight(), 6.dp) {
+                    // What stands in the way is always said, and first; that all is well only when it was asked for.
+                    notes.filter { it.level == PlayReady.Level.STOP }.forEach { FactLine(Icons.Filled.Warning, Ds.danger, it.text) }
+                    p.warn?.let { FactLine(Icons.Filled.Warning, Ds.warning, it) }
+                    notes.filter { it.level == PlayReady.Level.CARE }.forEach { FactLine(Icons.Filled.Warning, Ds.warning, it.text) }
+                    p.bits.forEach { FactLine(signOf(it.about), ShelfTheme.accent, it.value, it.label) }
+                    if (mode == PlaySuggest.Mode.TRAVEL) notes.filter { it.level == PlayReady.Level.GOOD }.forEach { FactLine(Icons.Filled.CheckCircle, Ds.success, it.text) }
+                }
             }
         }
-        Icon(Icons.Filled.PlayArrow, null, tint = ShelfTheme.accent, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(8.dp))
+        FullText(gameDisplayName(p.game.name), color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+        FullText(com.shelf.launcher.data.ConsoleNames.label(p.game.platform), color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(3.dp))
+        FullText(p.reason, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2)
     }
 }
 
+private fun signOf(a: PlaySuggest.About): ImageVector = when (a) {
+    PlaySuggest.About.BATTERY -> Icons.Filled.BatteryChargingFull
+    PlaySuggest.About.ACHIEVEMENTS -> Icons.Filled.EmojiEvents
+    PlaySuggest.About.STORY -> Icons.Filled.AutoStories
+    PlaySuggest.About.PLAYED -> Icons.Filled.Timer
+    PlaySuggest.About.LAST -> Icons.Filled.History
+    PlaySuggest.About.SPEED -> Icons.Filled.Speed
+    PlaySuggest.About.TASTE -> Icons.Filled.Favorite
+    PlaySuggest.About.CRITICS -> Icons.Filled.Star
+}
+
+/** A sign with its fact, and under both what it is (the whole width: a card is narrow on a small screen). */
 @Composable
-private fun NoteLine(icon: ImageVector, text: String, tint: androidx.compose.ui.graphics.Color) {
-    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(13.dp))
-        Spacer(Modifier.width(5.dp))
-        FullText(text, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, maxLines = 3, reserve = false)
+private fun FactLine(icon: ImageVector, tint: androidx.compose.ui.graphics.Color, text: String, label: String? = null) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = if (label == null) Alignment.Top else Alignment.CenterVertically) {
+            Icon(icon, null, tint = tint, modifier = Modifier.padding(top = if (label == null) 1.dp else 0.dp).size(14.dp))
+            Spacer(Modifier.width(5.dp))
+            if (label == null) WholeWordsText(text, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, modifier = Modifier.weight(1f))
+            else FullText(text, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        }
+        if (label != null) WholeWordsText(label, color = ShelfTheme.textMuted, fontSize = 10.sp)
+    }
+}
+
+/** One under the other, each whole; what there is no room for any more isn't shown (the most important come first). */
+@Composable
+private fun AsManyAsFit(modifier: Modifier, gap: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier) { all, room ->
+        val loose = room.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)
+        val made = all.map { it.measure(loose) }
+        layout(room.maxWidth, room.maxHeight) {
+            var y = 0
+            for (m in made) { if (y > 0 && y + m.height > room.maxHeight) break; m.place(0, y); y += m.height + gap.roundToPx() }
+        }
     }
 }

@@ -146,15 +146,15 @@ internal class Dialogs837RoboTest(private val name: String) {
                     if (x == g) listOf(PlayReady.Note(PlayReady.Level.GOOD, "Saves synced 5 min ago")) else if (x == g2) listOf(PlayReady.Note(PlayReady.Level.CARE, "No BIOS found for Game Boy Advance"), PlayReady.Note(PlayReady.Level.STOP, "Its emulator isn't installed")) else emptyList()
                 }, battery, battery?.let { "about 2 h 10 min of play" }, {}, {}))
             }
-            show("VoltIqAny", iq(PlaySuggest.Mode.ANY, 0, 62, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, listOf("Last played 4 days ago", "You're playing it", "You haven't started it yet")[i], listOf("60 % of the achievements done"), listOf("About 5 h 20 min on this charge", "About 3.5 h of the story left").take(2 - i)) }))
-            show("VoltIqTravel", iq(PlaySuggest.Mode.TRAVEL, 120, 12, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, "Last played 4 days ago", listOf("One of your favourites", "12 h in already"), listOf("About 14 % battery for 2 h (from your other PlayStation 2 games)"), if (i == 0) "The battery lasts about 1 h 40 min" else null) }))
+            show("VoltIqAny", iq(PlaySuggest.Mode.ANY, 0, 62, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, listOf("Last played 4 days ago", "You're playing it", "You haven't started it yet")[i], listOf("60 % of the achievements done"), listOf("About 5 h 20 min on this charge", "About 3.5 h of the story left").take(2 - i), bits = listOf(PlaySuggest.Bit(PlaySuggest.About.STORY, "≈ 3.5 h", "of the story left"), PlaySuggest.Bit(PlaySuggest.About.ACHIEVEMENTS, "24 of 40", "achievements"), PlaySuggest.Bit(PlaySuggest.About.BATTERY, "≈ 5 h 20 min", "on this charge, by its console")).take(3 - i)) }))
+            show("VoltIqTravel", iq(PlaySuggest.Mode.TRAVEL, 120, 12, games.take(3).mapIndexed { i, x -> PlaySuggest.Pick(x, "Last played 4 days ago", listOf("One of your favourites", "12 h in already"), listOf("About 14 % battery for 2 h (from your other PlayStation 2 games)"), if (i == 0) "The battery lasts about 1 h 40 min" else null, listOf(PlaySuggest.Bit(PlaySuggest.About.BATTERY, "≈ 14 %", "battery for 2 h, by its console"), PlaySuggest.Bit(PlaySuggest.About.PLAYED, "12 h", "played"), PlaySuggest.Bit(PlaySuggest.About.LAST, "4 days", "since you played it"))) }))
             show("VoltIqNothing", iq(PlaySuggest.Mode.ACHIEVEMENTS, 30, null, emptyList()))
             show("WhatToPlayEmpty") { WhatToPlayDialog({ emptyList() }, {}, {}) }
             // 911 (Volt Museum): the page around the rooms; the rooms themselves are drawn by OpenGL, a cloud picture stands in when there is one.
-            fun museum(n: Int, sheet: MuseumSheet?, picture: String = "at", list: Boolean = false, before: () -> Unit = {}): @Composable () -> Unit = {
-                val ex = (0 until n).map { i -> com.shelf.launcher.museum.Exhibit((if (i % 4 == 3) "steam:" else "ra:") + i, if (i == 1) long else games[i % games.size].name, if (i % 4 == 3) "Steam" else "SNES", if (i == 5) 0L else 1_766_000_000_000L - i * 41L * 86_400_000L, 33 + i, 33 + i, null, games[i % games.size].takeIf { i % 3 != 2 }) }
+            fun museum(n: Int, sheet: MuseumSheet?, picture: String = "at", list: Boolean = false, extra: List<com.shelf.launcher.museum.Exhibit> = emptyList(), before: () -> Unit = {}): @Composable () -> Unit = {
+                val ex = (0 until n).map { i -> com.shelf.launcher.museum.Exhibit((if (i % 4 == 3) "steam:" else "ra:") + i, if (i == 1) long else games[i % games.size].name, if (i % 4 == 3) "Steam" else "SNES", if (i == 5) 0L else 1_766_000_000_000L - i * 41L * 86_400_000L, 33 + i, 33 + i, null, games[i % games.size].takeIf { i % 3 != 2 }) } + extra
                 val show = MuseumShow(ex, com.shelf.launcher.museum.MuseumContent.nothing(true, true, com.shelf.launcher.museum.Closest("Hollow Orchard", 41, 50)),
-                    { e -> e.game?.let { com.shelf.launcher.museum.PictureFrom("art://${it.stableKey}", false) } }, { listOf("Played here" to "12 h 5 min", "Last played" to "3 days ago") }, {}, {}, {})
+                    { e -> if (e.kind == com.shelf.launcher.museum.RoomKind.CONSOLES) com.shelf.launcher.data.ConsoleArt.model(e.console)?.let { com.shelf.launcher.museum.PictureFrom(it, false) } else e.game?.let { com.shelf.launcher.museum.PictureFrom("art://${it.stableKey}", false) } }, { listOf("Played here" to "12 h 5 min", "Last played" to "3 days ago") }, {}, {}, {})
                 androidx.compose.runtime.remember { MuseumPlace.walk = null; Features.museumList.value = list; before(); 0 }
                 androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Features.museumList.value = false } }
                 val pic = java.io.File("build/museum911/MIDNIGHT_full/shots/$picture.png")
@@ -169,6 +169,13 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("MuseumCardAccount", museum(11, card(2), "card"))
             show("MuseumRooms", museum(27, MuseumSheet.Guide(0)))
             show("MuseumExhibits", museum(11, MuseumSheet.Guide(1)))
+            // 955: the wings on the map, in the list and as cards.
+            val wings = com.shelf.launcher.museum.MuseumContent.played(games, games.take(6).withIndex().associate { (i, x) -> x.stableKey to (62L - i * 9) * 3_600_000L }, emptyMap()) { it } +
+                com.shelf.launcher.museum.MuseumContent.consoles(games, emptyMap()) { com.shelf.launcher.data.ConsoleNames.label(it) }
+            show("MuseumRoomsWings", museum(11, MuseumSheet.Guide(0), extra = wings))
+            show("MuseumExhibitsWings", museum(1, MuseumSheet.Guide(1), extra = wings))
+            show("MuseumCardPlayed", museum(11, MuseumSheet.Card(wings.first(), false), "played-at", extra = wings))
+            show("MuseumCardConsole", museum(11, MuseumSheet.Card(wings.last(), false), "consoles-at", extra = wings))
             show("MuseumLook", museum(11, MuseumSheet.Guide(2)))
             show("MuseumEmpty", museum(0, MuseumSheet.Guide(1)))
             show("MuseumList", museum(11, null, list = true))

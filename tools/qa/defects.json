@@ -14312,6 +14312,28 @@
    "found": "2 Jan 2027, all 47 lower pages for a bare game looked through (CLOUD RENDER)",
    "evidence": "One line 'No story on file' over an empty half page.",
    "fix": "The game's pictures or what is in its box stand under the line (CSleeve). Companion838RoboTest."
+  },
+  {
+   "id": "D1059",
+   "title": "What should I play?: three text lines with tiny covers, a third of the window empty",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 955), not on hardware yet",
+   "found": "2 Jan 2027, owner's wish; CLOUD RENDER at 960x540 and 640x427",
+   "evidence": "Covers 44x58 dp, up to six text lines a row, 90 dp empty under them; an empty kind had no way on by the D-pad except the kinds.",
+   "fix": "Three cards of one size with the cover and short facts (PickCard); VoltIqKeys910RoboTest, VoltIq910Test."
+  },
+  {
+   "id": "D1060",
+   "title": "Museum: the entrance's words hung behind you, nothing to see without masteries",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 955), not on hardware yet",
+   "found": "2 Jan 2027, CLOUD RENDER of the entrance and the empty museum",
+   "evidence": "Words on the side walls level with the way in; one hall with an empty stand.",
+   "fix": "Words beside the way to the halls; wings for most played, finished and consoles. Museum911Test."
   }
  ]
 }

@@ -42,11 +42,25 @@ class MuseumShot911RoboTest {
 
     private fun shown(n: Int) = (0 until n).map { i -> val (t, c) = names[i % names.size]; Exhibit((if (c == "Steam") "steam:" else "ra:") + (i + 1), t, c, 1_766_000_000_000L - i * 41L * 86_400_000L, 30 + i * 3, 30 + i * 3, null, null) }
 
+    /** 955: the wings, with Voltcap's own console pictures. */
+    private fun wings(): List<Exhibit> {
+        val g = names.mapIndexed { i, (t, c) -> com.shelf.launcher.data.Game(t, c, 1, com.shelf.launcher.data.SourceType.ROM, romPath = "/r/$i") }
+        val time = g.withIndex().associate { (i, x) -> x.stableKey to (90 - i * 9) * 3_600_000L + 25 * 60_000L }
+        val games = listOf("SNES", "GBA", "PS2", "NDS", "N64", "PSP").flatMapIndexed { i, p -> (0..(40 - i * 6)).map { com.shelf.launcher.data.Game("$p $it", p, 1, com.shelf.launcher.data.SourceType.ROM, romPath = "/$p/$it") } }
+        val last = g.withIndex().associate { (i, x) -> x.stableKey to 1_766_000_000_000L - i * 9 * 86_400_000L }
+        return MuseumContent.played(g, time, last) { it } +
+            MuseumContent.finished(g.take(3), g.take(3).associate { it.stableKey to com.shelf.launcher.data.StatusEntry(com.shelf.launcher.data.PlayStatus.FINISHED, 1_766_000_000_000L) }, emptyMap(), emptyList(), { 0L }) { it } +
+            MuseumContent.consoles(games, mapOf(games[0].stableKey to 31 * 3_600_000L)) { com.shelf.launcher.data.ConsoleNames.label(it) }
+    }
+    private val consoles: Map<String, Cover> get() = listOf("SNES", "GBA", "PS2", "NDS", "N64", "PSP").mapNotNull { p ->
+        com.shelf.launcher.data.ConsoleArt.nameFor(p)?.let { f -> "console:$p" to Cover(android.graphics.BitmapFactory.decodeFile("src/main/assets/console_hw/$f.webp"), false) }
+    }.toMap()
+
     @Test fun roomsAreWhole() {
         val n = System.getenv("VOLTCAP_MUSEUM_GAMES")?.toInt() ?: 11
-        val ex = shown(n); val plan = MuseumPlan.of(ex)
+        val ex = shown(n) + wings(); val plan = MuseumPlan.of(ex)
         val out = System.getenv("VOLTCAP_MUSEUM")?.let { File("build/museum911").apply { mkdirs() } }
-        val covers = ex.mapIndexed { i, e -> e.key to if (i % 7 == 4) Cover(Bitmap.createScaledBitmap(cover(i), 96, 96, true), true) else Cover(cover(i), false) }.toMap().filterKeys { it != "ra:4" }
+        val covers = ex.mapIndexed { i, e -> e.key to if (i % 7 == 4) Cover(Bitmap.createScaledBitmap(cover(i), 96, 96, true), true) else Cover(cover(i), false) }.toMap().filterKeys { it != "ra:4" } + consoles
         for (style in MuseumStyle.values()) for (full in listOf(true, false)) {
             if (out == null && (style != MuseumStyle.MIDNIGHT || full)) continue
             val packs = plan.rooms.map { MuseumPack.room(plan, it, style, full, true, "" to emptyList(), covers) }
@@ -92,7 +106,16 @@ class MuseumShot911RoboTest {
         plan.slots.getOrNull(1)?.let { s -> view("at2", 1.778f) { goTo(s, true) } }
         plan.slots.getOrNull(4)?.let { s -> view("at5", 1.778f) { goTo(s, true); drag(0.5f, 0f); go(1) } }
         view("third", 1.778f) { jump(1); third = true; walkY = 0.8f; go(110) }
-        view("end", 1.778f) { jump(plan.rooms.last().id); walkY = 1f; go(110) }
+        view("end", 1.778f) { jump(plan.rooms.last { it.kind == RoomKind.MASTERY }.id); walkY = 1f; go(110) }
+        // 955: the wings.
+        RoomKind.values().drop(2).forEach { k ->
+            val r = plan.rooms.firstOrNull { it.kind == k } ?: return@forEach
+            val n = k.name.lowercase()
+            view("$n-in", 1.778f) { jump(r.id) }
+            view("$n-at", 1.778f) { goTo(r.slots[1], true) }
+            view("$n-walk", 1.333f) { jump(r.id); third = true; walkY = 0.8f; go(110) }
+            view("$n-end", 1.778f) { jump(plan.rooms.last { it.turn == r.turn }.id); walkY = 1f; go(70) }
+        }
         File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},
 "fog":[${MuseumShaders.FOG_NEAR},${MuseumShaders.FOG_FAR}],"mist":[${style.fog.r},${style.fog.g},${style.fog.b}],"mirror":${if (full) style.mirror else 0f},
 "mats":{${mats.entries.joinToString { "\"${it.key}\":\"${pic(it.value)}\"" }}},"walker":[${MuseumPack.walker()[1].joinToString { mesh(it) }}],

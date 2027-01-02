@@ -5819,7 +5819,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         },
         onLook = { g -> MediaInspect.testShell = null; MediaInspect.testPose = null; MediaInspect.testArt = null; MediaInspect.testTitle = null; MediaInspect.forceSeq++; MediaInspect.force = g.stableKey; GamePopup.game = g },
         onPlay = { g -> closeAllDialogs(); startGame(g) },
-        onDismiss = { showMuseum = false }
+        onDismiss = { showMuseum = false },
+        onConsole = { p -> showMuseum = false; viewModel.setPlatformFilter(p) }
     )
 
     if (showWhatToPlay) {

@@ -66,15 +66,16 @@ class MuseumWalk(plan: MuseumPlan) {
     fun drag(dx: Float, dy: Float) { glide = null; synchronized(this) { dragYaw += dx; dragPitch += dy } }
 
     /** Straight to a room (the map). */
-    fun jump(room: Int) { rooms().getOrNull(room)?.let { r -> if (r.id == 0) enter() else put(0f to r.floor.z1 - 0.75f, 0f) } }
+    fun jump(room: Int) { rooms().getOrNull(room)?.let { r -> if (r.id == 0) enter() else plan.doors.first { it.north == r.id }.let { d -> put(d.at(0f, MuseumPlan.WALL + 0.75f), kotlin.math.atan2(d.nx, -d.nz)) } } }
 
     /** Walks to an exhibit and turns to it; from far away it is simply there. [at] = at once. */
     fun goTo(s: Slot, at: Boolean = false) {
         glideTo = s
         val from = plan.roomAt(x, z)?.id ?: 0
-        if (at || abs(from - s.room) > 1) { put(s.standX to s.standZ, s.yaw); return }
+        val door = plan.between(from, s.room)
+        if (at || (from != s.room && door == null)) { put(s.standX to s.standZ, s.yaw); return }
         val px = arrayListOf(x); val pz = arrayListOf(z)
-        if (from != s.room) plan.doors.firstOrNull { (it.south == from && it.north == s.room) || (it.north == from && it.south == s.room) }?.let { px += it.x; pz += it.z - MuseumPlan.WALL / 2 }
+        if (from != s.room) door?.at(0f, MuseumPlan.WALL / 2)?.let { px += it.first; pz += it.second }
         px += s.standX; pz += s.standZ
         val len = FloatArray(px.size)
         for (i in 1 until px.size) len[i] = len[i - 1] + hypot(px[i] - px[i - 1], pz[i] - pz[i - 1])
@@ -189,15 +190,13 @@ class MuseumWalk(plan: MuseumPlan) {
     /** Is this a place to stand on: a room's floor or a doorway, and nothing in the way. */
     fun free(px: Float, pz: Float): Boolean {
         val r = RADIUS
-        val floor = rooms().any { it.floor.grown(-r).has(px, pz) } || plan.doors.any { d ->
-            abs(px - d.x) <= MuseumPlan.DOOR_W / 2 - r && pz <= d.z + r && pz >= d.z - MuseumPlan.WALL - r
-        }
+        val floor = rooms().any { it.floor.grown(-r).has(px, pz) } || plan.doors.any { it.lets(px, pz, r, r) }
         return floor && rooms().none { room -> room.solids.any { it.grown(r * 0.8f).has(px, pz) } }
     }
 
     /** Room for the eye behind Volt: not inside a wall (things on the floor don't matter, it is above them). */
     fun seesFrom(px: Float, pz: Float): Boolean = rooms().any { it.floor.grown(-0.2f).has(px, pz) } ||
-        plan.doors.any { d -> abs(px - d.x) < MuseumPlan.DOOR_W / 2 - 0.2f && pz <= d.z + 0.3f && pz >= d.z - MuseumPlan.WALL - 0.3f }
+        plan.doors.any { it.lets(px, pz, 0.2f, 0.3f) }
 
     companion object {
         const val RADIUS = 0.36f

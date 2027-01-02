@@ -72,6 +72,29 @@ class VoltIq910Test {
         assertEquals(listOf("About 48 min of the story left"), rest.plan)
     }
 
+    /** 955: the card's short facts are the same numbers, and never say again what the reason just said. */
+    @Test fun shortFactsSayTheSameNumbers() {
+        val p = pick(PlaySuggest.Mode.ACHIEVEMENTS, battery = 60) { PlaySuggest.Facts(drain = PlayMeasure.Drain(12.0, PlayMeasure.From.CONSOLE, 90.0), hours = 30.0) }.first()
+        assertEquals("2 of 40 achievements left", p.reason)
+        assertEquals(listOf("≈ 10 h" to "of the story left", "≈ 5 h" to "on this charge, by its console", "20 h" to "played"), p.bits.map { it.value to it.label })
+        // Nothing known, nothing shown.
+        assertTrue(pick(PlaySuggest.Mode.BACKLOG, games = listOf(fresh)).first().bits.isEmpty())
+        // The time is the question: what it costs comes first.
+        assertEquals(PlaySuggest.About.BATTERY, pick(PlaySuggest.Mode.ANY, 30, 60, listOf(adventure)) { PlaySuggest.Facts(drain = PlayMeasure.Drain(12.0, PlayMeasure.From.GAME, 90.0), hours = 30.0) }.first().bits.first().about)
+    }
+
+    @Test fun yourKindOfGameComesFirst() {
+        val rpg = listOf("Role-playing (RPG)"); val race = listOf("Racing")
+        val t = com.shelf.launcher.ui.IqFacts.Taste(mapOf("a" to rpg, "b" to rpg, "c" to race, "d" to rpg), mapOf("a" to 20 * 3_600_000L, "b" to 10 * 3_600_000L, "c" to 50 * 3_600_000L, "d" to 60_000L))
+        assertEquals(30, t.of("new", rpg)!!.hours)
+        assertNull("one long game is not a taste", t.of("new", race))
+        assertNull("its own hours don't speak for it", t.of("b", rpg))
+        val f = { x: Game -> PlaySuggest.Facts(taste = if (x == fresh) PlaySuggest.Taste("Role-playing (RPG)", 30, 1f) else null, critics = if (x == long) 60 else null) }
+        val l = pick(PlaySuggest.Mode.BACKLOG, facts = f)
+        assertEquals("fresh", l.first().game.name); assertEquals("Your kind of game: 30 h of Role-playing (RPG) so far", l.first().reason)
+        assertTrue("a middling score is no reason", l.last().let { "Critics" !in it.reason && it.bits.single().value == "60 of 100" })
+    }
+
     @Test fun travelLeavesStreamingAtHome() {
         assertTrue(PlayReady.online(stream))
         assertTrue("Remote" !in names(pick(PlaySuggest.Mode.TRAVEL, games = all + stream) { PlaySuggest.Facts(online = PlayReady.online(it)) }))

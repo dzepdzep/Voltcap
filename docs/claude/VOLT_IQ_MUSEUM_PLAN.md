@@ -59,5 +59,7 @@ Not there: any 3D engine or OpenGL surface (the "3D" cases are drawn or pre-rend
 
 - Volt IQ: built (update 910), HW-109 open.
 - Museum prototype: built (update 911): hall + Hall of Mastery, card, map, list, looks, quality; HW-111 open.
-- Next, only after HW-111 is good: Hall of Completion, Steam and achievement galleries, consoles, memories, your own collection;
+- Update 955 (owner's wish, 2 Jan 2027): Volt IQ as three picture cards, taste and critics; museum wings Most Played, Finished Games, Your Consoles. HW-142 open.
+  A wing is worked out like the halls (lying to the north) and turned a quarter (`Turn`); a further wing needs a `RoomKind`, a list in `MuseumContent` and a piece for the plinth.
+- Next: achievement galleries, memories (screenshots), your own collection;
   moving exhibits; what the second screen shows meanwhile. Expeditions: skipped for now by the owner.

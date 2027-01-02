@@ -32,6 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEmotions
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.HourglassBottom
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.ViewInAr
@@ -91,6 +94,7 @@ import com.shelf.launcher.museum.MuseumStyle
 import com.shelf.launcher.museum.MuseumSurface
 import com.shelf.launcher.museum.MuseumWalk
 import com.shelf.launcher.museum.PictureFrom
+import com.shelf.launcher.museum.RoomKind
 import com.shelf.launcher.museum.RoomPack
 import com.shelf.launcher.museum.Slot
 import com.shelf.launcher.ui.theme.Ds
@@ -108,8 +112,33 @@ internal class MuseumShow(
     val facts: (Exhibit) -> List<Pair<String, String>>,
     val onAchievements: (Exhibit) -> Unit,
     val onLook: (Game) -> Unit,
-    val onPlay: (Game) -> Unit
-)
+    val onPlay: (Game) -> Unit,
+    /** 955: a console's games on the home screen (its platform). */
+    val onConsole: (String) -> Unit = {}
+) {
+    /** "3 games mastered · 8 most played · 12 consoles": only what there is. */
+    val sum: String get() = RoomKind.values().mapNotNull { k ->
+        val n = exhibits.count { it.kind == k }
+        if (n == 0) null else when (k) {
+            RoomKind.ENTRANCE -> null
+            RoomKind.MASTERY -> MuseumPack.mastered(n)
+            RoomKind.PLAYED -> "$n most played"
+            RoomKind.FINISHED -> "$n finished"
+            RoomKind.CONSOLES -> if (n == 1) "1 console" else "$n consoles"
+        }
+    }.joinToString(" · ").ifEmpty { nothing.first }
+}
+
+private val RoomKind.sign: ImageVector get() = when (this) {
+    RoomKind.ENTRANCE -> Icons.Filled.MeetingRoom
+    RoomKind.MASTERY -> Icons.Filled.EmojiEvents
+    RoomKind.PLAYED -> Icons.Filled.HourglassBottom
+    RoomKind.FINISHED -> Icons.Filled.Star
+    RoomKind.CONSOLES -> Icons.Filled.SportsEsports
+}
+
+/** What it is, over its page's facts. */
+private val Exhibit.where: String get() = if (kind == RoomKind.CONSOLES) "Your consoles" else if (steam) "Steam" else ConsoleNames.label(console)
 
 /** Something in place of the drawn rooms: it moves the walk and says where you are. */
 internal typealias MuseumStageFor = @Composable (MuseumWalk, (Int, Slot?, Boolean) -> Unit) -> Unit
@@ -147,7 +176,7 @@ internal fun MuseumScreen(
 internal fun MuseumPage(show: MuseumShow, onDismiss: () -> Unit, stage: MuseumStageFor?, startSheet: MuseumSheet?) {
     com.shelf.launcher.Breadcrumbs.mark("MuseumPage")
     val sounds = LocalUiSounds.current
-    val plan = remember(show.exhibits.map { it.key to it.at }) { MuseumPlan.of(show.exhibits) }
+    val plan = remember(show.exhibits.map { Triple(it.key, it.at, it.amount) }) { MuseumPlan.of(show.exhibits) }
     val walk = remember {
         val old = MuseumPlace.walk?.takeIf { android.os.SystemClock.elapsedRealtime() - MuseumPlace.leftAt < 30 * 60_000L }
         (old ?: MuseumWalk(plan)).also { MuseumPlace.walk = it }
@@ -440,7 +469,7 @@ private fun MuseumHud(plan: MuseumPlan, room: Int, facing: Slot?, close: Boolean
                     Column(Modifier.weight(1f, fill = false)) {
                         if (close) FullText("Look closer", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, reserve = false, modifier = Modifier.semantics { contentDescription = "Look closer at " + gameDisplayName(s.exhibit.title) })
                         else FullText(gameDisplayName(s.exhibit.title), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
-                        if (!close) FullText(listOfNotNull("Look closer", MuseumContent.day(s.exhibit.at)?.let { "mastered $it" }).joinToString(" · "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, reserve = false)
+                        if (!close) FullText(if (s.exhibit.kind != RoomKind.MASTERY) "Look closer · " + s.exhibit.line else listOfNotNull("Look closer", MuseumContent.day(s.exhibit.at)?.let { "mastered $it" }).joinToString(" · "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, reserve = false)
                     }
                 }
             }
@@ -489,18 +518,18 @@ private fun MuseumCard(show: MuseumShow, e: Exhibit, onBack: () -> Unit) {
                 ExhibitPicture(show, e, 84)
                 Column(Modifier.weight(1f)) {
                     WholeWordsText(gameDisplayName(e.title), color = text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    FullText(if (e.steam) "Steam" else ConsoleNames.label(e.console), color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
+                    FullText(e.where, color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
                 }
                 Spacer(Modifier.width(8.dp))
                 CloseButton(onBack)
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth().voltSurface(uiRounded(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.EmojiEvents, null, tint = Color(0xFFE0A830), modifier = Modifier.size(30.dp))
+                Icon(e.kind.sign, null, tint = Color(0xFFE0A830), modifier = Modifier.size(30.dp))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    WholeWordsText(MuseumContent.day(e.at)?.let { "Mastered on $it" } ?: "Mastered", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    WholeWordsText(MuseumContent.how(e), color = ShelfTheme.textMuted, fontSize = 12.sp)
+                    WholeWordsText(if (e.kind != RoomKind.MASTERY) e.line else MuseumContent.day(e.at)?.let { "Mastered on $it" } ?: "Mastered", color = text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    WholeWordsText(if (e.kind == RoomKind.MASTERY) MuseumContent.how(e) else e.small, color = ShelfTheme.textMuted, fontSize = 12.sp)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -511,15 +540,18 @@ private fun MuseumCard(show: MuseumShow, e: Exhibit, onBack: () -> Unit) {
                     WholeWordsText(value, color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
                 }
             }
-            if (e.game == null) MutedNote("This game isn't on this handheld: the exhibit comes from your account.")
+            if (e.game == null && e.kind == RoomKind.MASTERY) MutedNote("This game isn't on this handheld: the exhibit comes from your account.")
         }
         Spacer(Modifier.height(10.dp))
         val g = e.game
         // (Achievements first: A twice in a row must not start a game.)
+        // (955: not for a game without any, and a console leads to its games.)
+        val wins = e.kind == RoomKind.MASTERY || g?.raGameId != null || g?.steamAppId != null
         ChipFlow {
-            Chip("Achievements", modifier = Modifier.initialFocus()) { show.onAchievements(e) }
-            if (g != null) Chip("See it in 3D", accent = false) { show.onLook(g) }
+            if (wins) Chip("Achievements", modifier = Modifier.initialFocus()) { show.onAchievements(e) }
+            if (g != null) Chip("See it in 3D", accent = !wins, modifier = if (wins) Modifier else Modifier.initialFocus()) { show.onLook(g) }
             if (g != null) Chip("Play", accent = false) { show.onPlay(g) }
+            if (e.kind == RoomKind.CONSOLES) { Chip("Back", accent = false, modifier = Modifier.initialFocus()) { onBack() }; Chip("Show its games") { show.onConsole(e.console) } }
         }
     }
 }
@@ -529,7 +561,7 @@ private fun ExhibitPicture(show: MuseumShow, e: Exhibit, side: Int) {
     val from = remember(e.key) { show.picture(e) }
     Box(Modifier.size(side.dp), contentAlignment = Alignment.Center) {
         if (from != null) coil.compose.AsyncImage(from.address, null, Modifier.size((if (from.small) minOf(side, 48) else side).dp).clip(uiRounded(6.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-        else Icon(Icons.Filled.EmojiEvents, null, tint = Color(0xFFE0A830), modifier = Modifier.size((side / 2).dp))
+        else Icon(e.kind.sign, null, tint = Color(0xFFE0A830), modifier = Modifier.size((side / 2).dp))
     }
     Spacer(Modifier.width(12.dp))
 }
@@ -545,7 +577,7 @@ private fun MuseumGuide(show: MuseumShow, plan: MuseumPlan, room: Int, tab: Int,
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 WholeWordsText("Your museum", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                WholeWordsText(if (show.exhibits.isEmpty()) show.nothing.first else MuseumPack.mastered(show.exhibits.size), color = ShelfTheme.textMuted, fontSize = 12.sp)
+                WholeWordsText(show.sum, color = ShelfTheme.textMuted, fontSize = 12.sp)
             }
             CloseButton(onBack)
         }
@@ -559,8 +591,8 @@ private fun MuseumGuide(show: MuseumShow, plan: MuseumPlan, room: Int, tab: Int,
                         MuseumMap(plan, room)
                         plan.rooms.forEach { r ->
                             MenuRow(
-                                if (r.id == 0) Icons.Filled.MeetingRoom else Icons.Filled.EmojiEvents, r.name,
-                                listOfNotNull(if (r.id == room) "You are here" else null, if (r.id == 0) "The way in" else roomLine(r.slots.size)).joinToString(" · "),
+                                r.kind.sign, r.name,
+                                listOfNotNull(if (r.id == room) "You are here" else null, if (r.id == 0) "The way in" else roomLine(r)).joinToString(" · "),
                                 focusFirst = r.id == room
                             ) { onRoom(r.id) }
                         }
@@ -571,6 +603,8 @@ private fun MuseumGuide(show: MuseumShow, plan: MuseumPlan, room: Int, tab: Int,
                     } else LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         itemsIndexed(show.exhibits, key = { _, e -> e.key }) { i, e ->
                             val shape = uiRounded(14.dp)
+                            // (955: each row of rooms under its own name.)
+                            if (i == 0 || show.exhibits[i - 1].kind != e.kind) SettingsHeading(when (e.kind) { RoomKind.PLAYED -> "Most played"; RoomKind.FINISHED -> "Finished"; RoomKind.CONSOLES -> "Consoles"; else -> "Mastered" })
                             Row(
                                 Modifier.fillMaxWidth().then(if (i == 0) Modifier.initialFocus() else Modifier).voltSurface(shape).shelfClickable(shape) { onExhibit(e) }.padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -578,8 +612,8 @@ private fun MuseumGuide(show: MuseumShow, plan: MuseumPlan, room: Int, tab: Int,
                                 ExhibitPicture(show, e, 44)
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(gameDisplayName(e.title), color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    FullText(if (e.steam) "Steam" else ConsoleNames.label(e.console), color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 2, reserve = false)
-                                    MuseumContent.day(e.at)?.let { FullText(it, color = ShelfTheme.accent, fontSize = 12.sp, reserve = false) }
+                                    FullText(if (e.kind == RoomKind.CONSOLES) e.small else e.where, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 2, reserve = false)
+                                    (if (e.kind == RoomKind.MASTERY) MuseumContent.day(e.at) else e.line)?.let { FullText(it, color = ShelfTheme.accent, fontSize = 12.sp, reserve = false) }
                                 }
                             }
                         }
@@ -592,7 +626,12 @@ private fun MuseumGuide(show: MuseumShow, plan: MuseumPlan, room: Int, tab: Int,
     }
 }
 
-private fun roomLine(n: Int) = when (n) { 0 -> "Waiting for your first mastery"; 1 -> "1 game"; else -> "$n games" }
+private fun roomLine(r: com.shelf.launcher.museum.Room) = when {
+    r.slots.isEmpty() -> "Waiting for your first mastery"
+    r.kind == RoomKind.CONSOLES -> (if (r.slots.size == 1) "1 console" else "${r.slots.size} consoles") + " · " + MuseumContent.under(r)
+    r.kind == RoomKind.PLAYED -> MuseumContent.under(r).orEmpty()
+    else -> MuseumContent.count(r.slots.size)
+}
 
 /** The rooms from above, and you in them. */
 @Composable
@@ -600,19 +639,28 @@ private fun MuseumMap(plan: MuseumPlan, room: Int) {
     val z1 = plan.rooms.maxOf { it.floor.z1 }; val z0 = plan.rooms.minOf { it.floor.z0 }
     val x0 = plan.rooms.minOf { it.floor.x0 }; val x1 = plan.rooms.maxOf { it.floor.x1 }
     val line = ShelfTheme.colors.textPrimary; val lit = ShelfTheme.accent
-    // Lying on its side: the entrance on the left, the halls to the right.
-    Canvas(Modifier.fillMaxWidth().height(92.dp).semantics { contentDescription = "Map: you are in " + (plan.rooms.getOrNull(room)?.name ?: "the museum") }) {
-        val k = minOf(size.width / (z1 - z0), size.height / (x1 - x0))
-        val ox = (size.width - (z1 - z0) * k) / 2; val oy = (size.height - (x1 - x0) * k) / 2
-        fun at(x: Float, z: Float) = Offset(ox + (z1 - z) * k, oy + (x - x0) * k)
-        plan.rooms.forEach { r ->
-            val a = at(r.floor.x0, r.floor.z1); val b = at(r.floor.x1, r.floor.z0)
-            val here = r.id == room
-            drawRoundRect(if (here) lit.copy(alpha = 0.28f) else line.copy(alpha = 0.10f), a, Size(b.x - a.x, b.y - a.y), CornerRadius(3.dp.toPx()))
-            drawRoundRect(if (here) lit else line.copy(alpha = 0.45f), a, Size(b.x - a.x, b.y - a.y), CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
-            r.slots.forEach { s -> drawCircle(Color(0xFFE0A830), (0.42f * k).coerceIn(1.5.dp.toPx(), 4.dp.toPx()), at(s.x + s.nx * 0.7f, s.z)) }
+    // Lying on its side (the entrance on the left, the halls to the right) or standing (the halls up), whichever shows it larger.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tall = if (plan.rooms.any { it.turn != null }) 128.dp else 92.dp
+        val lies = minOf(maxWidth / (z1 - z0), tall / (x1 - x0)) >= minOf(maxWidth / (x1 - x0), tall / (z1 - z0))
+        Canvas(Modifier.fillMaxWidth().height(tall).semantics { contentDescription = "Map: you are in " + (plan.rooms.getOrNull(room)?.name ?: "the museum") }) {
+            val long = if (lies) z1 - z0 else x1 - x0; val high = if (lies) x1 - x0 else z1 - z0
+            val k = minOf(size.width / long, size.height / high)
+            val ox = (size.width - long * k) / 2; val oy = (size.height - high * k) / 2
+            fun at(x: Float, z: Float) = if (lies) Offset(ox + (z1 - z) * k, oy + (x - x0) * k) else Offset(ox + (x - x0) * k, oy + (z - z0) * k)
+            plan.rooms.forEach { r ->
+                val p = at(r.floor.x0, r.floor.z0); val q = at(r.floor.x1, r.floor.z1)
+                val a = Offset(minOf(p.x, q.x), minOf(p.y, q.y)); val box = Size(kotlin.math.abs(p.x - q.x), kotlin.math.abs(p.y - q.y))
+                val here = r.id == room
+                drawRoundRect(if (here) lit.copy(alpha = 0.28f) else line.copy(alpha = 0.10f), a, box, CornerRadius(3.dp.toPx()))
+                drawRoundRect(if (here) lit else line.copy(alpha = 0.45f), a, box, CornerRadius(3.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
+                r.slots.forEach { s -> drawCircle(Color(0xFFE0A830), (0.42f * k).coerceIn(1.5.dp.toPx(), 4.dp.toPx()), at(s.x + s.nx * 0.7f, s.z + s.nz * 0.7f)) }
+            }
+            plan.doors.forEach { d ->
+                val w = MuseumPlan.DOOR_W / 2; val (ax, az) = d.at(-w, MuseumPlan.WALL / 2); val (bx, bz) = d.at(w, MuseumPlan.WALL / 2)
+                drawLine(line.copy(alpha = 0.8f), at(ax, az), at(bx, bz), 2.dp.toPx())
+            }
         }
-        plan.doors.forEach { d -> drawLine(line.copy(alpha = 0.8f), at(d.x - MuseumPlan.DOOR_W / 2, d.z - MuseumPlan.WALL / 2), at(d.x + MuseumPlan.DOOR_W / 2, d.z - MuseumPlan.WALL / 2), 2.dp.toPx()) }
     }
 }
 

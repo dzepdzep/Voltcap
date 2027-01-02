@@ -81,11 +81,11 @@ class Camera(val x: Float, val y: Float, val z: Float, private val yaw: Float, p
 
     /** Can you look through this door? What lies behind you, or round a corner, isn't drawn at all. */
     fun through(d: Door): Boolean {
-        val z0 = d.z - MuseumPlan.WALL; val w = MuseumPlan.DOOR_W / 2
-        if (kotlin.math.abs(x - d.x) < w + 1.6f && z > z0 - 1.6f && z < d.z + 1.6f) return true
-        fun side(px: Float, pz: Float) = MuseumWalk.wrap(kotlin.math.atan2(px - x, -(pz - z)) - yaw)
-        val mid = side(d.x, (d.z + z0) / 2)
-        val wide = floatArrayOf(-w, w).maxOf { dx -> maxOf(kotlin.math.abs(MuseumWalk.wrap(side(d.x + dx, d.z) - mid)), kotlin.math.abs(MuseumWalk.wrap(side(d.x + dx, z0) - mid))) }
+        val w = MuseumPlan.DOOR_W / 2; val t = MuseumPlan.WALL
+        if (kotlin.math.abs(d.along(x, z)) < w + 1.6f && d.into(x, z) in -1.6f..t + 1.6f) return true
+        fun side(along: Float, into: Float) = d.at(along, into).let { (px, pz) -> MuseumWalk.wrap(kotlin.math.atan2(px - x, -(pz - z)) - yaw) }
+        val mid = side(0f, t / 2)
+        val wide = floatArrayOf(-w, w).maxOf { o -> maxOf(kotlin.math.abs(MuseumWalk.wrap(side(o, 0f) - mid)), kotlin.math.abs(MuseumWalk.wrap(side(o, t) - mid))) }
         return kotlin.math.abs(mid) - wide <= reach
     }
 
