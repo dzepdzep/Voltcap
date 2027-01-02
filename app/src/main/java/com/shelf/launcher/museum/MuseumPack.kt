@@ -25,6 +25,7 @@ object MuseumPack {
             pics["plaque:${s.exhibit.key}"] = MuseumArt.plaque(s.exhibit, full)
             s.exhibit.engraved?.let { (words, day) -> pics["date:${s.exhibit.key}"] = MuseumArt.engraved(words, day, full) }
             val st = standing[s.exhibit.key]; st?.spine?.let { pics["side:${s.exhibit.key}"] = it }
+            if (st != null && (st.case == null || c?.small == true)) st.console?.sculpt?.let { m -> if (m.tex !in pics) pics += m.pictures(if (full) 1024 else 512) }
             Hung(s, own.width.toFloat() / own.height, c?.small == true, st)
         }
         plan.doors.forEach { d -> d.other(room.id)?.let { o -> pics["sign:${room.id}:$o"] = MuseumArt.sign(plan.rooms[o].name, MuseumContent.under(plan.rooms[o]), style.letters, full) } }

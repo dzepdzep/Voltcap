@@ -6,7 +6,7 @@ model, piece, out = sys.argv[1:4]; views = sys.argv[4] if len(sys.argv) > 4 else
 width = int(sys.argv[5]) if len(sys.argv) > 5 else 1000; samples = int(sys.argv[6]) if len(sys.argv) > 6 else 24
 kit.clean(); m = importlib.import_module(model); t = time.time(); getattr(m, piece)()
 tris = 0
-for p in kit.PARTS: o = p.object(); tris += sum(len(f.vertices) - 2 for f in o.data.polygons)
+made = kit.finish(); tris = sum(len(f.vertices) - 2 for o in made for f in o.data.polygons)
 print('MODEL', model, piece, len(kit.PARTS), 'parts', tris, 'triangles in %.0f s' % (time.time() - t), flush=True)
 import bpy, numpy as np
 bpy.context.view_layer.update()

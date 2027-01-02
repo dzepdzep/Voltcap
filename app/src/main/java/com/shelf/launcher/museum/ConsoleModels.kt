@@ -12,12 +12,14 @@ import kotlin.math.sqrt
  * 957: the consoles on the game rooms' tables, built from their own pieces (assets/museum/consoles.json, made by tools/museum/consoles.py from
  * what was measured: docs/claude/museum/consoles_*.json with the sources and what is an estimate). Real size, no maker's name or emblem.
  */
-class ConsoleModel internal constructor(val w: Float, val h: Float, val d: Float, val stand: Boolean, private val turned: Float, private val parts: List<Piece>, private val pad: ConsoleModel?, private val isPad: Boolean = false) {
+class ConsoleModel internal constructor(val w: Float, val h: Float, val d: Float, val stand: Boolean, private val turned: Float, private val parts: List<Piece>, private val pad: ConsoleModel?, private val isPad: Boolean = false,
+    /** 958: its sculpted version; drawn instead of the pieces. */ val sculpt: Sculpt? = null) {
     /** [k]: b box, r rounded, p plate, c round, e an outline drawn out along [axis], s a box with a sloping top, t a box narrower above. Millimetres. */
     internal class Piece(val k: Char, val a: FloatArray, val colour: Rgb, val axis: Char, val outline: FloatArray?, val front: Float, val back: Float)
 
     /** On the table at [x],[z] with its foot at [y]; its controller lies beside it. A handheld leans on a little stand. */
     fun build(book: MeshBook, light: RoomLight, x: Float, y: Float, z: Float, full: Boolean) {
+        if (sculpt != null) { sculpt.build(book, light, x, y, z, !full); return }
         if (stand) {
             val t = 0.30f; val s = book.of(Look.SOLID, "plain")
             GameRoomMesh.patch(book, x, z, w / 2000f + 0.03f, 0.055f, y + 0.002f, 150)
@@ -44,6 +46,7 @@ class ConsoleModel internal constructor(val w: Float, val h: Float, val d: Float
 
     /** 957: in miniature, [wide] metres at its widest, looking along [nx], [nz]: what stands under the museum's glass for a game without a cover. */
     fun mini(book: MeshBook, light: RoomLight, x: Float, y: Float, z: Float, nx: Float, nz: Float, wide: Float, tall: Float, full: Boolean) {
+        if (sculpt != null) { sculpt.mini(book, x, y, z, nx, nz, wide, tall); return }
         val k = minOf(wide / (maxOf(w, if (stand) w else d) / 1000f), tall / (h / 1000f))
         pieces(book, light, Put(x, y, z, kotlin.math.atan2(nx, nz) + 0.35f, if (stand) 0.25f else 0f, k), full)
     }
@@ -177,13 +180,13 @@ class ConsoleModel internal constructor(val w: Float, val h: Float, val d: Float
             out += Triple(left[0], left[1], left[2]); return out
         }
 
-        internal fun read(o: org.json.JSONObject, pad: Boolean = false): ConsoleModel {
+        internal fun read(o: org.json.JSONObject, pad: Boolean = false, sculpt: Sculpt? = null): ConsoleModel {
             val s = o.getJSONArray("size"); val ps = o.getJSONArray("parts")
             fun floats(a: org.json.JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
             return ConsoleModel(s.getDouble(0).toFloat(), s.getDouble(1).toFloat(), s.getDouble(2).toFloat(), o.optBoolean("stand"), o.optDouble("turn", 0.0).toFloat(), (0 until ps.length()).map { i ->
                 val p = ps.getJSONObject(i); val c = p.getString("c").toInt(16); val top = p.optJSONArray("top")?.let { floats(it) }
                 Piece(p.getString("k")[0], floats(p.getJSONArray("a")), Rgb.of(c.toLong()), p.optString("axis", "y").ifEmpty { "y" }[0], p.optJSONArray("o")?.let { floats(it) }, top?.get(0) ?: p.optDouble("taper", 1.0).toFloat(), top?.get(1) ?: 1f)
-            }, o.optJSONObject("pad")?.let { read(it, true) }, pad)
+            }, o.optJSONObject("pad")?.let { read(it, true) }, pad, sculpt)
         }
     }
 }
@@ -200,12 +203,15 @@ object ConsoleModels {
     )
     private var all: org.json.JSONObject? = null
 
+    /** Only for before / after pictures: false = the simple ones of 957. */
+    internal var sculpted = true
+
     fun name(platform: String): String? = of[platform]
 
     /** Null: this console hasn't been built (its picture stands on the table instead). */
     fun of(platform: String, assets: android.content.res.AssetManager): ConsoleModel? {
         val n = of[platform] ?: return null
         val a = all ?: runCatching { org.json.JSONObject(assets.open("museum/consoles.json").bufferedReader().use { it.readText() }) }.getOrNull()?.also { all = it } ?: return null
-        return a.optJSONObject(n)?.let { ConsoleModel.read(it) }
+        return a.optJSONObject(n)?.let { ConsoleModel.read(it, sculpt = if (sculpted) Sculpt.of(n, assets) else null) }
     }
 }

@@ -32,7 +32,7 @@ interface MuseumNews {
  * 911: draws the museum with OpenGL ES 2.0: only the rooms you can see from where you stand (up to two doors on), nothing while nothing moves.
  */
 class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumStyle, private val full: Boolean, private val volt: Boolean, private val news: MuseumNews) : GLSurfaceView.Renderer {
-    private class Piece(val look: Look, val tex: String, val corners: Int, val index: Int, val count: Int)
+    private class Piece(val look: Look, val tex: String, val corners: Int, val index: Int, val count: Int, val place: FloatArray? = null)
     private class Loaded(val pieces: List<Piece>, val pictures: Map<String, Int>)
 
     private val coming = ConcurrentLinkedQueue<Any>()
@@ -43,7 +43,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     private val rooms = HashMap<Int, Loaded>()
     private var materials = mapOf<String, Int>()
     private var walker: List<List<Piece>> = emptyList()
-    private var lit = 0; private var metal = 0
+    private var lit = 0; private var metal = 0; private var model = 0
     private var aspect = 1.78f
     private var last = 0L
     private var stride = 0f
@@ -67,7 +67,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         rooms.clear(); materials = emptyMap(); walker = emptyList(); told = null
         try {
-            lit = program(MuseumShaders.LIT_V, MuseumShaders.LIT_F); metal = program(MuseumShaders.METAL_V, MuseumShaders.METAL_F)
+            lit = program(MuseumShaders.LIT_V, MuseumShaders.LIT_F); metal = program(MuseumShaders.METAL_V, MuseumShaders.METAL_F); model = program(MuseumShaders.MODEL_V, MuseumShaders.MODEL_F)
         } catch (t: Throwable) { main.post { news.broken(t.message ?: "shader") }; return }
         if (volt) walker = MuseumPack.walker().map { l -> l.map(::upload) }
         if (made) main.post { news.lost() }
@@ -108,14 +108,14 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
             if (mirror) {
                 // The room upside down under the floor, then the floor over it.
                 GLES20.glFrontFace(GLES20.GL_CW)
-                shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.SOLID || p.look == Look.METAL) draw(p, r, cam, Camera.UNDER, 0f) } }
+                shown.forEach { r -> r.pieces.forEach { p -> if (p.look <= Look.METAL) draw(p, r, cam, Camera.UNDER, 0f) } }
                 if (me != null) me.forEach { draw(it, null, cam, Camera.times(Camera.UNDER, myPlace!!), 0f) }
                 GLES20.glFrontFace(GLES20.GL_CCW)
                 GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
                 shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.FLOOR) draw(p, r, cam, Camera.NONE, style.mirror) } }
                 GLES20.glDisable(GLES20.GL_BLEND)
             } else shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.FLOOR) draw(p, r, cam, Camera.NONE, 0f) } }
-            shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.SOLID || p.look == Look.METAL) draw(p, r, cam, Camera.NONE, 0f) } }
+            shown.forEach { r -> r.pieces.forEach { p -> if (p.look <= Look.METAL) draw(p, r, cam, Camera.NONE, 0f) } }
             me?.forEach { draw(it, null, cam, myPlace!!, 0f) }
             GLES20.glEnable(GLES20.GL_BLEND); GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA); GLES20.glDepthMask(false)
             shown.forEach { r -> r.pieces.forEach { p -> if (p.look == Look.BLEND) draw(p, r, cam, Camera.NONE, 0f) } }
@@ -142,9 +142,10 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         val b = l.pieces.flatMap { listOf(it.corners, it.index) }.toIntArray(); GLES20.glDeleteBuffers(b.size, b, 0)
     }
 
-    private fun draw(p: Piece, room: Loaded?, cam: Camera, place: FloatArray, floor: Float) {
+    private fun draw(p: Piece, room: Loaded?, cam: Camera, under: FloatArray, floor: Float) {
+        val place = p.place?.let { Camera.times(under, it) } ?: under
         val tex = room?.pictures?.get(p.tex) ?: materials[p.tex] ?: return
-        val pr = if (p.look == Look.METAL) metal else lit
+        val pr = when (p.look) { Look.METAL -> metal; Look.MODEL -> model; else -> lit }
         GLES20.glUseProgram(pr)
         fun at(n: String) = GLES20.glGetUniformLocation(pr, n).also { }
         val u = places.getOrPut(pr) { IntArray(NAMES.size) { at(NAMES[it]) } }
@@ -157,6 +158,10 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         GLES20.glUniform3f(u[6], style.fog.r, style.fog.g, style.fog.b)
         GLES20.glUniform1f(u[7], 1f)
         GLES20.glUniform1i(u[8], 0)
+        if (p.look == Look.MODEL) {
+            GLES20.glUniform1i(u[9], 1); GLES20.glUniformMatrix3fv(u[10], 1, false, upright(place), 0)
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE1); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, room?.pictures?.get(p.tex + Mesh.FINE) ?: return)
+        }
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0); GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, p.corners); GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, p.index)
         for (i in 0..2) GLES20.glEnableVertexAttribArray(i)
@@ -174,7 +179,7 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, ids[0]); GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, m.corners.capacity(), m.corners, GLES20.GL_STATIC_DRAW)
         val b = ByteBuffer.allocateDirect(m.index.size * 2).order(ByteOrder.nativeOrder()).asShortBuffer().put(m.index); b.position(0)
         GLES20.glBindBuffer(GLES20.GL_ELEMENT_ARRAY_BUFFER, ids[1]); GLES20.glBufferData(GLES20.GL_ELEMENT_ARRAY_BUFFER, m.index.size * 2, b, GLES20.GL_STATIC_DRAW)
-        return Piece(m.look, m.tex, ids[0], ids[1], m.index.size)
+        return Piece(m.look, m.tex, ids[0], ids[1], m.index.size, m.place)
     }
 
     private fun picture(b: Bitmap, again: Boolean): Int {
@@ -214,7 +219,10 @@ class MuseumRenderer(private val walk: MuseumWalk, @Volatile var style: MuseumSt
 
     private companion object {
         const val ANISO = 0x84FE
-        val NAMES = arrayOf("uSee", "uPlace", "uLook", "uEye", "uFog", "uMirror", "uMist", "uDim", "uTex")
+        val NAMES = arrayOf("uSee", "uPlace", "uLook", "uEye", "uFog", "uMirror", "uMist", "uDim", "uTex", "uFine", "uTurn")
+
+        /** How a place turns what stands there (its size taken out). */
+        fun upright(m: FloatArray): FloatArray { val k = 1f / kotlin.math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]); return FloatArray(9) { m[it / 3 * 4 + it % 3] * k } }
     }
 }
 

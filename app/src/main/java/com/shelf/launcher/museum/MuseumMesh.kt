@@ -12,6 +12,8 @@ import kotlin.math.sqrt
 enum class Look {
     /** A picture times the light baked into its corners. */
     SOLID,
+    /** 958: a sculpted console: its light baked into its own picture, its shine worked out live. */
+    MODEL,
     /** Shiny: the light comes from a small picture of a lit room, looked up by which way the surface looks. */
     METAL,
     /** The floor: like SOLID, but a little see-through so the room mirrored under it shows. */
@@ -23,12 +25,20 @@ enum class Look {
 }
 
 /** One draw: 24 bytes a corner (place 3 floats, picture place 2 floats, colour or direction 4 bytes) and triangles. */
-class Mesh(val look: Look, val tex: String, val corners: ByteBuffer, val index: ShortArray) { val count get() = corners.capacity() / STRIDE; companion object { const val STRIDE = 24 } }
+class Mesh(val look: Look, val tex: String, val corners: ByteBuffer, val index: ShortArray, /** Where it stands (a 4 x 4, column by column); null = its corners are in the room already. */ val place: FloatArray? = null) { val count get() = corners.capacity() / STRIDE; companion object { const val STRIDE = 24; /** Behind a picture's name: its second one, the fine surface. */ const val FINE = "+" }
+    /** The same piece with its room turned a quarter round. */
+    fun turned(t: Turn?): Mesh = if (t == null || place == null) this else Mesh(look, tex, corners, index, FloatArray(16) { i -> val c = i / 4 * 4; val w = if (c == 12) 1f else 0f
+        when (i - c) { 0 -> t.x(place[c], place[c + 2]) - (1 - w) * t.x(0f, 0f); 2 -> t.z(place[c], place[c + 2]) - (1 - w) * t.z(0f, 0f); else -> place[i] } })
+}
 
 /** Collects the pieces of one room by how they look and which picture they wear. */
 class MeshBook {
     private val open = LinkedHashMap<Pair<Look, String>, MeshBuilder>()
     private val full = ArrayList<MeshBuilder>()
+    private val made = ArrayList<Mesh>()
+
+    /** 958: a finished piece, set down as it is. */
+    fun add(m: Mesh) { made += m }
 
     fun of(look: Look, tex: String): MeshBuilder {
         val k = look to tex
@@ -39,7 +49,7 @@ class MeshBook {
     }
 
     /** [turn]: everything turned a quarter round into a wing, its light with it. */
-    fun build(turn: Turn? = null): List<Mesh> = (full + open.values.filter { it.size > 0 }).map { it.build(turn) }.sortedBy { it.look.ordinal }
+    fun build(turn: Turn? = null): List<Mesh> = ((full + open.values.filter { it.size > 0 }).map { it.build(turn) } + made.map { it.turned(turn) }).sortedBy { it.look.ordinal }
 }
 
 class MeshBuilder(private val look: Look, private val tex: String) {
@@ -211,6 +221,27 @@ object Shapes {
         face(x0, y0, z0, 0f, 0f, d, 0f, h, 0f, -1f, 0f, 0f)
         face(x0, y1, z1, w, 0f, 0f, 0f, 0f, -d, 0f, 1f, 0f)
         if (down) face(x0, y0, z0, w, 0f, 0f, 0f, 0f, d, 0f, -1f, 0f)
+    }
+
+    /** 958: a board with rounded edges, its picture lying flat on it (1.2 x 0.6 metres of it). */
+    fun slab(m: MeshBuilder, x0: Float, y0: Float, z0: Float, x1: Float, y1: Float, z1: Float, r: Float, colour: (Float, Float, Float, Float, Float, Float) -> Int) {
+        val cz = (z0 + z1) / 2; val cx = (x0 + x1) / 2
+        fun put(x: Float, y: Float, z: Float, nx: Float, ny: Float, nz: Float) = m.corner(x, y, z, 0.5f + (x - cx) / 1.2f, 0.5f + (z - cz) / 0.68f - (y1 - y) * (if (nz > 0.01f) 1.5f else 0f), colour(x, y, z, nx, ny, nz))
+        val cu = 24; val cv = 14; val a0 = x0 + r; val a1 = x1 - r; val b0 = z0 + r; val b1 = z1 - r; val first = m.size
+        for (j in 0..cv) for (i in 0..cu) put(a0 + (a1 - a0) * i / cu, y1, b1 + (b0 - b1) * j / cv, 0f, 1f, 0f)
+        for (j in 0 until cv) for (i in 0 until cu) { val a = first + j * (cu + 1) + i; m.quad(a, a + 1, a + cu + 2, a + cu + 1) }
+        // Round the edge: from the top over the rounding down the side and a little under.
+        val ring = (0 until cu).map { Triple(a0 + (a1 - a0) * it / cu, b1, 0) } + (0 until cv).map { Triple(a1, b1 + (b0 - b1) * it / cv, 1) } + (0 until cu).map { Triple(a1 + (a0 - a1) * it / cu, b0, 2) } + (0..cv).map { Triple(a0, b0 + (b1 - b0) * it / cv, 3) }
+        val turns = floatArrayOf(0f, 0.4f, 0.8f, 1.2f, PI.toFloat() / 2); val low = turns.size + 1; val at = m.size
+        ring.forEachIndexed { i, (x, z, s) ->
+            val corner = i > 0 && ring[i - 1].third != s; val t = if (corner) 0.7071f else 1f
+            val nx = when (s) { 0 -> if (i == 0) -0.7071f else 0f; 1 -> t; 2 -> if (corner) 0.7071f else 0f; else -> if (i == ring.lastIndex) -0.7071f else -t }
+            val nz = when (s) { 0 -> if (i == 0) 0.7071f else 1f; 1 -> if (corner) 0.7071f else 0f; 2 -> -t; else -> if (corner) -0.7071f else if (i == ring.lastIndex) 0.7071f else 0f }
+            turns.forEach { a -> put(x + nx * r * sin(a), y1 - r + r * cos(a), z + nz * r * sin(a), nx * sin(a), cos(a), nz * sin(a)) }
+            put(x + nx * r, y0, z + nz * r, nx, 0f, nz)
+        }
+        for (i in 0 until ring.lastIndex) for (k in 0 until low - 1) { val a = at + i * low + k; m.quad(a, a + 1, a + low + 1, a + low) }
+        val b = m.size; for ((x, z) in listOf(x0 to z0, x1 to z0, x1 to z1, x0 to z1)) put(x, y0, z, 0f, -1f, 0f); m.quad(b, b + 1, b + 2, b + 3)
     }
 
     /** Turned on a lathe: [profile] = radius, height pairs from the bottom to the top. */

@@ -43,6 +43,40 @@ uniform sampler2D uTex; uniform vec3 uMist; uniform float uDim;
 varying vec2 vTex; varying float vTone; varying float vFog;
 void main() { gl_FragColor = vec4(mix(texture2D(uTex, vTex).rgb * vTone, uMist, vFog) * uDim, 1.0); }"""
 
+    /**
+     * 958: a sculpted console. uTex: its colour with the light already in it (squared = how bright); uFine: what the surface does between the corners (two numbers)
+     * and how shiny it is. Only the shine is worked out live: a big soft lamp, a strip of light and the room, seen in the surface.
+     */
+    const val MODEL_V = """
+uniform mat4 uSee; uniform mat4 uPlace; uniform vec3 uEye; uniform vec2 uFog; uniform float uMirror;
+attribute vec3 aAt; attribute vec2 aTex; attribute vec4 aTone;
+varying vec2 vTex; varying vec3 vNor; varying vec3 vTo; varying float vFog;
+void main() {
+  vec4 at = uPlace * vec4(aAt, 1.0); vec3 to = uEye - at.xyz;
+  vTex = aTex; vNor = (aTone.rgb * 255.0 - 128.0) / 127.0; vTo = to; float f = clamp((length(to) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); vFog = f * f + uMirror * 0.0;
+  gl_Position = uSee * at;
+}"""
+    const val MODEL_F = """
+precision mediump float;
+uniform sampler2D uTex; uniform sampler2D uFine; uniform mat3 uTurn; uniform vec3 uMist; uniform float uDim;
+varying vec2 vTex; varying vec3 vNor; varying vec3 vTo; varying float vFog;
+float lamp(vec3 r, vec3 k, vec3 u, vec3 w, vec2 half_, float soft) {
+  float d = dot(r, k); vec2 p = abs(vec2(dot(r, u), dot(r, w))) / max(d, 0.02);
+  vec2 q = smoothstep(half_ + soft, half_ - soft, p); return q.x * q.y * step(0.02, d);
+}
+void main() {
+  vec3 a = texture2D(uTex, vTex).rgb; vec3 f = texture2D(uFine, vTex).rgb; float g = f.z;
+  vec3 n0 = normalize(vNor); vec3 t = normalize(cross(vec3(0.3098, 0.9353, -0.1699), n0)); vec2 d = (f.xy - 0.50196) * 1.6;
+  vec3 n = normalize(uTurn * (n0 + t * d.x + cross(n0, t) * d.y)); vec3 v = normalize(vTo); float nv = clamp(dot(n, v), 0.03, 1.0); vec3 r = 2.0 * nv * n - v;
+  float rough = 1.0 - g; float soft = 0.05 + rough * 1.1;
+  vec3 e = mix(vec3(0.13, 0.085, 0.055), vec3(0.20, 0.18, 0.165), smoothstep(-0.20 - rough, 0.10 + rough, r.y));
+  e += vec3(5.2, 4.9, 4.5) * lamp(r, vec3(-0.4700, 0.7800, 0.4130), vec3(0.6601, 0.0, 0.7512), vec3(0.5859, 0.6257, -0.5149), vec2(0.46, 0.34), soft);
+  e += vec3(2.1, 2.3, 2.6) * lamp(r, vec3(0.8300, 0.3900, 0.3990), vec3(-0.4333, 0.0, 0.9012), vec3(0.3515, -0.9209, 0.1690), vec2(0.16, 0.60), soft);
+  float f0 = mix(0.045, 0.60, smoothstep(0.935, 0.955, g)); float fr = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * g;
+  vec3 c = a * a + e * fr * g * g;
+  gl_FragColor = vec4(mix(sqrt(c), uMist, vFog) * uDim, 1.0);
+}"""
+
     const val FOG_NEAR = 9f
     const val FOG_FAR = 40f
 }

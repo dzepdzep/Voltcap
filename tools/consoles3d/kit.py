@@ -395,6 +395,153 @@ def glyph(text, tall, font='DejaVuSans-Bold'):
     return _GLYPH[k]
 
 
+# ---------------------------------------------------------------- logos and printed signs
+
+import os
+LOGOS = os.environ.get('LOGOS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logos', 'png'))
+
+
+def art(name, crop=None, colour=None, keep=None, grow=0):
+    """A logo as colours + cover (0..1, rows from the top), trimmed. [crop]: left, top, right, bottom (0..1 of the picture). [colour]: one colour for all of it.
+    [keep]: a function of (r, g, b) 0..1 saying what belongs to it (a logo out of a coloured plate)."""
+    from PIL import Image
+    im = Image.open(os.path.join(LOGOS, name + '.png')).convert('RGBA')
+    if crop: w, h = im.size; im = im.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+    a = np.asarray(im).astype(F) / 255
+    if keep is not None: a = a.copy(); a[..., 3] *= keep(a[..., 0], a[..., 1], a[..., 2])
+    return _trim(a, colour)
+
+
+def _trim(a, colour=None):
+    ys, xs = np.nonzero(a[..., 3] > 0.3); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+    if colour: a[..., :3] = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    return a
+
+
+FONTS = {'helv': '/usr/share/fonts/truetype/freefont/FreeSans.ttf', 'helvb': '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf', 'helvi': '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf', 'inter': '/usr/share/fonts/truetype/inter/Inter-Medium.ttf'}
+
+
+def words(text, font='helvb', colour='#ffffff', wide=1.0, space=0.0):
+    """Printed words (the small signs beside buttons and ports). [wide]: the letters drawn out sideways; [space]: room between them, in letter heights."""
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype(FONTS.get(font, font), 220); x = 40; im = Image.new('L', (400 + 260 * len(text), 420 * (1 + text.count('\n')))); d = ImageDraw.Draw(im); y = 60
+    for line in text.split('\n'):
+        x = 40
+        for c in line: d.text((x, y), c, font=f, fill=255); x += f.getlength(c) + space * 220
+        y += 260
+    m = np.asarray(im).astype(F) / 255; a = np.ones((*m.shape, 4), F); a[..., 3] = m; a = _trim(a, colour)
+    if wide != 1.0: im = Image.fromarray((a * 255).astype(np.uint8)); a = np.asarray(im.resize((int(im.width * wide), im.height))).astype(F) / 255
+    return a
+
+
+def drawn(f, w, h, colour, px=900):
+    """A sign drawn by a field f(x, y) < 0 in millimetres round its middle, [w] x [h]."""
+    n = px; m = max(2, int(px * h / w)); X, Y = np.meshgrid((np.arange(n) + 0.5) / n * w - w / 2, h / 2 - (np.arange(m) + 0.5) / m * h); d = f(X.astype(F), Y.astype(F)); a = np.ones((m, n, 4), F); a[..., 3] = np.clip(0.5 - d / (w / n), 0, 1)
+    a[..., :3] = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)]) / 255; return a
+
+
+def outlined(a, by, colour, inner=None):
+    """The same sign with a line round it, [by] of its height thick."""
+    r = by * a.shape[0]; p = int(r + 3); A = np.pad(a, ((p, p), (p, p), (0, 0))); m = A[..., 3] > 0.5; d = ndimage.distance_transform_edt(~m); o = np.clip(r + 0.5 - d, 0, 1); out = A.copy(); c = np.array([int(colour[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    k = A[..., 3:4]; out[..., :3] = A[..., :3] * k + c * (1 - k); out[..., 3] = np.maximum(o, A[..., 3]); return out
+
+
+def power_sign(colour='#ffffff'):
+    """The power symbol (IEC 5009)."""
+    def f(x, y): q = np.abs(length(x, y) - 1.0) - 0.13; gap = np.maximum(np.abs(x) - 0.42, -y); return np.minimum(np.maximum(q, -gap), np.maximum(np.abs(x) - 0.13, np.abs(y - 0.72) - 0.62))
+    return drawn(f, 2.8, 2.8, colour)
+
+
+def eject_sign(colour='#ffffff'):
+    t = Flat([(0, 1.1), (1.0, -0.1), (-1.0, -0.1)], 0.02, 4, 0.02); return drawn(lambda x, y: np.minimum(t(x, y), np.maximum(np.abs(x) - 1.0, np.abs(y + 0.6) - 0.2)), 2.4, 2.4, colour)
+
+
+def beside(*arts, gap=0.3, heights=None, align='middle'):
+    """Several signs in a row, [gap] of the first one's height apart."""
+    from PIL import Image
+    H = 500; hs = heights or [1] * len(arts); ims = [Image.fromarray((a * 255).astype(np.uint8)).resize((max(1, int(a.shape[1] * H * k / a.shape[0])), int(H * k))) for a, k in zip(arts, hs)]; T = max(i.height for i in ims); out = Image.new('RGBA', (sum(i.width for i in ims) + int(gap * H) * (len(ims) - 1), T)); x = 0
+    for i in ims: out.paste(i, (x, {'middle': (T - i.height) // 2, 'top': 0, 'bottom': T - i.height}[align])); x += i.width + int(gap * H)
+    return np.asarray(out).astype(F) / 255
+
+
+def shine(name):
+    c, rough, grain, coat, metal, glow, clear = MATS[name]; return max(1 - rough, 0.93 * min(1, coat * 1.3) if coat else 0), metal, glow
+
+
+class Badge:
+    """A real logo or sign laid onto the finished model, looking down its own normal: [how] print (flat ink), raised, sunk or plate (its whole shape stands out as one piece).
+    [at]: a point near the surface; [right], [up]: its directions; [wide]: millimetres. The handheld's version is a small patch with finer picture dots, its look baked from this one."""
+    def __init__(self, a, at, right, up, wide, how='print', deep=0.35, gloss=None, metal=0.0, glow=0.0, name='badge', reach=14.0, frame=None, bend=None, patch=True, body=None):
+        if MODE['plain'] and not patch: return
+        self.a = a; self.o = np.array(at, float); self.r = np.array(right, float); self.r /= np.linalg.norm(self.r); u = np.array(up, float); u -= self.r * (u @ self.r); self.u = u / np.linalg.norm(u); self.w = wide; self.h = wide * a.shape[0] / a.shape[1]
+        self.how = how; self.deep = deep; self.gloss = gloss; self.metal = metal; self.glow = glow; self.name = name; self.reach = reach; self.at = frame; self.bend = bend; self.mat = 'decal'; self.body = body; self.late = True; PARTS.append(self)
+
+    def _down(self, made, U, W):
+        """Where the surface is under each point of the patch, its direction and its piece."""
+        from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
+        V = []; T = []; NO = []; own = []; k = 0
+        for j, ob in enumerate(made):
+            if ob.get('badge'): continue
+            me = ob.data; me.calc_loop_triangles(); c = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', c); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); q = np.empty(len(me.corner_normals) * 3); me.corner_normals.foreach_get('vector', q)
+            lo = np.empty(len(t), np.int32); me.loop_triangles.foreach_get('loops', lo); V.append(c.reshape(-1, 3)); T.append(t.reshape(-1, 3) + k); k += len(me.vertices); NO.append(q.reshape(-1, 3)[lo].reshape(-1, 3, 3)); own += [j] * (len(t) // 3)
+        V = np.concatenate(V).astype(F); T = np.concatenate(T).astype(np.int32); NO = np.concatenate(NO); own = np.array(own); sc = rs.EmbreeScene(); keep = TriangleMesh(sc, V, T); n = np.cross(self.r, self.u); P = self.o + U[:, None] * self.r + W[:, None] * self.u
+        if self.bend is not None: P, D = self.bend(P, n)
+        else: D = np.repeat(-n[None], len(P), 0)
+        O = (P - D * self.reach).astype(F); r = sc.run(O, D.astype(F).copy(), output=1); hit = r['primID'] >= 0; pid = np.where(hit, r['primID'], 0); u = r['u'][:, None]; v = r['v'][:, None]; N = NO[pid, 0] * (1 - u - v) + NO[pid, 1] * u + NO[pid, 2] * v; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-6)[:, None]
+        Q = O + D * np.where(hit, r['tfar'], self.reach)[:, None]; return Q, np.where(hit[:, None], N, -D), np.where(hit, own[pid], -1)
+
+    def object(self, tris=None, made=()):
+        light = bool(tris); edge = 0.0 if not light else 0.6
+        if light: nu = max(2, min(24, int(self.w / 3))); nv = max(2, min(16, int(self.h / 3)))
+        else: s = max(self.w / 720, self.h / 720, 0.035); s = min(s, self.w / 40); nu = int(self.w / s) + 7; nv = int(self.h / s) + 7
+        gx = np.linspace(-self.w / 2 - edge, self.w / 2 + edge, nu + 1) if light else (np.arange(nu + 1) - nu / 2) * s; gy = np.linspace(-self.h / 2 - edge, self.h / 2 + edge, nv + 1) if light else (np.arange(nv + 1) - nv / 2) * s
+        U, W = np.meshgrid(gx, gy); sh = U.shape; Q, N, own = self._down(made, U.ravel(), W.ravel()); i = np.arange((nu) * (nv)); a = (i // nu) * (nu + 1) + i % nu; quads = np.stack([a, a + 1, a + nu + 2, a + nu + 1], 1)
+        me = bpy.data.meshes.new(self.name)
+        if light:
+            good = (own[quads] >= 0).all(1); quads = quads[good]; use = np.unique(quads); new = np.zeros(len(Q), int); new[use] = np.arange(len(use)); quads = new[quads]; Q = Q[use] + N[use] * 0.16; N = N[use]; me.from_pydata(Q.tolist(), [], quads.tolist()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(N.tolist())
+            ob = bpy.data.objects.new(self.name, me); bpy.context.collection.objects.link(ob); mt = made[0]['mat']; me.materials.append(material(mt)); ob['mat'] = mt; ob['badge'] = 1; ob['zoom'] = 3.0
+            if self.at is not None: place(ob, self.at)
+            return ob
+        A = self.a; px = ((U.ravel() / self.w + 0.5) * A.shape[1] - 0.5); py = ((0.5 - W.ravel() / self.h) * A.shape[0] - 0.5); sm = max(0.0, 0.45 * s / (self.w / A.shape[1])); B = A.copy(); B[..., :3] *= A[..., 3:4]
+        if sm > 0.5: B = np.stack([ndimage.gaussian_filter(B[..., k], sm) for k in range(4)], -1)
+        S = np.stack([ndimage.map_coordinates(B[..., k], [py, px], order=1, mode='constant') for k in range(4)], -1); cov = S[:, 3]; col = S[:, :3] / np.maximum(cov, 1e-4)[:, None]; col = np.where(col <= 0.04045, col / 12.92, ((col + 0.055) / 1.055) ** 2.4)
+        names = [ob['mat'] for ob in made]; und = np.array([[*lin(MATS[m][0]), *shine(m)] if m in MATS else [0.1] * 3 + [0.5, 0, 0] for m in names] + [[0.1, 0.1, 0.1, 0.5, 0, 0]])[own]
+        if self.how == 'plate': cov2 = ndimage.binary_fill_holes((cov.reshape(sh) > 0.5)).astype(F).ravel()
+        g = und[:, 3] if self.gloss is None else np.full(len(Q), self.gloss); own_ = np.column_stack([col, g, np.full(len(Q), self.metal), np.full(len(Q), self.glow)])
+        if self.body == 'same': own_[:, :3] = und[:, :3]
+        c = np.clip(cov, 0, 1)[:, None]; K = und * (1 - c) + own_ * c; H = np.full(len(Q), 0.03)
+        if self.how in ('raised', 'sunk', 'plate'):
+            m = (cov if self.how != 'plate' else cov2).reshape(sh); soft = max(1.0, 0.16 / s); hh = np.clip(ndimage.gaussian_filter(m, soft) * 1.5 - 0.25, 0, 1); hh = hh * hh * (3 - 2 * hh); gyy, gxx = np.gradient(hh * self.deep, s)
+            if self.how == 'sunk': k = 1.0; K[:, :3] *= (1 - 0.45 * np.clip(ndimage.gaussian_filter(m, soft * 1.6) - 0.15, 0, 1).ravel() * (1 - 0.5 * hh.ravel()))[:, None]
+            else: k = -1.0; H = H + hh.ravel() * self.deep
+            e1 = np.repeat(self.r[None], len(Q), 0); e1 = e1 - N * (e1 * N).sum(1)[:, None]; e1 /= np.maximum(np.linalg.norm(e1, axis=1), 1e-6)[:, None]; e2 = np.cross(N, e1); N2 = N + k * (e1 * gxx.ravel()[:, None] + e2 * gyy.ravel()[:, None]); N2 /= np.linalg.norm(N2, axis=1)[:, None]
+            there = ndimage.binary_dilation(m > 0.02, iterations=int(soft * 3) + 1).ravel()
+        else: N2 = N; there = ndimage.binary_dilation((cov > 0.01).reshape(sh), iterations=1).ravel()
+        good = (own[quads] >= 0).all(1) & there[quads].any(1); quads = quads[good]; use = np.unique(quads); new = np.zeros(len(Q), int); new[use] = np.arange(len(use)); quads = new[quads]; P = (Q + N * H[:, None])[use]
+        if not len(quads): raise ValueError(f'{self.name}: lies on nothing')
+        me.from_pydata(P.tolist(), [], quads.tolist()); me.shade_smooth(); me.normals_split_custom_set_from_vertices(N2[use].tolist())
+        for n, v in (('Col', K[use, :3]), ('Kin', K[use, 3:6])): at = me.attributes.new(n, 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', v.astype(F).ravel())
+        ob = bpy.data.objects.new(self.name, me); bpy.context.collection.objects.link(ob); me.materials.append(decal()); ob['mat'] = 'decal'; ob['badge'] = 1
+        if self.at is not None: place(ob, self.at)
+        return ob
+
+
+def decal():
+    if 'decal' in bpy.data.materials: return bpy.data.materials['decal']
+    m = bpy.data.materials.new('decal'); m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); c = nt.nodes.new('ShaderNodeAttribute'); c.attribute_name = 'Col'; k = nt.nodes.new('ShaderNodeAttribute'); k.attribute_name = 'Kin'; s = nt.nodes.new('ShaderNodeSeparateXYZ'); i = nt.nodes.new('ShaderNodeMath'); i.operation = 'SUBTRACT'; i.inputs[0].default_value = 1.0
+    nt.links.new(c.outputs['Vector'], b.inputs['Base Color']); nt.links.new(k.outputs['Vector'], s.inputs[0]); nt.links.new(s.outputs[0], i.inputs[1]); nt.links.new(i.outputs[0], b.inputs['Roughness']); nt.links.new(s.outputs[1], b.inputs['Metallic']); nt.links.new(c.outputs['Vector'], b.inputs['Emission Color']); nt.links.new(s.outputs[2], b.inputs['Emission Strength']); return m
+
+
+def finish(light=False):
+    """Every piece as an object, the logos last (they look for the surface under them)."""
+    made = []
+    for i, p in enumerate(sorted(PARTS, key=lambda q: hasattr(q, 'late'))):
+        if hasattr(p, 'late'): bpy.context.view_layer.update(); o = p.object(light, made)
+        else: o = p.object(p.light if light and hasattr(p, 'light') else (1 if light else None))
+        o.name = '%02d_%s' % (i, p.name); made.append(o)
+    return made
+
+
 def seat(field, cx, cy, top=12.0, low=-30.0, lean=1.0):
     """Stands a control square on a curved shell: gives a function (x, y, z) -> (u, v, w) whose origin lies on the shell at cx, cy and whose w is the shell's own normal."""
     zs = np.arange(low, top, 0.04, dtype=F); v = field(np.full_like(zs, cx), np.full_like(zs, cy), zs); z0 = float(zs[v < 0][-1]); e = 1.6

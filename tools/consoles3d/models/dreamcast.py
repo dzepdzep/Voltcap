@@ -130,7 +130,7 @@ def pad(at=None, cable=True):
         a = cut(a, np.maximum(crossed(x, y, 1.0), f - 4.5 - z), 0.5); a = cut(a, np.maximum(start(x, y) - 0.5, f - 3.5 - z), 0.4)
         a = cut(a, np.maximum(length(x - STICK[0], y - STICK[1]) - 12.5, face0(STICK) - 6 - z), 0.8)
         for st in SEAT.values(): u, v, w = st(x, y, z); a = cut(a, np.maximum(length(u, v) - 6.55, np.abs(w) - 5), 0.35)
-        a = cut(a, np.maximum(np.abs(z - body.middle(x, y) + 3) - 0.3, -(body(x, y, z) + 0.7)), 0.3)
+        a = a + (0 if MODE['plain'] else 0.45) * np.exp(-np.square((z - body.middle(x, y) + 3) / 0.55))
         # The hollows behind, where the triggers swing.
         for s in (-1, 1): a = cut(a, box(x, y, z, (s * 55, 34, -37), (23, 34, 26), 6), 1.0)
         return a

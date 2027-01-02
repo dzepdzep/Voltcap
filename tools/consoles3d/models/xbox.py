@@ -129,6 +129,7 @@ def console():
     # The back: louvres, the fan's grille, power, picture and network.
     Part('backwall', lambda x, y, z: box(x, y, z, (0, 110.5, 38), (230, 2.5, 58), 0.3), (-118, 107, 6), (118, 114, 70), 'xb_dark', 1.2, 30)
     def lou(x, y, z):
+        x = -x                                                                       # seen from behind: power at the left, network at the right
         a = np.minimum.reduce([box(x, y, z, (0, 117.5, q), (230, 11, 3.0), 0.7) for q in (62.5, 56.0, 49.5, 43.0)])
         b = np.minimum.reduce([box(x, y, z, (-38, 117.0, q), (72, 11, 2.2), 0.6) for q in (36.5, 31.0, 25.5, 20.0, 14.5)])
         c = np.minimum.reduce([box(x, y, z, (-96, 117, 25), (38, 11, 29), 1.0), box(x, y, z, (58, 117, 25), (114, 11, 29), 1.0)])
@@ -136,6 +137,12 @@ def console():
         c = cut(c, box(x, y, z, (29, 123, 25), (31, 12, 11), 1.0), 0.4)
         return np.minimum(np.minimum(a, b), cut(c, box(x, y, z, (100, 123, 26), (15, 12, 13), 0.6), 0.4))
     Part('louvres', lou, (-118, 109, 5), (118, 125, 68), 'xb_rib', 0.7, 1500)
-    Part('lan', lambda x, y, z: cut(box(x, y, z, (100, 118.6, 26), (14.5, 8, 12.5), 0.4), box(x, y, z, (100, 121, 26), (11.5, 8, 9), 0.3), 0.1), (91, 113, 18), (110, 124, 34), 'xb_steel', 0.5, 90)
-    Part('av', lambda x, y, z: cut(box(x, y, z, (29, 117.5, 25), (28, 6, 8), 0.8), box(x, y, z, (29, 120, 25), (24, 6, 4.5), 0.4), 0.2), (13, 112, 19), (45, 122, 31), 'xb_dark', 0.6, 90)
-    for q in (-101, -91): Part('pin', lambda x, y, z, q=q: rod(x, y, z, (q + 1.0 * (1 if q < -95 else -1), 119.0, 25), 1.5, 6, 1, 0.5), (q - 4, 114, 21), (q + 4, 123, 29), 'xb_steel', 0.4, 40)
+    Part('lan', lambda x, y, z: cut(box(x, y, z, (-100, 118.6, 26), (14.5, 8, 12.5), 0.4), box(x, y, z, (-100, 121, 26), (11.5, 8, 9), 0.3), 0.1), (-110, 113, 18), (-91, 124, 34), 'xb_steel', 0.5, 90)
+    Part('av', lambda x, y, z: cut(box(x, y, z, (-29, 117.5, 25), (28, 6, 8), 0.8), box(x, y, z, (-29, 120, 25), (24, 6, 4.5), 0.4), 0.2), (-45, 112, 19), (-13, 122, 31), 'xb_dark', 0.6, 90)
+    for q in (101, 91): Part('pin', lambda x, y, z, q=q: rod(x, y, z, (q - 1.0 * (1 if q > 95 else -1), 119.0, 25), 1.5, 6, 1, 0.5), (q - 4, 114, 21), (q + 4, 123, 29), 'xb_steel', 0.4, 40)
+
+    # Its signs. The jewel: the wordmark let into it, dark with a bright edge; the switches' symbols; the sockets' names raised in the same plastic.
+    word = art('p_Xbox', (0.36, 0, 1, 1), '#39463a'); Badge(outlined(word, 0.045, '#dff2d2'), (0, 0, zj + 4), (1, 0, 0), (0, 1, 0), 50.5, 'sunk', 0.25, gloss=0.9, name='wordmark')
+    Badge(power_sign('#4c5054'), (0, -129, 19), (1, 0, 0), (0, 0, 1), 4.6, 'print', gloss=0.5, name='powersign')
+    Badge(words('Audio Video\nInput/Output', 'helv', '#2a2b2d'), (-51, 123, 25), (-1, 0, 0), (0, 0, 1), 15, 'raised', 0.2, body='same', name='avword')
+    Badge(words('100V-127V ~ 2.1A\n50/60 Hz', 'helv', '#c9cbcd'), (122, 127, 12.5), (-1, 0, 0), (0, 0, 1), 19, 'print', gloss=0.5, name='rating')

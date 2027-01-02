@@ -94,7 +94,7 @@ def pad(at=None):
         u, v, w = GUIDE(x, y, z); a = cut(a, np.maximum(length(u, v) - 6.5, np.abs(w) - 3.5), 0.3)
         for cx, cy, w0, h0 in SMALL: a = cut(a, np.maximum(pill(x, y, cx, cy, w0 + 0.7, h0 + 0.7), f - 2.5 - z), 0.25)
         # The line between front shell and the back.
-        m = body.middle(x, y) - 1.5; a = cut(a, np.maximum(np.abs(z - m) - 0.3, -(body(x, y, z) + 0.8)), 0.25)
+        m = body.middle(x, y) - 1.5; a = a + (0 if MODE['plain'] else 0.4) * np.exp(-np.square((z - m) / 0.5))
         return cut(a, box(x, y, z, (0, 51, -15), (9.0, 12, 3.2), 1.4), 0.3)
     SMALL = [(-11.9, 25, 6.5, 6.5), (11.5, 25, 6.5, 6.5), (0, 16.5, 8.2, 5.0)]
     Part('shell', shell, (-79, -56, -48), (79, 57, 5), 'xs_white', 0.50, 7200, at)

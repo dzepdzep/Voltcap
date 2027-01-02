@@ -137,10 +137,10 @@ class GameRoomMesh(private val plan: GameRoomPlan, private val style: MuseumStyl
     }
 
     private fun table() {
-        val hw = 0.52f; val d = 0.25f
+        val sc = console?.sculpt; val hw = 0.56f; val d = if (sc != null) (sc.d / 2 + 0.035f).coerceAtLeast(0.27f) else 0.25f
         patch(book, 0f, TABLE_Z, hw + 0.16f, d + 0.14f)
         for (x in floatArrayOf(-hw + 0.03f, hw - 0.07f)) for (z in floatArrayOf(TABLE_Z - d + 0.03f, TABLE_Z + d - 0.07f)) box(x, 0.014f, z, x + 0.04f, TABLE_H - 0.03f, z + 0.04f, wood * 0.7f)
-        box(-hw, TABLE_H - 0.03f, TABLE_Z - d, hw, TABLE_H, TABLE_Z + d, wood * 1.25f, 0.08f, down = true)
+        Shapes.slab(book.of(Look.SOLID, Sculpt.TABLE), -hw, TABLE_H - 0.03f, TABLE_Z - d, hw, TABLE_H, TABLE_Z + d, 0.008f) { x, y, z, nx, ny, nz -> light.at(x, y, z, nx, ny, nz, Rgb(1f, 1f, 1f)) }
         if (console == null) return
         // The lead from the console over the table's edge down to the floor and up behind the cabinet.
         val dark = Rgb(0.035f, 0.035f, 0.04f)

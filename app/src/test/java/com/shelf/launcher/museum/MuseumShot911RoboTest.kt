@@ -94,7 +94,7 @@ class MuseumShot911RoboTest {
             val f = "m${n++}"
             File(dir, "$f.v").writeBytes(ByteArray(m.corners.capacity()).also { a -> m.corners.position(0); m.corners.get(a); m.corners.position(0) })
             File(dir, "$f.i").writeBytes(java.nio.ByteBuffer.allocate(m.index.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply { asShortBuffer().put(m.index) }.array())
-            return """{"look":"${m.look}","tex":"${m.tex}","f":"$f"}"""
+            return """{"look":"${m.look}","tex":"${m.tex}","f":"$f"${m.place?.let { ",\"place\":[${it.joinToString()}]" } ?: ""}}"""
         }
         val q = { s: String -> org.json.JSONObject.quote(s) }
         val views = StringBuilder()
@@ -133,7 +133,7 @@ class MuseumShot911RoboTest {
             view("$n-walk", 1.333f) { jump(r.id); third = true; walkY = 0.8f; go(110) }
             view("$n-end", 1.778f) { jump(plan.rooms.last { it.turn == r.turn }.id); walkY = 1f; go(70) }
         }
-        File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},
+        File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},"modelV":${q(MuseumShaders.MODEL_V)},"modelF":${q(MuseumShaders.MODEL_F)},
 "fog":[${MuseumShaders.FOG_NEAR},${MuseumShaders.FOG_FAR}],"mist":[${style.fog.r},${style.fog.g},${style.fog.b}],"mirror":${if (full) style.mirror else 0f},
 "mats":{${mats.entries.joinToString { "\"${it.key}\":\"${pic(it.value)}\"" }}},"walker":[${MuseumPack.walker()[1].joinToString { mesh(it) }}],
 "rooms":[${packs.joinToString { p -> "{\"meshes\":[${p.meshes.joinToString { mesh(it) }}],\"pics\":{${p.pictures.entries.joinToString { q(it.key) + ":\"" + pic(it.value) + "\"" }}}}" }}],"views":[$views]}""")

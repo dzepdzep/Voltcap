@@ -15,7 +15,7 @@ mat('dk_green', '#5fb233', 0.14, 0.0, 1.0); mat('dk_red', '#dd5320', 0.14, 0.0, 
 mat('dk_white', '#d4d6d8', 0.14, 0.0, 1.0)
 mat('dk_wire', '#141517', 0.5)
 
-HALF = [(0, 26), (20, 27.3), (36, 30.2), (44.5, 31.6), (50.5, 28.6), (57, 19.5), (64, 8), (70.5, -7), (75.3, -26), (78.3, -50), (79.6, -72), (78.9, -90), (76, -101), (70, -107), (61.5, -105.4),
+HALF = [(0, 26), (20, 27.3), (36, 30.2), (45.5, 31.8), (53.5, 29.0), (61.5, 20.5), (68.0, 8.5), (73.2, -7), (76.9, -26), (79.0, -50), (79.9, -72), (78.9, -90), (76, -101), (70, -107), (61.5, -105.4),
         (55.5, -98), (46, -86), (38.2, -76.0), (33.8, -70.6), (27, -72.2), (15, -75.6), (0, -76.8)]
 
 
@@ -39,7 +39,7 @@ def pad(at=None, cable=True):
     def f0(cx, cy): return float(face(np.array([cx], F), np.array([cy], F))[0])
 
     def oval(x, y, cx, cy, c):
-        X, Y = turned(x, y, -14, (cx, cy)); k = (4.9, 5.9) if c else (4.1, 4.9); return (length(X / k[0], Y / k[1]) - 1) * k[0]
+        X, Y = turned(x, y, -14, (cx, cy)); k = (4.9, 5.8) if c else (3.6, 4.2); return (length(X / k[0], Y / k[1]) - 1) * k[0]
     # The wing panels: a step that runs from the shoulder past the badge and down the inner side of each grip.
     wing = {s: Flat([(s * x, y) for x, y in [(21.5, 40), (22.5, 27), (27.5, 15), (29.6, 0), (26.5, -12), (21.5, -23), (20.0, -33), (24.5, -46), (33, -54), (37, -69), (52, -88), (62, -115), (95, -115), (95, 40)]][::s], 0.3, 8, 0.6) for s in (-1, 1)}
 
@@ -63,17 +63,23 @@ def pad(at=None, cable=True):
         a = cut(a, np.maximum(length(x - CROSS[0], y - CROSS[1]) - 15.6, f0(*CROSS) - 2.0 - z), 0.8)
         for c, cx, cy, _ in KEYS: u, v, w = SEAT[cx, cy](x, y, z); a = cut(a, np.maximum(oval(u, v, 0, 0, c) - 0.7, np.abs(w) - 6), 0.5)
         for cx, cy in (BACK, START): a = cut(a, np.maximum((length((x - cx) / 6.2, (y - cy) / 5.1) - 1) * 5.1 - 0.5, f - 4 - z), 0.5)
-        m = body.middle(x, y) - 2.5; a = cut(a, np.maximum(np.abs(z - m) - 0.35, -(body(x, y, z) + 0.9)), 0.3)
+        a = a + (0 if MODE['plain'] else 0.5) * np.exp(-np.square((z - body.middle(x, y) + 2.5) / 0.62))
         for s in (-1, 1): a = cut(a, box(x, y, z, (s * 44, 32, -31), (24, 32, 26), 5.0), 1.0)
         return a
     Part('shell', shell, (-83, -111, -54), (83, 36, 10), 'dk_body', 0.55, 8200, at)
 
     R = 46.0
     Part('lens', lambda x, y, z: np.maximum(both(length(x, y, z - (4.6 - R)) - R, length(x, y) - 23.9, 0.5), -2.5 - z), (-25, -25, -4), (25, 25, 6), 'dk_lens', 0.45, 620, at)
-    Part('ring', lambda x, y, z: np.maximum(np.abs(length(x, y) - 21.6) - 0.55, np.abs(z - (4.6 - R) - np.sqrt(np.maximum(R * R - x * x - y * y, 1))) - 0.1), (-23, -23, -2), (23, 23, 6), 'dk_ring', 0.3, 160, at)
+
+    # The badge under the lens: the emblem over the wordmark; Back, Start and the maker's name raised on the shell.
+    Badge(art('p_Xbox', (0, 0, 0.335, 1)), (0, 6.5, 4), (1, 0, 0), (0, 1, 0), 24, 'print', gloss=0.96, name='emblem')
+    Badge(art('p_Xbox', (0.36, 0, 1, 1)), (0, -9.2, 4), (1, 0, 0), (0, 1, 0), 33, 'print', gloss=0.96, name='wordmark')
+    Badge(words('BACK', 'helvb', '#17181a', 1.25, 0.12), (BACK[0], BACK[1] + 7.6, 0), (1, 0, 0), (0, 1, 0), 9.5, 'raised', 0.3, body='same', name='backword')
+    Badge(words('START', 'helvb', '#17181a', 1.25, 0.12), (START[0], START[1] + 7.6, 0), (1, 0, 0), (0, 1, 0), 11.5, 'raised', 0.3, body='same', name='startword')
+    Badge(words('Microsoft', 'helvi', '#55585b', 0.96, -0.02), (0, -63, -3), (1, 0, 0), (0, 1, 0), 23, 'raised', 0.5, gloss=0.55, name='maker')
 
     for c, cx, cy, m in KEYS:
-        st = SEAT[cx, cy]; f = st.z; k = 5.4 if c else 4.5
+        st = SEAT[cx, cy]; f = st.z; k = 5.4 if c else 3.9
 
         def key(x, y, z, c=c, st=st, k=k):
             u, v, w = st(x, y, z); return both(np.maximum(oval(u, v, 0, 0, c), -6 - w), w - 2.9 + 2.0 * (u * u + v * v) / (k * k), 1.2)
@@ -98,8 +104,8 @@ def pad(at=None, cable=True):
 
         def cap(x, y, z, cx=cx, cy=cy, f=f):
             X = x - cx; Y = y - cy; q = length(X, Y); ang = np.arctan2(Y, X)
-            a = both(rod(x, y, z, (cx, cy, f + 10.6), 10.2, 8.6, 2, 2.8), length(X, Y, z - f + 5.4) - 19.8, 1.5); a = a + 0.16 * np.clip(np.cos(ang * 5), 0.94, 1) * 0
-            return union(a, cone(x, y, z, (cx, cy, f + 3.5), 7.4, 6.4, 9, 2, 0.5), 1.4)
+            a = both(rod(x, y, z, (cx, cy, f + 9.0), 10.3, 7.4, 2, 2.6), length(X, Y, z - f + 7.2) - 19.6, 1.2); a = cut(a, length(X, Y, z - f - 24.2) - 13.0, 1.2); a = a + 0.16 * np.clip(np.cos(ang * 5), 0.94, 1) * 0
+            return union(a, cone(x, y, z, (cx, cy, f + 2.6), 7.6, 6.6, 8, 2, 0.5), 1.4)
         Part('cap', cap, (cx - 12, cy - 12, f - 2), (cx + 12, cy + 12, f + 17), 'dk_rubber', 0.38, 560, at)
     for s in (-1, 1):
         def trigger(x, y, z, s=s):

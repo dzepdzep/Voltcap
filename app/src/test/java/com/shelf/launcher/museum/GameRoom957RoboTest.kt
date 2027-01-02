@@ -7,6 +7,8 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import kotlin.math.cos
+import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +35,8 @@ class GameRoom957RoboTest {
         return b
     }
 
+    private fun at(m: Mesh) = m.place?.let { ",\"place\":[${it.joinToString()}]" } ?: ""
+
     private fun write(platform: String, count: Int, style: MuseumStyle) {
         val ctx = RuntimeEnvironment.getApplication()
         val spec = com.shelf.launcher.ui.CaseCatalog.of(platform, com.shelf.launcher.ui.CaseRegion.US)!!
@@ -44,11 +48,12 @@ class GameRoom957RoboTest {
             ?: com.shelf.launcher.ui.consoleSpine(ctx, platform, games[i].title, spec.depth)
         fun front(i: Int) = GameRoomArt.front(games[i].title, covers[i % covers.size], spec.aspect, spec.plastic or (0xFF shl 24), if (spec.cardboard) 0f else 0.014f, 512)
         plan.places.indices.forEach { i -> val b = if (plan.fronts) front(i) else side(i); sheet.put(i, b) }
+        var sculpt: Sculpt? = null
         val set = TvSet.of(com.shelf.launcher.data.PlatformInfo.year(platform) ?: 2020); val tube = set.tube
-        val meshes = GameRoomMesh(plan, style, full, set, ConsoleModels.of(platform, ctx.assets)).build(sheet.atlas)
+        val meshes = ConsoleModels.of(platform, ctx.assets).let { c -> sculpt = c?.sculpt; GameRoomMesh(plan, style, full, set, c).build(sheet.atlas) }
         val logo = com.shelf.launcher.data.ConsoleArt.nameFor(platform)?.let { BitmapFactory.decodeFile("src/main/assets/console_hw/$it.webp") }
-        val pics = mutableMapOf(GameRoomMesh.SHELF to sheet.picture, GameRoomMesh.SIGN to GameRoomArt.sign(com.shelf.launcher.data.ConsoleNames.label(platform), full), GameRoomMesh.SCREEN to GameRoomArt.screen(if (count % 2 == 0) cover(2, if (tube) 1.333f else 1.777f) else null, logo, platform, 0xFF2B55C0.toInt(), tube, full))
-        val mats = MuseumPack.materials(MuseumStyle.WOOD, full) + MuseumPack.materials(style, full)
+        val pics = mutableMapOf(GameRoomMesh.SHELF to sheet.picture, GameRoomMesh.SIGN to GameRoomArt.sign(com.shelf.launcher.data.ConsoleNames.label(platform), full), GameRoomMesh.SCREEN to GameRoomArt.screen(if (count % 2 == 0) cover(2, if (tube) 1.333f else 1.777f) else null, logo, platform, 0xFF2B55C0.toInt(), tube, full)).apply { sculpt?.let { putAll(it.pictures(2048)) } }
+        val mats = MuseumPack.materials(MuseumStyle.WOOD, full) + MuseumPack.materials(style, full) + Sculpt.table(ctx.assets)
         meshes.forEach { m -> assertTrue("${m.tex} has no picture", m.tex in pics || m.tex in mats) }
         val dir = File("build/rooms957/${platform}_${count}_${style.name}").apply { mkdirs() }
         var n = 0
@@ -57,7 +62,7 @@ class GameRoom957RoboTest {
             val f = "m${n++}"; val ix = if (m.tex == GameRoomMesh.SHELF && skip.isNotEmpty()) m.index.filterIndexed { i, _ -> i / GameRoomMesh.INDEX !in skip }.toShortArray() else m.index
             File(dir, "$f.v").writeBytes(ByteArray(m.corners.capacity()).also { a -> m.corners.position(0); m.corners.get(a); m.corners.position(0) })
             File(dir, "$f.i").writeBytes(java.nio.ByteBuffer.allocate(ix.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply { asShortBuffer().put(ix) }.array())
-            return """{"look":"${m.look}","tex":"${m.tex}","f":"$f"}"""
+            return """{"look":"${m.look}","tex":"${m.tex}","f":"$f"${at(m)}}"""
         }
         val q = { s: String -> org.json.JSONObject.quote(s) }
         // (A game in the hand is its own "room" here: the same pieces moved to where it is.)
@@ -76,31 +81,36 @@ class GameRoom957RoboTest {
             room(meshes, pics, setOf(i)); room(held, mapOf("front" to front(i), "spine" to side(i), "back" to side(i)))
             view(name, 1.778f, Camera(e[0], e[1], e[2], e[3], 0f, 56f, 1.778f), id, id + 1)
         }
-        File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},
+        File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},"modelV":${q(MuseumShaders.MODEL_V)},"modelF":${q(MuseumShaders.MODEL_F)},
 "fog":[${MuseumShaders.FOG_NEAR},${MuseumShaders.FOG_FAR}],"mist":[0.02,0.02,0.03],"mirror":0.0,"mats":{${mats.entries.joinToString { "\"${it.key}\":\"${pic(it.value)}\"" }}},"walker":[],"rooms":[${rooms.joinToString()}],"views":[${views.joinToString()}]}""")
         println("ROOM $platform $count: fronts=${plan.fronts} left=${plan.left} ${meshes.sumOf { it.index.size / 3 }} triangles, ${meshes.size} draws")
     }
 
     /** Every console on a table of its own, for the eye (VOLTCAP_ROOMS=CONSOLES). */
     private fun lineUp() {
+        val assets = RuntimeEnvironment.getApplication().assets
         val all = org.json.JSONObject(File("src/main/assets/museum/consoles.json").readText()); val dir = File("build/rooms957/CONSOLES").apply { mkdirs() }
         var n = 0; val q = { s: String -> org.json.JSONObject.quote(s) }; val rooms = ArrayList<String>(); val views = ArrayList<String>()
         fun pic(b: Bitmap): String { val f = "p${n++}.png"; File(dir, f).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; return f }
         val room = Room(0, RoomKind.ENTRANCE, "", Rect(-2.35f, -2.5f, 2.35f, 2.5f), 2.75f, emptyList(), emptyList(), null)
         val light = RoomLight(room, Rgb(0.24f, 0.23f, 0.23f), Rgb(0.44f, 0.40f, 0.36f), listOf(Spot(0f, 2.6f, 1.0f, 0f, 0.4f, 0f, Rgb(1f, 0.9f, 0.78f), 2.1f, 34f, 20f)))
-        for (k in all.keys()) {
-            val c = ConsoleModel.read(all.getJSONObject(k)); val b = MeshBook()
-            Shapes.box(b.of(Look.SOLID, "plain"), -0.52f, 0.37f, -0.25f, 0.52f, 0.40f, 0.25f, 0.06f) { x, y, z, a, e, f -> light.at(x, y, z, a, e, f, Rgb(0.30f, 0.19f, 0.115f), false) }
+        // (The sculpted ones twice: as they are, and the simple one before them, seen from several sides.)
+        for ((k, now) in all.keys().asSequence().toList().flatMap { k -> if (Sculpt.of(k, assets) != null) listOf(k to true, k to false) else listOf(k to false) }) {
+            val sc = if (now) Sculpt.of(k, assets) else null; val c = ConsoleModel.read(all.getJSONObject(k), sculpt = sc); val b = MeshBook()
+            Shapes.slab(b.of(Look.SOLID, Sculpt.TABLE), -0.56f, 0.37f, -0.30f, 0.56f, 0.40f, 0.30f, 0.008f) { x, y, z, a, e, f -> light.at(x, y, z, a, e, f, Rgb(1f, 1f, 1f), true) }
             c.build(b, light, 0f, 0.40f, 0f, true)
             val ms = b.build().map { m -> val f = "m${n++}"; File(dir, "$f.v").writeBytes(ByteArray(m.corners.capacity()).also { a -> m.corners.position(0); m.corners.get(a); m.corners.position(0) })
-                File(dir, "$f.i").writeBytes(java.nio.ByteBuffer.allocate(m.index.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply { asShortBuffer().put(m.index) }.array()); """{"look":"${m.look}","tex":"${m.tex}","f":"$f"}""" }
+                File(dir, "$f.i").writeBytes(java.nio.ByteBuffer.allocate(m.index.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply { asShortBuffer().put(m.index) }.array()); """{"look":"${m.look}","tex":"${m.tex}","f":"$f"${at(m)}}""" }
             println("CONSOLE $k ${b.build().sumOf { it.index.size / 3 }} triangles")
-            val far = if (c.stand) 0.42f else 0.42f + maxOf(c.w, c.h) / 1000f * 0.9f; val cam = Camera(0.22f * far, 0.40f + c.h / 2200f + 0.50f * far, 0.85f * far, -0.25f, -0.50f, 46f, 1.5f)
-            views += """{"name":"$k","aspect":1.5,"see":[${cam.see.joinToString()}],"look":[${cam.look.joinToString()}],"eye":[${cam.x},${cam.y},${cam.z}],"rooms":[${rooms.size}],"me":null}"""
-            rooms += "{\"meshes\":[${ms.joinToString()}],\"pics\":{}}"
+            val far = if (c.stand) 0.42f else 0.42f + maxOf(c.w, c.h) / 1000f * 0.9f; val name = if (now || Sculpt.of(k, assets) == null) k else "$k-before"
+            fun view(n: String, turn: Float, up: Float, r: Float) { val cam = Camera(r * sin(turn) * cos(up), 0.40f + (sc?.h ?: (c.h / 1000f)) * 0.42f + r * sin(up), r * cos(turn) * cos(up), -turn, -up, 46f, 1.5f)
+                views += """{"name":"$n","aspect":1.5,"see":[${cam.see.joinToString()}],"look":[${cam.look.joinToString()}],"eye":[${cam.x},${cam.y},${cam.z}],"rooms":[${rooms.size}],"me":null}""" }
+            val r = sc?.let { maxOf(it.w, it.d * 0.9f, it.h * 1.15f) * 0.95f + 0.16f } ?: far; view(name, 0.25f, 0.50f, r)
+            if (sc != null) { view("$k-left", -0.75f, 0.42f, r); view("$k-right", 0.95f, 0.38f, r); view("$k-back", 2.7f, 0.5f, r); view("$k-top", 0.05f, 1.2f, r); view("$k-near", 0.1f, 0.42f, r * 0.62f) }
+            rooms += "{\"meshes\":[${ms.joinToString()}],\"pics\":{${sc?.pictures(2048)?.entries?.joinToString { q(it.key) + ":\"" + pic(it.value) + "\"" } ?: ""}}}"
         }
-        val mats = MuseumPack.materials(MuseumStyle.WOOD, true)
-        File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},
+        val mats = MuseumPack.materials(MuseumStyle.WOOD, true) + Sculpt.table(assets)
+        File(dir, "scene.json").writeText("""{"litV":${q(MuseumShaders.LIT_V)},"litF":${q(MuseumShaders.LIT_F)},"metalV":${q(MuseumShaders.METAL_V)},"metalF":${q(MuseumShaders.METAL_F)},"modelV":${q(MuseumShaders.MODEL_V)},"modelF":${q(MuseumShaders.MODEL_F)},
 "fog":[${MuseumShaders.FOG_NEAR},${MuseumShaders.FOG_FAR}],"mist":[0.05,0.055,0.07],"mirror":0.0,"mats":{${mats.entries.joinToString { "\"${it.key}\":\"${pic(it.value)}\"" }}},"walker":[],"rooms":[${rooms.joinToString()}],"views":[${views.joinToString()}]}""")
     }
 

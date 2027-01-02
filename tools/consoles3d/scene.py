@@ -131,20 +131,28 @@ def way(m, d): return m[:3, :3] @ np.array(d, float)
 
 
 # console, where, turn; controller, where, turn; camera (turn, up, farther), and the wire: from the pad, by way of (table points), into the port
+LAST = {}
 SETS = {
     'ps5': dict(console=('ps5_console', -75, 30, 26), pad=('dualsense_pad', 95, -70, -14), cam=(-4, 27, 1.0)),
     'ps3': dict(console=('ps3_console', -10, 60, 18), pad=('dualshock3_pad', 70, -150, -12), cam=(0, 30, 1.0)),
     'xbox': dict(console=('xbox_console', 20, 75, 14), pad=('duke_pad', -120, -185, -16), cam=(4, 30, 1.0), plug='duke_plug', port=(-93.6, None, 22.5), out=((0, 40, -15), (0, 1, 0)), r=2.4, mt='dk_wire', via=[(-90, -95), (-30, -120), (-28, -150), (-60, -120)]),
     'dreamcast': dict(console=('dreamcast_console', -55, 60, -16), pad=('dreamcast_pad', 95, -115, 14), cam=(-6, 27, 1.0), plug='dreamcast_plug', port=(46, None, None), out=((0, -98, -15.5), (0, -1, 0)), r=2.3, mt='dc_wire', via=[(-35, -150), (-60, -215), (40, -228)]),
     'psp': dict(console=('psp_pad', 0, 0, 0), pad=None, cam=(-20, 18, 1.0)),
-    'series_s': dict(console=('series_s_console', -60, 35, 42), pad=('series_s_pad', 85, -75, -14), cam=(-2, 26, 1.0)),
+    'xboxseries_s': dict(console=('series_s_console', -60, 35, 42), pad=('series_s_pad', 85, -75, -14), cam=(-2, 26, 1.0)),
 }
+
+
+def models():
+    """Every model's script once (they name their materials)."""
+    import importlib, sys; d = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models')
+    if d not in sys.path: sys.path.insert(0, d)
+    for f in sorted(os.listdir(d)):
+        if f.endswith('.py'): importlib.import_module(f[:-3])
 
 
 def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
     """Builds the whole picture of one system; gives back where the camera should look and how big it all is."""
-    kit.clean(); import importlib, sys
-    for m in ('ps5', 'dualsense', 'ps3', 'dualshock3', 'xbox', 'duke', 'dreamcast', 'psp', 'series_s'): importlib.import_module(m)
+    kit.clean(); models()
     s = SETS[key]; name, x, y, t = s['console']; kit.mat('stand', '#2a2b2e', 0.35, 0.02)
     c = load(folder, name, light_)
     if key == 'psp':                                                                  # a handheld stands in a small wooden rest, leaning back
@@ -154,19 +162,19 @@ def stage(folder, key, size=(1600, 1200), samples=48, light_=False, solo=None):
         # The back support: a slab that follows the back of the handheld.
         th = a; back = block('support', (-40, 0, 0), (40, 7, 58), m, 2.0); back.matrix_world = mathutils.Matrix(kit.pose((0, y1 + 2.5, 6), 0, -(90 - 66)).tolist())
     else: mc = put(c, x, y, t)
-    roots = [c]
+    roots = [c]; LAST.clear(); LAST.update(places={s['console'][0]: mc}, wire=None)
     if s['pad']:
-        name, x, y, t = s['pad']; p = load(folder, name, light_); mp = put(p, x, y, t, rest(p)); roots.append(p)
+        name, x, y, t = s['pad']; p = load(folder, name, light_); mp = put(p, x, y, t, rest(p)); roots.append(p); LAST['places'][name] = mp
         if not apart(c, p, mc, mp): print('!! console and controller touch', key)
         if s.get('plug'):
             import duke, dreamcast
             g = load(folder, s['plug'], light_); px, py, pz = s['port']
             if key == 'dreamcast': py = 8.5 * (px / 95) ** 2 + 1.0; pz = 29.5
             else: py = float(_front(c, px, pz))
-            m = mc @ kit.pose((px, py, pz)); g.matrix_world = mathutils.Matrix(m.tolist())
+            m = mc @ kit.pose((px, py, pz)); g.matrix_world = mathutils.Matrix(m.tolist()); LAST['places'][s['plug']] = m
             e0 = spot(m, (0, -36, 0)); d0 = way(m, (0, -1, 0)); o, d = s['out']; e1 = spot(mp, o); d1 = way(mp, d); r = s['r']; side = 1 if key == 'xbox' else -1
             a = e0 + d0 * 26 + np.array([0, 0, -9]); b = e1 + d1 * 30; b[2] = max(r, b[2] * 0.35); pts = [e0, e0 + d0 * 8, a]
-            pts += [np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; wire('wire', pts, r, s['mt'])
+            pts += [np.array([*q, r]) for q in s['via']] + [b, e1 + d1 * 9, e1]; LAST['wire'] = (_line(pts, 72)[0], r, s['mt']); wire('wire', pts, r, s['mt'])
     return roots, mc
 
 
@@ -196,4 +204,6 @@ if __name__ == '__main__':
         for _ in range(12):
             eye = np.array(kit.around(to, dist, float(a), float(b))); f = to - eye; f /= np.linalg.norm(f); rt = np.cross(f, [0, 0, 1.0]); rt /= np.linalg.norm(rt); upv = np.cross(rt, f); q = P - eye; z = q @ f
             k = max((np.abs(q @ rt) / z).max() / (18 / 85), (np.abs(q @ upv) / z).max() / (13.5 / 85)); dist *= k ** 0.9
+        if len(roots) > 1:                                                            # from behind the console would stand before its controller
+            for q in [roots[0], *roots[0].children_recursive]: q.hide_render = n.startswith('padback')
         kit.shoot(f'{out}{n}.png', kit.around(to, dist * 1.10 * float(m), float(a), float(b)), to); print('SHOT', key, n, '%.0f s' % (time.time() - t0), flush=True)
