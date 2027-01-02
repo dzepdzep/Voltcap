@@ -42,7 +42,8 @@ internal fun homeContentInset(): Dp = HomeInset.inset(androidx.compose.ui.platfo
 internal fun categoryTitleEdgePx(layout: com.shelf.launcher.data.HomeLayout): Float? = when (layout) {
     com.shelf.launcher.data.HomeLayout.HUB -> PartRects.rootPx[PartRects.layoutId(layout, "top")]?.left
     // (815b, D496 - KONKR x1.3: the 'All games' pill at the safe zone's 16 px, the panel and the tile frames at 20 px (2.7 dp))
-    com.shelf.launcher.data.HomeLayout.HERO_TILES -> PartRects.rootPx[contentEdgeId(layout)]?.left
+    // (948: Spotlight's Home menu: the line under its icons)
+    com.shelf.launcher.data.HomeLayout.HERO_TILES, com.shelf.launcher.data.HomeLayout.SPOT -> PartRects.rootPx[contentEdgeId(layout)]?.left
     else -> null
 }
 

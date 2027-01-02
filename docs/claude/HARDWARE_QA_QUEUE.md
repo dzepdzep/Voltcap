@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-136 Update 948, even shelves and soft line ends (Thor, Flip 2; LEVEL 1, QA app) - OPEN
+1. Rental shop in All (several consoles): boxes on a shelf at one height, no gap or jump while Right is held to the last box and back; L2 / R2 keeps shelves and sign still. Frame times of Right held beside qa-939's, same battery level.
+2. A long name in Voltcap row, Resume's achievements card and a game popup: soft at its right end, still slides whole; no dark box round the letters on a light theme.
+3. Library: the story rolls slowly, the panel above and under it stands still from game to game.
+4. Spotlight (Home menu look): the category's name starts under the profile picture, for a short and a long category.
+5. Thor, second screen with Cube, Bubbles and Orbit: the four covers one size; a tap on one goes to it.
+6. Only where Spotify is connected already: the full player shows cover, bar, play keys, volume and both lower buttons without scrolling.
+7. Pocket camera, a game with a long achievement text: open it, Down reads to its end and then goes on, ten times in a row, fast and slow (D1036: once it stood still in a cloud test).
+
 ### HW-135 Update 947, shorter Settings and the Cinema category screen (Thor, Flip 2; LEVEL 1, QA app) - OPEN
 1. Settings opens with the normal (short) view: count the sections in the list (11; 12 with a second screen) and take one picture of each section's first page.
 2. Controller only: Theme › Screensaver, Library › Covers & details, Library › Emulators & BIOS, Sync › Backup. Each opens with one press, B goes back to the same row, a second B to the list, the light never lost. The same by touch with the ‹ row.

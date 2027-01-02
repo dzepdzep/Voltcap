@@ -46,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shelf.launcher.ui.sceneFadeEdges
 import coil.compose.AsyncImage
 import com.shelf.launcher.spotify.SpPlaybackState
 import com.shelf.launcher.spotify.SpotifyRepository
@@ -189,13 +190,17 @@ internal fun SpotifyFullPlayer(
             )
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.82f)))))
+        // 948 (D1035): the cover takes the height the controls leave, so volume and the lower buttons aren't pushed off the screen.
+        val scroll = rememberScrollState()
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val art = spotifyArtDp(maxHeight.value).dp
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp),
+            Modifier.fillMaxSize().sceneFadeEdges(scroll).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(Modifier.size(200.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(art).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
                 // (838: a song without a cover - a file of your own - was an empty square.)
-                androidx.compose.material3.Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.55f), modifier = Modifier.size(80.dp))
+                androidx.compose.material3.Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.55f), modifier = Modifier.size(art * 0.4f))
                 AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
             Spacer(Modifier.height(12.dp))
@@ -245,8 +250,15 @@ internal fun SpotifyFullPlayer(
                 PercentSlider("Album art blur", blurPercent, onBlurChange)
             }
         }
+        }
     } }
 }
+
+/** The full player's cover side (dp) for a player [height] dp tall: what its name, bar and buttons leave, never tiny or huge (948). */
+internal fun spotifyArtDp(height: Float): Float = (height - SPOTIFY_CONTROLS_DP).coerceIn(112f, 200f)
+
+/** Room for everything under the cover with a one-line name (dp). */
+internal const val SPOTIFY_CONTROLS_DP = 318f
 
 /** Opens [uri] in the Spotify app; shared by the screen's inline help. */
 internal fun openInSpotify(context: Context, repo: SpotifyRepository, uri: String) { repo.openInSpotifyApp(context, uri) }

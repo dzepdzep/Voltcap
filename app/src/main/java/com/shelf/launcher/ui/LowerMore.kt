@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.shelf.launcher.data.CardArtType
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.GameMetadata
@@ -241,6 +242,9 @@ internal fun LowerAlikeRow(c: StyleCtx, look: LowerLook, modifier: Modifier) = B
     }
 }
 
+/** 948 (pure, dp): the width of a card's cover (0.72 of its height) in a room [w] x [h]. */
+internal fun lowerPickWidth(w: Float, h: Float): Float = minOf(w, h * 0.72f).coerceAtLeast(0f)
+
 /** A card of another game to go to: its cover, why it is here and its name. */
 @Composable
 internal fun LowerPick(c: StyleCtx, i: Int, look: LowerLook, id: String, why: String, modifier: Modifier, onClick: () -> Unit) {
@@ -256,12 +260,18 @@ internal fun LowerPick(c: StyleCtx, i: Int, look: LowerLook, id: String, why: St
         LowerText(why, look.accent, 12.5f, look, bold = true)
         Spacer(Modifier.height(4.dp))
         val url = c.cover(g) ?: c.wide(g)
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            if (url != null) LowerImage(url, look, Modifier.fillMaxSize(), crop = false)
+        // (948, owner: no games of different sizes in a row - the four covers all stand in one shape, as the tiles and walls here; "Whole covers" keeps each its own)
+        val whole = com.shelf.launcher.data.Features.wholeCovers.state.value
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            val w = lowerPickWidth(maxWidth.value, maxHeight.value).dp
+            val place = if (whole) Modifier.fillMaxSize() else Modifier.width(w).height(w / 0.72f).clip(RoundedCornerShape(look.mediaCorner.coerceIn(0.dp, 8.dp)))
+            if (url != null) LowerImage(url, look, place, crop = !whole)
             else LowerInside(c, g, Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(4.dp))
-        LowerText(gameDisplayName(g.name), look.ink, 12.5f, look, lines = 2, bold = true, center = true)
+        // (two lines' room for every name: a long one pushed its own cover up)
+        val nameH = reservedLinesHeight(12.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, style = look.type(), lines = 2)
+        Box(Modifier.fillMaxWidth().height(nameH), contentAlignment = Alignment.Center) { LowerText(gameDisplayName(g.name), look.ink, 12.5f, look, lines = 2, bold = true, center = true) }
     }
 }
 

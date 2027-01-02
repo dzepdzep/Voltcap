@@ -369,10 +369,9 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             val summary = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }
             // (830: its room, the bar's and the name's second line are kept - the cover grew and shrank with every game)
             if (!compact) SteadyPart(summary != null, keep = c.anyStories) {
-                FullText(
-                    summary.orEmpty(), modifier = Modifier.padding(top = 8.dp), color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, lineHeight = 15.sp,
-                    maxLines = if (roomy) 3 else 2
-                )
+                // (948: a story longer than its two or three lines slid past as one - now its lines stand and roll up slowly, as in the other layouts.)
+                val storyH = with(androidx.compose.ui.platform.LocalDensity.current) { (15.sp * (if (roomy) 3 else 2)).toDp() }
+                RollingStory(summary.orEmpty(), Color.White.copy(alpha = 0.72f), 11.sp, 15.sp, storyH, Modifier.padding(top = 8.dp).fillMaxWidth())
             }
         }
     }

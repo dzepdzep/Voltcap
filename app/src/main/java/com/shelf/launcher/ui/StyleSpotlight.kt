@@ -606,7 +606,8 @@ private fun SpotHomeMenu(c: StyleCtx, modifier: Modifier) {
     BoxWithConstraints(modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
         val compact = maxHeight < 380.dp
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.SPOT, "tabs"), "Icons, profile & clock")) {
+            // (948: where the category's name starts, too - it stood left of everything else here.)
+            Box(Modifier.contentEdge(com.shelf.launcher.data.HomeLayout.SPOT).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.SPOT, "tabs"), "Icons, profile & clock")) {
                 SpotMenuTop(c, icons, compact, ownStatus = !Features.spotStatusBar.state.value)
             }
             // (Update 232, #10: with the tiles on top they sit a little higher, right under the line — 24 dp + their own

@@ -414,6 +414,19 @@ private fun Modifier.tallerThanItsPlace(pad: androidx.compose.ui.unit.Dp): Modif
     layout(p.width, (p.height - 2 * px).coerceAtLeast(0)) { p.place(0, -px) }
 }
 
+/** 948 (pure): how far a sliding line [width] px wide fades out at its end: [most] px, never more than an eighth of a short one. */
+internal fun slideEndPx(width: Float, most: Float): Float = minOf(most, width / 8f).coerceAtLeast(0f)
+
+/** 948: a line too long for its place runs out softly at its end - it stopped hard in the middle of a letter ("Quick on the d"). */
+internal fun Modifier.slideEnd(): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val end = slideEndPx(size.width, 16.dp.toPx())
+        if (end > 0f) drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = size.width - end, endX = size.width),
+            androidx.compose.ui.geometry.Offset(size.width - end, 0f), androidx.compose.ui.geometry.Size(end, size.height), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+    }
+
 /** 875: a resting slide: its line whole, seen as far as its place goes (a Text cut by its own overflow clips the tops as well). */
 private fun Modifier.restingSlide(): Modifier = clipToBounds().layout { m, c ->
     val p = m.measure(c.copy(maxWidth = Constraints.Infinity))
@@ -450,7 +463,7 @@ private fun FullTextMarquee(
         // (RP Classic QA: a slide never stops, so a home screen with long names redrew forever. It rests with the home
         // screen — 30 s without input, HomeIdle.calm — and starts again with the first press.)
         // (Update 477: marked as sliding for the QA gate — QaClip.Slides — whether it moves now or rests.)
-        modifier = modifier.tallerThanItsPlace(pad)
+        modifier = modifier.tallerThanItsPlace(pad).slideEnd()
             .then(if (calmHere()) Modifier.restingSlide() else steadyRoom().basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, repeatDelayMillis = 1500, velocity = 28.dp))
             .padding(vertical = pad)
             .semantics { this[QaClip.Slides] = true }

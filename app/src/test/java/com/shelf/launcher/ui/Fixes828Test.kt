@@ -22,11 +22,21 @@ class Fixes828Test {
     }
 
     @Test fun rentalShopLeavesNoBareWall() { // D568
-        assertEquals("a few cases stand in the middle", 1.5f, shopCamera(col = 0, last = 3, half = 4.4f), 0.001f)
-        assertEquals("and stay put while you move", 1.5f, shopCamera(col = 3, last = 3, half = 4.4f), 0.001f)
-        assertEquals("the first ones at the left edge", 4.4f, shopCamera(col = 0, last = 20, half = 4.4f), 0.001f)
-        assertEquals("the last ones at the right edge", 15.6f, shopCamera(col = 20, last = 20, half = 4.4f), 0.001f)
-        assertEquals("following in between", 9f, shopCamera(col = 9, last = 20, half = 4.4f), 0.001f)
+        // (948: the same wall, in columns of their own width: ten columns wide, a tenth of one left free at its ends)
+        fun cam(col: Int, last: Int): Float { val w = FloatArray(last + 1) { 1f }; return shopCamera(shopCenters(w, 0f), w, col, 10f, 0.1f) - 0.5f }
+        assertEquals("a few cases stand in the middle", 1.5f, cam(0, 3), 0.001f)
+        assertEquals("and stay put while you move", 1.5f, cam(3, 3), 0.001f)
+        assertEquals("the first ones at the left edge", 4.4f, cam(0, 20), 0.001f)
+        assertEquals("the last ones at the right edge", 15.6f, cam(20, 20), 0.001f)
+        assertEquals("following in between", 9f, cam(9, 20), 0.001f)
+    }
+
+    /** 948 (owner: no games of different sizes in a row): a wide box gets a wider place; the boxes stand side by side with the same gap. */
+    @Test fun rentalShopColumnsAreAsWideAsTheirCases() {
+        val w = floatArrayOf(72f, 115f, 100f, 72f); val at = shopCenters(w, 9f)
+        for (i in 1 until w.size) assertEquals("gap before $i", 9f, (at[i] - w[i] / 2f) - (at[i - 1] + w[i - 1] / 2f), 0.01f)
+        for (a in listOf(0.7f, 1f, 1.4f)) assertTrue("a box of $a stands at ${minOf(1f, SHOP_WIDEST / a)} of the shelf", minOf(1f, SHOP_WIDEST / a) >= 0.8f)
+        for (c in w.indices) { val m = shopCamera(at, w, c, 200f, 5f); assertTrue(m >= at[0] - 36f - 5f + 100f - 0.01f && m <= at[3] + 36f + 5f - 100f + 0.01f) }
     }
 
     @Test fun arcticRailShowsOnlyWholeEntries() { // D569
@@ -86,5 +96,28 @@ class Fixes828Test {
         assertFalse(src("FrontendImportCard.kt").contains("SettingsHeading("))
         assertFalse(src("SettingsExtras.kt").contains("SettingsHeading(\"Your screenshots\")"))
         assertTrue("the layout's own clock is the one clock", src("StyleCustom.kt").contains("if (\"{time}\" in raw) OwnClock.Mark()"))
+    }
+
+    /** 948: a line that slides runs out softly at its end, and both slides use it. */
+    @Test fun aSlidingLineEndsSoftly() {
+        assertEquals(16f, slideEndPx(400f, 16f), 0.001f)
+        assertEquals("a short place keeps its words", 5f, slideEndPx(40f, 16f), 0.001f)
+        assertEquals(0f, slideEndPx(0f, 16f), 0.001f)
+        fun src(n: String) = (java.io.File("src/main/java/com/shelf/launcher/ui/$n").takeIf { it.exists() } ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/$n")).readText()
+        assertTrue(src("FitText.kt").contains(".tallerThanItsPlace(pad).slideEnd()") && src("ScrollingName.kt").contains(".slideEnd().then(steadyRoom()).basicMarquee("))
+    }
+
+    /** 948: the second screen's four cards have covers of one size, whatever the covers' own shapes. */
+    @Test fun theCardsCoversAreOneSize() {
+        assertEquals(100f, lowerPickWidth(100f, 200f), 0.001f)
+        assertEquals(72f, lowerPickWidth(100f, 100f), 0.001f)
+    }
+
+    /** 948 (D1035): the full Spotify player's cover leaves room for volume and the lower buttons on a 4:3 screen, and is never tiny or huge. */
+    @Test fun theFullPlayersCoverLeavesRoomForItsButtons() {
+        val art = com.shelf.launcher.ui.spotify.spotifyArtDp(480f)
+        assertTrue(art + com.shelf.launcher.ui.spotify.SPOTIFY_CONTROLS_DP <= 480f)
+        assertEquals(200f, com.shelf.launcher.ui.spotify.spotifyArtDp(900f), 0.01f)
+        assertEquals(112f, com.shelf.launcher.ui.spotify.spotifyArtDp(300f), 0.01f)
     }
 }

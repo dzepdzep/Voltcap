@@ -14008,6 +14008,68 @@
     "app/build/settings827/960x1500_x1.0 (CLOUD RENDER)"
    ],
    "fix": "Small sections are rows on the page they belong to, each page keeps the used choices, one sentence each; the rest under 'More on this page' and the search (SettingsLevel900RoboTest)."
+  },
+  {
+   "id": "D1032",
+   "title": "Rental shop: boxes of different sizes on one shelf, a wide box half as high as its neighbours",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 948), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/flip2_shop_std_bare.png (CLOUD RENDER)"
+   ],
+   "fix": "Each column is as wide as its widest box at the shelf's height; the wall still ends at its first and last box (Fixes828Test)."
+  },
+  {
+   "id": "D1033",
+   "title": "A line too long for its place stops hard in the middle of a letter before it slides (Resume's next achievements on a 4:3 screen)",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 948), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/presets848/nova_res_std_bare.png (CLOUD RENDER)"
+   ],
+   "fix": "Every sliding line runs out softly at its end; Library's story stands on its lines and rolls up slowly (Fixes828Test)."
+  },
+  {
+   "id": "D1034",
+   "title": "Second screen, 'Or play something else': four covers of four sizes at four heights; Spotlight: the category's name left of everything else",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 948), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": [
+    "app/build/companion838/CUBE_thor_x10.png",
+    "app/build/presets848/flip2_l_spot_bare.png (CLOUD RENDER)"
+   ],
+   "fix": "The four covers have one size ('Whole covers' keeps their own shapes); the name starts where the line under the icons does."
+  },
+  {
+   "id": "D1035",
+   "title": "The full Spotify player's fixed 200 dp cover pushed volume and the lower buttons off short screens",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 948), not on hardware yet",
+   "found": "2 Jan 2027 cloud render",
+   "evidence": "CLOUD RENDER: Dialogs844 SpotifyFullPlayer at 640x480 and 698x393 - the lower buttons cut / the volume row out of sight",
+   "fix": "948: the cover takes the height the controls leave (spotifyArtDp, 112-200 dp) and the page fades softly where it scrolls; test theFullPlayersCoverLeavesRoomForItsButtons"
+  },
+  {
+   "id": "D1036",
+   "title": "A very long opened achievement (Pocket camera's list) stayed where it was for 14 presses of Down",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open - seen once, not reproduced",
+   "found": "2 Jan 2027, 947's full check on GitHub (ubuntu-latest only; the same code passed on ubuntu-24.04)",
+   "evidence": "LongAch909RoboTest CAMERA: 'tall=true, 15 presses, end seen=false, now 2'. Here 2,300 of 2,300 repeats of the same case pass (with and without load, with and without animations).",
+   "fix": "None yet: the cause is not known. Ruled out: animations off; the list forgetting its lit row (the light then moves on instead of staying). The test now prints where the list stood after each press and also runs without animations."
   }
  ]
 }

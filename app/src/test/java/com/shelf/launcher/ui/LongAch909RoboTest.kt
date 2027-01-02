@@ -83,7 +83,15 @@ class LongAch909RoboTest(private val what: String) {
 
     private fun node() = compose.onAllNodes(SemanticsMatcher("focused") { it.config.getOrNull(SemanticsProperties.Focused) == true }).fetchSemanticsNodes(atLeastOneRootRequired = false).last()
 
-    @Test fun aLongOneIsReadToItsEnd() {
+    @Test fun aLongOneIsReadToItsEnd() = reads()
+
+    /** 948: with Android's animations off the list goes at once instead of gliding - and must stay where it was read to. */
+    @Test fun withoutAnimationsToo() {
+        android.provider.Settings.Global.putFloat(org.robolectric.RuntimeEnvironment.getApplication().contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        reads()
+    }
+
+    private fun reads() {
         compose.mainClock.autoAdvance = false
         val l = list()
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { GameWindow(HomeLayout.valueOf(what), game, LauncherUiState().copy(raAchievementDetails = mapOf(game.stableKey to l)), emptyMap(),
@@ -105,10 +113,11 @@ class LongAch909RoboTest(private val what: String) {
         fun endShown() = node().let { it.boundsInRoot.bottom >= it.positionInRoot.y + it.size.height - 2f }
         println("long $what: row ${node().size.height}, seen ${node().boundsInRoot}")
         val tall = !endShown() || !startShown()
-        var end = endShown(); var presses = 0
-        while (at().first == 2 && presses++ < 14) { end = end || endShown(); key(KeyEvent.KEYCODE_DPAD_DOWN); frames(30) }
+        val walked = ArrayList<Float>(); var end = endShown(); var presses = 0
+        while (at().first == 2 && presses++ < 14) { end = end || endShown(); key(KeyEvent.KEYCODE_DPAD_DOWN); frames(30); walked += node().positionInRoot.y }
+        println("long $what: $walked")
         println("long $what: tall=$tall, $presses presses, end seen=$end, now ${at().first}")
-        assertTrue("$what: the end was never on screen", end)
+        assertTrue("$what: the end was never on screen, $walked", end) // (D1036: where the list stood after each press)
         assertTrue("$what: then on to the next one, not ${at().first}", at().first == 3)
         key(KeyEvent.KEYCODE_DPAD_UP); frames(40)
         assertTrue("$what: back on the long one", at().first == 2)

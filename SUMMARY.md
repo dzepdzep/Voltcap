@@ -1,3 +1,14 @@
+# Update 948 - even shelves, soft line ends (2 Jan 2027)
+Owner: "Keep improving overall." Every home drawn again on a 4:3 screen and at the Flip 2's and Thor's size, and every page of the second screen.
+- **Rental shop (D1032):** the boxes on a shelf stand at one height (a very wide one a little lower); a wide box gets a wider place. They were fitted into places of one width, so a wide box was half as high as its neighbours.
+- **Long lines (D1033):** a name or line that slides because it is too long runs out softly at its end, in the whole app; it stopped hard in the middle of a letter.
+- **Library:** the story stands on two or three lines and rolls up slowly, as in the other homes; it slid past on one line.
+- **Spotlight (D1034):** the category's name starts where the rest of the screen starts.
+- **Second screen (D1034):** the covers under "Or play something else" have one size.
+- **Full Spotify player (D1035):** its cover takes the height the controls leave, so volume and the lower buttons stay on a small screen.
+- **Open (D1036):** in 947's full check one of GitHub's two machines saw a very long achievement in Pocket camera's list stand still for 14 presses; the other machine and 2,300 repeats here did not. Cause unknown; the test now says where the list stood.
+- **Files:** `ui/spotify/SpotifyPlayer`, `ui/`: StyleRentalShop, FitText, ScrollingName, StyleLibrary, StyleSpotlight, HomeInset, LowerMore. Tests: Fixes828Test, LongAch909. Checked: CLOUD RENDER only. **NOT TESTED:** on hardware (HW-136).
+
 # Update 947 - Settings: shorter, simpler, nothing twice (2 Jan 2027)
 Owner: "I still think settings are overpopulated with outdated stuff plus complicated a lot." All 60 pages drawn and gone through one by one.
 - **Fewer places:** the list has 11 sections instead of 16. Screensaver is a row on Theme, "Covers & details" (was Metadata) and "Emulators & BIOS" are rows on Library, Backup is a row on Sync. B goes back to the row it came from. "Screens" stands in the list only with a second screen.

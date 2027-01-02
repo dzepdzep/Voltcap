@@ -218,9 +218,25 @@ internal fun RentalShopBackdrop(modifier: Modifier) {
     }
 }
 
-/** 828 (D568, pure): the column in the middle of the view: [col] is the one you're on, [last] the last column, [half] the columns each side. */
-internal fun shopCamera(col: Int, last: Int, half: Float): Float =
-    if (last <= half * 2f) last / 2f else col.toFloat().coerceIn(half, last - half)
+/** 948 (pure): the middle of every column, [widths] standing side by side with [gap] between them. */
+internal fun shopCenters(widths: FloatArray, gap: Float): FloatArray {
+    var x = 0f
+    return FloatArray(widths.size) { i -> val at = x + widths[i] / 2f; x += widths[i] + gap; at }
+}
+
+/**
+ * 828 (D568), 948 (columns of their own width), pure: what stands in the middle of a [view] wide wall with column [col] picked: that column, but never
+ * bare wall before the first or after the last one ([margin] stays), and the middle of a section that fits whole.
+ */
+internal fun shopCamera(centers: FloatArray, widths: FloatArray, col: Int, view: Float, margin: Float): Float {
+    if (centers.isEmpty()) return 0f
+    val left = centers.first() - widths.first() / 2f - margin
+    val right = centers.last() + widths.last() / 2f + margin
+    return if (right - left <= view) (left + right) / 2f else centers[col.coerceIn(0, centers.size - 1)].coerceIn(left + view / 2f, right - view / 2f)
+}
+
+/** 948 (owner: no games of different sizes in a row): how wide a case may stand against its shelf's height; only wider boxes stand a little lower. */
+internal const val SHOP_WIDEST = 1.15f
 
 @Composable
 internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
@@ -283,13 +299,19 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val n = c.games.size
         val focus = c.focus.coerceIn(0, (n - 1).coerceAtLeast(0))
         val col = focus / rows
+        // 948: every column as wide as its widest case at the shelf's height. With one width for all, a wide box stood half as high as its neighbours.
+        val widths = remember(c.games, rows, caseH, asCases, caseW, Features.coverTemplates.state.value, Features.ownCaseFit.state.value) {
+            FloatArray(if (n == 0) 0 else (n - 1) / rows + 1) { cc ->
+                if (!asCases) caseW else (0 until rows).maxOf { r -> c.games.getOrNull(cc * rows + r)?.let { caseH * case3dAspect(it, false).coerceAtMost(SHOP_WIDEST) } ?: 0f }
+            }
+        }
+        val centers = remember(widths) { shopCenters(widths, caseW * 0.12f) }
         // The camera keeps the wall's first cases at the left edge (no bare wall before them), then follows the case you're on.
         // (828, D568: and the last ones at the right edge; a section with fewer cases than the wall holds stands in its middle, still.)
-        val halfVisible = ((wPx / colW) / 2f - 0.6f).coerceAtLeast(0f)
-        val camTarget = shopCamera(col, if (n == 0) 0 else (n - 1) / rows, halfVisible)
+        val camTarget = shopCamera(centers, widths, col, wPx, colW * 0.1f)
         val cam = remember(CategorySlide.changes) { Animatable(camTarget) } // (874, D828: a new section stands at its game from its first frame)
         LaunchedEffect(camTarget) {
-            if (reduced || CategorySlide.justChanged() || abs(cam.value - camTarget) > 8f) cam.snapTo(camTarget)
+            if (reduced || CategorySlide.justChanged() || abs(cam.value - camTarget) > wPx) cam.snapTo(camTarget)
             else cam.glideOn(camTarget, glideSpring(dampingRatio = 0.9f, stiffness = 180f))
         }
         // The section's sign, hanging over the shelves.
@@ -369,10 +391,14 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                 EmptyShelfLine(Modifier.align(Alignment.Center))
             } else Box(Modifier.fillMaxSize().graphicsLayer { val v = walk(); translationX = v * 64.dp.toPx(); alpha = 1f - abs(v) * 0.75f }) {
                 // (842, D716: the column the wall has reached, not where it is on every frame - every case was made again ~40 times a step.)
-                val camCol by remember(cam) { androidx.compose.runtime.derivedStateOf { cam.value.toInt() } }
-                val half = (wPx / colW / 2f).toInt() + 2
+                val seen by remember(cam, centers, wPx) { androidx.compose.runtime.derivedStateOf {
+                    val from = cam.value - wPx / 2f - colW * 1.5f; val to = cam.value + wPx / 2f + colW * 1.5f
+                    val a = centers.binarySearch(from).let { if (it < 0) -it - 1 else it }
+                    val b = centers.binarySearch(to).let { if (it < 0) -it - 2 else it }
+                    a..b
+                } }
                 // (826, D563: by column - as the wall slid a column on, every case on it was made again.)
-                for (cc in (camCol - half).coerceAtLeast(0)..(camCol + half)) key(cc) {
+                for (cc in seen) key(cc) {
                     for (r in 0 until rows) {
                         val i = cc * rows + r
                         if (i >= n) break
@@ -383,13 +409,13 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                             val lifted by remember { androidx.compose.runtime.derivedStateOf { lift > 0.01f } }
                             // Each case at its own real shape, standing on the board (a wide box is lower, never wider than its slot).
                             val a = if (asCases) case3dAspect(g, false) else caseW / caseH
-                            val bh = minOf(caseH, colW * 0.92f / a)
+                            val bh = if (asCases) minOf(caseH, caseH * SHOP_WIDEST / a) else caseH
                             val bw = bh * a
                             // (Update 346: picked up — its shadow left on the board as it comes forward.)
                             if (lifted) Box(
                                 Modifier.size(with(density) { (bw * 1.15f).toDp() }, with(density) { (rowH * 0.08f).toDp() }).zIndex(2f)
                                     .graphicsLayer {
-                                        translationX = wPx / 2f + (cc - cam.value) * colW - bw * 0.575f
+                                        translationX = wPx / 2f + centers[cc] - cam.value - bw * 0.575f
                                         translationY = topY + rowH * (r + 1) - rowH * 0.06f - rowH * 0.05f
                                         alpha = lift
                                     }
@@ -398,7 +424,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                             Box(
                                 Modifier.size(with(density) { bw.toDp() }, with(density) { bh.toDp() }).zIndex(if (isOn) 3f else 1f)
                                     .graphicsLayer {
-                                        val x = wPx / 2f + (cc - cam.value) * colW - bw / 2f
+                                        val x = wPx / 2f + centers[cc] - cam.value - bw / 2f
                                         translationX = x
                                         translationY = topY + rowH * (r + 1) - rowH * 0.06f - bh - lift * liftK * caseH * 0.13f
                                         val s = 1f + 0.15f * lift * liftK
@@ -407,7 +433,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                                         rotationX = -8f * lift
                                         cameraDistance = 10f * density.density
                                         // The far ends of the wall go dimmer.
-                                        val d = abs((cc - cam.value) * colW) / (wPx / 2f)
+                                        val d = abs(centers[cc] - cam.value) / (wPx / 2f)
                                         alpha = (1.25f - d * 0.5f).coerceIn(0.35f, 1f)
                                         // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
                                         flatTextFor3d()
@@ -424,7 +450,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                             if (isOn) Text(
                                 if (c.lastPlayed(g) == null) "NEW!" else if (g.stableKey in c.state.favorites) "★ FAVE" else "PLAYED", color = Color(0xFF1C1C1C), fontSize = 10.sp, fontWeight = FontWeight.Black,
                                 modifier = Modifier.zIndex(4f).graphicsLayer {
-                                    translationX = wPx / 2f + (cc - cam.value) * colW - 22.dp.toPx()
+                                    translationX = wPx / 2f + centers[cc] - cam.value - 22.dp.toPx()
                                     translationY = topY + rowH * (r + 1) - rowH * 0.04f
                                     alpha = lift
                                 }.background(sc.neon2).padding(horizontal = 6.dp, vertical = 1.dp)
