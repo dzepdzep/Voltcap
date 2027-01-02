@@ -500,7 +500,7 @@ internal object ThemeShaders {
         ThemeMotif.SPIRIT_FOREST -> setOf("uAcc", "uBg", "uDensity", "uLod", "uRes", "uSec", "uTime")
         ThemeMotif.FESTIVAL -> setOf("uAcc", "uBg", "uDensity", "uRes", "uSec", "uTime")
         ThemeMotif.AURA_CLASH -> setOf("uAcc", "uBg", "uLod", "uRes", "uSec", "uTime")
-        ThemeMotif.TWIN_SPIRAL -> setOf("uAcc", "uBg", "uDensity", "uLod", "uRes", "uSec", "uTime")
+        ThemeMotif.TWIN_SPIRAL -> setOf("uAcc", "uBg", "uRes", "uSec", "uSurf", "uTime")
         ThemeMotif.AURA_BEAT -> setOf("uAcc", "uBeatAge", "uBg", "uCoverSize", "uEqA", "uEqB", "uHasArt", "uIntensity", "uLod", "uMid", "uMidT", "uPlaying", "uRes", "uSec", "uTime", "uWaveH", "uWaveX", "uWaveY")
         ThemeMotif.MOUNTAINS -> setOf("uAcc", "uBass", "uBeatAge", "uBg", "uEqA", "uEqB", "uIntensity", "uLod", "uPlaying", "uRes", "uSec", "uTime", "uWaveH", "uWaveX", "uWaveY")
         ThemeMotif.SPECIMEN_BEAT -> setOf("uAcc", "uBass", "uBeatAge", "uBg", "uCoverSize", "uEqA", "uEqB", "uHasArt", "uHighT", "uIntensity", "uPlaying", "uRes", "uSec", "uTime", "uWaveH", "uWaveX", "uWaveY")
@@ -12958,81 +12958,77 @@ half4 main(float2 fc) {
 """
 
     private const val TWIN_SPIRAL = """
-// Twin spiral: two energies, one warm and one cool, pour into each other in one great slow whirl.
-// Painted streaks run along the arms, a bright seam glows where the two meet, sparks are carried
-// inwards, and in the middle they become one light.
+// Twin spiral (944): a cartoon whirl. Flat bands with wavy edges (night, deep blue, sky, the second colour) turn into the
+// middle; two streams of fire in the accent curl in from outside. Our own shapes: no card's art, creature or symbol.
 
-const float TS_TWIST = 2.7;
+const float TURN = 5.2;   // how tight the bands lie: one turn is about 3.3 times the radius
 
-half4 main(float2 fc) {
-    float2 uv = fc / uRes.y;
-    float asp = uRes.x / uRes.y;
+// 1 inside a..b (a share of one turn, wrapping), soft by e
+float band(float p, float a, float b, float e) {
+    float m = (a + b) * 0.5;
+    float d = abs(fract(p - m + 0.5) - 0.5);
+    return 1.0 - smoothstep((b - a) * 0.5 - e, (b - a) * 0.5 + e, d);
+}
+
+// one stream of fire: how far inside it (below 0: outside), in shares of its own width
+float flame(float th, float r, float l, float t, float side) {
+    float a = th + 1.45 * l - t * 0.13 - side * 3.1415927 + 0.14 * sin(5.0 * l + t * 0.7 + side * 2.0);
+    a = a - TAU * floor((a + 3.1415927) / TAU);
+    // (thin where it begins, broad outside)
+    float grow = smoothstep(0.24, 0.66, r);
+    float w = 0.03 + 0.42 * grow;
+    // (licks: slow at their root, quick at their tip, all leaning the way it flows)
+    float s1 = l * 4.2 + t * 0.20 + side * 0.37 - a * 0.9;
+    float s2 = l * 6.4 + t * 0.27 + side * 0.61 + a * 1.1;
+    float k1 = fract(s1); k1 = k1 * k1 * (1.0 - smoothstep(0.90, 1.0, k1));
+    float k2 = fract(s2); k2 = k2 * k2 * k2 * (1.0 - smoothstep(0.92, 1.0, k2));
+    float half1 = a > 0.0 ? 0.42 + 1.05 * k1 : 0.40 + 0.95 * k2;
+    return (w * half1 - abs(a)) / w * step(0.235, r) - step(r, 0.235);
+}
+
+half4 main(float2 xy) {
     float t = uTime;
-    float3 A = uAcc.rgb;
-    float3 S = uSec.rgb;
-    float3 BG = uBg.rgb;
-    float2 c = float2(asp * 0.5 + 0.02 * sin(t * 0.13), 0.47 + 0.015 * cos(t * 0.17));
-    float2 p = uv - c;
-    p.y *= 1.12;
-    float r = length(p) + 1e-4;
-    float lr = log(r);
-    float w = TAU / 24.0; // (a whole number of turns in the clock's hour)
+    float2 p = (xy - uRes * float2(0.5, 0.48)) / uRes.y;
+    float r = length(p) + 0.0008;
+    float th = atan(p.y, p.x);
+    float l = log(r);
+    float3 A = uAcc.rgb; float3 S = uSec.rgb; float3 BG = uBg.rgb;
+    float3 deep = uSurf.rgb * float3(1.5, 1.7, 2.25);
+    float3 sky = mix(deep, S, 0.52) * float3(0.45, 1.05, 1.25);
 
-    // The whirl's own angle: the same all along an arm.
-    float ph = atan(p.y, p.x) + TS_TWIST * lr + t * w;
-    // Slow unevenness, so the arms look painted and not turned on a lathe.
-    float2 ring = float2(cos(ph), sin(ph));
-    float wob = fbm3(ring * 1.3 + float2(lr * 1.6 + t * 0.07, 3.0 - lr)) - 0.5;
-    ph += wob * 1.5;
-    ring = float2(cos(ph), sin(ph));
+    // the bands: wavy along their length, calmer towards the middle
+    float wave = (0.50 * sin(13.0 * th + 4.0 * l - t * 0.50 + 0.9 * sin(3.0 * th + t * 0.21)) + 0.34 * sin(8.0 * th - 5.0 * l + t * 0.34))
+        * (0.030 + 0.042 * smoothstep(0.03, 0.5, r));
+    float ph = (th + TURN * l + t * 0.42) / TAU + wave;
+    float px = TURN / TAU / (r * uRes.y);
+    float e = clamp(px * 1.1, 0.002, 0.2);
+    float3 col = BG * 0.55;
+    // (each band is brushed darker to one side, as with an airbrush)
+    float q = fract(ph);
+    col = mix(col, deep * (0.45 + 0.55 * smoothstep(0.22, 0.42, q)), band(ph, 0.24, 0.92, e));
+    col = mix(col, sky * (0.72 + 0.28 * smoothstep(0.50, 0.60, q)), band(ph, 0.50, 0.66, e));
+    col = mix(col, BG * 0.55, band(ph, 0.755, 0.80, max(e, 0.022)) * 0.75);
+    col = mix(col, S, band(ph, 0.02, 0.17, e));
+    col = mix(col, S * 0.62, band(ph, 0.02, 0.05, e));
 
-    // Streaks along the arms, flowing in.
-    float streak = fbm(ring * 5.5 + float2(lr * 1.1 + t * 0.12, 9.0 + lr * 0.5));
-    float fine = 0.5;
-    if (uLod < 0.5) fine = vnoise(ring * 19.0 + float2(lr * 2.2 + t * 0.2, 4.0));
-    float body = smoothstep(0.24, 0.78, streak * 0.8 + fine * 0.2);
+    // the fire, outlined
+    float f = max(flame(th, r, l, t, 0.0), flame(th, r, l, t, 1.0));
+    float fe = clamp(5.0 / uRes.y / r, 0.01, 0.2);
+    float3 ember = A * float3(0.90, 0.50, 0.55);
+    float3 lit = min(A * float3(1.0, 1.55, 1.2), float3(1.0));
+    float3 fire = mix(ember, A, smoothstep(0.05 , 0.05 + fe * 3.0, f));
+    // (brushed from orange to yellow towards its core)
+    fire = mix(fire, lit, smoothstep(0.14, 0.52, f) * 0.90);
+    col = mix(col, BG * 0.35, smoothstep(-0.10 - fe, -0.10 + fe, f));
+    col = mix(col, fire, smoothstep(-fe, fe, f));
 
-    // Which of the two: a soft border with a bright seam.
-    float side = ring.x + (streak - 0.5) * 0.5;
-    float warm = smoothstep(-0.26, 0.26, side);
-    // (A colour times itself is the deeper one of its kind: orange goes to ember red in the shade, not to brown.)
-    float3 cool = mix(BG * 0.7 + S * S * 0.20, S * 0.50 + S * S * 0.30, body);
-    float3 hot = mix(BG * 0.7 + A * A * 0.24, A * 0.44 + A * A * 0.42, body);
-    hot += float3(0.20, 0.13, 0.02) * body * body;
-    cool += float3(0.02, 0.10, 0.14) * body * body;
-    float3 col = mix(cool, hot, warm);
-    float seam = exp(-sqf(side * 7.0)) * smoothstep(0.03, 0.22, r);
-    col += mix(A, S, 0.42) * seam * (0.16 + 0.30 * body);
-
-    // Folds: the far side of every arm lies in shade.
-    float fold = 0.5 + 0.5 * sin(ph * 4.0 + 1.1 + wob * 2.0);
-    col *= 0.60 + 0.40 * fold;
-
-    // Towards the edges it sinks into the dark, so what stands on it reads well.
-    float far = smoothstep(0.16, 1.0, r);
-    col *= mix(0.92, 0.34, far);
-
-    // Sparks carried in along the arms.
-    for (int i = 0; i < 12; i++) {
-        float fi = float(i);
-        if (uLod > 0.5 && fi > 6.5) break;
-        if (fi >= 12.0 * (uDensity > 0.5 ? uDensity - 1.0 : 1.0)) break;
-        float h = hash11(fi * 3.7 + 1.0);
-        float k = fract(t * (0.035 + 0.02 * h) + hash11(fi * 9.1 + 4.0));
-        float rr = mix(1.0, 0.03, sqrt(k));
-        float an = fi * 2.399 - TS_TWIST * log(rr) - t * w;
-        float d = length(p - rr * float2(cos(an), sin(an)));
-        float on = smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.86, 1.0, k));
-        col += mix(mix(A, S, step(0.5, h)), float3(1.0), 0.45) * sqf(glow(d, 0.0032)) * on * 1.3;
-    }
-
-    // The middle, where they become one.
-    float beat = 0.88 + 0.12 * sin(t * 0.9);
-    float3 one = mix(mix(A, S, 0.45), float3(1.0), 0.55);
-    col = mix(col, one, sat(exp(-r * 21.0) * 0.95 * beat));
-    col += mix(A, S, 0.5) * exp(-r * 6.5) * 0.30 * beat;
-
-    return half4(half3(finish(col, fc)), 1.0);
+    // the light in the middle, and a darker rim so names stay readable
+    col += S * 0.35 * exp(-r * r * 260.0);
+    float2 v = (xy / uRes - 0.5) * 2.0;
+    // (the fire and the light band a little further down than the blues: small names sit on them too)
+    col *= 1.0 - 0.20 * smoothstep(0.30, 0.75, dot(col, float3(0.30, 0.59, 0.11)));
+    col *= 0.76 - 0.36 * smoothstep(0.35, 1.20, length(v * float2(0.80, 0.92)));
+    return half4(half3(finish(col, xy)), 1.0);
 }
 """
 

@@ -232,7 +232,7 @@ object PresetBackgrounds {
         AppTheme.SYNTHWAVE to "Pink light on black.", AppTheme.VECTOR to "Thin glowing lines on black.", AppTheme.PS2_HAZE to "Columns in blue haze.",
         AppTheme.CIRCUIT to "Traces with current running through them.", AppTheme.HOLO_FOIL to "The shine of a disc turned in the light.",
         AppTheme.PRISM_ATRIUM to "Frames of light going into the distance.", AppTheme.ENERGY_CORE to "A core of light in the dark.",
-        AppTheme.TWIN_SPIRAL to "Fire and water whirling into one light.",
+        AppTheme.TWIN_SPIRAL to "A cartoon whirl of fire and water.",
         AppTheme.BOLD_BANDS to "Flat bands of colour. It stands still.", AppTheme.XMB_WAVE to "One slow wave.", AppTheme.PLAZA to "Grey-blue with glass bubbles."
     )
 

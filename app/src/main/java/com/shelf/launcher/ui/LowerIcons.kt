@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -44,7 +45,14 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,15 +108,25 @@ internal fun lowerKeysTakeIcons(labels: List<String>, weights: List<Float>, room
     return labels.indices.all { room * weights[it] / all >= labels[it].length * 8.6f * fontScale + 16f + 24f }
 }
 
-/** A game's small picture in a row: its cover, else a controller on a plate. */
+/** A game's small picture in a row: its whole cover (945: a square cut the top off a tall one, where its title is), else a controller on a plate. The place is square for every game, so the names start in one line. */
 @Composable
 internal fun LowerThumb(c: StyleCtx, g: Game, look: LowerLook, side: Dp) {
     val url = c.cover(g) ?: c.wide(g)
-    Box(Modifier.size(side).clip(RoundedCornerShape(look.mediaCorner.coerceIn(0.dp, 6.dp))).background(look.ink.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-        if (url != null) LowerImage(url, look, Modifier.fillMaxSize())
-        else Icon(Icons.Filled.SportsEsports, null, tint = look.muted, modifier = Modifier.size(side * 0.62f))
+    val shape = RoundedCornerShape(look.mediaCorner.coerceIn(0.dp, 4.dp))
+    Box(Modifier.size(side).then(if (url == null) Modifier.clip(shape).background(look.ink.copy(alpha = 0.10f)) else Modifier), contentAlignment = Alignment.Center) {
+        if (url == null) Icon(Icons.Filled.SportsEsports, null, tint = look.muted, modifier = Modifier.size(side * 0.62f))
+        else if (look.shades != null) LowerImage(url, look, Modifier.fillMaxSize().clip(shape)) // (in the monitor's few blocks it fills its place: bars beside it looked broken)
+        else {
+            // (its own shape once it is there: the picture stays where it is, only its corners are cut round)
+            var ratio by remember(url) { mutableFloatStateOf(0f) }
+            SlotImage(url, null, (if (ratio > 0f) Modifier.aspectRatio(ratio, matchHeightConstraintsFirst = ratio < 1f) else Modifier.fillMaxSize()).clip(shape).testTag(LOWER_THUMB),
+                contentScale = ContentScale.Fit, onSuccess = { st -> st.painter.intrinsicSize.let { if (it.isSpecified && it.width > 0f && it.height > 0f) ratio = it.width / it.height } })
+        }
     }
 }
+
+/** The small cover in a lower list (for the checks: whole, in its own shape). */
+internal const val LOWER_THUMB = "lower-thumb"
 
 /** A category's mark: the console's own logo in one colour, else its icon. */
 @Composable

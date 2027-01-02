@@ -184,7 +184,7 @@ enum class ThemeMotif(
     FESTIVAL,
     /** Anime: two power auras clashing at a lightning seam, shockwaves and lifting rocks. */
     AURA_CLASH,
-    /** 943: two energies, one warm and one cool, whirling into one light. */
+    /** 944: a cartoon whirl of wavy bands with two streams of fire curling in. */
     TWIN_SPIRAL,
     /** Voltcap: the start-up animation as a background - sparks round the capsule, the bolt snapping in. */
     VOLT_INTRO,
@@ -915,7 +915,7 @@ enum class AppTheme(
             MAGICAL -> pal(0xFF191329, 0xFF2C2344, 0xFF40335E, 0xFFFC92CF, 0xFFA2D7FC, 0xFFFFF5FC, 0xFFD2C6DC)
             SPIRIT_FOREST -> pal(0xFF07100B, 0xFF12221A, 0xFF1E362A, 0xFF92EDC7, 0xFFE5D07D, 0xFFF2FBF5, 0xFFAFC3B7)
             FESTIVAL -> pal(0xFF0A0C1F, 0xFF181B36, 0xFF262B4E, 0xFFF95E42, 0xFFFAC65F, 0xFFFFF6EE, 0xFFC5C0D0)
-            TWIN_SPIRAL -> pal(0xFF0B0A18, 0xFF1A1830, 0xFF2A2748, 0xFFFF9440, 0xFF4C8DFF, 0xFFFFF7F0, 0xFFBCB9D2)
+            TWIN_SPIRAL -> pal(0xFF06071F, 0xFF161C66, 0xFF232C86, 0xFFFF6B2C, 0xFF1FE6C4, 0xFFF4FBFF, 0xFFB6C4E6)
             AURA_CLASH -> pal(0xFF0A0911, 0xFF191826, 0xFF29263C, 0xFFF9B534, 0xFF5FB7FA, 0xFFFFF8EC, 0xFFBDB9CA)
             COVER_WALL -> pal(0xFF0A0910, 0xFF1A1721, 0xFF2A2633, 0xFFFB73AF, 0xFF73D1FB, 0xFFFFF4FA, 0xFFBFB7C7)
             COVER_TUNNEL -> pal(0xFF05050A, 0xFF131320, 0xFF212133, 0xFF9C7FFB, 0xFFFA8C61, 0xFFF4F0FF, 0xFFB8B4C9)

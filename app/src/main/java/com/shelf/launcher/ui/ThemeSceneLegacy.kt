@@ -265,25 +265,26 @@ private fun ScaledScope.flames(t: Float, c: ShelfColors) = draw {
     }
 }
 
-/** 943: two sets of arms, one warm and one cool, turning into one light. */
+/** 944: the cartoon whirl for phones without the real scene: three bands turning into the middle and two streams of fire over them. */
 private fun ScaledScope.twinSpiral(t: Float, c: ShelfColors) = draw {
     val size = this@twinSpiral.size
-    val center = Offset(size.width / 2f, size.height * 0.47f)
-    val turn = t * (2f * PI.toFloat() / 24f); val path = Path()
-    for (arm in 0 until 8) {
-        val own = if (arm < 4) c.accent else c.secondary
-        path.rewind()
-        for (k in 0..44) {
-            val f = k / 44f
-            val r = size.height * (0.03f + 1.05f * f * f)
-            val a = turn + arm * (PI.toFloat() / 4f) - 2.7f * kotlin.math.ln(r / size.height)
+    val center = Offset(size.width / 2f, size.height * 0.48f)
+    val deep = lerp(c.surface, Color(0xFF2A30E0), 0.5f)
+    fun arm(own: Color, at: Float, turn: Float, from: Float, wide: Float, speed: Float) {
+        var was = Offset.Unspecified
+        for (k in 0..90) {
+            val l = from + (0.25f - from) * k / 90f // (the radius as its logarithm: the arm grows evenly)
+            val r = size.height * kotlin.math.exp(l)
+            val a = at - turn * l - t * speed
             val p = center + Offset(cos(a) * r, sin(a) * r)
-            if (k == 0) path.moveTo(p.x, p.y) else path.lineTo(p.x, p.y)
+            if (was != Offset.Unspecified) drawLine(own, was, p, r * wide * (if (from > -2f) k / 90f else 1f), androidx.compose.ui.graphics.StrokeCap.Round)
+            was = p
         }
-        drawPath(path, own.copy(alpha = if (arm % 4 == 3) 0.10f else 0.17f), style = Stroke(size.height * (if (arm % 2 == 0) 0.075f else 0.035f)))
     }
-    glowDot(lerp(c.accent, c.secondary, 0.45f), center, size.height * 0.30f, 0.55f)
-    glowDot(Color.White, center, size.height * 0.09f, 0.7f)
+    arm(deep, 1.9f, 5.2f, -3.6f, 0.52f, 0.42f)
+    arm(lerp(deep, c.secondary, 0.5f), 2.0f, 5.2f, -3.6f, 0.15f, 0.42f)
+    arm(c.secondary, 5.2f, 5.2f, -3.6f, 0.15f, 0.42f)
+    for (side in 0..1) arm(c.accent, side * PI.toFloat(), 1.45f, -1.4f, 0.55f, -0.13f)
 }
 
 private fun ScaledScope.orbit(t: Float, c: ShelfColors) = draw {
