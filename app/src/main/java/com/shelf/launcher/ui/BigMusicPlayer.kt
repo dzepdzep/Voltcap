@@ -160,9 +160,9 @@ internal fun BigMusicPlayer(
 
         // Top-right chips.
         Row(Modifier.align(Alignment.TopEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            onBrowseSpotify?.let { Chip("Spotify", accent = false, onClick = it) }
-            if (!playlists) Chip("Lyrics", accent = showLyrics, onClick = onToggleLyrics)
-            Chip("Close", accent = false, onClick = onClose)
+            onBrowseSpotify?.let { Chip("Spotify", accent = false, modifier = Modifier.padKey(it), onClick = it) }
+            if (!playlists) Chip("Lyrics", accent = showLyrics, modifier = Modifier.padKey(onToggleLyrics), onClick = onToggleLyrics)
+            Chip("Close", accent = false, modifier = Modifier.padKey(onClose), onClick = onClose)
         }
 
         // The corner arrow: playlists (bottom right) / back to the player (bottom left).
@@ -171,6 +171,7 @@ internal fun BigMusicPlayer(
             Modifier
                 .align(if (playlists) Alignment.BottomStart else Alignment.BottomEnd)
                 .padding(14.dp)
+                .padKey { playlists = !playlists }
                 .clip(pill)
                 .background(Color.White.copy(alpha = 0.18f))
                 .shelfClickable(pill) { playlists = !playlists }
@@ -263,7 +264,7 @@ private fun BigInfo(
 @Composable
 private fun BigControl(icon: ImageVector, label: String, size: Dp, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)).shelfClickable(CircleShape) { onClick() },
+        Modifier.size(size).padKey(onClick).clip(CircleShape).background(Color.White.copy(alpha = 0.14f)).shelfClickable(CircleShape) { onClick() },
         contentAlignment = Alignment.Center
     ) { Icon(icon, label, tint = Color.White, modifier = Modifier.size(size * 0.58f)) }
 }
@@ -271,7 +272,7 @@ private fun BigControl(icon: ImageVector, label: String, size: Dp, onClick: () -
 @Composable
 private fun BigPlay(playing: Boolean, size: Dp, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(Color.White).shelfClickable(CircleShape) { onClick() },
+        Modifier.size(size).padKey(onClick).clip(CircleShape).background(Color.White).shelfClickable(CircleShape) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -315,7 +316,7 @@ internal fun LyricsOrHint(nowPlaying: NowPlaying, position: Long, compact: Boole
                         )
                         Spacer(Modifier.height(12.dp))
                     }
-                    Chip("Turn on lyrics", accent = true) { com.shelf.launcher.data.LyricsOptIn.set(context, true) }
+                    Chip("Turn on lyrics", accent = true, modifier = Modifier.padKey { com.shelf.launcher.data.LyricsOptIn.set(context, true) }) { com.shelf.launcher.data.LyricsOptIn.set(context, true) }
                     if (!roomy && source) {
                         Spacer(Modifier.height(4.dp))
                         FitText("From LRCLIB, a free community database", Color.White.copy(alpha = 0.7f), maxSize = 11.sp, minSize = 9.sp, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

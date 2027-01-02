@@ -544,7 +544,8 @@ fun SecondScreenHome(
 
         if (fxOverlay != null && !gameOpen) fxOverlay()
 
-        if (bigPlayer && nowPlaying != null && !gameOpen) {
+        // (950, D1046: over the page and its dock: the D-pad is the player's own while it is up)
+        if (bigPlayer && nowPlaying != null && !gameOpen) androidx.compose.runtime.CompositionLocalProvider(LocalPadLayer provides 1) {
             BigMusicPlayer(
                 nowPlaying = nowPlaying,
                 blurArt = options.musicBlurArt,

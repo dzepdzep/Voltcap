@@ -1,3 +1,11 @@
+# Update 950 - second screen: every key by D-pad (2 Jan 2027)
+Owner: "Did you check the functionality of the new second screen stuff?" All its tests passed, but none asked whether the D-pad gets everywhere. Two new ones do, for all 47 lower pages and for every normal page in both looks; they found these.
+- **Lower pages (D1044):** the Dashboard key in Tile home, Panel dashboard and Live tiles, and Achievements in the Voltcap row and Grid for a game without details, could only be touched. Left and Right now stay in the row they are in.
+- **The light (D1045):** when the lit key goes with its page, the same key of the new page or the nearest one is lit. Before, nothing was lit and A did nothing until a direction was pressed.
+- **Normal pages (D1046):** the page tabs of the "Classic" look and all keys of the music pages (previous, play, next, lyrics, volume, close, playlists) work with the D-pad. While the big player is open, the D-pad stays in it.
+- **Arcade's popup (D1043):** a game without a picture shows its console, not a black frame with its name once more.
+- **Files:** `ui/`: SecondPad, VoltUi, MusicPlayer, BigMusicPlayer, FullMusicScreen, LyricsStage, SecondScreenHome, WinScenesArcade. Tests: Companion838RoboTest (two new), SecondScreen882RoboTest (one new). Checked: simulator (Robolectric) only. **NOT TESTED:** on hardware (HW-138); the song's timeline is still touch only.
+
 # Update 949 - small screens: game popups, sharp consoles (2 Jan 2027)
 Goes with 948. Every layout's game popup drawn at 640x480 on all four pages and looked through.
 - **Hero, Hero tiles (D1037):** the page names stand in one row; the fourth fell into a second one.

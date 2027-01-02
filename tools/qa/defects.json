@@ -14136,6 +14136,50 @@
    "found": "2 Jan 2027, WholeHome894RoboTest - made by 948 (D1034), never handed out",
    "evidence": "WholeHome894RoboTest: SPOT 'OPTIONS' on the category's name, 110 x 32 (CLOUD RENDER)",
    "fix": "The name starts at the content's left edge only where the screen has room for it there; on a low one it keeps its place right of the hints."
+  },
+  {
+   "id": "D1043",
+   "title": "Arcade's popup, a game without a picture: a black frame with the game's name a second time",
+   "rule": "R19",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (update 950), not on hardware yet",
+   "found": "2 Jan 2027, every popup drawn at 640x427 (KONKR)",
+   "evidence": "WindowLook937RoboTest ARCADE_bare (CLOUD RENDER)",
+   "fix": "The console stands in the frame under the scan lines, as in every other popup; 'Classic' missing art keeps the name."
+  },
+  {
+   "id": "D1044",
+   "title": "Lower screen by D-pad: the Dashboard key of Tile home, Panel dashboard and Live tiles, and Achievements in the Voltcap row and Grid for a game without details, could not be reached",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 950), not on hardware yet",
+   "found": "2 Jan 2027, owner asked whether the new second screen was checked; new test Companion838RoboTest.theDpadReachesEveryKeyOfEveryLowerPage",
+   "evidence": "8 keys out of reach on 47 layouts x 2 kinds of game (simulator)",
+   "fix": "Left / Right first go to a key in the same row; the nearest middle used to win, so a big tile a few px below was taken."
+  },
+  {
+   "id": "D1045",
+   "title": "Lower screen by D-pad: when the lit key went with its page, nothing was lit and A did nothing until a direction was pressed",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 950), not on hardware yet",
+   "found": "2 Jan 2027, new test Companion838RoboTest.atRandomAboutEveryLowerPage",
+   "evidence": "28 times in 24 random steps on each of 47 pages (simulator)",
+   "fix": "The same key of the new page, or the nearest one, is lit a moment later; not while a list scrolls."
+  },
+  {
+   "id": "D1046",
+   "title": "Second screen's pages by D-pad: the page tabs of the Classic look and the keys of the music pages (previous, play, next, lyrics, volume, close, playlists) could only be touched",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 950), not on hardware yet",
+   "found": "2 Jan 2027, new test SecondScreen882RoboTest.theDpadReachesEveryKeyOfThePages",
+   "evidence": "133 keys out of reach over both looks and all pages (simulator)",
+   "fix": "They are D-pad keys now; while the big player lies over a page the D-pad stays in it."
   }
  ]
 }

@@ -258,6 +258,7 @@ internal fun PlayPauseButton(isPlaying: Boolean, onClick: () -> Unit) {
     Box(
         Modifier
             .size(56.dp)
+            .padKey(onClick) // (950, D1046: the music keys of the second screen's pages)
             .clip(CircleShape)
             .background(Color.White)
             .shelfClickable(CircleShape) { onClick() },
@@ -278,6 +279,7 @@ internal fun RoundControl(icon: ImageVector, label: String, onClick: () -> Unit)
     Box(
         Modifier
             .size(44.dp)
+            .padKey(onClick)
             .clip(CircleShape)
             .shelfClickable(CircleShape) { onClick() },
         contentAlignment = Alignment.Center

@@ -193,10 +193,10 @@ internal fun FullMusicScreen(
             Modifier.align(Alignment.TopEnd).padding(10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            onBrowseSpotify?.let { Chip("Spotify", accent = false, onClick = it) }
-            if (onBlurChange != null && blurArt) Chip("Blur", accent = showBlurSlider) { showBlurSlider = !showBlurSlider }
-            Chip("Lyrics", accent = showLyrics, onClick = onToggleLyrics)
-            Chip("Close", accent = false, onClick = onClose)
+            onBrowseSpotify?.let { Chip("Spotify", accent = false, modifier = Modifier.padKey(it), onClick = it) }
+            if (onBlurChange != null && blurArt) Chip("Blur", accent = showBlurSlider, modifier = Modifier.padKey { showBlurSlider = !showBlurSlider }) { showBlurSlider = !showBlurSlider }
+            Chip("Lyrics", accent = showLyrics, modifier = Modifier.padKey(onToggleLyrics), onClick = onToggleLyrics)
+            Chip("Close", accent = false, modifier = Modifier.padKey(onClose), onClick = onClose)
         }
         if (showBlurSlider && onBlurChange != null) {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 40.dp, vertical = 10.dp)) {

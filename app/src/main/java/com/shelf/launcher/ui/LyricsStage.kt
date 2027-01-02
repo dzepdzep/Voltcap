@@ -1152,7 +1152,7 @@ private fun StageButton(icon: ImageVector, label: String, size: Dp, filled: Bool
     Box(
         Modifier.size(size).clip(CircleShape)
             .background(if (filled) Color.White.copy(alpha = 0.16f) else Color.Transparent)
-            .then(if (enabled) Modifier.tapOnly(onClick) else Modifier),
+            .then(if (enabled) Modifier.padKey(onClick).tapOnly(onClick) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, label, tint = Color.White, modifier = Modifier.size(size * 0.5f))
@@ -1264,7 +1264,7 @@ private fun StageLyrics(
                 !optIn -> Column(Modifier.align(Alignment.CenterStart)) {
                     Text("Lyrics are off. " + LyricsOptIn.NOTE, color = Color.White.copy(alpha = 0.92f), fontSize = sz.note, lineHeight = sz.note * 1.35f, style = STAGE_NOTE)
                     Spacer(Modifier.height(14.dp))
-                    Chip("Turn on lyrics", accent = true) { LyricsOptIn.set(context, true) }
+                    Chip("Turn on lyrics", accent = true, modifier = Modifier.padKey { LyricsOptIn.set(context, true) }) { LyricsOptIn.set(context, true) }
                 }
                 lyrics == null -> Text(
                     when (lookup) {
@@ -1580,21 +1580,23 @@ private fun StageVolume(sz: StageSizes, accent: Color, modifier: Modifier) {
     fun touched() { touchedAt = SystemClock.uptimeMillis() }
     fun set(p: Int) { level = setMediaVolumePercent(context, p); touched() }
     val shape = RoundedCornerShape(50)
+    val speaker = {
+        if (!open) open = true
+        else if (level > 0) { beforeMute = level; set(0) } else set(beforeMute.coerceAtLeast(10))
+    }
+    val step = { d: Int -> level = stepMediaVolume(context, d); touched() }
     Row(
         modifier.clip(shape).background(Color(0xFF080C16).copy(alpha = 0.66f)).padding(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(36.dp).clip(CircleShape).tapOnly {
-                if (!open) open = true
-                else if (level > 0) { beforeMute = level; set(0) } else set(beforeMute.coerceAtLeast(10))
-            },
+            Modifier.size(36.dp).padKey(speaker).clip(CircleShape).tapOnly(speaker),
             contentAlignment = Alignment.Center
         ) {
             Icon(if (level == 0) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp, if (open) "Mute / unmute" else "Volume", tint = Color.White, modifier = Modifier.size(20.dp))
         }
         if (open) {
-            Box(Modifier.size(36.dp).clip(CircleShape).tapOnly { level = stepMediaVolume(context, -1); touched() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).padKey { step(-1) }.clip(CircleShape).tapOnly { step(-1) }, contentAlignment = Alignment.Center) {
                 Text("−", color = Color.White, fontSize = 20.sp)
             }
             val latestSet by rememberUpdatedState<(Int) -> Unit> { set(it) }
@@ -1617,7 +1619,7 @@ private fun StageVolume(sz: StageSizes, accent: Color, modifier: Modifier) {
                         drawCircle(Color.White, 7.dp.toPx(), Offset(fw, y))
                     }
             )
-            Box(Modifier.size(36.dp).clip(CircleShape).tapOnly { level = stepMediaVolume(context, 1); touched() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).padKey { step(1) }.clip(CircleShape).tapOnly { step(1) }, contentAlignment = Alignment.Center) {
                 Text("+", color = Color.White, fontSize = 20.sp)
             }
             Text(

@@ -549,6 +549,7 @@ internal fun VoltTabs(
             val on = i == selected
             Column(
                 (if (on) chosen else Modifier)
+                    .then(if (labels.size > 1) Modifier.padKey { onSelect(i) } else Modifier) // (950, D1046: the second screen's pages could only be touched)
                     .clip(uiRounded(8.dp))
                     .shelfClickable(uiRounded(8.dp)) { onSelect(i) }
                     .padding(horizontal = 10.dp, vertical = 6.dp)

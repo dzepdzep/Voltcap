@@ -118,7 +118,8 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                                 contentScale = if (shot != null) ContentScale.Fit else ContentScale.Crop)
                             // (682r: in the narrower picture of the cabinet's own screens the no-art name a size down - "COLOSS / US")
                             // (682ag, owner review 23 Nov: "COLOSSU / S" on RP Classic x1.3 - whole words, a size down where one doesn't fit)
-                            else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
+                            // (950, D1043: the console itself, as in every other window - it was a black frame with the name from the line above in it)
+                            else if (ctx.appPackage != null || ArtFallback.automatic()) SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = ctx.appPackage == null)
                             else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
                                 // (893: in the lines the picture has room for, whole words - a long name was cut at its foot and "CASTLEVANI / A" broken)
                                 val fs = if (ctx.page == WinPage.MAIN) line else small

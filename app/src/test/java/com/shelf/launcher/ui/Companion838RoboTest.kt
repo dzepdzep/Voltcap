@@ -390,6 +390,63 @@ internal class Companion838RoboTest {
         assertTrue(bad.take(40).joinToString("\n"), bad.isEmpty())
     }
 
+    private fun pad(code: Int) {
+        for (a in intArrayOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+            SecondPad.key(androidx.compose.ui.input.key.KeyEvent(android.view.KeyEvent(0, 0, a, code, 0)), {})
+        frames(2); if (SecondPad.ringHold) frames(24)
+    }
+    private val ways = intArrayOf(android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_RIGHT, android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+
+    /** 950 (owner: "did you check the functionality of the new 2nd screen stuff"): with the D-pad alone every key of every lower page can be lit. */
+    @Test fun theDpadReachesEveryKeyOfEveryLowerPage() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        SecondScreenShown.value = true
+        val bad = ArrayList<String>()
+        for (l in halves) for (bare in listOf(false, true)) {
+            SecondPad.leave()
+            shot = Shot(l, 553.dp, 482.dp, 1f, "Golden Sun", "reach_${l}_$bare", music = !bare, bare = bare); frames(12); arrived()
+            if (!SecondPad.enter()) { bad += "$l $bare: the D-pad finds nothing"; continue }
+            val seen = LinkedHashMap<String, Rect?>(); val open = ArrayDeque(listOf(SecondPad.focused!!))
+            while (open.isNotEmpty()) {
+                val at = open.removeFirst(); if (at in seen) continue
+                seen[at] = null
+                for (w in ways) {
+                    if (!SecondPad.active) SecondPad.enter()
+                    SecondPad.focus(at); frames(1); if (seen[at] == null) seen[at] = SecondPad.rectOf(at)
+                    pad(w)
+                    val to = SecondPad.focused
+                    if (to == null) bad += "$l $bare: nothing lit after $at" else if (SecondPad.active && to !in seen) open += to
+                }
+            }
+            val rects = seen.values.filterNotNull()
+            for (b in buttons()) { val r = b.boundsInWindow; if (r.width > 1f && r.height > 1f && rects.none { it.overlaps(r.deflate(2f)) }) bad += "$l $bare: '${words(b)}' can't be reached by pad" }
+        }
+        assertTrue(bad.size.toString() + "\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** 950: at random about the lower page - pressing what is lit, the game changing under it as the app does it: the light is never lost, nothing breaks. */
+    @Test fun atRandomAboutEveryLowerPage() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        SecondScreenShown.value = true
+        val rnd = java.util.Random(950L + (System.getenv("VOLTCAP_SEED")?.toLong() ?: 0L)); val bad = ArrayList<String>()
+        for (l in halves) {
+            shot = Shot(l, 553.dp, 482.dp, 1f, "Golden Sun", "walk_$l", music = rnd.nextBoolean()); frames(12); arrived(); log.clear()
+            repeat(System.getenv("VOLTCAP_MONKEY")?.toInt() ?: 24) { i ->
+                if (!SecondPad.active && !SecondPad.enter()) { bad += "$l step $i: the D-pad finds nothing"; return@repeat }
+                val was = SecondPad.focused
+                val press = rnd.nextInt(3) == 0
+                pad(if (press) android.view.KeyEvent.KEYCODE_BUTTON_A else ways[rnd.nextInt(4)])
+                TwinScreens.dashboard = false
+                val to = log.lastOrNull { it.startsWith("select ") }?.substringAfter(' ')?.toInt(); log.clear()
+                if (to != null) { val o = shot!!; if (to !in sorted.indices) bad += "$l step $i: $was picks game $to" else { shot = Shot(l, o.w, o.h, 1f, sorted[to].name, o.name, o.music); frames(8) } }
+                if (SecondPad.active && SecondPad.focused == null) bad += "$l step $i: the light is gone after ${if (press) "A on" else "moving from"} $was"
+            }
+        }
+        assertTrue(bad.size.toString() + "\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test fun theKeysOfEveryCompanionDoWhatTheySay() {
         compose.mainClock.autoAdvance = false
         compose.setContent { shot?.let { Scene(it) } }

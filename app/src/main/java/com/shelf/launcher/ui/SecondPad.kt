@@ -132,9 +132,24 @@ internal object SecondPad {
     internal fun hasMenu(id: String?): Boolean = id != null && synchronized(targets) { targets[id] }?.menu != null
 
     fun unregister(id: String) {
-        val top = synchronized(targets) { targets.remove(id); targets.values.maxOfOrNull { it.layer } ?: 0 }
+        var had: Rect? = null
+        val top = synchronized(targets) { had = targets.remove(id)?.rect; targets.values.maxOfOrNull { it.layer } ?: 0 }
         if (top != topLayer) topLayer = top // (Update 200: a popup closed)
-        if (focused == id) focused = null
+        if (focused == id) { focused = null; lost = id to had; if (active) { main.removeCallbacks(again); main.postDelayed(again, 60L) } }
+    }
+
+    /**
+     * 950 (D1045): what was lit when it went (another page, another game's keys). The page that came has the same key or others in its
+     * place: that one is lit, a moment later - nothing was, and A did nothing until a direction was pressed.
+     */
+    private var lost: Pair<String, Rect?>? = null
+    private val again: Runnable = Runnable { if (ringHold) main.postDelayed(againLater, 90L) else relight() }
+    private val againLater = Runnable { again.run() }
+    private fun relight() {
+        val (id, at) = lost ?: return
+        if (!active || focused != null) return
+        val all = live()
+        focused = (all.firstOrNull { it.id == id } ?: if (at == null) null else all.minByOrNull { (it.rect.center - at.center).getDistanceSquared() })?.id
     }
 
     /** What can be reached now: on screen (a control scrolled away or on another page has no area). */
@@ -255,6 +270,7 @@ internal object SecondPad {
         val cx = r.center.x; val cy = r.center.y
         var best: Target? = null
         var bestScore = Float.MAX_VALUE
+        var bestBeside = false
         for (t in all) {
             if (t.id == from.id || (within != null && !within.holds(t))) continue
             val o = t.rect
@@ -268,7 +284,10 @@ internal object SecondPad {
             }
             if (along <= 4f) continue
             val score = along + across * 3f
-            if (score < bestScore) { bestScore = score; best = t }
+            // 950 (D1044): ◀ ▶ go along the row first. The big tile a few px under the row is nearer by its middle than the key beside:
+            // the Dashboard key of Tile home, Panel dashboard and Live tiles could not be reached.
+            val beside = dir < 2 && across == 0f
+            if (if (beside == bestBeside) score < bestScore else beside) { bestScore = score; best = t; bestBeside = beside }
         }
         return best?.id
     }
@@ -353,6 +372,10 @@ private var padIds = 0
 /** A unique id for a [padTarget] that has no natural one. */
 @Composable
 internal fun rememberPadId(prefix: String): String = remember { prefix + "-" + (++padIds) }
+
+/** 950 (D1046): a [padTarget] for a key that can be drawn on either screen and has no id of its own: does [onPress], the same as its tap. On the main screen: nothing. */
+@Composable
+internal fun Modifier.padKey(onPress: () -> Unit): Modifier = padTarget(rememberPadId("key")) { onPress() }
 
 /** A short hint over the second screen while the controller is on it. */
 @Composable

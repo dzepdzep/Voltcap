@@ -19,6 +19,7 @@ import com.shelf.launcher.data.SecondMusicLayout
 import com.shelf.launcher.data.SecondPage
 import com.shelf.launcher.data.SourceType
 import com.shelf.launcher.ui.theme.ShelfLauncherTheme
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
@@ -146,7 +147,47 @@ internal class SecondScreen882RoboTest {
         }.onFailure { println("SECOND882 $w: $it") }
     }
 
-    @org.junit.After fun reset() { TestHooks.previewOnly = false; Features.secondLook.value = Features.SecondLook.SHOWCASE }
+    /** 950: with the D-pad alone every key that can be touched on the second screen's normal pages can be lit. */
+    @Test fun theDpadReachesEveryKeyOfThePages() {
+        Features.warmUiStores(); TestHooks.previewOnly = true
+        HomeScans.map = games.associate { it.stableKey to emptyList() }
+        compose.mainClock.autoAdvance = false
+        SecondScreenShown.value = true; SecondPad.leave()
+        now = "start"
+        compose.setContent {
+            val w = now
+            androidx.compose.runtime.key(w) { ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = AppearanceSettings()) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalOnSecondScreen provides true) { Box(Modifier.fillMaxSize()) { if (w != "start") Second(w) } } } }
+        }
+        val bad = ArrayList<String>()
+        fun touch() = compose.onAllNodes(androidx.compose.ui.test.hasClickAction(), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+        fun word(n: androidx.compose.ui.semantics.SemanticsNode): String = generateSequence(listOf(n)) { l -> l.flatMap { it.children }.ifEmpty { null } }.flatten().joinToString(" ") { k ->
+            (k.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.Text) { emptyList() }.joinToString(" ") { it.text } + " " +
+                k.config.getOrElse(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription) { emptyList() }.joinToString(" ")).trim() }.trim().take(60)
+        val pages = SecondPage.values().filter { it != SecondPage.MAGNIFIER && it != SecondPage.MUSIC }.map { it.name } + "ART+P" + SecondMusicLayout.values().map { "MUSIC-" + it.name }
+        for (w in pages.flatMap { listOf("SHOW_$it", "CLASSIC_$it") }) {
+            SecondPad.leave(); compose.runOnUiThread { now = w }; frames(40)
+            val keys = touch().map { word(it) to it.boundsInWindow }.filter { it.second.width > 1f && it.second.height > 1f }
+            if (!SecondPad.enter()) { bad += "$w: the D-pad finds nothing"; continue }
+            val seen = LinkedHashMap<String, androidx.compose.ui.geometry.Rect?>(); val open = ArrayDeque(listOf(SecondPad.focused!!))
+            while (open.isNotEmpty() && seen.size < 150) {
+                val at = open.removeFirst(); if (at in seen) continue
+                seen[at] = SecondPad.rectOf(at)
+                for (c in intArrayOf(21, 22, 19, 20)) {
+                    if (!SecondPad.active) SecondPad.enter()
+                    SecondPad.focus(at); frames(1)
+                    for (a in 0..1) SecondPad.key(androidx.compose.ui.input.key.KeyEvent(android.view.KeyEvent(0, 0, a, c, 0)), {})
+                    frames(2); if (SecondPad.ringHold) frames(24)
+                    SecondPad.focused?.let { if (SecondPad.active && it !in seen) open += it }
+                }
+            }
+            val rects = seen.values.filterNotNull()
+            for ((n, r) in keys) if (rects.none { it.overlaps(r.deflate(3f)) }) bad += "$w: '$n' $r can't be reached by pad"
+        }
+        assertTrue(bad.size.toString() + "\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @org.junit.After fun reset() { SecondPad.leave(); SecondScreenShown.value = false; TestHooks.previewOnly = false; Features.secondLook.value = Features.SecondLook.SHOWCASE }
 
     private companion object {
         val NAMES = listOf("First steps", "Quick on the draw", "No one left behind", "Every last secret", "Untouched", "The long way round")

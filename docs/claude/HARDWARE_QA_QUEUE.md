@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-138 Update 950, second screen by D-pad (Thor; LEVEL 1, QA app) - OPEN, FIRST ON THE THOR
+1. Tile home, Live tiles: Down onto the lower screen, Up to its top row, Right, Right: the Dashboard key lights, A opens the dashboard, B / its back key returns.
+2. Magazine and two other lower pages: A on a key that turns the page or changes the game: a key stays lit, the next A does something at once.
+3. Settings > Second screen, the "Classic" look: Left / Right along the page tabs, A opens the page, all tabs to the last one; the look put back afterwards.
+4. Music playing, the Music page in each of its layouts: previous, play, next, lyrics, volume and Close by D-pad. The big player open: the light never goes to the dock behind it; after Close a key is lit.
+5. Achievements page and Games page: Down through a long list and back Up as before (the same code).
+6. Arcade, a game without a picture: its console stands in the popup's frame.
+
 ### HW-137 Update 949, game popups, sharp console (Thor, Flip 2; LEVEL 1, QA app) - OPEN
 1. Hero: L1 / R1 through the popup's pages - the page names in one row, nothing moves but the lit one.
 2. Bubbles, popup opened from the search or the second screen, a game with a long story: Right goes to the white panel, Down reads to its end, Left goes back to the keys.
