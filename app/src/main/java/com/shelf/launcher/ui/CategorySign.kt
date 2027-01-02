@@ -54,7 +54,7 @@ internal fun CategorySign(
     layout: HomeLayout, stop: StyleStop, label: String, count: Int, pale: Boolean, maxWidth: Dp, modifier: Modifier = Modifier,
     /** Twin icons: no taller than the band it stands in. */
     lowBand: Boolean = false,
-    /** Spotlight's corner beside its keys on a low screen: the name alone. */
+    /** Spotlight's corner beside its keys on a low screen, and any home with little room beside its clock: the name alone. */
     small: Boolean = false
 ) {
     val look = statusLookFor(layout, pale).asSign()

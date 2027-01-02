@@ -7,6 +7,7 @@ Owner: "Keep polishing and improving the UI and the layouts." and "in the museum
 - **Museum:** every mastered game has an engraved gold plate in the lower side of its frame, "MASTERED" and the day. Finished games the same with their own word (Finished, Beaten, Completed). A day that isn't known isn't made up. The black plaque says the name, the console and how many instead of the day once more.
 - **Held D-pad in the layout list (D1062, found while building, never handed out):** at the last row the focus jumped from the buttons back into the list.
 - **Volt IQ (D1063):** "≈ 5 h 20 min" was too long for its card and ran sideways; it says "≈ 5.5 h". In the simple window the covers are larger, no gap under them.
+- **Long console names at the largest text (D1064, found while building, never handed out):** in Channel grid and Card binder the new name sign ran into the clock or the first card; it is smaller there.
 - **Files:** `ui/`: LayoutGallery (new), CategorySign (new), LayoutPicker, LayoutPreviews, PresetsCard, FirstRunDialog, QuickSettings, LauncherScreen, HomeParts, WhatToPlayDialog; `data/PlaySuggest.kt`; `museum/`: MuseumArt, MuseumContent, MuseumPack, MuseumRooms; `res/drawable-nodpi`: lp_*.webp, look_*.webp. Tests: LayoutGallery956RoboTest, CategorySign956RoboTest (new), Museum911Test, MuseumShot911RoboTest, PresetHome848RoboTest (VOLTCAP_PRESETS=LAYOUTS), FirstStart903RoboTest, Dialogs837RoboTest. Checked: CLOUD RENDER only. **NOT TESTED:** on hardware (HW-143).
 
 # Update 955 - Volt IQ with picture cards, the museum gets wings (2 Jan 2027)

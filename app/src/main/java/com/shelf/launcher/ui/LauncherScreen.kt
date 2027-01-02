@@ -5222,6 +5222,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                         categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() })
                                             ?.let { centredRoomPx(it, tr.right - tr.left, pr.left, pr.right, with(nameDensity) { partScreen.width.toPx() }) } }.minOrNull()
                                 }
+                                // (956, D1064: beside the clock the sign's picture and count left a long name no room, and it went down over the games: there it is
+                                // the name alone. Kept while this home shows, so it never goes back and forth.)
+                                val nameTight = remember(overlayLayout, partScreen) { mutableStateOf(false) }
+                                if (!nameTight.value && roomPx != null && roomPx < with(nameDensity) { 150.dp.toPx() }) nameTight.value = true
                                 // (894, D908, the largest text: Case flow left the name no room beside the clock, Hero's touched it from below - it goes under it.)
                                 val downPx = categoryNameDropPx(partRect.value, barClusterRect.takeIf { !HomeEditState.active }, roomPx, with(nameDensity) { 110.dp.toPx() }, with(nameDensity) { 4.dp.toPx() })
                                 Box(Modifier.alignEdgeTag("category")
@@ -5238,7 +5242,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     if (overlayLayout != com.shelf.launcher.data.HomeLayout.TV && signIsOwn(com.shelf.launcher.data.Features.partBacking.state.value, picked, state.appearance.nameBackdrop)) CategorySign(
                                         overlayLayout, remember(state.specialFilter, state.platformFilter) { StyleStop(state.specialFilter, state.platformFilter, "", null) },
                                         CategoryTitle.text(state.sortCategoryKey, state.searchQuery), visibleGames.size, HomeStatusBarPale(), maxWidth = nameRoom, modifier = nameMark,
-                                        lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS, small = lowSpot
+                                        lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS, small = lowSpot || nameTight.value
                                     ) else PartBackingBox(state.appearance.homeLayout) {
                                         CategoryNamePart(
                                             CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop, maxWidth = nameRoom,

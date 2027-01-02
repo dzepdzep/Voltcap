@@ -14367,6 +14367,17 @@
    "found": "2 Jan 2027, CLOUD RENDER at 853x480",
    "evidence": "\u2248 5 h 20 min in an 62 dp column.",
    "fix": "Hours rounded to the half hour like the story's. VoltIq910Test, Dialogs837RoboTest."
+  },
+  {
+   "id": "D1064",
+   "title": "The new category sign: a long console name runs into the clock / the first card at the largest text (Channel grid, Card binder)",
+   "rule": "R4",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (update 956), not on hardware yet",
+   "found": "2 Jan 2027, WholeHome894RoboTest (CLOUD), never handed out",
+   "evidence": "nothingLiesOnAnotherOrUnderTheStatusBar named both layouts.",
+   "fix": "Where the room is tight the sign takes its small size (nameTight in LauncherScreen, CategorySign small). WholeHome894RoboTest green for all layouts."
   }
  ]
 }
